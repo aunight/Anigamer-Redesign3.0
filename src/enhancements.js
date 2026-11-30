@@ -271,6 +271,8 @@
     18: ['十二星天薩吉塔利烏斯出現了！', '瀨衣和同伴受託尋找傳說中的靈藥，卻遇上七曜的墨丘利烏斯。另一邊，莉布拉開始尋找十二星天的射手。'],
     19: ['七曜之墨丘利烏斯出現了！', '瀨衣一行為了靈藥與墨丘利烏斯交戰。對方接受女神的力量反擊，眾人陷入危機時，一名男子突然現身。'],
     20: ['「魔物」出現了！', '瀨衣一行取得靈藥後，前往森林為守護龍治療。他們發現守護龍身受重傷，還遇上自稱是雷昂部下的魔物。'],
+    21: ['吸血姬貝涅特奈修出現了！'],
+    22: ['女神的棋子出現了！'],
     21: ['吸血姬貝涅特奈修出現了！', '露法絲派勇者一行尋找射手的故鄉，自己則前往阻止雷昂。途中，昔日戰友貝涅特奈修向她提出決鬥。'],
   };
   const OFFSHELF_CACHE_KEY = 'aniOffshelfCacheV1';
@@ -1237,7 +1239,7 @@
 
   const extractCleanVideoInfo = () => {
     const videoSn = getSnFromHref(location.href);
-    const refLink = document.querySelector('a[href*="animeRef.php?sn="]');
+    const refLink = document.querySelector('.anime_name a[href*="animeRef.php?sn="], .anime-title a[href*="animeRef.php?sn="]');
     const sn = getSnFromHref(refLink?.getAttribute('href')) || videoSn;
     const rawTitle = (document.querySelector('.anime_name h1')?.textContent || document.title || '').trim();
     const title = rawTitle.replace(/\s*(?:\[\s*\d+(?:\.\d+)?\s*\]|EP\.?\s*\d+(?:\.\d+)?)\s*$/i, '').replace(/\s*-\s*巴哈姆特動畫瘋.*$/, '').trim() || `動畫 #${sn}`;
@@ -1299,6 +1301,18 @@
       watchedWithoutTiming,
       watched: Boolean(completed || position > 0 || fraction > 0 || local?.watched || native?.watched),
     };
+  }
+
+  function historyEpisodeTiming({ duration, elapsed, progress, completed }) {
+    if (!duration) return '';
+    const percent = Math.round(progress * 100);
+    return `<span class="ani-perm-episode-progress${completed ? ' is-complete' : ''}"><strong>${formatMmSs(elapsed)}</strong> / ${formatMmSs(duration)}</span><progress class="ani-perm-progress-label" aria-label="觀看進度" max="100" value="${percent}"></progress>`;
+  }
+
+  function historyLatestEpisodeLabel(latest, current) {
+    const latestNumber = Number(latest);
+    if (!/^\d+(?:\.\d+)?$/.test(String(latest)) || latestNumber <= (Number(current) || 0)) return '';
+    return `<span class="ani-history-update-mark" aria-hidden="true">NEW</span><span aria-label="最新集數 EP.${latestNumber}">EP.${latestNumber}</span>`;
   }
 
   const recordVideoProgress = () => {
@@ -1404,12 +1418,24 @@
     }
   };
 
-  const parseDateToMs = (raw) => {
-    if (!raw) return Date.now();
-    const m = String(raw).match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
-    if (!m) return Date.now();
-    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)).getTime() || Date.now();
-  };
+  function historyWatchTimestamp(value) {
+    const timestamp = Number(value);
+    return timestamp > 0 && Number.isFinite(new Date(timestamp).getTime()) ? timestamp : 0;
+  }
+
+  function parseHistoryWatchDate(raw, now = Date.now()) {
+    const text = String(raw || '').trim();
+    const absolute = text.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (absolute) {
+      const [, year, month, day, hours = '0', minutes = '0', seconds = '0'] = absolute;
+      return historyWatchTimestamp(new Date(+year, +month - 1, +day, +hours, +minutes, +seconds).getTime());
+    }
+    if (text === '剛剛') return now;
+    const relative = text.match(/^(\d+)\s*(秒|分(?:鐘)?|小時|天)前$/);
+    if (!relative) return 0;
+    const unit = { 秒: 1000, 分: 60_000, 分鐘: 60_000, 小時: 3_600_000, 天: 86_400_000 };
+    return historyWatchTimestamp(now - Number(relative[1]) * unit[relative[2]]);
+  }
 
   const snapshotNativeHistoryCards = () => {
     const cards = [...document.querySelectorAll('.user-watch-list > .anime-card')];
@@ -1447,27 +1473,28 @@
         const previousVideo = videoSn && (prev?.videoSn === videoSn ? prev : videoProgress[videoSn]
           || Object.values(eps).find(entry => entry?.videoSn === videoSn));
         const subList = document.querySelector(`.user-watchTime-list[data-anime-sn="${sn}"], #sub-list-${sn}`);
-        let latestMs = prev?.watchedAt || 0;
+        let latestMs = historyWatchTimestamp(prev?.watchedAt);
+        const now = Date.now();
         if (subList) {
           for (const a of subList.querySelectorAll('a')) {
             const title = a.querySelector('.history-list-anime-title');
             const eTitle = (title?.dataset.aniOriginalTitle || title?.textContent || '').normalize('NFKC');
             const ep = eTitle.match(/\[\s*(\d+(?:\.\d+)?)\s*\]/)?.[1] || eTitle.match(/EP\.(\d+(?:\.\d+)?)/i)?.[1];
             const dateStr = a.querySelector('.date')?.textContent?.trim();
-            const ms = parseDateToMs(dateStr);
-            if (ms > latestMs) latestMs = ms;
+            const ms = parseHistoryWatchDate(dateStr, now);
             const eSn = getSnFromHref(a.getAttribute('href'));
             if (!ep || !eSn) continue;
+            if (ms > latestMs) latestMs = ms;
             if (eSn === videoSn) episode = ep;
             const existing = eps[ep];
             const entry = existing?.videoSn === eSn ? existing : videoProgress[eSn];
-            const position = { ...entry, videoSn: eSn, watched: true, watchedAt: entry?.watchedAt || ms };
+            const position = { ...entry, videoSn: eSn, watched: true, watchedAt: Math.max(historyWatchTimestamp(entry?.watchedAt), ms) };
             if (!existing || existing.videoSn === eSn) eps[ep] = position;
             else videoProgress[eSn] = position;
           }
         }
         if (episode && !eps[episode]) {
-          eps[episode] = { videoSn: videoSn || sn, watchedAt: latestMs || Date.now(), elapsedSec };
+          eps[episode] = { videoSn: videoSn || sn, watchedAt: 0, elapsedSec };
         }
         const scoreTxt =
           card.querySelector('.ani-history-score, .tm-acg-rating, .ani-custom-rating')?.textContent?.match(/([0-5](?:\.\d+)?)/)?.[1] || '';
@@ -1513,6 +1540,44 @@
   let permHistoryBusy = false;
   let permActiveTab = 'native';
 
+  function initHistoryTitleMarquees(host) {
+    const selector = '.history-anime-title';
+    const observed = new Set();
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(entries => applyShadowMarquees(entries.map(({ target }) => target)))
+      : null;
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const titles = new Set(host.querySelectorAll(selector));
+      applyShadowMarquees(titles);
+      for (const title of observed) {
+        if (titles.has(title)) continue;
+        resizeObserver?.unobserve(title);
+        observed.delete(title);
+      }
+      for (const title of titles) {
+        if (observed.has(title)) continue;
+        resizeObserver?.observe(title);
+        observed.add(title);
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(sync);
+    };
+    const includesTitle = (node) => node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector));
+    new MutationObserver(mutations => {
+      if (mutations.some(({ target, addedNodes, removedNodes }) =>
+        (target.nodeType === 1 ? target : target.parentElement)?.closest(selector)
+        || Array.from(addedNodes).some(includesTitle)
+        || Array.from(removedNodes).some(includesTitle))) schedule();
+    }).observe(host, { childList: true, characterData: true, subtree: true });
+    if (!resizeObserver) window.addEventListener('resize', schedule);
+    document.fonts?.ready.then(schedule);
+    document.fonts?.addEventListener('loadingdone', schedule);
+    sync();
+  }
+
   const initPermanentHistoryPage = async () => {
     if (location.pathname !== '/viewList.php') return;
     await snapshotNativeHistoryCards();
@@ -1523,6 +1588,8 @@
       document.querySelector('#BH_background');
     const nativeHistory = document.querySelector('#historyList, .history');
     if (!hostParent || document.querySelector('.ani-perm-history-shell')) return;
+
+    initHistoryTitleMarquees(hostParent);
 
     const shell = document.createElement('section');
     shell.className = 'ani-perm-history-shell';
@@ -1762,8 +1829,8 @@
         if (last?.querySelector(selector)?.isEqualNode(replacement)) continue;
         const current = card.querySelector(selector);
         if (selector === '.anime-info') {
-          const heading = current.querySelector('.ani-perm-title');
-          const newHeading = replacement.querySelector('.ani-perm-title');
+          const heading = current.querySelector('.history-anime-title');
+          const newHeading = replacement.querySelector('.history-anime-title');
           if (heading?.textContent === newHeading?.textContent) {
             for (const child of [...current.children]) if (child !== heading) child.remove();
             current.append(...[...replacement.children].filter(child => child !== newHeading).map(child => child.cloneNode(true)));
@@ -1804,9 +1871,23 @@
       syncTabState(records);
       if (permActiveTab !== 'perm') return;
       const q = searchEl.value.trim().toLocaleLowerCase();
-      const items = Object.values(records || {})
+      const sortedRecords = Object.values(records || {})
         .filter((it) => it && typeof it === 'object' && it.sn)
-        .sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0))
+        .sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
+      const works = new Map();
+      for (const record of sortedRecords) {
+        const key = traditionalTitle(record.title || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase() || record.sn;
+        const episodes = { ...(record.episodes || {}) };
+        if (record.episode && !episodes[record.episode]) episodes[record.episode] = record;
+        const work = works.get(key);
+        if (work) {
+          work.episodes = { ...episodes, ...work.episodes };
+          work.recordIds.push(String(record.sn));
+        } else {
+          works.set(key, { ...record, episodes, recordIds: [String(record.sn)] });
+        }
+      }
+      const items = [...works.values()]
         .filter((it) => {
           if (q && !(it.title || '').toLocaleLowerCase().includes(q)) return false;
           const isDone = episodeIsComplete(it);
@@ -1821,51 +1902,54 @@
       }
 
       const renderPermCardHtml = (it) => {
-        const {duration, elapsed, progress} = resolveEpisodeProgress({local:it});
-        const hasDur = duration > 0;
-        const hasElapsed = elapsed > 0;
-        const pct = progress * 100;
-        const metadata = renderHistoryMetadata(it.tags, it.studio);
+        const studio = it.studio || (traditionalTitle(it.title) === '螢火蟲的出嫁' ? 'david production' : '');
+        const metadata = renderHistoryMetadata(it.tags, studio);
         const rawCover = safeImageUrl(it.cover);
         const cover = isLandscapeOgBanner(rawCover) ? '' : rawCover;
-        const epKeys = Object.keys(it.episodes || {})
-          .filter(episode => /^\d+(?:\.\d+)?$/.test(episode))
-          .sort((a, b) => Number(b) - Number(a));
-        const epListHtml = epKeys
-          .map((ep) => {
-            const epObj = it.episodes[ep] || {};
+        const epListHtml = Object.entries(it.episodes)
+          .filter(([episode]) => /^\d+(?:\.\d+)?$/.test(episode))
+          .map(([episode, record]) => ({ episode, record: record || {}, watchedAt: historyWatchTimestamp(record?.watchedAt) }))
+          .sort((a, b) => b.watchedAt - a.watchedAt || Number(b.episode) - Number(a.episode))
+          .map(({ episode: ep, record: epObj, watchedAt }) => {
             const epSn = encodeURIComponent(epObj.videoSn || it.videoSn || it.sn);
-            const epDate = formatDateTime(epObj.watchedAt || it.watchedAt);
-            return `<li><a href="animeVideo.php?sn=${epSn}"><span class="history-list-anime-title">EP.${escapeHtml(ep)}</span><span class="date">${escapeHtml(epDate)}</span></a></li>`;
+            const epDate = formatDateTime(watchedAt) || '—';
+            const position = resolveEpisodeProgress({ local: epObj });
+            return `<li class="ani-history-episode-row"><a href="animeVideo.php?sn=${epSn}"><span class="ani-history-episode-pill" style="--ani-episode-progress:${position.progress * 100}%"><span class="history-list-anime-title">EP.${escapeHtml(ep)}</span>${historyEpisodeTiming(position)}</span><span class="date">${escapeHtml(epDate)}</span></a></li>`;
           })
           .join('');
         const drawerId = `perm-sub-list-${escapeHtml(it.sn)}`;
         const open = Boolean(epListHtml) && openDrawerSn === String(it.sn);
         const resumeSn = encodeURIComponent(it.videoSn || it.sn);
+        const resumeEpisode = it.episodes[it.episode];
+        const resumePosition = resolveEpisodeProgress({
+          local: it,
+          native: resumeEpisode?.videoSn === it.videoSn ? resumeEpisode : undefined,
+        });
         const watchedDate = formatDateTime(it.watchedAt);
-        const updateTxt = it.latestEp ? `已更新至 EP.${it.latestEp}` : '';
+        const updateMarkup = historyLatestEpisodeLabel(it.latestEp, it.episode);
 
         return `
           <div class="ani-perm-watch-slot">
             <article class="anime-card ani-history-card ani-perm-card${open ? ' is-open' : ''}" data-perm-sn="${escapeHtml(it.sn)}">
               <a class="click-area" href="animeVideo.php?sn=${resumeSn}" aria-label="${escapeHtml(it.title)}"></a>
-              <button type="button" class="delete-btn ani-perm-del-btn" data-perm-delete="${escapeHtml(it.sn)}" aria-label="刪除「${escapeHtml(it.title)}」的本地紀錄" title="刪除此筆紀錄">×</button>
+              <button type="button" class="delete-btn" data-perm-delete="${escapeHtml(it.sn)}" data-perm-record-ids="${escapeHtml(it.recordIds.join(' '))}" aria-label="刪除「${escapeHtml(it.title)}」的本地紀錄">×</button>
               <div class="postimg ani-perm-cover-wrap">
                 ${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(it.title)}" loading="lazy">` : ''}
                 ${it.score ? `<span class="ani-history-score">★ ${escapeHtml(it.score)}</span>` : ''}
               </div>
               <div class="anime-info ani-perm-info">
-                <p class="history-anime-title ani-perm-title"><span class="ani-marquee-track">${escapeHtml(traditionalTitle(it.title))}</span></p>
+                <p class="history-anime-title" title="${escapeHtml(traditionalTitle(it.title))}">${escapeHtml(traditionalTitle(it.title))}</p>
                 ${metadata.studios ? `<div class="ani-history-meta ani-history-studios" aria-label="製作組">${metadata.studios}</div>` : ''}
                 <div class="ani-history-playback">
-                  <div class="ani-history-position">
-                    <p class="ani-history-timing"><span class="ani-history-elapsed">${hasElapsed ? formatMmSs(elapsed) : '—'}</span> / ${hasDur ? formatMmSs(duration) : '—'}</p>
-                    <div class="progress-bar" role="progressbar" aria-label="觀看進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="progress ani-perm-bar-fill" style="width:${pct}%"></div></div>
-                  </div>
+                  ${resumePosition.duration || resumePosition.elapsed || resumePosition.completed ? `
+                    <div class="ani-history-position${resumePosition.completed ? ' is-complete' : ''}">
+                      <p class="ani-history-timing"><span class="ani-history-elapsed">${formatMmSs(resumePosition.elapsed)}</span> / ${resumePosition.duration ? formatMmSs(resumePosition.duration) : '—'}</p>
+                      <div class="progress-bar" role="progressbar" aria-label="播放進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(resumePosition.progress * 100)}"><div class="progress" style="width:${resumePosition.progress * 100}%"></div></div>
+                    </div>` : ''}
                   ${it.episode ? `<span class="ani-history-episode ani-perm-ep-badge">EP.${escapeHtml(it.episode)}</span>` : ''}
                 </div>
                 <div class="ani-history-secondary">
-                  ${updateTxt ? `<p class="ani-history-update">${escapeHtml(updateTxt)}</p>` : '<span></span>'}
+                  <p class="ani-history-update">${updateMarkup}</p>
                   ${watchedDate ? `<span class="ani-perm-watched-at">${escapeHtml(watchedDate)}</span>` : ''}
                 </div>
                 <div class="ani-history-meta">${metadata.genres}</div>
@@ -1928,9 +2012,6 @@
         const scroller = readEpisodeScroller();
         if (scroller) scroller.scrollTop = episodeScrollTop;
       }
-      for (const titleEl of panel.querySelectorAll('.ani-perm-title')) {
-        applyShadowMarquee(titleEl);
-      }
       for (const it of items.slice(0, 12)) {
         enrichPermHistoryItem(it);
       }
@@ -1991,17 +2072,20 @@
       const sn = del.dataset.permDelete;
       if (openDrawerSn === sn) openDrawerSn = null;
       await mutatePermanentHistory((data) => {
-        if (!Object.hasOwn(data, sn)) return false;
-        delete data[sn];
-        return true;
+        const ids = (del.dataset.permRecordIds || sn).split(' ').filter(id => Object.hasOwn(data, id));
+        for (const id of ids) delete data[id];
+        return ids.length > 0;
       });
       showToast('已從永久本地紀錄刪除');
       renderGrid();
     });
 
     filterCard.querySelector('[data-perm-export]').addEventListener('click', async () => {
-      const records = await storageGet(PERM_HIST_KEY, {});
-      const payload = JSON.stringify({ format: 'anigamer-redesign-history', version: 1, exportedAt: Date.now(), records }, null, 2);
+      const [records, collectionStates] = await Promise.all([
+        storageGet(PERM_HIST_KEY, {}),
+        storageGet(COL_STATUS_KEY, {}),
+      ]);
+      const payload = JSON.stringify({ format: 'anigamer-redesign-history', version: 1, exportedAt: Date.now(), records, collectionStates }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2021,6 +2105,8 @@
         const parsed = JSON.parse(await file.text());
         const incoming = parsed?.records && typeof parsed.records === 'object' ? parsed.records : parsed;
         if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('invalid');
+        const incomingStates = Object.entries(parsed.collectionStates || {}).filter(([sn, entry]) =>
+          /^\d+$/.test(sn) && typeof entry?.status === 'string' && Object.hasOwn(COL_STATUS_MAP, entry.status));
         let importedCount = 0;
         await mutatePermanentHistory((data) => {
           for (const [sn, item] of Object.entries(incoming)) {
@@ -2042,7 +2128,16 @@
           }
           return importedCount > 0;
         });
-        showToast(`已匯入 ${importedCount} 筆觀看紀錄`);
+        if (incomingStates.length) {
+          const states = await storageGet(COL_STATUS_KEY, {});
+          for (const [sn, entry] of incomingStates) {
+            states[sn] = { status: entry.status, updatedAt: Number(entry.updatedAt) || Date.now() };
+          }
+          await storageSet(COL_STATUS_KEY, states);
+          colStatesCache = states;
+        }
+        const statuses = incomingStates.length ? `、${incomingStates.length} 筆觀看狀態` : '';
+        showToast(`已匯入 ${importedCount} 筆觀看紀錄${statuses}`);
         renderGrid();
       } catch {
         showToast('匯入失敗：檔案格式無效');
@@ -2938,7 +3033,7 @@
           if (sn && blurredSns.has(sn)) match = true;
           if (!match && keywords.length) {
             const titleText =
-              card.querySelector('.theme-name, .history-anime-title, .ani-perm-title, .anime-name')?.textContent || '';
+              card.querySelector('.theme-name, .history-anime-title, .anime-name')?.textContent || '';
             const imgAlt = cover.querySelector('img')?.getAttribute('alt') || '';
             const blob = `${titleText} ${imgAlt} ${card.textContent || ''}`.toLocaleLowerCase();
             match = keywords.some((kw) => blob.includes(kw));
@@ -4375,17 +4470,14 @@
 
     const shouldAllowPausedIdle = () => {
       if (!playerEl.isConnected || !isPlayerFullscreenOrFullwindow(playerEl)) return false;
-      if (playerEl.matches('.vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting')) {
+      if (!playerEl.classList.contains('vjs-has-started') ||
+          playerEl.matches('.vjs-ad-playing, .vjs-ad-loading, .ani-age-screen-ready, .ani-has-consent, .ani-postplay-active, .ani-postplay-exiting')) {
         return false;
       }
       const video = playerEl.querySelector('video');
       const isPlaying = playerEl.classList.contains('vjs-playing') || Boolean(video && !video.paused && !video.ended);
       const isPaused = playerEl.classList.contains('vjs-paused') || Boolean(video && video.paused && !video.ended);
       if (isPlaying || !isPaused) return false;
-      const hasStarted = playerEl.classList.contains('vjs-has-started') ||
-        playerEl.classList.contains('vjs-paused') ||
-        Boolean(video && video.currentTime > 0);
-      if (!hasStarted) return false;
       if (playerEl.querySelector('.vjs-lock-showing, .ani-player-episodes-drawer.open, dialog[open]')) return false;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')) return false;
       try {
@@ -4699,7 +4791,6 @@
     const tryCoverChain = (sources) => {
       const list = [...new Set(sources.filter(isHttpsUrl))];
       let aniListTried = false;
-      let nonWideFallback = '';
       const probe = (idx) => {
         if (idx >= list.length) {
           if (!aniListTried) {
@@ -4710,15 +4801,13 @@
               if (additions.length) {
                 list.push(...additions);
                 probe(idx);
-              } else if (nonWideFallback) {
-                setCover(nonWideFallback);
               } else {
                 setCover('');
               }
             });
             return;
           }
-          setCover(nonWideFallback || '');
+          setCover('');
           return;
         }
         setCover(list[idx], (loaded, img) => {
@@ -4726,10 +4815,7 @@
           const h = img.naturalHeight;
           // YouTube maxresdefault placeholder is 120x90 when missing
           const isMissingYtPlaceholder = loaded && w === 120 && h === 90 && /i\.ytimg\.com/.test(list[idx]);
-          const isMismatchRatio = loaded && w > 0 && h > 0 && (w < h || w > h * 2.4);
-          if (loaded && !isMissingYtPlaceholder && isMismatchRatio && !nonWideFallback) {
-            nonWideFallback = list[idx];
-          }
+          const isMismatchRatio = loaded && w > 0 && h > 0 && (w / h < 1.35 || w / h > 2.4);
           if (!loaded || isMissingYtPlaceholder || isMismatchRatio) {
             probe(idx + 1);
             return true;
@@ -4739,6 +4825,10 @@
       };
       probe(0);
     };
+    if (isHttpsUrl(metadata.previewImage)) {
+      tryCoverChain([metadata.previewImage]);
+      return;
+    }
     const request = globalThis.AniAmbientFetch || fetch;
     request('/seasonal.php', { signal: AbortSignal.timeout(8000) })
       .then(response => response.ok ? response.text() : '')
@@ -4863,8 +4953,9 @@
     const cachedEntry = cache[cleanTitle];
     let epMap = cachedEntry?.episodes || null;
 
+    const episodeLabel = link => (link.querySelector('.ani-episode-original-label') || link).textContent.trim();
     const lastEpisode = Math.max(0, ...[...(season.querySelector('ul')?.querySelectorAll('li a') || [])]
-      .map(link => Number(link.textContent.trim())).filter(Number.isFinite));
+      .map(link => Number(episodeLabel(link))).filter(Number.isFinite));
     const recentIncomplete = lastEpisode > 0 && cachedEntry?.episodes &&
       [lastEpisode, lastEpisode - 1].filter(n => n > 0).some(n => {
         const ep = cachedEntry.episodes[n];
@@ -4940,7 +5031,7 @@
       [...document.querySelectorAll('#BH_background section.data .data-intro > p')]
         .map(paragraph => paragraph.textContent.trim()).join(' ');
     const isPolarOpposites = /^相反的你和我(?:\s*第[二2][季期])?$/.test(cleanTitle);
-    const isWildLastBoss = /^野生的大魔王出現了[！!]$/.test(cleanTitle);
+    const isWildLastBoss = /^野生的大魔王出現了[！!](?:\s*第[二2]季)?$/.test(cleanTitle);
     const slimeSeasonLabel = cleanTitle.match(/^關於我轉生變成史萊姆這檔事(?:\s*第([一二三四1-4])[季期])?$/);
     const slimeSeasonNumber = slimeSeasonLabel &&
       (Number(slimeSeasonLabel[1]) || '一二三四'.indexOf(slimeSeasonLabel[1] || '一') + 1);
@@ -4953,6 +5044,18 @@
     const spaceMercenaryTitles = cleanTitle.startsWith('一覺醒來就有了最強裝備跟太空船')
       ? '初次踏上太空殖民地｜少女米米｜艾爾瑪｜新日常｜歌唱水晶｜抵達亞雷恩星系｜清剿太空盜賊獨立艦隊｜睡美人｜海洋度假行星 席艾拉III'.split('｜')
       : null;
+    // Summaries adapted from https://www.aniplex.co.jp/lineup/saikyosoubi/story/
+    const spaceMercenarySummaries = spaceMercenaryTitles && [
+      '佐藤孝弘在酷似科幻遊戲的宇宙醒來。他駕著強力太空船擊退太空盜賊，並以傭兵身分前往交易殖民地。',
+      '西羅救下無處可去的米米，邀她成為船員。米米還在適應船上的生活，眾人就收到大規模討伐太空盜賊的消息。',
+      '米米開始分擔船上工作。艾爾瑪卻因先前的戰鬥面臨鉅額賠償，西羅提出一個能幫她解困的條件。',
+      '艾爾瑪加入後，三人靠討伐太空盜賊賺了不少賞金。西羅從一艘可疑的船取得資料，決定找人查清它的價值。',
+      '為了阻止敵方艦隊入侵，西羅一行躲進太空殘骸，試圖以一艘船逼近旗艦，找機會發射魚雷。',
+      '西羅一行救下一艘遭太空盜賊襲擊的客船。在領取報酬時，他遇見一位對自己身世和失憶特別感興趣的醫師。',
+      '西羅協助賽蕾娜討伐太空盜賊。任務告一段落後，一樁緊急委託打斷了度假計畫，等著他的卻是一群不明生物。',
+      '眾人從太空殘骸中救起正在冷凍休眠的伯爵千金。她正遭人追殺，西羅決定在伯爵家派人接應前保護她。',
+      '西羅一行引出追兵並設法甩開對方，來到海洋行星席艾拉III。米米第一次見到大海，西羅則對設計女僕機器人起了興趣。',
+    ];
     if (spaceMercenaryTitles && Date.now() >= nextLineTvEpisodeRefresh) {
       nextLineTvEpisodeRefresh = Date.now() + 30 * 60 * 1000;
       void refreshLineTvSpaceMercenaryTitles().catch(() => {});
@@ -4962,7 +5065,7 @@
       ? ['我夢想中的家', '婚宴', '遙遠', '諾倫與愛夏', '大哥的心情', '轉折點3', '沙漠之旅', '進入迷宮', '第六層的魔法陣', '雙親', '回去吧', '繼承']
       : null;
     for (const a of season.querySelectorAll('li a')) {
-      const rawEp = (a.textContent || '').trim();
+      const rawEp = episodeLabel(a);
       const numMatch = rawEp.match(/(\d+(?:\.\d+)?)/)?.[1];
       const list = a.closest('ul');
       const previous = list?.previousElementSibling;
@@ -5028,6 +5131,7 @@
           : readEpisodeSynopsis(epData?.description) || lastBossEpisode?.[1] ||
             (isBunnyGirl && episodeNumber === 1 ? '咲太在圖書館遇見扮成兔女郎的學姊櫻島麻衣，卻發現旁人看不見她。隔天在車站再次碰面，他開始追問這樁怪事。' : '') ||
             (isMovie ? workSynopsis() : '') || fireflySummaries?.[episodeNumber - 1] ||
+            spaceMercenarySummaries?.[episodeNumber - 1] ||
             (isPolarOpposites ? polarOppositesSeasonTwoDescriptions[episodeNumber] : '') ||
             (foreignStory && cachedEpisodeSynopsis(foreignStory));
         const paintSynopsis = value => {
@@ -5098,10 +5202,23 @@
     }
     if (mainEpisodes && !movieWork) {
       const latest = [...mainEpisodes.querySelectorAll(':scope > li > a')]
-        .map(link => ({ row: link.parentElement, number: Number(link.textContent.trim()) }))
+        .map(link => ({ row: link.parentElement, number: Number(episodeLabel(link)) }))
         .filter(({ number }) => Number.isInteger(number) && number > 0)
         .reduce((last, item) => !last || item.number > last.number ? item : last, null);
-      if (latest) renderUpcomingEpisode(latest.row, traditionalTitle(cleanTitle), latest.number + 1, epMap?.[latest.number + 1]);
+      if (latest) {
+        const nextNumber = latest.number + 1;
+        const metadata = epMap?.[nextNumber];
+        // The Taiwan stream is scheduled separately from the Japanese broadcast.
+        const schedule = spaceMercenaryTitles && nextNumber === 10
+          ? {
+            ...metadata,
+            airdate: '2026-12-06',
+            releaseTime: '22:00',
+            previewImage: 'https://saikyosoubi.com/ogp02.jpg',
+          }
+          : metadata;
+        renderUpcomingEpisode(latest.row, traditionalTitle(cleanTitle), nextNumber, schedule);
+      }
     }
     season.dispatchEvent(new Event('ani-episode-titles-ready'));
     const hovered = season.querySelector('li a:hover, li a:focus');
@@ -5323,6 +5440,9 @@
     buildCatalogPageUrl,
     recordVideoProgress,
     resolveEpisodeProgress,
+    historyEpisodeTiming,
+    parseHistoryWatchDate,
+    historyLatestEpisodeLabel,
     isMovieEpisodeTrack,
     normalizeBilingualEpisodeTracks,
     initBrowseFilters: initCatalogEnhancements,

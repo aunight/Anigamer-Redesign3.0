@@ -4789,6 +4789,19 @@
           tip.classList.add('ani-danmu-count-box');
           // Plus replaces the contents of .anime-tip > div after filtering.
           counts.classList.add('ani-danmu-count-lines');
+          const filterHint = /對於特定彈幕字詞反感時|自訂過濾關鍵字|請勿發表帶有侮辱|將會自動進入系統黑名單/;
+          for (const node of counts.querySelectorAll('span, p, div, font, small')) {
+            if (filterHint.test(node.textContent) && !/本動畫共|已過濾/.test(node.textContent)) node.remove();
+          }
+          const hintText = document.createTreeWalker(counts, NodeFilter.SHOW_TEXT);
+          const hintNodes = [];
+          while (hintText.nextNode()) {
+            if (filterHint.test(hintText.currentNode.textContent)) hintNodes.push(hintText.currentNode);
+          }
+          for (const node of hintNodes) {
+            const text = node.textContent.replace(/(?:對於特定彈幕字詞反感時|請勿發表帶有侮辱)[\s\S]*$|^.*(?:自訂過濾關鍵字|將會自動進入系統黑名單).*$/g, '');
+            if (text !== node.textContent) node.textContent = text;
+          }
           counts.classList.toggle('ani-plus-danmu-count', /動畫瘋[·.]Plus\s*已過濾/.test(counts.textContent));
           for (const icon of counts.querySelectorAll('i, svg, img, .material-icons, .material-icons-round, .qa-icon')) {
             if (!icon.closest('.is-hint, button')) icon.classList.add('ani-danmu-hidden-info');
@@ -5750,8 +5763,9 @@
         returnBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
         returnBtn.addEventListener('click',(e)=>{
           e.stopPropagation();
+          const from = aniPlayer.getBoundingClientRect();
           playerSlot.scrollIntoView({behavior:'instant',block:'center'});
-          syncScrollMiniPlayer?.();
+          syncScrollMiniPlayer?.(playerSlot.getBoundingClientRect(), from);
         });
         aniPlayer.append(returnBtn);
         for(const [cls,axis] of [['ani-mini-pip-edge-r','x'],['ani-mini-pip-edge-t','y'],['ani-mini-pip-edge-br','xy']]){
@@ -5780,7 +5794,7 @@
           });
           aniPlayer.append(edge);
         }
-        syncScrollMiniPlayer = (bounds = playerSlot.getBoundingClientRect()) => {
+        syncScrollMiniPlayer = (bounds = playerSlot.getBoundingClientRect(), previousRect) => {
           if (!aniPlayer.isConnected) return;
           const outAbove = bounds.bottom < 48;
           if (!outAbove || !settings.scrollMiniPlayer) {
@@ -5795,7 +5809,7 @@
             return;
           }
           if (outAbove === Boolean(slotStyle)) return;
-          const from = animate && aniPlayer.getBoundingClientRect();
+          const from = animate && (previousRect || aniPlayer.getBoundingClientRect());
           if (outAbove) {
             stopMiniMotion();
             slotStyle = { minHeight: playerSlot.style.minHeight, background: playerSlot.style.background };
@@ -5811,9 +5825,9 @@
           if (!from.width || !from.height || !to.width || !to.height) return;
           // Start at the previous visual position after switching the player layout.
           miniMotion = aniPlayer.animate([
-            { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
-            { transformOrigin: '0 0', transform: 'none' },
-          ], { duration: 180, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' });
+            { transformOrigin: '0 0', translate: `${from.left - to.left}px ${from.top - to.top}px`, scale: `${from.width / to.width} ${from.height / to.height}` },
+            { transformOrigin: '0 0', translate: '0px 0px', scale: '1' },
+          ], { duration: outAbove ? 180 : 260, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' });
         };
         const syncPlayer = syncScrollMiniPlayer;
         const syncAfterLayout = () => {
@@ -7310,11 +7324,11 @@
       if (cover && !cover.hasAttribute('loading')) cover.loading = 'lazy';
       if (cover && !cover.hasAttribute('decoding')) cover.decoding = 'async';
       const title=card.querySelector('.history-anime-title');
-      title?.removeAttribute('title');
       if (title) {
         const original = title.textContent;
         const localized = globalThis.AniEnhancements?.traditionalTitle(original);
         if (localized && localized !== original) title.textContent = localized;
+        if (title.title !== title.textContent.trim()) title.title = title.textContent.trim();
       }
       const source=card.querySelector('.tm-acg-rating,.ani-custom-rating');
       const score=source?.textContent.match(/★\s*([0-5](?:\.\d+)?)/)?.[1];
@@ -7370,7 +7384,8 @@
         progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','播放進度');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(max));progress.setAttribute('aria-valuenow',String(progressFraction * max));
         const width = `${progressFraction * 100}%`;
         if (fill.style.width !== width) fill.style.width = width;
-        const episode = getHistoryEpisodes(card, id).find(entry => entry.videoSn === videoSn)?.episode
+        const currentEpisode = getHistoryEpisodes(card, id).find(entry => entry.videoSn === videoSn);
+        const episode = currentEpisode?.episode
           || info.querySelector('.user-lastwatch')?.textContent.trim();
         let timing=info.querySelector('.ani-history-timing');if(!timing){timing=document.createElement('p');timing.className='ani-history-timing';title?.after(timing);}
         const timeLabel=`${Number.isFinite(elapsed)?formatContinueTime(elapsed):'—'} / ${duration?formatContinueTime(duration):'—'}`;if(timing.dataset.aniLabel!==timeLabel){timing.dataset.aniLabel=timeLabel;const position=document.createElement('span');position.className='ani-history-elapsed';position.textContent=Number.isFinite(elapsed)?formatContinueTime(elapsed):'—';timing.replaceChildren(position,document.createTextNode(' / '+(duration?formatContinueTime(duration):'—')));}
@@ -7379,6 +7394,7 @@
         if(!position){position=document.createElement('div');position.className='ani-history-position';playback.prepend(position);}
         if(timing.parentElement!==position)position.prepend(timing);
         if(progress.parentElement!==position)position.append(progress);
+        position.classList.toggle('is-complete', Boolean(completed));
         let studios = info.querySelector('.ani-history-studios');
         if (markup?.studios) {
           if (!studios) {
@@ -7396,7 +7412,12 @@
         let secondary=info.querySelector('.ani-history-secondary');if(!secondary){secondary=document.createElement('div');secondary.className='ani-history-secondary';playback.after(secondary);}
         let updated=info.querySelector('.ani-history-update');if(!updated){updated=document.createElement('p');updated.className='ani-history-update';}if(updated.parentElement!==secondary)secondary.append(updated);
         const scorePill=card.querySelector('.ani-history-score'),poster=card.querySelector('.postimg');if(scorePill&&poster&&scorePill.parentElement!==poster)poster.append(scorePill);
-        const latest=nativeText.match(/已更新至\s*第?\s*(\d+)\s*集/),updateText=latest?`已更新至 EP.${latest[1]}`:'';if(updated.textContent!==updateText)updated.textContent=updateText;
+        const latest = nativeText.match(/已更新至\s*第?\s*(\d+)\s*集/)?.[1];
+        const updateMarkup = historyEnhancements?.historyLatestEpisodeLabel(latest, episode) || '';
+        if ((updated.dataset.markup || '') !== updateMarkup) {
+          updated.innerHTML = updateMarkup;
+          updated.dataset.markup = updateMarkup;
+        }
         observeHistoryMetadata(card, id, href);
       }
       const actions=card.querySelector('.btn-set');
@@ -7411,6 +7432,7 @@
         if(control.tagName!=='A'&&!control.dataset.aniHistoryKey){control.dataset.aniHistoryKey='true';control.setAttribute('role','button');control.tabIndex=0;control.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();control.click();}});}
       }
       if (more) {
+        more.classList.add('round-btn');
         const getDetails = () => card.parentElement?.querySelector(':scope > .user-watchTime-list:not(.tmp-list):not(.ani-perm-ep-drawer)');
         more.setAttribute('aria-expanded', String(card.classList.contains('is-open')));
         more.setAttribute('aria-controls', getDetails()?.id || `sub-list-${more.dataset.anime}`);
@@ -7462,6 +7484,10 @@
       if (!owner) continue;
       if (details.parentElement !== owner) owner.append(details);
       if (details.id) owner.querySelector('.more-btn')?.setAttribute('aria-controls', details.id);
+      const card = owner.querySelector('.ani-history-card');
+      const playLink = card?.querySelector('.play-btn[href]') || card?.querySelector('.click-area[href]');
+      const currentVideo = playLink?.getAttribute('href')?.match(/[?&]sn=(\d+)/)?.[1];
+      const historyEnhancements = globalThis.AniEnhancements;
         for(const name of details.querySelectorAll('.history-list-anime-title')){
           if (!Object.hasOwn(name.dataset, 'aniOriginalTitle')) name.dataset.aniOriginalTitle = name.textContent.trim();
           const original = name.dataset.aniOriginalTitle;
@@ -7472,6 +7498,30 @@
           if (!episode) continue;
           const label = `EP.${episode}`;
           if(name.textContent!==label)name.textContent=label;
+          if (link && historyEnhancements) {
+            const video = link.getAttribute('href')?.match(/[?&]sn=(\d+)/)?.[1];
+            const position = historyEnhancements.resolveEpisodeProgress({
+              native: video && video === currentVideo ? originalHistoryPositions.get(card) : undefined,
+              local: localEpisodeProgress.get(video),
+              details: historyMetadata.get(`${id}:${video || id}`),
+            });
+            let pill = link.querySelector('.ani-history-episode-pill');
+            if (!pill) {
+              pill = document.createElement('span');
+              pill.className = 'ani-history-episode-pill';
+              name.before(pill);
+              pill.append(name);
+            }
+            const timing = historyEnhancements.historyEpisodeTiming(position);
+            if ((pill.dataset.timing || '') !== timing) {
+              pill.querySelectorAll('.ani-perm-episode-progress, .ani-perm-progress-label').forEach(node => node.remove());
+              if (timing) pill.insertAdjacentHTML('beforeend', timing);
+              pill.dataset.timing = timing;
+            }
+            const fill = `${position.progress * 100}%`;
+            if (pill.style.getPropertyValue('--ani-episode-progress') !== fill) pill.style.setProperty('--ani-episode-progress', fill);
+            row.classList.add('ani-history-episode-row');
+          }
           const dateEl = link?.querySelector('.date');
           if(dateEl){
             const formatted=dateEl.textContent.replace(/(\d{4})[.-](\d{1,2})[.-](\d{1,2})/g,'$1/$2/$3');
@@ -7480,6 +7530,19 @@
           const date=dateEl?.textContent.trim();
           if(link)link.setAttribute('aria-label',`${original}${date?`，${date}`:''}`);
         }
+      if (historyEnhancements) {
+        const now = Date.now();
+        for (const list of details.querySelectorAll('.user-watch-textlist')) {
+          const rows = Array.from(list.children, row => ({
+            row,
+            watchedAt: historyEnhancements.parseHistoryWatchDate(row.querySelector('.date')?.textContent, now),
+          }));
+          rows.sort((a, b) => b.watchedAt - a.watchedAt);
+          rows.forEach(({ row }, index) => {
+            if (list.children[index] !== row) list.insertBefore(row, list.children[index]);
+          });
+        }
+      }
       const open = owner.querySelector('.anime-card')?.classList.contains('is-open') && details.style.display !== 'none';
       if (open && details.dataset.aniRevealed !== 'true') animateHistoryDrawer(details, true);
       details.dataset.aniRevealed = String(Boolean(open));
@@ -7859,6 +7922,19 @@
     const isHome = path === '/' || path === '/index.php';
     const isWatch = path === '/animeVideo.php';
     if (isWatch || document.querySelector('#ani_video')) stylePlayerConsent();
+    if (isWatch) {
+      const playerSection = document.querySelector('#BH_background section.player, #ani_video');
+      if (playerSection) {
+        const notice = /部分瀏覽器擴充工具\s*[（(][^）)]*[）)]\s*[，,]\s*會與\s*Google\s*廣告系統衝突造成播放問題\s*[，,]\s*請嘗試停用或加入白名單設定。?/gi;
+        const walker = document.createTreeWalker(playerSection, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (node.parentElement?.closest('script, style, .sub-list-li')) continue;
+          const cleaned = node.data.replace(notice, '');
+          if (cleaned !== node.data) node.data = cleaned;
+        }
+      }
+    }
     const sectionIcons={"忍者": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path d=\"M224 256c-57.2 0-105.6-37.5-122-89.3c-1.1 1.3-2.2 2.6-3.5 3.8c-15.8 15.8-38.8 20.7-53.6 22.1c-8.1 .8-14.6-5.7-13.8-13.8c1.4-14.7 6.3-37.8 22.1-53.6c5.8-5.8 12.6-10.1 19.6-13.4c-7-3.2-13.8-7.6-19.6-13.4C37.4 82.7 32.6 59.7 31.1 44.9c-.8-8.1 5.7-14.6 13.8-13.8c14.7 1.4 37.8 6.3 53.6 22.1c4.8 4.8 8.7 10.4 11.7 16.1C131.4 28.2 174.4 0 224 0c70.7 0 128 57.3 128 128s-57.3 128-128 128zM0 482.3C0 399.5 56.4 330 132.8 309.9c6-1.6 12.2 .9 15.9 5.8l62.5 83.3c6.4 8.5 19.2 8.5 25.6 0l62.5-83.3c3.7-4.9 9.9-7.4 15.9-5.8C391.6 330 448 399.5 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3zM160 96c-8.8 0-16 7.2-16 16s7.2 16 16 16l128 0c8.8 0 16-7.2 16-16s-7.2-16-16-16L160 96z\"/></svg>", "競速": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path d=\"M32 0C49.7 0 64 14.3 64 32l0 16 69-17.2c38.1-9.5 78.3-5.1 113.5 12.5c46.3 23.2 100.8 23.2 147.1 0l9.6-4.8C423.8 28.1 448 43.1 448 66.1l0 279.7c0 13.3-8.3 25.3-20.8 30l-34.7 13c-46.2 17.3-97.6 14.6-141.7-7.4c-37.9-19-81.3-23.7-122.5-13.4L64 384l0 96c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-80 0-66L0 64 0 32C0 14.3 14.3 0 32 0zM64 187.1l64-13.9 0 65.5L64 252.6 64 318l48.8-12.2c5.1-1.3 10.1-2.4 15.2-3.3l0-63.9 38.9-8.4c8.3-1.8 16.7-2.5 25.1-2.1l0-64c13.6 .4 27.2 2.6 40.4 6.4l23.6 6.9 0 66.7-41.7-12.3c-7.3-2.1-14.8-3.4-22.3-3.8l0 71.4c21.8 1.9 43.3 6.7 64 14.4l0-69.8 22.7 6.7c13.5 4 27.3 6.4 41.3 7.4l0-64.2c-7.8-.8-15.6-2.3-23.2-4.5l-40.8-12 0-62c-13-3.8-25.8-8.8-38.2-15c-8.2-4.1-16.9-7-25.8-8.8l0 72.4c-13-.4-26 .8-38.7 3.6L128 173.2 128 98 64 114l0 73.1zM320 335.7c16.8 1.5 33.9-.7 50-6.8l14-5.2 0-71.7-7.9 1.8c-18.4 4.3-37.3 5.7-56.1 4.5l0 77.4zm64-149.4l0-70.8c-20.9 6.1-42.4 9.1-64 9.1l0 69.4c13.9 1.4 28 .5 41.7-2.6l22.3-5.2z\"/></svg>", "音樂": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M499.1 6.3c8.1 6 12.9 15.6 12.9 25.7l0 72 0 264c0 44.2-43 80-96 80s-96-35.8-96-80s43-80 96-80c11.2 0 22 1.6 32 4.6L448 147 192 223.8 192 432c0 44.2-43 80-96 80s-96-35.8-96-80s43-80 96-80c11.2 0 22 1.6 32 4.6L128 200l0-72c0-14.1 9.3-26.6 22.8-30.7l320-96c9.7-2.9 20.2-1.1 28.3 5z\"/></svg>", "職業": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M184 48l144 0c4.4 0 8 3.6 8 8l0 40L176 96l0-40c0-4.4 3.6-8 8-8zm-56 8l0 40L64 96C28.7 96 0 124.7 0 160l0 96 192 0 128 0 192 0 0-96c0-35.3-28.7-64-64-64l-64 0 0-40c0-30.9-25.1-56-56-56L184 0c-30.9 0-56 25.1-56 56zM512 288l-192 0 0 32c0 17.7-14.3 32-32 32l-64 0c-17.7 0-32-14.3-32-32l0-32L0 288 0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-128z\"/></svg>", "經典": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M0 96C0 60.7 28.7 32 64 32l384 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zM48 368l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM48 240l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM48 112l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16L64 96c-8.8 0-16 7.2-16 16zM416 96c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM160 128l0 64c0 17.7 14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32L192 96c-17.7 0-32 14.3-32 32zm32 160c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-128 0z\"/></svg>", "到期": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\"><path d=\"M32 0C14.3 0 0 14.3 0 32S14.3 64 32 64l0 11c0 42.4 16.9 83.1 46.9 113.1L146.7 256 78.9 323.9C48.9 353.9 32 394.6 32 437l0 11c-17.7 0-32 14.3-32 32s14.3 32 32 32l32 0 256 0 32 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l0-11c0-42.4-16.9-83.1-46.9-113.1L237.3 256l67.9-67.9c30-30 46.9-70.7 46.9-113.1l0-11c17.7 0 32-14.3 32-32s-14.3-32-32-32L320 0 64 0 32 0zM96 75l0-11 192 0 0 11c0 19-5.6 37.4-16 53L112 128c-10.3-15.6-16-34-16-53zm16 309c3.5-5.3 7.6-10.3 12.1-14.9L192 301.3l67.9 67.9c4.6 4.6 8.6 9.6 12.1 14.9L112 384z\"/></svg>", "新聞": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M96 96c0-35.3 28.7-64 64-64l288 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L80 480c-44.2 0-80-35.8-80-80L0 128c0-17.7 14.3-32 32-32s32 14.3 32 32l0 272c0 8.8 7.2 16 16 16s16-7.2 16-16L96 96zm64 24l0 80c0 13.3 10.7 24 24 24l112 0c13.3 0 24-10.7 24-24l0-80c0-13.3-10.7-24-24-24L184 96c-13.3 0-24 10.7-24 24zm208-8c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-48 0c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-48 0c-8.8 0-16 7.2-16 16zM160 304c0 8.8 7.2 16 16 16l256 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-256 0c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16l256 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-256 0c-8.8 0-16 7.2-16 16z\"/></svg>", "話題": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 512\"><path d=\"M208 352c114.9 0 208-78.8 208-176S322.9 0 208 0S0 78.8 0 176c0 38.6 14.7 74.3 39.6 103.4c-3.5 9.4-8.7 17.7-14.2 24.7c-4.8 6.2-9.7 11-13.3 14.3c-1.8 1.6-3.3 2.9-4.3 3.7c-.5 .4-.9 .7-1.1 .8l-.2 .2s0 0 0 0s0 0 0 0C1 327.2-1.4 334.4 .8 340.9S9.1 352 16 352c21.8 0 43.8-5.6 62.1-12.5c9.2-3.5 17.8-7.4 25.2-11.4C134.1 343.3 169.8 352 208 352zM448 176c0 112.3-99.1 196.9-216.5 207C255.8 457.4 336.4 512 432 512c38.2 0 73.9-8.7 104.7-23.9c7.5 4 16 7.9 25.2 11.4c18.3 6.9 40.3 12.5 62.1 12.5c6.9 0 13.1-4.5 15.2-11.1c2.1-6.6-.2-13.8-5.8-17.9c0 0 0 0 0 0s0 0 0 0l-.2-.2c-.2-.2-.6-.4-1.1-.8c-1-.8-2.5-2-4.3-3.7c-3.6-3.3-8.5-8.1-13.3-14.3c-5.5-7-10.7-15.4-14.2-24.7c24.9-29 39.6-64.7 39.6-103.4c0-92.8-84.9-168.9-192.6-175.5c.4 5.1 .6 10.3 .6 15.5z\"/></svg>"};
     for(const heading of document.querySelectorAll('#BH_background .theme-title')){
       const text=heading.textContent,key=text.includes('2000')||text.includes('經典')?'經典':Object.keys(sectionIcons).find(k=>text.includes(k));
@@ -10153,6 +10229,9 @@
           ['OP', 'エンバートーチ', 'sumika', 'hvcWx-8RfDQ'],
           ['ED', 'ロールプレイングライフ', 'Luov', '1__lAvsdai8'],
         ] : null;
+        const spaceMercenaryThemes = workTitle.startsWith('一覺醒來就有了最強裝備跟太空船')
+          ? [['OP', 'UNSTOPPABLE', 'FLOW', 'VzCsxgQ_4_M'], ['ED', 'MY WAY', 'ASTERISM', '6GDMDhzPctA']]
+          : null;
         const officialThemes = /^野生的大魔王出現了[！!]$/.test(workTitle) && episode >= 13
           ? [['OP', 'Melodic Impact', 'Suspended 4th', 'i7XLEFdGMYU'], ['ED', '揺れてスカート', 'ちゃくら', 'mNmqZkTV3Nk']]
           : null;
@@ -10386,7 +10465,7 @@
               if (song) song[3] ||= id;
               else sourceSongs.push([kind, title, artist, id]);
             }
-            const songs = chiifuyoThemes || sakurasouSongs || officialThemes || [
+            const songs = spaceMercenaryThemes || chiifuyoThemes || sakurasouSongs || officialThemes || [
               ...mushokuThemes,
               ...sourceSongs.filter(([, title]) => !knownTitles.has(normalizeSong(title))),
             ];

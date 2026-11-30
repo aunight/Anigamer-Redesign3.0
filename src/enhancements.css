@@ -65,41 +65,38 @@ html body #BH_background .ani-ep-list-expand[hidden] {
   55%, 70% { transform: translateX(var(--ani-marquee-dist, -40px)); }
   100% { transform: translateX(0); }
 }
-:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title) > .ani-marquee-track {
+:is(.ani-fs-title-main, .ani-fs-subtitle) > .ani-marquee-track {
   display: inline-block;
   white-space: nowrap;
 }
-body.ani-history-page.ani-ambientlight-page #BH_background .ani-perm-card .ani-perm-title {
-  display: block !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  -webkit-line-clamp: unset !important;
-}
-body.ani-history-page.ani-ambientlight-page #BH_background .ani-perm-card .ani-perm-title[data-ani-marquee='true'] {
-  text-overflow: clip !important;
-}
-:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title, .ani-episode-card-heading)[data-ani-marquee='true'] {
+:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-episode-card-heading)[data-ani-marquee='true'] {
   mask-image: linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 18px), transparent 100%) !important;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 18px), transparent 100%) !important;
 }
-:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title)[data-ani-marquee='true'] > .ani-marquee-track {
+:is(.ani-fs-title-main, .ani-fs-subtitle)[data-ani-marquee='true'] > .ani-marquee-track {
   display: inline-block !important;
   white-space: nowrap !important;
   will-change: transform;
   animation: aniTitleMarquee var(--ani-marquee-dur, 7s) ease-in-out infinite !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title)[data-ani-marquee='true'] > .ani-marquee-track {
+  :is(.ani-fs-title-main, .ani-fs-subtitle)[data-ani-marquee='true'] > .ani-marquee-track {
     animation: none !important;
   }
 }
 
 /* ── Fullscreen Top Header: Top-Left Anime Title + Top-Center Episode Subtitle ── */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs-title {
-  padding: 22px 40px 52px 28px !important;
+  --ani-fs-top-inset: 22px;
+  --ani-fs-text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85), 0 0 9px rgba(0, 0, 0, 0.3);
+  --ani-fs-episode-line-height: 23.4px;
+  padding: var(--ani-fs-top-inset) 40px 52px 28px !important;
+  background: none !important;
   overflow: visible !important;
   text-overflow: clip !important;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video:is(:not(.vjs-has-started), .ani-age-screen-ready, .ani-has-consent, .vjs-ad-playing, .vjs-ad-loading) .ani-fs-title {
+  visibility: hidden !important;
 }
 #ani_video .ani-fs-episode {
   display: block;
@@ -108,10 +105,11 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
   margin-bottom: 4px;
   font-size: 18px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: var(--ani-fs-episode-line-height, 23.4px);
   letter-spacing: 0.05em;
   color: rgba(232, 244, 255, 0.92);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  background: none !important;
+  text-shadow: var(--ani-fs-text-shadow);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -121,6 +119,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
 }
 #ani_video .ani-fs-title-main {
   display: block;
+  text-shadow: var(--ani-fs-text-shadow);
   max-width: min(44vw, calc(50vw - 44px));
   overflow: hidden;
   white-space: nowrap;
@@ -135,8 +134,8 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
 #ani_video .ani-fs-subtitle {
   position: absolute;
   left: 50%;
-  top: 22px;
-  transform: translateX(-50%);
+  top: calc(var(--ani-fs-top-inset, 22px) + var(--ani-fs-episode-line-height, 23.4px) / 2 + 12px);
+  transform: translate(-50%, -50%);
   max-width: min(38vw, 520px);
   padding: 6px 18px;
   border-radius: 999px;
@@ -145,7 +144,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   backdrop-filter: blur(24px) saturate(160%);
   color: rgba(242, 248, 255, 0.96);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -220,28 +219,40 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background 
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-episode:not([hidden]) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   max-width: min(70vw, 560px);
-  margin: 0 auto 12px;
-  padding: 5px 16px;
+  margin: 0 auto 10px;
+  padding: 3px 11px;
   border-radius: 999px;
-  background: rgba(15, 24, 36, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.34);
-  font-size: 14px;
+  border: 0;
+  box-shadow: none;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: rgba(232, 244, 255, 0.94);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  text-shadow: var(--ani-fs-text-shadow);
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle .ani-fs-episode:not([hidden]) {
+  position: relative;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle .ani-fs-episode:not([hidden])::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 11px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateY(-50%);
+  border-radius: 1px;
+  background: linear-gradient(to right, #9ae0e8 35%, transparent 35% 65%, #9ae0e8 65%);
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-episode:not([hidden])::before {
   content: "已暫停";
+  padding-inline-start: 16px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: rgba(154, 224, 232, 0.94);
-  padding-right: 8px;
+  padding-inline-end: 6px;
   border-right: 1px solid rgba(255, 255, 255, 0.24);
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-title-main {
@@ -253,23 +264,17 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-
   overflow: hidden;
   text-align: center;
   color: #ffffff;
-  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.78);
   animation: aniFsPausedMainFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle .ani-fs-subtitle:not([hidden]) {
   position: static;
   transform: none;
-  margin-top: 14px;
+  margin-top: 12px;
   max-width: min(100%, 38em);
   box-sizing: border-box;
-  font-size: clamp(14px, 1.7cqw, 22px);
-  padding: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+  font-size: clamp(14px, 1.65cqw, 21px);
+  padding: 4px 14px;
+  text-shadow: none;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .vjs-fullwindow, .fullwindow):not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.vjs-control-bar, .ani-shortcut-in-player, .vjs-big-play-button, .ani-player-watermark),
 body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.vjs-control-bar, .ani-shortcut-in-player, .vjs-big-play-button, .ani-player-watermark),
@@ -1005,26 +1010,34 @@ body #BH_background :is(.ani-perm-search-capsule, .ani-exclude-search-capsule) >
   font-size: 14px;
 }
 
-/* Official history card fixes: full-width title without premature wrap + clickable favorite button above .click-area */
+/* Shared history title and poster controls. */
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .anime-info {
   width: 100% !important;
   max-width: none !important;
-  padding-right: 14px !important;
   box-sizing: border-box !important;
 }
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .history-anime-title {
-  width: 100% !important;
   max-width: none !important;
-  padding-right: 26px !important;
+  width: calc(100% - var(--ani-history-action-size, 40px) - 12px) !important;
   box-sizing: border-box !important;
+  display: block !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis;
   position: relative;
   z-index: 2;
   cursor: text;
   pointer-events: auto;
   user-select: text !important;
 }
-.ani-history-card .history-anime-title:hover > .ani-marquee-track {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: no-preference) {
+  .ani-history-card .history-anime-title[data-ani-marquee='true'] {
+    text-overflow: clip;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 12px), transparent);
+  }
+  .ani-history-card .history-anime-title[data-ani-marquee='true'] > .ani-marquee-track {
+    display: inline-block;
+    animation: aniTitleMarquee var(--ani-marquee-dur) ease-in-out infinite;
+  }
 }
 .ani-history-bangumi .ani-bgm-icon {
   display: block;
@@ -1048,72 +1061,15 @@ body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .po
   margin: 0 !important;
   width: auto !important;
 }
-.ani-perm-watch-slot > .ani-perm-card {
-  --ani-history-poster: clamp(125px, 7.5vw, 175px);
-  position: relative;
-  display: grid !important;
-  grid-template-columns: var(--ani-history-poster) minmax(0, 1fr) !important;
-  grid-template-rows: 1fr auto !important;
-  gap: 16px 20px !important;
-  box-sizing: border-box;
-  min-height: 0 !important;
-  padding: 20px !important;
-  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.14)) !important;
-  border-radius: 18px !important;
-  background: linear-gradient(145deg, #ddecff12, #bfd6ef08) !important;
-  box-shadow: inset 0 1px 0 #ffffff12 !important;
-  transition: border-color 160ms ease !important;
-  overflow: visible !important;
-}
-.ani-perm-watch-slot > .ani-perm-card:is(:hover, :focus-within, .is-open) {
-  border-color: #80808085 !important;
-}
 .ani-perm-card > .click-area {
   position: absolute;
   inset: 0;
   z-index: 1;
 }
-.ani-perm-card .delete-btn.ani-perm-del-btn {
-  position: absolute !important;
-  top: 8px !important;
-  right: 8px !important;
-  width: 28px !important;
-  height: 28px !important;
-  z-index: 4 !important;
-  display: grid !important;
-  place-items: center !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--ani-muted, #b8cadb) !important;
-  font-size: 21px !important;
-  line-height: 1 !important;
-  cursor: pointer !important;
-  opacity: 0.65;
-  transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease !important;
-}
-.ani-perm-card .delete-btn.ani-perm-del-btn:hover {
-  opacity: 1;
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-}
 .ani-perm-card .ani-perm-eps,
 .ani-perm-card .btn-set {
   position: relative;
   z-index: 2;
-}
-.ani-perm-card .history-anime-title.ani-perm-title {
-  display: block !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis;
-  -webkit-line-clamp: unset !important;
-  padding-right: 26px !important;
-  box-sizing: border-box !important;
-}
-.ani-perm-card .history-anime-title.ani-perm-title[data-ani-marquee='true'] {
-  text-overflow: clip;
 }
 .ani-perm-card.is-open .more-btn.ani-perm-more-btn svg {
   transform: rotate(180deg);
@@ -1143,6 +1099,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
   box-shadow: none !important;
 }
 .ani-perm-watched-at {
+  margin-inline-start: auto;
   font-size: 12.5px;
   color: var(--ani-muted, rgba(212, 226, 240, 0.72));
   font-variant-numeric: tabular-nums;
@@ -2821,5 +2778,90 @@ html.ani-theme-vt::view-transition-old(root),
 html.ani-theme-vt::view-transition-new(root) {
   animation-duration: 240ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist > .ani-history-episode-row {
+  background: transparent !important;
+}
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist > .ani-history-episode-row > a {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) clamp(108px, 2vw + 76px, 128px) !important;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.ani-history-episode-pill {
+  position: relative;
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px 12px;
+  border: 1px solid #b8d8ed38;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #e1f3ff16, #a9c5dc04),
+    linear-gradient(90deg, #5bbac64a, #72cbd750) left / var(--ani-episode-progress, 0%) 100% no-repeat,
+    #192a3a56;
+  box-shadow: inset 0 1px 0 #ffffff15, 0 2px 8px #07131f18;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-pill .history-list-anime-title {
+  min-height: 0 !important;
+}
+.ani-history-episode-row > a:is(:hover, :focus-visible) .ani-history-episode-pill {
+  border-color: #b8d8ed70;
+  box-shadow: inset 0 0 0 1px #d7f3ff17, 0 2px 8px #07131f24;
+}
+.ani-perm-episode-progress {
+  color: var(--ani-text, #d1deeb);
+  font-size: clamp(13px, .25vw + 9px, 16px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ani-perm-episode-progress strong {
+  color: #ffb462;
+  font-weight: 750;
+}
+.ani-perm-episode-progress.is-complete strong {
+  color: #ff9bbc;
+}
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-row .date {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--ani-muted, #a7b8ca) !important;
+  font-size: clamp(11px, .2vw + 8px, 14px) !important;
+  font-weight: 400 !important;
+  font-variant-numeric: tabular-nums;
+}
+@container ani-history-episodes (max-width: 270px) {
+  body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist > .ani-history-episode-row > a {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-row .date {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+.ani-perm-progress-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ani-history-episode-pill {
+    transition: none;
+  }
 }
 

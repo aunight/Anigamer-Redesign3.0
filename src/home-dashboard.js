@@ -935,5 +935,30 @@
     }
   }
 
-  globalThis.AniHomeDashboard = { mount, startTracking };
+  globalThis.AniHomeDashboard = {
+    mount,
+    startTracking,
+    exportFootprint: () => storageGet(FP_KEY, {}),
+    importFootprint: async (footprint) => {
+      if (!footprint || typeof footprint !== 'object' || Array.isArray(footprint)) throw new Error('Invalid footprint');
+      const entries = Object.entries(footprint);
+      for (const [day, value] of entries) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid footprint day');
+      }
+      await updateFootprint(data => {
+        for (const [day, value] of entries) {
+          const previous = data[day] || {};
+          const first = [previous.f, value.f].filter(time => typeof time === 'string' && /^\d{2}:\d{2}$/.test(time)).sort()[0];
+          const historyFirst = [previous.hf, value.hf].filter(time => typeof time === 'string' && /^\d{2}:\d{2}$/.test(time)).sort()[0];
+          data[day] = {
+            s: Math.max(Number(previous.s) || 0, Math.min(86400, Number(value.s) || 0)),
+            h: Math.max(Number(previous.h) || 0, Math.min(86400, Number(value.h) || 0)),
+            ...(first && { f: first }),
+            ...(historyFirst && { hf: historyFirst }),
+          };
+        }
+        return entries.length > 0;
+      });
+    },
+  };
 })();

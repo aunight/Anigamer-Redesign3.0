@@ -3,7 +3,7 @@
 [下載安裝包 (Releases)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest) · [Userscript 直接安裝](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/userscript/ani-ambilight.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
 [![Release](https://img.shields.io/github/v/release/aunight/Anigamer-Redesign3.0?style=flat-square&label=Release&color=3b82f6)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest)
-![Version](https://img.shields.io/badge/Version-3.6.0-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.7.0-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -22,6 +22,13 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.7.0 更新日誌
+
+- **觀看紀錄**：官方與永久本地紀錄統一卡片、長標題跑馬燈與集數進度。集數依觀看時間排序，無時間的紀錄顯示「—」。
+- **觀看進度**：已看完的進度以粉紅色顯示，未看完以橘色顯示。調整刪除按鈕、集數標籤與操作按鈕的對齊。
+- **備份與還原**：設定匯出加入足跡熱力圖，永久本地紀錄的匯入與匯出支援手動觀看狀態。
+- **播放器與單集資料**：調整全螢幕與暫停畫面標題、單集標題與即將更新封面，並改善小視窗返回播放畫面的動畫。
 
 ## v3.6.0 更新日誌
 

@@ -323,6 +323,8 @@ test('Phase 1B: permanent local history records video visits, snapshots native h
   assert.equal(storedAfterWatch['555'].bangumi, 'https://bgm.tv/subject/400602');
   storedAfterWatch['555'].cover = 'https://p2.bahamut.com.tw/B/ACG/c/55/mock.jpg';
   storedAfterWatch['555'].episodes.special = { videoSn: '99013' };
+  storedAfterWatch['555'].episodes['14'] = { videoSn: '99014', watchedAt: 0, durationSec: 1320 };
+  storedAfterWatch['555'].episodes['9'] = { videoSn: '99009', watchedAt: storedAfterWatch['555'].watchedAt - 1000 };
   domV.window.close();
 
   const viewHtml = `<style>.ani-perm-tabs { background: #12202c; border: 1px solid #555; }</style>
@@ -361,6 +363,9 @@ test('Phase 1B: permanent local history records video visits, snapshots native h
   assert.equal(d.querySelectorAll('.ani-perm-card.anime-card.ani-history-card').length, 2);
   assert.equal(filterCard.hidden, false);
   const frieren = d.querySelector('.ani-perm-card[data-perm-sn="555"]');
+  assert.equal(frieren.querySelector('.ani-history-position').textContent.trim().replace(/\s+/g, ' '), '7:00 / 24:00');
+  assert.equal(frieren.querySelector('.ani-history-position .progress-bar').getAttribute('aria-valuenow'), '29');
+  assert(!frieren.querySelector('.ani-history-position').classList.contains('is-complete'));
   const originalCover = frieren.querySelector('.postimg img');
   assert(originalCover);
   assert.equal(frieren.querySelector('.ani-history-bangumi').href, 'https://bgm.tv/subject/400602');
@@ -379,7 +384,8 @@ test('Phase 1B: permanent local history records video visits, snapshots native h
   more().click();
   assert.equal(more().getAttribute('aria-expanded'), 'true');
   assert.equal(drawer().style.display, 'block');
-  assert.deepEqual([...drawer().querySelectorAll('.history-list-anime-title')].map(label => label.textContent), ['EP.12']);
+  assert.deepEqual([...drawer().querySelectorAll('.history-list-anime-title')].map(label => label.textContent), ['EP.12', 'EP.9', 'EP.14']);
+  assert.equal(drawer().querySelector('a[href="animeVideo.php?sn=99014"] .date').textContent, '—');
   assert.deepEqual(drawerMotion.heights, ['0px', '140px']);
   assert.equal(drawerMotion.duration, 220);
 
@@ -426,17 +432,36 @@ test('Phase 1B: permanent local history records video visits, snapshots native h
 
   // JSON import merges back cleanly
   const importInput = d.querySelector('[data-perm-file]');
+  domH.window.localStorage.setItem('aniCollectionStatesV1', JSON.stringify({
+    '999': { status: 'plan' },
+    '555': { status: 'watching' },
+  }));
   Object.defineProperty(importInput, 'files', {
     configurable: true,
     value: [{
       text: async () => JSON.stringify({
         records: { '999': { sn: '999', videoSn: '99901', title: '匯入動畫', episode: '1', elapsedSec: 120, durationSec: 1440, watchedAt: Date.now() } },
+        collectionStates: {
+          '999': { status: 'paused', updatedAt: 123 },
+          '777': { status: 'invalid' },
+        },
       }),
     }],
   });
   importInput.dispatchEvent(new domH.window.Event('change'));
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(d.querySelectorAll('.ani-perm-card').length, 2);
+  const collectionStates = JSON.parse(domH.window.localStorage.getItem('aniCollectionStatesV1'));
+  assert.deepEqual(collectionStates, {
+    '999': { status: 'paused', updatedAt: 123 },
+    '555': { status: 'watching' },
+  });
+  const reopened = bootEnhancements('<div class="animate-theme-list"><div class="theme-list-block"><a class="theme-list-main" href="animeRef.php?sn=999"></a></div></div>', '/mygather.php', {
+    sharedStorage: { aniCollectionStatesV1: collectionStates },
+  });
+  t.after(() => reopened.window.close());
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(reopened.window.document.querySelector('.ani-col-status-chip').dataset.manualStatus, 'paused');
   domH.window.close();
 });
 
@@ -1778,7 +1803,7 @@ test('fullscreen paused-idle centers title overlay after inactivity and clears o
   const enhCss = fs.readFileSync('src/enhancements.css', 'utf8');
   assert.match(enhCss, /#ani_video \.ani-fs-episode\s*\{[^}]*font-size:\s*18px;/);
   assert.match(enhCss, /aniFsPausedCenterIn\s*\{\s*from\s*\{\s*transform:[^}]*\}\s*to\s*\{\s*transform:/);
-  assert.match(enhCss, /\.ani-fs-episode:not\(\[hidden\]\)\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(24px\)/);
+  assert.match(enhCss, /\.ani-fs-episode:not\(\[hidden\]\)\s*\{[^}]*text-shadow:\s*var\(--ani-fs-text-shadow\)/);
 });
 
 test('legacy danmu refresh icon is hidden unconditionally before new danmu tools bar mounts', () => {

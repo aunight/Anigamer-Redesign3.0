@@ -53,6 +53,12 @@ test('history keeps native controls and keeps each episode list inside its ownin
   assert(studio.querySelector('svg'));
   assert.equal(nativeClicks,1,'native event remains attached');
   assert.equal(d.querySelector('.ani-history-timing').textContent,'6:00 / 24:00');
+  assert(d.querySelector('.anime-info .ani-history-position > .progress-bar'), 'the current episode progress is visible on the card');
+  const episodeLink = details.querySelector('a[href="animeVideo.php?sn=1"]');
+  const progressPill = episodeLink.querySelector('.ani-history-episode-pill');
+  assert.equal(progressPill.querySelector('.ani-perm-episode-progress').textContent, '6:00 / 24:00');
+  assert.equal(progressPill.querySelector('progress').value, 25);
+  assert.equal(episodeLink.querySelector(':scope > .date').textContent, '2026/11/17 12:30');
   assert.equal(d.querySelector('.ani-history-episode').textContent,'EP.6');
   assert.equal(d.querySelector('.theme-number').textContent,'7 / 12 集');
   assert.equal(d.querySelector('.ani-history-progress-text'), null);
@@ -99,6 +105,18 @@ test('history keeps native controls and keeps each episode list inside its ownin
   assert.equal(fallback.getAttribute('aria-controls'), details.id);
   assert.equal(fallback.getAttribute('aria-expanded'), 'true');
   assert.equal(details.style.display, 'block', 'the owning drawer opens when the native button does nothing');
+  const list = details.querySelector('.user-watch-textlist');
+  list.insertAdjacentHTML('beforeend', `
+    <li><a href="animeVideo.php?sn=14"><span class="history-list-anime-title">測試作品 [14]</span></a></li>
+    <li><a href="animeVideo.php?sn=12"><span class="history-list-anime-title">測試作品 [12]</span><span class="date">2026/11/22 09:00</span></a></li>
+    <li><a href="animeVideo.php?sn=9"><span class="history-list-anime-title">測試作品 [9]</span><span class="date">2026/11/29 09:00</span></a></li>
+  `);
+  w.dispatchEvent(new w.Event('resize'));
+  await new Promise(r=>setTimeout(r,40));
+  assert.deepEqual(
+    [...list.querySelectorAll('li:not([data-ani-history-unnumbered]) .history-list-anime-title')].map(label => label.textContent),
+    ['EP.9', 'EP.12', 'EP.14'],
+  );
   w.close();
 });
 

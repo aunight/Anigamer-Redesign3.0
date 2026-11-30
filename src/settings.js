@@ -781,6 +781,10 @@
       ],
     },
   ];
+  function getAppVersion() {
+    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.7.0';
+  }
+
   function controlsHTML() {
     const fieldControlHTML = (field) => {
       const [key, label, type] = field;
@@ -903,7 +907,7 @@
     ].map(([name, description, url, platform]) =>
       `<li><strong>${name}</strong><span>${description}</span><a class="ani-pill-btn ani-pill-sm" href="${url}" target="_blank" rel="noopener noreferrer">${platform === 'GitHub' ? githubIcon : greasyForkIcon}<span>${platform}</span></a></li>`
     ).join('');
-    const appVersion = globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.6.0';
+    const appVersion = getAppVersion();
     const creditCard =
       '<div class="ani-credit-card">'
       + '<div class="ani-credit-head">'
@@ -1243,7 +1247,7 @@
       const msgEl = root.querySelector('[data-update-status]');
       if (!msgEl) return;
       msgEl.textContent = '正在檢測最新版本…';
-      const curVer = appVersion;
+      const curVer = getAppVersion();
       const parseVer = (v) => String(v || '').replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
       const cmp = (a, b) => {
         const pa = parseVer(a), pb = parseVer(b);
@@ -1280,15 +1284,17 @@
       });
     root
       .querySelector('[data-action="export"]')
-      .addEventListener('click', () => {
+      .addEventListener('click', async () => {
+        const footprint = await globalThis.AniHomeDashboard?.exportFootprint();
         const blob = new Blob(
           [
             JSON.stringify(
               {
                 format: 'anigamer-ambilight',
                 version: 1,
-                scriptVersion: '1.0.0',
+                scriptVersion: getAppVersion(),
                 settings: normalize(getValues()),
+                footprint,
               },
               null,
               2,
@@ -1312,7 +1318,7 @@
       const file = fileInput.files[0];
       if (!file) return;
       try {
-        if (file.size > 100000) throw new Error('檔案太大');
+        if (file.size > 5_000_000) throw new Error('檔案太大');
         const data = JSON.parse(await file.text());
         if (
           !Number.isInteger(data.version) ||
@@ -1325,8 +1331,9 @@
         )
           throw new Error('格式不符');
         // 缺少的新欄位補預設，未知欄位不執行；舊檔的 version: 1 仍可匯入。
+        if (data.footprint !== undefined) await globalThis.AniHomeDashboard?.importFootprint(data.footprint);
         update(normalize(data.settings));
-        report('已匯入設定。');
+        report(data.footprint === undefined ? '已匯入設定。' : '已匯入設定與足跡。');
       } catch {
         report('無法匯入，請選擇本工具匯出的 JSON 設定檔。');
       }
