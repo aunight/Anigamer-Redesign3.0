@@ -121,7 +121,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
 }
 #ani_video .ani-fs-title-main {
   display: block;
-  max-width: min(36vw, 480px);
+  max-width: min(44vw, calc(50vw - 44px));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -208,8 +208,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background 
   top: 50% !important;
   left: 50% !important;
   right: auto !important;
-  width: min(76vw, 760px);
-  padding: 28px 36px !important;
+  width: min(94vw, 1440px);
+  box-sizing: border-box;
+  container-type: inline-size;
+  padding: 28px clamp(12px, 2vw, 36px) !important;
   background: none !important;
   text-align: center;
   transform: translate(-50%, -50%);
@@ -244,45 +246,30 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-title-main {
   max-width: 100%;
-  font-size: clamp(28px, 3.2vw, 44px);
+  width: 100%;
+  font-size: clamp(20px, calc(98cqw / var(--ani-paused-title-length, 20)), 38px);
   font-weight: 750;
   line-height: 1.25;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
+  overflow: hidden;
   text-align: center;
   color: #ffffff;
   text-shadow: 0 6px 24px rgba(0, 0, 0, 0.78);
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
   animation: aniFsPausedMainFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-subtitle:not([hidden]) {
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle .ani-fs-subtitle:not([hidden]) {
   position: static;
-  left: auto;
-  top: auto;
   transform: none;
-  max-width: min(68vw, 640px);
   margin-top: 14px;
-  padding: 7px 22px;
-  background: rgba(15, 24, 36, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.34);
-  font-size: clamp(16px, 1.5vw, 20px);
-  font-weight: 600;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  text-align: center;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-}
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.ani-fs-title-main, .ani-fs-subtitle) > .ani-marquee-track {
-  animation: none !important;
-  transform: none !important;
-  white-space: normal !important;
+  max-width: min(100%, 38em);
+  box-sizing: border-box;
+  font-size: clamp(14px, 1.7cqw, 22px);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .vjs-fullwindow, .fullwindow):not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.vjs-control-bar, .ani-shortcut-in-player, .vjs-big-play-button, .ani-player-watermark),
 body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.vjs-control-bar, .ani-shortcut-in-player, .vjs-big-play-button, .ani-player-watermark),

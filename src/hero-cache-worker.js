@@ -262,6 +262,14 @@ function pickBestBangumiSubject(list, query) {
     })();
     return true;
   }
+  if (message?.type === 'ani-fetch-space-mercenary-line-tv') {
+    if (!sender.tab?.url?.startsWith('https://ani.gamer.com.tw/animeVideo.php')) return;
+    fetch('https://www.linetv.tw/drama/23533/eps/1', {
+      credentials: 'omit', signal: AbortSignal.timeout(8000),
+    }).then(response => response.ok ? response.text() : null)
+      .then(html => reply({ html })).catch(() => reply({ html: null }));
+    return true;
+  }
   if (message?.type === 'ani-fetch-bunny-girl-stories') {
     if (!sender.tab?.url?.startsWith('https://ani.gamer.com.tw/animeVideo.php')) return;
     fetchOfficialBunnyGirlStories().then(stories => reply({ stories }));

@@ -4266,6 +4266,7 @@
       playerEl.append(fsTitle);
     }
     if (!fsTitle) return;
+    fsTitle.style.setProperty('--ani-paused-title-length', Math.max(1, Array.from(animeTitleText).length));
 
     let epBox = fsTitle.querySelector('.ani-fs-episode');
     let mainBox = fsTitle.querySelector('.ani-fs-title-main');
@@ -4318,7 +4319,8 @@
       }
     }
 
-    const epSub = playingLink?.dataset?.aniEpTitle || '';
+    const episodeTitle = playingLink?.dataset?.aniEpTitle || '';
+    const epSub = episodeTitle === animeTitleText ? '' : episodeTitle;
     if (subBox) {
       const st = subBox.querySelector('.ani-marquee-track');
       if (epSub) {
@@ -4757,6 +4759,29 @@
       });
   };
 
+  let lineTvSpaceMercenaryTitles = {};
+  let nextLineTvEpisodeRefresh = 0;
+  async function refreshLineTvSpaceMercenaryTitles() {
+    const url = 'https://www.linetv.tw/drama/23533/eps/1';
+    const html = typeof GM_xmlhttpRequest === 'function'
+      ? await new Promise(resolve => GM_xmlhttpRequest({
+        url, anonymous: true, timeout: 8000,
+        onload: response => resolve(response.status === 200 ? response.responseText : null),
+        onerror: () => resolve(null), ontimeout: () => resolve(null),
+      }))
+      : (await sendWorkerMessage({ type: 'ani-fetch-space-mercenary-line-tv' }))?.html;
+    if (!html) return;
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    let changed = false;
+    for (const item of page.querySelectorAll('.episode-menu-item__episode-title')) {
+      const match = item.textContent.trim().match(/^第\s*(\d+)\s*集[\s：:]+(\S.*)$/s);
+      if (!match || lineTvSpaceMercenaryTitles[match[1]] === match[2]) continue;
+      lineTvSpaceMercenaryTitles[match[1]] = match[2];
+      changed = true;
+    }
+    if (changed) await initEpisodeTitleTooltips();
+  }
+
   const initEpisodeTitleTooltips = async () => {
     if (location.pathname !== '/animeVideo.php') return;
     syncFullscreenSubtitleAndMarquee();
@@ -4924,6 +4949,14 @@
       ? slimeSpinoffEpisodes.diary
       : /^關於我轉生變成史萊姆這檔事\s*柯里烏斯之夢$/.test(cleanTitle) ? slimeSpinoffEpisodes.coleus : null;
     const verifiedTitles = (slimeSeasonTitles[slimeSeasonNumber] || slimeSpinoff?.titles)?.split('｜');
+    // Traditional Chinese episode titles from LINE TV (series 23533).
+    const spaceMercenaryTitles = cleanTitle.startsWith('一覺醒來就有了最強裝備跟太空船')
+      ? '初次踏上太空殖民地｜少女米米｜艾爾瑪｜新日常｜歌唱水晶｜抵達亞雷恩星系｜清剿太空盜賊獨立艦隊｜睡美人｜海洋度假行星 席艾拉III'.split('｜')
+      : null;
+    if (spaceMercenaryTitles && Date.now() >= nextLineTvEpisodeRefresh) {
+      nextLineTvEpisodeRefresh = Date.now() + 30 * 60 * 1000;
+      void refreshLineTvSpaceMercenaryTitles().catch(() => {});
+    }
     // https://www.ofiii.com/vod/44765/2/E13?is_force_episode=true
     const mushokuSecondSeasonTitles = /^無職轉生.*(?:第二季|第2季|season\s*2)$/i.test(cleanTitle)
       ? ['我夢想中的家', '婚宴', '遙遠', '諾倫與愛夏', '大哥的心情', '轉折點3', '沙漠之旅', '進入迷宮', '第六層的魔法陣', '雙親', '回去吧', '繼承']
@@ -4951,7 +4984,9 @@
         : '';
       const icebladeTitle = episodeNumber === 1 && /^[冰氷]劍的魔術師將要統一世界\s*(?:2|Ⅱ|II|第二季)$/iu.test(cleanTitle)
         ? '世界最強的魔術師少年參加大規模魔術戰' : '';
-      const episodeTitle = isMovie ? movieSubtitle : isStoryList ? mushokuSecondSeasonTitles?.[episodeNumber - 13] || translatedTitle || verifiedTitles?.[verifiedIndex] || icebladeTitle || lastBossEpisode?.[0] || (isBunnyGirl && episodeNumber === 1 ? '學姊是兔女郎' : '')
+      const spaceMercenaryTitle = spaceMercenaryTitles &&
+        (lineTvSpaceMercenaryTitles[episodeNumber] || spaceMercenaryTitles[episodeNumber - 1]);
+      const episodeTitle = isMovie ? movieSubtitle : isStoryList ? mushokuSecondSeasonTitles?.[episodeNumber - 13] || spaceMercenaryTitle || translatedTitle || verifiedTitles?.[verifiedIndex] || icebladeTitle || lastBossEpisode?.[0] || (isBunnyGirl && episodeNumber === 1 ? '學姊是兔女郎' : '')
         : specialTitle;
       const applyEpisodeTitle = (value) => {
         if (!value) return;
@@ -5031,6 +5066,7 @@
               const translation = await requestEpisodeTranslation(foreignStory);
               if (!translation || synopsisJobs.get(a)?.text !== foreignStory || !a.isConnected) return;
               paintSynopsis(translation);
+              if (a.closest('li.playing')) syncFullscreenSubtitleAndMarquee();
               season.dispatchEvent(new Event('ani-episode-titles-ready'));
               if (a.matches(':hover, :focus')) a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
             };

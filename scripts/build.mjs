@@ -166,6 +166,7 @@ ${Object.entries(externalResources).map(([name, file]) => `// @resource     ${na
 // @connect      api.aniskip.com
 // @connect      api.mymemory.translated.net
 // @connect      www.aniplex.co.jp
+// @connect      www.linetv.tw
 // @connect      www.youtube.com
 // @connect      myanimelist.net
 // @connect      api.gamer.com.tw

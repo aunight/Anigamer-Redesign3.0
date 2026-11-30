@@ -1779,7 +1779,6 @@ test('fullscreen paused-idle centers title overlay after inactivity and clears o
   assert.match(enhCss, /#ani_video \.ani-fs-episode\s*\{[^}]*font-size:\s*18px;/);
   assert.match(enhCss, /aniFsPausedCenterIn\s*\{\s*from\s*\{\s*transform:[^}]*\}\s*to\s*\{\s*transform:/);
   assert.match(enhCss, /\.ani-fs-episode:not\(\[hidden\]\)\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(24px\)/);
-  assert.match(enhCss, /\.ani-fs-subtitle:not\(\[hidden\]\)\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(24px\)/);
 });
 
 test('legacy danmu refresh icon is hidden unconditionally before new danmu tools bar mounts', () => {
