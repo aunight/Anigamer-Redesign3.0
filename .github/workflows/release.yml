@@ -39,8 +39,8 @@ jobs:
           mkdir release
           cp dist/ani-ambilight.user.js release/anigamer-redesign3.0.user.js
           cp dist/ani-ambilight.meta.js release/anigamer-redesign3.0.meta.js
-          cp release-assets/anigamer-redesign-3.7.0.crx release/anigamer-redesign3.0.crx
-          awk '/^## v3.7.0 更新日誌/{flag=1; next} /^## / && flag{exit} flag{print}' README.md > release/RELEASE_NOTES.txt
+          cp "release-assets/anigamer-redesign-${GITHUB_REF_NAME#v}.crx" release/anigamer-redesign3.0.crx
+          awk -v heading="## ${GITHUB_REF_NAME} 更新日誌" '$0 == heading {flag=1; next} /^## / && flag{exit} flag{print}' README.md > release/RELEASE_NOTES.txt
           (cd dist/extension && zip -qr ../../release/anigamer-redesign3.0-chromium.zip .)
           (cd dist/extension-firefox && zip -qr ../../release/anigamer-redesign3.0-firefox.zip .)
           (cd release && sha256sum *.user.js *.meta.js *.zip *.crx > SHA256SUMS.txt)
