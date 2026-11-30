@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.6.0
+// @version      3.7.0
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -41,6 +41,7 @@
 // @connect      api.aniskip.com
 // @connect      api.mymemory.translated.net
 // @connect      www.aniplex.co.jp
+// @connect      www.linetv.tw
 // @connect      www.youtube.com
 // @connect      myanimelist.net
 // @connect      api.gamer.com.tw

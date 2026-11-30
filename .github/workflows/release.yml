@@ -39,9 +39,11 @@ jobs:
           mkdir release
           cp dist/ani-ambilight.user.js release/anigamer-redesign3.0.user.js
           cp dist/ani-ambilight.meta.js release/anigamer-redesign3.0.meta.js
+          cp release-assets/anigamer-redesign-3.7.0.crx release/anigamer-redesign3.0.crx
+          awk '/^## v3.7.0 更新日誌/{flag=1; next} /^## / && flag{exit} flag{print}' README.md > release/RELEASE_NOTES.txt
           (cd dist/extension && zip -qr ../../release/anigamer-redesign3.0-chromium.zip .)
           (cd dist/extension-firefox && zip -qr ../../release/anigamer-redesign3.0-firefox.zip .)
-          (cd release && sha256sum *.user.js *.meta.js *.zip > SHA256SUMS.txt)
+          (cd release && sha256sum *.user.js *.meta.js *.zip *.crx > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: release-assets
@@ -67,7 +69,5 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" release/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "$GITHUB_REF_NAME" --notes '動畫瘋環境光與播放頁主題編輯器。提供 Userscript、Chromium、Firefox 套件。安裝與完整功能請見 README。Firefox 套件為未簽署的暫時載入版。
-
-          Ambient lighting and a theme editor for AniGamer. Includes userscript, Chromium, and Firefox packages. See README for installation and features. The Firefox package is unsigned and intended for temporary loading.'
+            gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file release/RELEASE_NOTES.txt
           fi

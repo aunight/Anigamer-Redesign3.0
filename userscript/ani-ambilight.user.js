@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.6.0
+// @version      3.7.0
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/ccd5e25ad28f965f3bd1b3a5c5dcd70a20223be0/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -41,6 +41,7 @@
 // @connect      api.aniskip.com
 // @connect      api.mymemory.translated.net
 // @connect      www.aniplex.co.jp
+// @connect      www.linetv.tw
 // @connect      www.youtube.com
 // @connect      myanimelist.net
 // @connect      api.gamer.com.tw
@@ -402,1065 +403,7 @@ Additional section icons: film, newspaper, comments.
   })();
 
   // 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）
-  const resourceChanges = {
-    ani_content_css: [
-      [7477, 1, []],
-      [7310, 3, []],
-      [7306, 1, ['  .ani-postplay .ani-postplay-card-title[data-ani-marquee="true"] {']],
-      [7298, 1, ['.ani-postplay .ani-postplay-card-title > span {']],
-      [7211, 1, ['  inset: auto 36% max(11%, 92px) var(--ani-postplay-inset);']],
-      [7190, 13, []],
-      [7181, 4, ['  place-items: center;', '  padding: clamp(6px, 1vw, 12px);']],
-      [7107, 1, ['  --ani-postplay-inset: var(--ani-player-control-inset, 16px);']],
-      [6673, 1, ['  background-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.1) !important;']],
-      [
-        6385,
-        1,
-        [
-          '  box-shadow: 0 3px 10px #0003, inset 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.2) !important;',
-        ],
-      ],
-      [
-        5441,
-        1,
-        [
-          '  50% { opacity: 1; box-shadow: 0 0 10px 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.5); }',
-        ],
-      ],
-      [5436, 1, ['  box-shadow: 0 0 8px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.3);']],
-      [
-        4961,
-        1,
-        ['  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.42) !important;'],
-      ],
-      [
-        4850,
-        1,
-        ['  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.34) !important;'],
-      ],
-      [4847, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.14) !important;']],
-      [3527, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.16) !important;']],
-      [3516, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.14) !important;']],
-      [3013, 1, ['  outline: 2px solid var(--ani-accent, #3dafb6);']],
-      [2961, 1, ['  accent-color: var(--ani-accent, #3dafb6);']],
-      [2954, 1, ['  color: var(--ani-accent, #3dafb6);']],
-      [2922, 1, ['  accent-color: var(--ani-accent, #3dafb6);']],
-      [2907, 1, ['  accent-color: var(--ani-accent, #3dafb6);']],
-      [2900, 1, ['  color: var(--ani-accent, #3dafb6);']],
-      [514, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.2) !important;']],
-    ],
-    ani_settings_css: [
-      [
-        415,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.56) !important;',
-        ],
-      ],
-      [
-        410,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.65) !important;',
-        ],
-      ],
-    ],
-    ani_dashboard_css: [
-      [
-        581,
-        2,
-        [
-          '  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.56);',
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22);',
-        ],
-      ],
-      [
-        567,
-        1,
-        [
-          'body.ani-ambientlight-ui #BH_background .ani-wx-city-opt:hover { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24); color: #ffffff; }',
-        ],
-      ],
-      [534, 1, ['  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.45);']],
-      [
-        496,
-        1,
-        [
-          'body.ani-ambientlight-ui #BH_background .ani-wx-glyph .i-rain { fill: color-mix(in srgb, var(--ani-accent, #3dafb6) 82%, white); }',
-        ],
-      ],
-      [
-        391,
-        1,
-        [
-          'body.ani-ambientlight-ui #BH_background .ani-wx-sky .s-rain { fill: color-mix(in srgb, var(--ani-accent, #3dafb6) 82%, white); }',
-        ],
-      ],
-      [
-        383,
-        1,
-        [
-          'body.ani-ambientlight-ui #BH_background .ani-wx-sky .s-hill { fill: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24); }',
-        ],
-      ],
-      [
-        347,
-        2,
-        [
-          "body.ani-ambientlight-ui #BH_background .ani-fp-day-b[data-l='1'] { border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.45); }",
-          "body.ani-ambientlight-ui #BH_background .ani-fp-day-b[data-l='2'] { border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.68); }",
-        ],
-      ],
-      [275, 1, ['  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.45);']],
-      [
-        237,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.26);',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72);',
-        ],
-      ],
-      [
-        201,
-        3,
-        [
-          "body.ani-ambientlight-ui #BH_background .ani-fp-cell[data-l='1'] { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.3); }",
-          "body.ani-ambientlight-ui #BH_background .ani-fp-cell[data-l='2'] { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.54); }",
-          "body.ani-ambientlight-ui #BH_background .ani-fp-cell[data-l='3'] { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.78); }",
-        ],
-      ],
-    ],
-    ani_repairs_css: [
-      [
-        10950,
-        1,
-        [
-          '  :is(.reply-content__cont, .reply-content__cont p, .input-article-content) { font-size: var(--ani-text-size, 17px) !important; }',
-        ],
-      ],
-      [
-        10504,
-        1,
-        [
-          'body:is(.ani-light-mode, .ani-theme-light) .share-button-img { filter: brightness(.25) !important; }',
-        ],
-      ],
-      [
-        10501,
-        2,
-        [
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background :is(#ani-info, #ani-tab-content-intro) {',
-          '  .ani-wiki-link {',
-          '    background: rgba(18, 38, 60, 0.06) !important;',
-          '    border-color: rgba(18, 38, 60, 0.16) !important;',
-          '    color: #24384e !important;',
-          '  }',
-          '  .ani-wiki-link:hover {',
-          '    background: rgba(20, 147, 156, 0.16) !important;',
-          '    border-color: rgba(20, 147, 156, 0.48) !important;',
-          '    color: #0b5e65 !important;',
-          '  }',
-          '  .ani-info-pill-svg {',
-          '    color: #0b5e65 !important;',
-          '  }',
-          '  svg:is(.ani-wiki-svg, .ani-yt-svg) {',
-          '    color: #24384e !important;',
-          '  }',
-          '}',
-          '/* 淺色模式：播放器分集清單抽屜高對比適配 */',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer {',
-          '  .ani-ep-drawer-panel {',
-          '    background: rgba(248, 251, 255, 0.94) !important;',
-          '    border-color: rgba(18, 38, 60, 0.14) !important;',
-          '    box-shadow: -12px 0 38px rgba(20, 40, 68, 0.14) !important;',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-ep-drawer-tabs {',
-          '    border-bottom-color: rgba(18, 38, 60, 0.12) !important;',
-          '  }',
-          '  .ani-ep-drawer-tab {',
-          '    background: rgba(18, 38, 60, 0.06) !important;',
-          '    border-color: rgba(18, 38, 60, 0.16) !important;',
-          '    color: #3c4e63 !important;',
-          '  }',
-          '  .ani-ep-drawer-tab:hover {',
-          '    background: rgba(18, 38, 60, 0.12) !important;',
-          '    border-color: rgba(18, 38, 60, 0.24) !important;',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-ep-drawer-tab.is-active {',
-          '    background: rgba(20, 147, 156, 0.18) !important;',
-          '    border-color: rgba(20, 147, 156, 0.55) !important;',
-          '    color: #0b5e65 !important;',
-          '  }',
-          '  .ani-ep-row {',
-          '    background: rgba(255, 255, 255, 0.92) !important;',
-          '    border-color: rgba(18, 38, 60, 0.12) !important;',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-ep-meta strong {',
-          '    color: #4b5e73 !important;',
-          '  }',
-          '  .ani-ep-name {',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-ep-time,',
-          '  .ani-ep-description {',
-          '    color: #4b5e73 !important;',
-          '  }',
-          '  .ani-ep-playback progress {',
-          '    background: rgba(18, 38, 60, 0.12) !important;',
-          '  }',
-          '  .ani-ep-stats > :not(:empty) {',
-          '    background: rgba(18, 38, 60, 0.07) !important;',
-          '    color: #3c4e63 !important;',
-          '  }',
-          '  .ani-ep-row:has(> [aria-expanded="false"]) > .ani-ep-play {',
-          '    background: rgba(255, 255, 255, 0.9) !important;',
-          '    border-color: rgba(18, 38, 60, 0.18) !important;',
-          '    color: #142232 !important;',
-          '  }',
-          '}',
-          '/* 淺色模式：留言區圓角保持透明外框並由 .webview_commendlist 裁切，修正次要文字與排序按鈕對比 */',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #w-post-box .main-container_wall-post {',
-          '  background: transparent !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #w-post-box .webview_commendlist {',
-          '  background: rgba(255, 255, 255, 0.92) !important;',
-          '  border: 1px solid rgba(18, 38, 60, 0.12) !important;',
-          '  border-radius: 16px !important;',
-          '  overflow: clip !important;',
-          '  box-shadow: 0 10px 26px rgba(22, 42, 66, 0.06) !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #w-post-box .webview_commendlist > .c-reply__editor {',
-          '  background: rgba(244, 248, 251, 0.96) !important;',
-          '  border-top: 1px solid rgba(18, 38, 60, 0.1) !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #w-post-box :is(.reply-input, .input-article-content) {',
-          '  background: rgba(18, 38, 60, 0.05) !important;',
-          '  border-color: rgba(18, 38, 60, 0.16) !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #w-post-box .c-more-msg {',
-          '  background: rgba(18, 38, 60, 0.05) !important;',
-          '  color: #3c4e63 !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #w-post-box .c-more-msg:is(:hover, :focus-visible) {',
-          '  background: rgba(18, 38, 60, 0.09) !important;',
-          '  color: #142232 !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #w-post-box :is(p, span, a, button, textarea, strong, h2, h3) {',
-          '  color: #1c2e42 !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #w-post-box :is(.reply-content__gpbp p, .reply_time, .c-msg__time) {',
-          '  color: #4b5e73 !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-layout-comments #BH_background .commend-title .ani-comment-sort {',
-          '  background: rgba(18, 38, 60, 0.07) !important;',
-          '  border-color: rgba(18, 38, 60, 0.15) !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-layout-comments #BH_background .commend-title .ani-comment-sort::before {',
-          '  background: #1d394b !important;',
-          '  border-color: transparent !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-layout-comments #BH_background .commend-title .ani-comment-sort button {',
-          '  color: #3c4e63 !important;',
-          '}',
-          "body:is(.ani-light-mode, .ani-theme-light).ani-layout-comments #BH_background .commend-title .ani-comment-sort button[aria-pressed='true'] {",
-          '  color: #ffffff !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-layout-comments .ani-comment-recommendations :is(.ani-rec-facts > span, .ani-rec-genres, small) {',
-          '  color: #4b5e73 !important;',
-        ],
-      ],
-      [
-        10498,
-        2,
-        [
-          '/* 淺色模式：右側邊欄（作品簡介、作品評分）高對比適配 */',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle {',
-          '  .ani-sidebar-scroll {',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-side-pill {',
-          '    background: rgba(20, 147, 156, 0.13) !important;',
-          '    border-color: rgba(20, 147, 156, 0.36) !important;',
-          '    color: #0b5e65 !important;',
-          '    -webkit-text-fill-color: #0b5e65 !important;',
-          '    box-shadow: none !important;',
-          '  }',
-          '  .ani-side-pill svg {',
-          '    color: #0b5e65 !important;',
-          '  }',
-          '  .ani-side-meta-val,',
-          '  .ani-side-extra-block .grid,',
-          '  .ani-staff-list dd,',
-          '  .ani-side-cast > li > span {',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-side-synopsis {',
-          '    color: #24384e !important;',
-          '  }',
-          '  .ani-side-divider {',
-          '    background: rgba(18, 38, 60, 0.12) !important;',
-          '  }',
-          '  .ani-side-extra-block .grid > div:nth-child(3n+2),',
-          '  .ani-staff-list dt,',
-          '  .ani-side-cast > li > span + span {',
-          '    color: #4b5e73 !important;',
-          '  }',
-          '  .ani-side-extra-block a,',
-          '  .ani-side-meta-val a {',
-          '    color: #0b757d !important;',
-          '  }',
-          '  .ani-credit-switch {',
-          '    background: rgba(18, 38, 60, 0.07) !important;',
-          '    border-color: rgba(18, 38, 60, 0.12) !important;',
-          '  }',
-          '  .ani-credit-switch::before {',
-          '    background: rgba(255, 255, 255, 0.94) !important;',
-          '    border-color: rgba(18, 38, 60, 0.14) !important;',
-          '    box-shadow: 0 2px 6px rgba(20, 40, 68, 0.08) !important;',
-          '  }',
-          '  .ani-credit-switch button {',
-          '    color: #3c4e63 !important;',
-          '  }',
-          '  .ani-credit-switch button[aria-pressed=true] {',
-          '    color: #0b757d !important;',
-          '  }',
-          '  .ani-theme-song-row,',
-          '  [data-credit-panel] .ani-theme-song {',
-          '    background: rgba(255, 255, 255, 0.78) !important;',
-          '    border-color: rgba(18, 38, 60, 0.13) !important;',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-theme-song-row:is(:hover, :focus-within, :has(> [aria-expanded="true"])),',
-          '  [data-credit-panel] .ani-theme-song:is(:hover, [aria-expanded="true"]) {',
-          '    border-color: rgba(20, 147, 156, 0.55) !important;',
-          '  }',
-          '  .ani-theme-song-row > details > summary.ani-theme-song {',
-          '    background: transparent !important;',
-          '  }',
-          '  .ani-theme-song-info :is(small, span),',
-          '  .ani-theme-song-search,',
-          '  .ani-theme-song-youtube,',
-          '  .ani-theme-song-unavailable {',
-          '    color: #4b5e73 !important;',
-          '  }',
-          '  .ani-ring-center strong,',
-          '  .ani-rating-bar-pct,',
-          '  .ani-my-rating-label,',
-          '  .ani-reviews-title-row,',
-          '  .ani-rev-author {',
-          '    color: #142232 !important;',
-          '    -webkit-text-fill-color: currentColor !important;',
-          '  }',
-          '  .ani-ring-center span,',
-          '  .ani-my-rating-arrow,',
-          '  .ani-my-rating-status,',
-          '  .ani-rev-likes {',
-          '    color: #4b5e73 !important;',
-          '    -webkit-text-fill-color: currentColor !important;',
-          '  }',
-          '  .ani-rev-body {',
-          '    color: #24384e !important;',
-          '    -webkit-text-fill-color: currentColor !important;',
-          '  }',
-          '  .ani-rating-bar-track {',
-          '    background: rgba(18, 38, 60, 0.12) !important;',
-          '  }',
-          '  .ani-my-star-btn:not(.is-filled) svg {',
-          '    stroke: rgba(18, 38, 60, 0.34) !important;',
-          '  }',
-          '  .ani-my-rating-clear {',
-          '    background: rgba(18, 38, 60, 0.06) !important;',
-          '    border-color: rgba(18, 38, 60, 0.16) !important;',
-          '    color: #3c4e63 !important;',
-          '  }',
-          '  .ani-my-write-review-btn {',
-          '    background: rgba(18, 38, 60, 0.07) !important;',
-          '    border-color: rgba(18, 38, 60, 0.18) !important;',
-          '    color: #142232 !important;',
-          '    -webkit-text-fill-color: currentColor !important;',
-          '  }',
-          '  .ani-my-write-review-btn:is(:hover, :focus-visible) {',
-          '    background: rgba(20, 147, 156, 0.16) !important;',
-          '    border-color: rgba(20, 147, 156, 0.52) !important;',
-          '    color: #0b5e65 !important;',
-          '  }',
-          '  .ani-reviews-all-link {',
-          '    color: #0b757d !important;',
-          '  }',
-          '  .ani-review-card {',
-          '    background: rgba(255, 255, 255, 0.88) !important;',
-          '    border-color: rgba(18, 38, 60, 0.12) !important;',
-          '    color: #142232 !important;',
-          '  }',
-          '  .ani-review-card:hover {',
-          '    background: #ffffff !important;',
-          '    border-color: rgba(20, 147, 156, 0.45) !important;',
-          '  }',
-          '  .ani-review-card.is-mine {',
-          '    background: rgba(20, 147, 156, 0.09) !important;',
-          '    border-color: rgba(20, 147, 156, 0.42) !important;',
-          '  }',
-          '  .ani-rev-mine-badge {',
-          '    background: rgba(20, 147, 156, 0.14) !important;',
-          '    color: #0b5e65 !important;',
-          '  }',
-          '  .ani-rating-more-btn {',
-          '    background: rgba(20, 147, 156, 0.14) !important;',
-          '    border-color: rgba(20, 147, 156, 0.44) !important;',
-          '    color: #0b5e65 !important;',
-          '    -webkit-text-fill-color: currentColor !important;',
-          '  }',
-          '  .ani-rating-more-btn:hover {',
-          '    background: rgba(20, 147, 156, 0.22) !important;',
-          '    color: #08484e !important;',
-          '  }',
-        ],
-      ],
-      [
-        10493,
-        2,
-        [
-          'html body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .user-setting-toolbox :is(.user-info, .user-info *, .user-id, .region-switch span) {',
-        ],
-      ],
-      [
-        10178,
-        1,
-        [
-          'body.ani-layout-comments:is(.ani-light-mode, .ani-theme-light) #BH_background .commend-title #w-anime-comment-count {color:#4d6478 !important}',
-        ],
-      ],
-      [10025, 1, []],
-      [
-        9952,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), .20) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), .65) !important;',
-        ],
-      ],
-      [
-        9750,
-        2,
-        [
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs.ani-segmented-tabs .ani-tabs-link.is-active :is(span, svg, .ani-seg-tab-icon),',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs-link.is-active :is(span, svg, .ani-seg-tab-icon) {',
-        ],
-      ],
-      [
-        9742,
-        2,
-        [
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs.ani-segmented-tabs .ani-tabs-link:hover {',
-          '  background: rgba(255, 255, 255, 0.55) !important;',
-          '  color: #142232 !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs.ani-segmented-tabs .ani-tabs-link:hover :is(span, svg, .ani-seg-tab-icon) {',
-          '  color: #142232 !important;',
-          '  -webkit-text-fill-color: #142232 !important;',
-          '}',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs.ani-segmented-tabs .ani-tabs-link.is-active,',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs-link.is-active {',
-        ],
-      ],
-      [
-        9737,
-        2,
-        [
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs.ani-segmented-tabs .ani-tabs-link,',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs.ani-segmented-tabs .ani-tabs-link :is(span, svg, .ani-seg-tab-icon) {',
-        ],
-      ],
-      [
-        9731,
-        2,
-        [
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs,',
-          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background section.player .subtitle .ani-tabs.ani-segmented-tabs,',
-          "body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle:has(.ani-sidebar-intro[data-ani-tab-active='true']) .ani-segmented-tabs {",
-        ],
-      ],
-      [9409, 1, ['body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui {']],
-      [
-        9367,
-        1,
-        ['    inset calc(1.5 * var(--u)) 0 0 rgba(var(--ani-accent-rgb, 61, 175, 182), 0.25),'],
-      ],
-      [9244, 1, ['  --focus: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72);']],
-      [9241, 1, ['  --rim-cold-glow: var(--ani-accent, #3dafb6);']],
-      [
-        9202,
-        1,
-        [
-          '  --knob-glass: linear-gradient(180deg, rgba(255, 255, 255, 0) 36%, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.08) 50%, rgba(255, 255, 255, 0) 64%),',
-        ],
-      ],
-      [
-        9186,
-        1,
-        [
-          '  --filament: linear-gradient(90deg, rgba(var(--ani-accent-rgb, 61, 175, 182), 0), #8ef4f8 20%, #e59e2c);',
-        ],
-      ],
-      [
-        9181,
-        1,
-        [
-          '  --wash: radial-gradient(60% 70% at 78% 50%, rgba(224, 152, 42, 0.22), rgba(var(--ani-accent-rgb, 61, 175, 182), 0.1) 55%, rgba(224, 152, 42, 0) 80%);',
-        ],
-      ],
-      [
-        9172,
-        1,
-        [
-          '  --halo: radial-gradient(closest-side, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.16), rgba(255, 214, 140, 0));',
-        ],
-      ],
-      [9100, 1, ['  inset: calc(50% - 3px) auto auto calc(100% + 3px) !important;']],
-      [
-        9071,
-        3,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-          '  color: color-mix(in srgb, var(--ani-accent, #3dafb6) 82%, white) !important;',
-        ],
-      ],
-      [9007, 1, ['  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.56) !important;']],
-      [
-        8953,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        8909,
-        1,
-        ['  box-shadow: 0 2px 8px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;'],
-      ],
-      [8907, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.36) !important;']],
-      [
-        8692,
-        3,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-          '  color: color-mix(in srgb, var(--ani-accent, #3dafb6) 82%, white) !important;',
-        ],
-      ],
-      [
-        8651,
-        1,
-        [
-          '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 12px rgba(0, 0, 0, 0.22) !important;',
-        ],
-      ],
-      [8649, 1, ['  background: rgba(48, 62, 80, 0.92) !important;']],
-      [
-        8631,
-        3,
-        [
-          '  background: rgba(34, 46, 62, 0.84) !important;',
-          '  backdrop-filter: none !important;',
-          '  -webkit-backdrop-filter: none !important;',
-        ],
-      ],
-      [
-        8624,
-        1,
-        [
-          '  body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-merch-section .store_item, .ani-merch-section .store_wrapper li, .ani-review-card, .ani-ep-row, .ani-ep-play, .ani-player-episodes-drawer, .ani-ep-drawer-panel, .ani-player-settings-body, .ani-player-settings-body::before, .ani-player-settings-toggle, .ani-ps-text, .ani-ps-chevron, .plus_button_box, .plus_button, .ani-tool-hover-label) {',
-        ],
-      ],
-      [8466, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;']],
-      [
-        8458,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.12) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.42) !important;',
-        ],
-      ],
-      [
-        8417,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.78) !important;',
-        ],
-      ],
-      [8394, 1, ['  color: color-mix(in srgb, var(--ani-accent, #3dafb6) 82%, white) !important;']],
-      [7965, 1, ['  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.65) !important;']],
-      [
-        7661,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.34) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        7419,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        7294,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.36) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.85) !important;',
-        ],
-      ],
-      [
-        7289,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.36) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.85) !important;',
-        ],
-      ],
-      [
-        7278,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.56) !important;',
-        ],
-      ],
-      [
-        7215,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.56) !important;',
-        ],
-      ],
-      [7119, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.14) !important;']],
-      [6460, 1, ['  margin-top: 10px !important;', '  margin-bottom: 14px !important;']],
-      [
-        6455,
-        1,
-        [
-          '  contain: layout style !important;',
-          '  transition: grid-template-rows 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin-top 0.2s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;',
-        ],
-      ],
-      [6453, 1, ['  transform: translateY(-6px) !important;']],
-      [6446, 1, ['  margin-bottom: 0 !important;', '  padding: 0 !important;']],
-      [6433, 1, []],
-      [6431, 1, []],
-      [6428, 1, []],
-      [6426, 1, []],
-      [
-        6423,
-        1,
-        [
-          '  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;',
-        ],
-      ],
-      [6421, 1, ['  justify-self: end !important;']],
-      [6416, 1, ['  width: 16px !important;', '  min-width: 0 !important;']],
-      [6413, 1, ['  transition: opacity 0.16s ease !important;']],
-      [
-        6407,
-        2,
-        [
-          '  display: block !important;',
-          '  min-width: 0 !important;',
-          '  max-width: none !important;',
-        ],
-      ],
-      [
-        6388,
-        2,
-        [
-          '  grid-template-columns: 17px 1fr 16px !important;',
-          '  gap: 6px !important;',
-          '  padding: 0 13px 0 11px !important;',
-          '  background: rgba(40, 54, 72, 0.92) !important;',
-        ],
-      ],
-      [
-        6385,
-        1,
-        [
-          '  contain: layout style !important;',
-          '  transition: grid-template-columns 0.2s cubic-bezier(0.22, 1, 0.36, 1), gap 0.2s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;',
-        ],
-      ],
-      [
-        6378,
-        3,
-        [
-          '  background: rgba(24, 34, 48, 0.84) !important;',
-          '  backdrop-filter: none !important;',
-          '  -webkit-backdrop-filter: none !important;',
-        ],
-      ],
-      [6377, 0, ['  overflow: hidden !important;']],
-      [6375, 1, ['  padding: 0 8.5px !important;']],
-      [
-        6371,
-        1,
-        [
-          '  display: inline-grid !important;',
-          '  grid-auto-flow: column !important;',
-          '  grid-template-columns: 17px 0fr 0px !important;',
-        ],
-      ],
-      [6356, 1, []],
-      [
-        6354,
-        1,
-        [
-          'body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-drawer.has-toolbar-host {',
-        ],
-      ],
-      [6329, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;']],
-      [
-        6322,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.16) !important;',
-          '  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.45) !important;',
-        ],
-      ],
-      [
-        5981,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.5) !important;',
-        ],
-      ],
-      [5622, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.12) !important;']],
-      [
-        5537,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        5503,
-        2,
-        [
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.85) !important;',
-          '  box-shadow: 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.3), 0 8px 24px rgba(0, 0, 0, 0.42) !important;',
-        ],
-      ],
-      [5327, 1, ['  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;']],
-      [
-        5152,
-        1,
-        [
-          '/* AniGamer Plus screenshot preview card: comfortable larger preview size + crisp 4 circular navy-blue action buttons */',
-          'body.ani-ambientlight-ui #BH_background .image_tool .ani-plus-capture-card,',
-          'body.ani-ambientlight-ui #BH_background .image_tool #ct_output {',
-          '  width: clamp(340px, 30vw, 480px) !important;',
-          '  min-width: min(340px, 100%) !important;',
-          '  max-width: 100% !important;',
-          '  height: auto !important;',
-          '  max-height: none !important;',
-          '  border-radius: 12px !important;',
-          '  overflow: hidden !important;',
-          '  flex: 0 0 auto !important;',
-          '}',
-          'body.ani-ambientlight-ui #BH_background .image_tool :is(.ani-plus-capture-card, #ct_output) :is(img, canvas, video):not(.ani-plus-capture-actions *) {',
-          '  display: block !important;',
-          '  width: 100% !important;',
-          '  min-width: 0 !important;',
-          '  max-width: 100% !important;',
-          '  height: auto !important;',
-          '  max-height: none !important;',
-          '  aspect-ratio: auto !important;',
-          '  object-fit: contain !important;',
-          '}',
-        ],
-      ],
-      [
-        4711,
-        2,
-        [
-          '  border: 2px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.85) !important;',
-          '  box-shadow: 0 0 18px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.42), 0 8px 24px rgba(0, 0, 0, 0.52) !important;',
-        ],
-      ],
-      [
-        4688,
-        1,
-        [
-          'body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .vjs-control-bar .vjs-progress-control:is(:hover, :focus-within, :has(.vjs-sliding)) {',
-        ],
-      ],
-      [
-        4681,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.48) !important;',
-        ],
-      ],
-      [4595, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.42) !important;']],
-      [4529, 2, ['  inset-block-end: calc(100% + 32px);']],
-      [
-        4450,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.65) !important;',
-        ],
-      ],
-      [
-        4370,
-        1,
-        [
-          '  transition: max-width 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, margin-left 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;',
-        ],
-      ],
-      [
-        4344,
-        1,
-        [
-          '  interpolate-size: allow-keywords;',
-          '  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease !important;',
-        ],
-      ],
-      [
-        4331,
-        0,
-        [
-          'body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .anime_info_detail > .ani-info-views :is(.material-icons, .material-icons-round) {',
-          '  display: inline-grid !important;',
-          '  place-items: center;',
-          '  width: 14px !important;',
-          '  height: 14px !important;',
-          '  flex: none;',
-          '  margin: 0 !important;',
-          '  padding: 0 !important;',
-          '  font-size: 16px !important;',
-          '  line-height: 1 !important;',
-          '}',
-          '',
-        ],
-      ],
-      [4204, 1, ['  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;']],
-      [
-        4201,
-        1,
-        [
-          '  contain: layout style !important;',
-          '  transition: border-color 0.16s ease, background-color 0.16s ease, opacity 0.2s ease !important;',
-        ],
-      ],
-      [
-        4196,
-        3,
-        [
-          '  background: rgba(23, 35, 50, 0.82) !important;',
-          '  backdrop-filter: none !important;',
-          '  -webkit-backdrop-filter: none !important;',
-        ],
-      ],
-      [
-        4169,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [4097, 1, ['  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72);']],
-      [
-        3968,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        3892,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28);',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72);',
-        ],
-      ],
-      [
-        3825,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        3751,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22);',
-          '  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.5);',
-        ],
-      ],
-      [
-        3639,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        3501,
-        2,
-        [
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.85) !important;',
-          '  box-shadow: 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.3), 0 8px 24px rgba(0, 0, 0, 0.42) !important;',
-        ],
-      ],
-      [
-        3266,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;',
-        ],
-      ],
-      [
-        3222,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.4) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.85) !important;',
-        ],
-      ],
-      [
-        3215,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;',
-          '  border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.52) !important;',
-        ],
-      ],
-      [
-        3129,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.35) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.78) !important;',
-        ],
-      ],
-      [
-        2824,
-        2,
-        [
-          '  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;',
-          '  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.68) !important;',
-        ],
-      ],
-      [2591, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.26) !important;']],
-      [
-        2493,
-        1,
-        [
-          '  box-shadow: inset 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.65) !important;',
-        ],
-      ],
-      [2490, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;']],
-      [2356, 1, ['  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.34) !important;']],
-      [2240, 1, ['  padding: 22px var(--ani-player-control-inset) 14px !important;']],
-      [
-        2238,
-        0,
-        [
-          'body.ani-ambientlight-page.ani-ambientlight-ui #ani_video {',
-          '  --ani-player-control-inset: 22px;',
-          '}',
-        ],
-      ],
-      [
-        886,
-        1,
-        [
-          '.ani-share-link-row button { display: inline-flex; align-items: center; gap: 6px; flex: none; margin: 0 !important; height: 44px; padding: 0 16px !important; border: 0 !important; border-radius: 999px !important; background: var(--ani-accent, #3dafb6) !important; color: #082e3b !important; font-weight: 650; }',
-        ],
-      ],
-      [
-        883,
-        1,
-        [
-          '.ani-share-caption > span { flex: none; border: 1px solid #ffffff70; border-radius: 999px; padding: 5px 10px; background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.3); font: 13px/1.4 system-ui,sans-serif; }',
-        ],
-      ],
-      [
-        683,
-        1,
-        ['  background: var(--anime-primary-color, var(--ani-accent, #3dafb6)) !important;'],
-      ],
-      [
-        637,
-        1,
-        [
-          'body.ani-ambientlight-ui #BH_background :is(#blockContinueWatch,.history) .progress-bar > .progress { height: 100% !important; border-radius: inherit; background: var(--anime-primary-color,var(--ani-accent, #3dafb6)) !important; }',
-        ],
-      ],
-      [
-        554,
-        1,
-        [
-          ".ani-collection-filter-row button[aria-pressed='true'] { border-color: var(--ani-accent); color: var(--ani-accent); background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.12); }",
-        ],
-      ],
-      [
-        535,
-        1,
-        [
-          ".ani-week-expand::before,.ani-week-expand::after { content: ''; display: block; width: 100%; height: 1px; background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.31); }",
-        ],
-      ],
-      [
-        406,
-        1,
-        [
-          ".ani-background-picker button[aria-pressed='true'] { border-color: var(--ani-accent); background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.09); }",
-        ],
-      ],
-      [
-        400,
-        0,
-        [
-          "body.ani-ambientlight-ui.ani-theme-tinted[data-ani-background]:not([data-ani-background='image']):not([data-ani-background='off'])::before { opacity: .26; }",
-        ],
-      ],
-      [
-        289,
-        1,
-        [
-          'body.ani-ambientlight-ui #BH_background .plus_imagetool_box :is(.plus_button:hover,input:checked + label) { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.17) !important; color: #baf5f7 !important; }',
-        ],
-      ],
-      [
-        273,
-        1,
-        [
-          'body.ani-ambientlight-ui #ani_video .vjs-menu-item.vjs-selected { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.16) !important; color: #93edf0 !important; }',
-        ],
-      ],
-    ],
-  };
+  const resourceChanges = {};
   const readResource = (name) => {
     const text = GM_getResourceText(name) || '';
     const changes = resourceChanges[name];
@@ -1548,41 +491,38 @@ html body #BH_background .ani-ep-list-expand[hidden] {
   55%, 70% { transform: translateX(var(--ani-marquee-dist, -40px)); }
   100% { transform: translateX(0); }
 }
-:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title) > .ani-marquee-track {
+:is(.ani-fs-title-main, .ani-fs-subtitle) > .ani-marquee-track {
   display: inline-block;
   white-space: nowrap;
 }
-body.ani-history-page.ani-ambientlight-page #BH_background .ani-perm-card .ani-perm-title {
-  display: block !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  -webkit-line-clamp: unset !important;
-}
-body.ani-history-page.ani-ambientlight-page #BH_background .ani-perm-card .ani-perm-title[data-ani-marquee='true'] {
-  text-overflow: clip !important;
-}
-:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title, .ani-episode-card-heading)[data-ani-marquee='true'] {
+:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-episode-card-heading)[data-ani-marquee='true'] {
   mask-image: linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 18px), transparent 100%) !important;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12px, #000 calc(100% - 18px), transparent 100%) !important;
 }
-:is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title)[data-ani-marquee='true'] > .ani-marquee-track {
+:is(.ani-fs-title-main, .ani-fs-subtitle)[data-ani-marquee='true'] > .ani-marquee-track {
   display: inline-block !important;
   white-space: nowrap !important;
   will-change: transform;
   animation: aniTitleMarquee var(--ani-marquee-dur, 7s) ease-in-out infinite !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.ani-fs-title-main, .ani-fs-subtitle, .ani-perm-title)[data-ani-marquee='true'] > .ani-marquee-track {
+  :is(.ani-fs-title-main, .ani-fs-subtitle)[data-ani-marquee='true'] > .ani-marquee-track {
     animation: none !important;
   }
 }
 
 /* ── Fullscreen Top Header: Top-Left Anime Title + Top-Center Episode Subtitle ── */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs-title {
-  padding: 22px 40px 52px 28px !important;
+  --ani-fs-top-inset: 22px;
+  --ani-fs-text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85), 0 0 9px rgba(0, 0, 0, 0.3);
+  --ani-fs-episode-line-height: 23.4px;
+  padding: var(--ani-fs-top-inset) 40px 52px 28px !important;
+  background: none !important;
   overflow: visible !important;
   text-overflow: clip !important;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video:is(:not(.vjs-has-started), .ani-age-screen-ready, .ani-has-consent, .vjs-ad-playing, .vjs-ad-loading) .ani-fs-title {
+  visibility: hidden !important;
 }
 #ani_video .ani-fs-episode {
   display: block;
@@ -1591,10 +531,11 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
   margin-bottom: 4px;
   font-size: 18px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: var(--ani-fs-episode-line-height, 23.4px);
   letter-spacing: 0.05em;
   color: rgba(232, 244, 255, 0.92);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  background: none !important;
+  text-shadow: var(--ani-fs-text-shadow);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1604,7 +545,8 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
 }
 #ani_video .ani-fs-title-main {
   display: block;
-  max-width: min(36vw, 480px);
+  text-shadow: var(--ani-fs-text-shadow);
+  max-width: min(44vw, calc(50vw - 44px));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1618,8 +560,8 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
 #ani_video .ani-fs-subtitle {
   position: absolute;
   left: 50%;
-  top: 22px;
-  transform: translateX(-50%);
+  top: calc(var(--ani-fs-top-inset, 22px) + var(--ani-fs-episode-line-height, 23.4px) / 2 + 12px);
+  transform: translate(-50%, -50%);
   max-width: min(38vw, 520px);
   padding: 6px 18px;
   border-radius: 999px;
@@ -1628,7 +570,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-fs
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   backdrop-filter: blur(24px) saturate(160%);
   color: rgba(242, 248, 255, 0.96);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -1691,8 +633,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background 
   top: 50% !important;
   left: 50% !important;
   right: auto !important;
-  width: min(76vw, 760px);
-  padding: 28px 36px !important;
+  width: min(94vw, 1440px);
+  box-sizing: border-box;
+  container-type: inline-size;
+  padding: 28px clamp(12px, 2vw, 36px) !important;
   background: none !important;
   text-align: center;
   transform: translate(-50%, -50%);
@@ -1701,71 +645,62 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background 
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-episode:not([hidden]) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   max-width: min(70vw, 560px);
-  margin: 0 auto 12px;
-  padding: 5px 16px;
+  margin: 0 auto 10px;
+  padding: 3px 11px;
   border-radius: 999px;
-  background: rgba(15, 24, 36, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.34);
-  font-size: 14px;
+  border: 0;
+  box-shadow: none;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: rgba(232, 244, 255, 0.94);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  text-shadow: var(--ani-fs-text-shadow);
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle .ani-fs-episode:not([hidden]) {
+  position: relative;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle .ani-fs-episode:not([hidden])::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 11px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateY(-50%);
+  border-radius: 1px;
+  background: linear-gradient(to right, #9ae0e8 35%, transparent 35% 65%, #9ae0e8 65%);
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-episode:not([hidden])::before {
   content: "已暫停";
+  padding-inline-start: 16px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: rgba(154, 224, 232, 0.94);
-  padding-right: 8px;
+  padding-inline-end: 6px;
   border-right: 1px solid rgba(255, 255, 255, 0.24);
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-title-main {
   max-width: 100%;
-  font-size: clamp(28px, 3.2vw, 44px);
+  width: 100%;
+  font-size: clamp(20px, calc(98cqw / var(--ani-paused-title-length, 20)), 38px);
   font-weight: 750;
   line-height: 1.25;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
+  overflow: hidden;
   text-align: center;
   color: #ffffff;
-  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.78);
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
   animation: aniFsPausedMainFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) .ani-fs-subtitle:not([hidden]) {
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle .ani-fs-subtitle:not([hidden]) {
   position: static;
-  left: auto;
-  top: auto;
   transform: none;
-  max-width: min(68vw, 640px);
-  margin-top: 14px;
-  padding: 7px 22px;
-  background: rgba(15, 24, 36, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.34);
-  font-size: clamp(16px, 1.5vw, 20px);
-  font-weight: 600;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  text-align: center;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-}
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.ani-fs-title-main, .ani-fs-subtitle) > .ani-marquee-track {
-  animation: none !important;
-  transform: none !important;
-  white-space: normal !important;
+  margin-top: 12px;
+  max-width: min(100%, 38em);
+  box-sizing: border-box;
+  font-size: clamp(14px, 1.65cqw, 21px);
+  padding: 4px 14px;
+  text-shadow: none;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-fs-paused-idle:is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .vjs-fullwindow, .fullwindow):not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.vjs-control-bar, .ani-shortcut-in-player, .vjs-big-play-button, .ani-player-watermark),
 body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background #ani_video.ani-fs-paused-idle:not(.vjs-playing, .vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting) :is(.vjs-control-bar, .ani-shortcut-in-player, .vjs-big-play-button, .ani-player-watermark),
@@ -2501,26 +1436,34 @@ body #BH_background :is(.ani-perm-search-capsule, .ani-exclude-search-capsule) >
   font-size: 14px;
 }
 
-/* Official history card fixes: full-width title without premature wrap + clickable favorite button above .click-area */
+/* Shared history title and poster controls. */
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .anime-info {
   width: 100% !important;
   max-width: none !important;
-  padding-right: 14px !important;
   box-sizing: border-box !important;
 }
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .history-anime-title {
-  width: 100% !important;
   max-width: none !important;
-  padding-right: 26px !important;
+  width: calc(100% - var(--ani-history-action-size, 40px) - 12px) !important;
   box-sizing: border-box !important;
+  display: block !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis;
   position: relative;
   z-index: 2;
   cursor: text;
   pointer-events: auto;
   user-select: text !important;
 }
-.ani-history-card .history-anime-title:hover > .ani-marquee-track {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: no-preference) {
+  .ani-history-card .history-anime-title[data-ani-marquee='true'] {
+    text-overflow: clip;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 12px), transparent);
+  }
+  .ani-history-card .history-anime-title[data-ani-marquee='true'] > .ani-marquee-track {
+    display: inline-block;
+    animation: aniTitleMarquee var(--ani-marquee-dur) ease-in-out infinite;
+  }
 }
 .ani-history-bangumi .ani-bgm-icon {
   display: block;
@@ -2544,72 +1487,15 @@ body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .po
   margin: 0 !important;
   width: auto !important;
 }
-.ani-perm-watch-slot > .ani-perm-card {
-  --ani-history-poster: clamp(125px, 7.5vw, 175px);
-  position: relative;
-  display: grid !important;
-  grid-template-columns: var(--ani-history-poster) minmax(0, 1fr) !important;
-  grid-template-rows: 1fr auto !important;
-  gap: 16px 20px !important;
-  box-sizing: border-box;
-  min-height: 0 !important;
-  padding: 20px !important;
-  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.14)) !important;
-  border-radius: 18px !important;
-  background: linear-gradient(145deg, #ddecff12, #bfd6ef08) !important;
-  box-shadow: inset 0 1px 0 #ffffff12 !important;
-  transition: border-color 160ms ease !important;
-  overflow: visible !important;
-}
-.ani-perm-watch-slot > .ani-perm-card:is(:hover, :focus-within, .is-open) {
-  border-color: #80808085 !important;
-}
 .ani-perm-card > .click-area {
   position: absolute;
   inset: 0;
   z-index: 1;
 }
-.ani-perm-card .delete-btn.ani-perm-del-btn {
-  position: absolute !important;
-  top: 8px !important;
-  right: 8px !important;
-  width: 28px !important;
-  height: 28px !important;
-  z-index: 4 !important;
-  display: grid !important;
-  place-items: center !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--ani-muted, #b8cadb) !important;
-  font-size: 21px !important;
-  line-height: 1 !important;
-  cursor: pointer !important;
-  opacity: 0.65;
-  transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease !important;
-}
-.ani-perm-card .delete-btn.ani-perm-del-btn:hover {
-  opacity: 1;
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-}
 .ani-perm-card .ani-perm-eps,
 .ani-perm-card .btn-set {
   position: relative;
   z-index: 2;
-}
-.ani-perm-card .history-anime-title.ani-perm-title {
-  display: block !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis;
-  -webkit-line-clamp: unset !important;
-  padding-right: 26px !important;
-  box-sizing: border-box !important;
-}
-.ani-perm-card .history-anime-title.ani-perm-title[data-ani-marquee='true'] {
-  text-overflow: clip;
 }
 .ani-perm-card.is-open .more-btn.ani-perm-more-btn svg {
   transform: rotate(180deg);
@@ -2639,6 +1525,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
   box-shadow: none !important;
 }
 .ani-perm-watched-at {
+  margin-inline-start: auto;
   font-size: 12.5px;
   color: var(--ani-muted, rgba(212, 226, 240, 0.72));
   font-variant-numeric: tabular-nums;
@@ -4319,6 +3206,91 @@ html.ani-theme-vt::view-transition-new(root) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist > .ani-history-episode-row {
+  background: transparent !important;
+}
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist > .ani-history-episode-row > a {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) clamp(108px, 2vw + 76px, 128px) !important;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.ani-history-episode-pill {
+  position: relative;
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px 12px;
+  border: 1px solid #b8d8ed38;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #e1f3ff16, #a9c5dc04),
+    linear-gradient(90deg, #5bbac64a, #72cbd750) left / var(--ani-episode-progress, 0%) 100% no-repeat,
+    #192a3a56;
+  box-shadow: inset 0 1px 0 #ffffff15, 0 2px 8px #07131f18;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-pill .history-list-anime-title {
+  min-height: 0 !important;
+}
+.ani-history-episode-row > a:is(:hover, :focus-visible) .ani-history-episode-pill {
+  border-color: #b8d8ed70;
+  box-shadow: inset 0 0 0 1px #d7f3ff17, 0 2px 8px #07131f24;
+}
+.ani-perm-episode-progress {
+  color: var(--ani-text, #d1deeb);
+  font-size: clamp(13px, .25vw + 9px, 16px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ani-perm-episode-progress strong {
+  color: #ffb462;
+  font-weight: 750;
+}
+.ani-perm-episode-progress.is-complete strong {
+  color: #ff9bbc;
+}
+body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-row .date {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--ani-muted, #a7b8ca) !important;
+  font-size: clamp(11px, .2vw + 8px, 14px) !important;
+  font-weight: 400 !important;
+  font-variant-numeric: tabular-nums;
+}
+@container ani-history-episodes (max-width: 270px) {
+  body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist > .ani-history-episode-row > a {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-row .date {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+.ani-perm-progress-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ani-history-episode-pill {
+    transition: none;
+  }
+}
+
 `,
   );
   const start = () => {
@@ -5178,6 +4150,14 @@ html.ani-theme-vt::view-transition-new(root) {
           ],
         },
       ];
+      function getAppVersion() {
+        return (
+          globalThis.chrome?.runtime?.getManifest?.()?.version ||
+          globalThis.GM_info?.script?.version ||
+          '3.7.0'
+        );
+      }
+
       function controlsHTML() {
         const fieldControlHTML = (field) => {
           const [key, label, type] = field;
@@ -5348,10 +4328,7 @@ html.ani-theme-vt::view-transition-new(root) {
               `<li><strong>${name}</strong><span>${description}</span><a class="ani-pill-btn ani-pill-sm" href="${url}" target="_blank" rel="noopener noreferrer">${platform === 'GitHub' ? githubIcon : greasyForkIcon}<span>${platform}</span></a></li>`,
           )
           .join('');
-        const appVersion =
-          globalThis.chrome?.runtime?.getManifest?.()?.version ||
-          globalThis.GM_info?.script?.version ||
-          '3.6.0';
+        const appVersion = getAppVersion();
         const creditCard =
           '<div class="ani-credit-card">' +
           '<div class="ani-credit-head">' +
@@ -5685,7 +4662,7 @@ html.ani-theme-vt::view-transition-new(root) {
           const msgEl = root.querySelector('[data-update-status]');
           if (!msgEl) return;
           msgEl.textContent = '正在檢測最新版本…';
-          const curVer = appVersion;
+          const curVer = getAppVersion();
           const parseVer = (v) =>
             String(v || '')
               .replace(/^v/i, '')
@@ -5729,15 +4706,17 @@ html.ani-theme-vt::view-transition-new(root) {
           update({ ...defaults });
           report('已還原預設。');
         });
-        root.querySelector('[data-action="export"]').addEventListener('click', () => {
+        root.querySelector('[data-action="export"]').addEventListener('click', async () => {
+          const footprint = await globalThis.AniHomeDashboard?.exportFootprint();
           const blob = new Blob(
             [
               JSON.stringify(
                 {
                   format: 'anigamer-ambilight',
                   version: 1,
-                  scriptVersion: '1.0.0',
+                  scriptVersion: getAppVersion(),
                   settings: normalize(getValues()),
+                  footprint,
                 },
                 null,
                 2,
@@ -5761,7 +4740,7 @@ html.ani-theme-vt::view-transition-new(root) {
           const file = fileInput.files[0];
           if (!file) return;
           try {
-            if (file.size > 100000) throw new Error('檔案太大');
+            if (file.size > 5_000_000) throw new Error('檔案太大');
             const data = JSON.parse(await file.text());
             if (
               !Number.isInteger(data.version) ||
@@ -5772,8 +4751,10 @@ html.ani-theme-vt::view-transition-new(root) {
             )
               throw new Error('格式不符');
             // 缺少的新欄位補預設，未知欄位不執行；舊檔的 version: 1 仍可匯入。
+            if (data.footprint !== undefined)
+              await globalThis.AniHomeDashboard?.importFootprint(data.footprint);
             update(normalize(data.settings));
-            report('已匯入設定。');
+            report(data.footprint === undefined ? '已匯入設定。' : '已匯入設定與足跡。');
           } catch {
             report('無法匯入，請選擇本工具匯出的 JSON 設定檔。');
           }
@@ -10468,7 +9449,43 @@ html.ani-theme-vt::view-transition-new(root) {
         }
       }
 
-      globalThis.AniHomeDashboard = { mount, startTracking };
+      globalThis.AniHomeDashboard = {
+        mount,
+        startTracking,
+        exportFootprint: () => storageGet(FP_KEY, {}),
+        importFootprint: async (footprint) => {
+          if (!footprint || typeof footprint !== 'object' || Array.isArray(footprint))
+            throw new Error('Invalid footprint');
+          const entries = Object.entries(footprint);
+          for (const [day, value] of entries) {
+            if (
+              !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+              !value ||
+              typeof value !== 'object' ||
+              Array.isArray(value)
+            )
+              throw new Error('Invalid footprint day');
+          }
+          await updateFootprint((data) => {
+            for (const [day, value] of entries) {
+              const previous = data[day] || {};
+              const first = [previous.f, value.f]
+                .filter((time) => typeof time === 'string' && /^\d{2}:\d{2}$/.test(time))
+                .sort()[0];
+              const historyFirst = [previous.hf, value.hf]
+                .filter((time) => typeof time === 'string' && /^\d{2}:\d{2}$/.test(time))
+                .sort()[0];
+              data[day] = {
+                s: Math.max(Number(previous.s) || 0, Math.min(86400, Number(value.s) || 0)),
+                h: Math.max(Number(previous.h) || 0, Math.min(86400, Number(value.h) || 0)),
+                ...(first && { f: first }),
+                ...(historyFirst && { hf: historyFirst }),
+              };
+            }
+            return entries.length > 0;
+          });
+        },
+      };
     })();
 
     (() => {
@@ -19061,6 +18078,25 @@ html.ani-theme-vt::view-transition-new(root) {
               tip.classList.add('ani-danmu-count-box');
               // Plus replaces the contents of .anime-tip > div after filtering.
               counts.classList.add('ani-danmu-count-lines');
+              const filterHint =
+                /對於特定彈幕字詞反感時|自訂過濾關鍵字|請勿發表帶有侮辱|將會自動進入系統黑名單/;
+              for (const node of counts.querySelectorAll('span, p, div, font, small')) {
+                if (filterHint.test(node.textContent) && !/本動畫共|已過濾/.test(node.textContent))
+                  node.remove();
+              }
+              const hintText = document.createTreeWalker(counts, NodeFilter.SHOW_TEXT);
+              const hintNodes = [];
+              while (hintText.nextNode()) {
+                if (filterHint.test(hintText.currentNode.textContent))
+                  hintNodes.push(hintText.currentNode);
+              }
+              for (const node of hintNodes) {
+                const text = node.textContent.replace(
+                  /(?:對於特定彈幕字詞反感時|請勿發表帶有侮辱)[\s\S]*$|^.*(?:自訂過濾關鍵字|將會自動進入系統黑名單).*$/g,
+                  '',
+                );
+                if (text !== node.textContent) node.textContent = text;
+              }
               counts.classList.toggle(
                 'ani-plus-danmu-count',
                 /動畫瘋[·.]Plus\s*已過濾/.test(counts.textContent),
@@ -20508,8 +19544,9 @@ html.ani-theme-vt::view-transition-new(root) {
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
             returnBtn.addEventListener('click', (e) => {
               e.stopPropagation();
+              const from = aniPlayer.getBoundingClientRect();
               playerSlot.scrollIntoView({ behavior: 'instant', block: 'center' });
-              syncScrollMiniPlayer?.();
+              syncScrollMiniPlayer?.(playerSlot.getBoundingClientRect(), from);
             });
             aniPlayer.append(returnBtn);
             for (const [cls, axis] of [
@@ -20554,7 +19591,7 @@ html.ani-theme-vt::view-transition-new(root) {
               });
               aniPlayer.append(edge);
             }
-            syncScrollMiniPlayer = (bounds = playerSlot.getBoundingClientRect()) => {
+            syncScrollMiniPlayer = (bounds = playerSlot.getBoundingClientRect(), previousRect) => {
               if (!aniPlayer.isConnected) return;
               const outAbove = bounds.bottom < 48;
               if (!outAbove || !settings.scrollMiniPlayer) {
@@ -20570,7 +19607,7 @@ html.ani-theme-vt::view-transition-new(root) {
                 return;
               }
               if (outAbove === Boolean(slotStyle)) return;
-              const from = animate && aniPlayer.getBoundingClientRect();
+              const from = animate && (previousRect || aniPlayer.getBoundingClientRect());
               if (outAbove) {
                 stopMiniMotion();
                 slotStyle = {
@@ -20592,11 +19629,12 @@ html.ani-theme-vt::view-transition-new(root) {
                 [
                   {
                     transformOrigin: '0 0',
-                    transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+                    translate: `${from.left - to.left}px ${from.top - to.top}px`,
+                    scale: `${from.width / to.width} ${from.height / to.height}`,
                   },
-                  { transformOrigin: '0 0', transform: 'none' },
+                  { transformOrigin: '0 0', translate: '0px 0px', scale: '1' },
                 ],
-                { duration: 180, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
+                { duration: outAbove ? 180 : 260, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
               );
             };
             const syncPlayer = syncScrollMiniPlayer;
@@ -22949,11 +21987,11 @@ html.ani-theme-vt::view-transition-new(root) {
           if (cover && !cover.hasAttribute('loading')) cover.loading = 'lazy';
           if (cover && !cover.hasAttribute('decoding')) cover.decoding = 'async';
           const title = card.querySelector('.history-anime-title');
-          title?.removeAttribute('title');
           if (title) {
             const original = title.textContent;
             const localized = globalThis.AniEnhancements?.traditionalTitle(original);
             if (localized && localized !== original) title.textContent = localized;
+            if (title.title !== title.textContent.trim()) title.title = title.textContent.trim();
           }
           const source = card.querySelector('.tm-acg-rating,.ani-custom-rating');
           const score = source?.textContent.match(/★\s*([0-5](?:\.\d+)?)/)?.[1];
@@ -23052,9 +22090,11 @@ html.ani-theme-vt::view-transition-new(root) {
             progress.setAttribute('aria-valuenow', String(progressFraction * max));
             const width = `${progressFraction * 100}%`;
             if (fill.style.width !== width) fill.style.width = width;
+            const currentEpisode = getHistoryEpisodes(card, id).find(
+              (entry) => entry.videoSn === videoSn,
+            );
             const episode =
-              getHistoryEpisodes(card, id).find((entry) => entry.videoSn === videoSn)?.episode ||
-              info.querySelector('.user-lastwatch')?.textContent.trim();
+              currentEpisode?.episode || info.querySelector('.user-lastwatch')?.textContent.trim();
             let timing = info.querySelector('.ani-history-timing');
             if (!timing) {
               timing = document.createElement('p');
@@ -23086,6 +22126,7 @@ html.ani-theme-vt::view-transition-new(root) {
             }
             if (timing.parentElement !== position) position.prepend(timing);
             if (progress.parentElement !== position) position.append(progress);
+            position.classList.toggle('is-complete', Boolean(completed));
             let studios = info.querySelector('.ani-history-studios');
             if (markup?.studios) {
               if (!studios) {
@@ -23122,9 +22163,13 @@ html.ani-theme-vt::view-transition-new(root) {
             const scorePill = card.querySelector('.ani-history-score'),
               poster = card.querySelector('.postimg');
             if (scorePill && poster && scorePill.parentElement !== poster) poster.append(scorePill);
-            const latest = nativeText.match(/已更新至\s*第?\s*(\d+)\s*集/),
-              updateText = latest ? `已更新至 EP.${latest[1]}` : '';
-            if (updated.textContent !== updateText) updated.textContent = updateText;
+            const latest = nativeText.match(/已更新至\s*第?\s*(\d+)\s*集/)?.[1];
+            const updateMarkup =
+              historyEnhancements?.historyLatestEpisodeLabel(latest, episode) || '';
+            if ((updated.dataset.markup || '') !== updateMarkup) {
+              updated.innerHTML = updateMarkup;
+              updated.dataset.markup = updateMarkup;
+            }
             observeHistoryMetadata(card, id, href);
           }
           const actions = card.querySelector('.btn-set');
@@ -23171,6 +22216,7 @@ html.ani-theme-vt::view-transition-new(root) {
             }
           }
           if (more) {
+            more.classList.add('round-btn');
             const getDetails = () =>
               card.parentElement?.querySelector(
                 ':scope > .user-watchTime-list:not(.tmp-list):not(.ani-perm-ep-drawer)',
@@ -23247,6 +22293,11 @@ html.ani-theme-vt::view-transition-new(root) {
           if (details.parentElement !== owner) owner.append(details);
           if (details.id)
             owner.querySelector('.more-btn')?.setAttribute('aria-controls', details.id);
+          const card = owner.querySelector('.ani-history-card');
+          const playLink =
+            card?.querySelector('.play-btn[href]') || card?.querySelector('.click-area[href]');
+          const currentVideo = playLink?.getAttribute('href')?.match(/[?&]sn=(\d+)/)?.[1];
+          const historyEnhancements = globalThis.AniEnhancements;
           for (const name of details.querySelectorAll('.history-list-anime-title')) {
             if (!Object.hasOwn(name.dataset, 'aniOriginalTitle'))
               name.dataset.aniOriginalTitle = name.textContent.trim();
@@ -23258,6 +22309,34 @@ html.ani-theme-vt::view-transition-new(root) {
             if (!episode) continue;
             const label = `EP.${episode}`;
             if (name.textContent !== label) name.textContent = label;
+            if (link && historyEnhancements) {
+              const video = link.getAttribute('href')?.match(/[?&]sn=(\d+)/)?.[1];
+              const position = historyEnhancements.resolveEpisodeProgress({
+                native:
+                  video && video === currentVideo ? originalHistoryPositions.get(card) : undefined,
+                local: localEpisodeProgress.get(video),
+                details: historyMetadata.get(`${id}:${video || id}`),
+              });
+              let pill = link.querySelector('.ani-history-episode-pill');
+              if (!pill) {
+                pill = document.createElement('span');
+                pill.className = 'ani-history-episode-pill';
+                name.before(pill);
+                pill.append(name);
+              }
+              const timing = historyEnhancements.historyEpisodeTiming(position);
+              if ((pill.dataset.timing || '') !== timing) {
+                pill
+                  .querySelectorAll('.ani-perm-episode-progress, .ani-perm-progress-label')
+                  .forEach((node) => node.remove());
+                if (timing) pill.insertAdjacentHTML('beforeend', timing);
+                pill.dataset.timing = timing;
+              }
+              const fill = `${position.progress * 100}%`;
+              if (pill.style.getPropertyValue('--ani-episode-progress') !== fill)
+                pill.style.setProperty('--ani-episode-progress', fill);
+              row.classList.add('ani-history-episode-row');
+            }
             const dateEl = link?.querySelector('.date');
             if (dateEl) {
               const formatted = dateEl.textContent.replace(
@@ -23268,6 +22347,22 @@ html.ani-theme-vt::view-transition-new(root) {
             }
             const date = dateEl?.textContent.trim();
             if (link) link.setAttribute('aria-label', `${original}${date ? `，${date}` : ''}`);
+          }
+          if (historyEnhancements) {
+            const now = Date.now();
+            for (const list of details.querySelectorAll('.user-watch-textlist')) {
+              const rows = Array.from(list.children, (row) => ({
+                row,
+                watchedAt: historyEnhancements.parseHistoryWatchDate(
+                  row.querySelector('.date')?.textContent,
+                  now,
+                ),
+              }));
+              rows.sort((a, b) => b.watchedAt - a.watchedAt);
+              rows.forEach(({ row }, index) => {
+                if (list.children[index] !== row) list.insertBefore(row, list.children[index]);
+              });
+            }
           }
           const open =
             owner.querySelector('.anime-card')?.classList.contains('is-open') &&
@@ -23793,6 +22888,20 @@ html.ani-theme-vt::view-transition-new(root) {
         const isHome = path === '/' || path === '/index.php';
         const isWatch = path === '/animeVideo.php';
         if (isWatch || document.querySelector('#ani_video')) stylePlayerConsent();
+        if (isWatch) {
+          const playerSection = document.querySelector('#BH_background section.player, #ani_video');
+          if (playerSection) {
+            const notice =
+              /部分瀏覽器擴充工具\s*[（(][^）)]*[）)]\s*[，,]\s*會與\s*Google\s*廣告系統衝突造成播放問題\s*[，,]\s*請嘗試停用或加入白名單設定。?/gi;
+            const walker = document.createTreeWalker(playerSection, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+              const node = walker.currentNode;
+              if (node.parentElement?.closest('script, style, .sub-list-li')) continue;
+              const cleaned = node.data.replace(notice, '');
+              if (cleaned !== node.data) node.data = cleaned;
+            }
+          }
+        }
         const sectionIcons = {
           忍者: '<svg class="ani-section-icon" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224 256c-57.2 0-105.6-37.5-122-89.3c-1.1 1.3-2.2 2.6-3.5 3.8c-15.8 15.8-38.8 20.7-53.6 22.1c-8.1 .8-14.6-5.7-13.8-13.8c1.4-14.7 6.3-37.8 22.1-53.6c5.8-5.8 12.6-10.1 19.6-13.4c-7-3.2-13.8-7.6-19.6-13.4C37.4 82.7 32.6 59.7 31.1 44.9c-.8-8.1 5.7-14.6 13.8-13.8c14.7 1.4 37.8 6.3 53.6 22.1c4.8 4.8 8.7 10.4 11.7 16.1C131.4 28.2 174.4 0 224 0c70.7 0 128 57.3 128 128s-57.3 128-128 128zM0 482.3C0 399.5 56.4 330 132.8 309.9c6-1.6 12.2 .9 15.9 5.8l62.5 83.3c6.4 8.5 19.2 8.5 25.6 0l62.5-83.3c3.7-4.9 9.9-7.4 15.9-5.8C391.6 330 448 399.5 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3zM160 96c-8.8 0-16 7.2-16 16s7.2 16 16 16l128 0c8.8 0 16-7.2 16-16s-7.2-16-16-16L160 96z"/></svg>',
           競速: '<svg class="ani-section-icon" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M32 0C49.7 0 64 14.3 64 32l0 16 69-17.2c38.1-9.5 78.3-5.1 113.5 12.5c46.3 23.2 100.8 23.2 147.1 0l9.6-4.8C423.8 28.1 448 43.1 448 66.1l0 279.7c0 13.3-8.3 25.3-20.8 30l-34.7 13c-46.2 17.3-97.6 14.6-141.7-7.4c-37.9-19-81.3-23.7-122.5-13.4L64 384l0 96c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-80 0-66L0 64 0 32C0 14.3 14.3 0 32 0zM64 187.1l64-13.9 0 65.5L64 252.6 64 318l48.8-12.2c5.1-1.3 10.1-2.4 15.2-3.3l0-63.9 38.9-8.4c8.3-1.8 16.7-2.5 25.1-2.1l0-64c13.6 .4 27.2 2.6 40.4 6.4l23.6 6.9 0 66.7-41.7-12.3c-7.3-2.1-14.8-3.4-22.3-3.8l0 71.4c21.8 1.9 43.3 6.7 64 14.4l0-69.8 22.7 6.7c13.5 4 27.3 6.4 41.3 7.4l0-64.2c-7.8-.8-15.6-2.3-23.2-4.5l-40.8-12 0-62c-13-3.8-25.8-8.8-38.2-15c-8.2-4.1-16.9-7-25.8-8.8l0 72.4c-13-.4-26 .8-38.7 3.6L128 173.2 128 98 64 114l0 73.1zM320 335.7c16.8 1.5 33.9-.7 50-6.8l14-5.2 0-71.7-7.9 1.8c-18.4 4.3-37.3 5.7-56.1 4.5l0 77.4zm64-149.4l0-70.8c-20.9 6.1-42.4 9.1-64 9.1l0 69.4c13.9 1.4 28 .5 41.7-2.6l22.3-5.2z"/></svg>',
@@ -27234,6 +26343,12 @@ html.ani-theme-vt::view-transition-new(root) {
                   ['ED', 'ロールプレイングライフ', 'Luov', '1__lAvsdai8'],
                 ]
               : null;
+            const spaceMercenaryThemes = workTitle.startsWith('一覺醒來就有了最強裝備跟太空船')
+              ? [
+                  ['OP', 'UNSTOPPABLE', 'FLOW', 'VzCsxgQ_4_M'],
+                  ['ED', 'MY WAY', 'ASTERISM', '6GDMDhzPctA'],
+                ]
+              : null;
             const officialThemes =
               /^野生的大魔王出現了[！!]$/.test(workTitle) && episode >= 13
                 ? [
@@ -27648,7 +26763,8 @@ html.ani-theme-vt::view-transition-new(root) {
                   if (song) song[3] ||= id;
                   else sourceSongs.push([kind, title, artist, id]);
                 }
-                const songs = chiifuyoThemes ||
+                const songs = spaceMercenaryThemes ||
+                  chiifuyoThemes ||
                   sakurasouSongs ||
                   officialThemes || [
                     ...mushokuThemes,
@@ -30927,6 +30043,8 @@ html.ani-theme-vt::view-transition-new(root) {
           '「魔物」出現了！',
           '瀨衣一行取得靈藥後，前往森林為守護龍治療。他們發現守護龍身受重傷，還遇上自稱是雷昂部下的魔物。',
         ],
+        21: ['吸血姬貝涅特奈修出現了！'],
+        22: ['女神的棋子出現了！'],
         21: [
           '吸血姬貝涅特奈修出現了！',
           '露法絲派勇者一行尋找射手的故鄉，自己則前往阻止雷昂。途中，昔日戰友貝涅特奈修向她提出決鬥。',
@@ -32072,7 +31190,9 @@ html.ani-theme-vt::view-transition-new(root) {
 
       const extractCleanVideoInfo = () => {
         const videoSn = getSnFromHref(location.href);
-        const refLink = document.querySelector('a[href*="animeRef.php?sn="]');
+        const refLink = document.querySelector(
+          '.anime_name a[href*="animeRef.php?sn="], .anime-title a[href*="animeRef.php?sn="]',
+        );
         const sn = getSnFromHref(refLink?.getAttribute('href')) || videoSn;
         const rawTitle = (
           document.querySelector('.anime_name h1')?.textContent ||
@@ -32193,6 +31313,19 @@ html.ani-theme-vt::view-transition-new(root) {
             completed || position > 0 || fraction > 0 || local?.watched || native?.watched,
           ),
         };
+      }
+
+      function historyEpisodeTiming({ duration, elapsed, progress, completed }) {
+        if (!duration) return '';
+        const percent = Math.round(progress * 100);
+        return `<span class="ani-perm-episode-progress${completed ? ' is-complete' : ''}"><strong>${formatMmSs(elapsed)}</strong> / ${formatMmSs(duration)}</span><progress class="ani-perm-progress-label" aria-label="觀看進度" max="100" value="${percent}"></progress>`;
+      }
+
+      function historyLatestEpisodeLabel(latest, current) {
+        const latestNumber = Number(latest);
+        if (!/^\d+(?:\.\d+)?$/.test(String(latest)) || latestNumber <= (Number(current) || 0))
+          return '';
+        return `<span class="ani-history-update-mark" aria-hidden="true">NEW</span><span aria-label="最新集數 EP.${latestNumber}">EP.${latestNumber}</span>`;
       }
 
       const recordVideoProgress = () => {
@@ -32317,20 +31450,28 @@ html.ani-theme-vt::view-transition-new(root) {
         }
       };
 
-      const parseDateToMs = (raw) => {
-        if (!raw) return Date.now();
-        const m = String(raw).match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
-        if (!m) return Date.now();
-        return (
-          new Date(
-            Number(m[1]),
-            Number(m[2]) - 1,
-            Number(m[3]),
-            Number(m[4] || 0),
-            Number(m[5] || 0),
-          ).getTime() || Date.now()
+      function historyWatchTimestamp(value) {
+        const timestamp = Number(value);
+        return timestamp > 0 && Number.isFinite(new Date(timestamp).getTime()) ? timestamp : 0;
+      }
+
+      function parseHistoryWatchDate(raw, now = Date.now()) {
+        const text = String(raw || '').trim();
+        const absolute = text.match(
+          /^(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/,
         );
-      };
+        if (absolute) {
+          const [, year, month, day, hours = '0', minutes = '0', seconds = '0'] = absolute;
+          return historyWatchTimestamp(
+            new Date(+year, +month - 1, +day, +hours, +minutes, +seconds).getTime(),
+          );
+        }
+        if (text === '剛剛') return now;
+        const relative = text.match(/^(\d+)\s*(秒|分(?:鐘)?|小時|天)前$/);
+        if (!relative) return 0;
+        const unit = { 秒: 1000, 分: 60_000, 分鐘: 60_000, 小時: 3_600_000, 天: 86_400_000 };
+        return historyWatchTimestamp(now - Number(relative[1]) * unit[relative[2]]);
+      }
 
       const snapshotNativeHistoryCards = () => {
         const cards = [...document.querySelectorAll('.user-watch-list > .anime-card')];
@@ -32387,7 +31528,8 @@ html.ani-theme-vt::view-transition-new(root) {
             const subList = document.querySelector(
               `.user-watchTime-list[data-anime-sn="${sn}"], #sub-list-${sn}`,
             );
-            let latestMs = prev?.watchedAt || 0;
+            let latestMs = historyWatchTimestamp(prev?.watchedAt);
+            const now = Date.now();
             if (subList) {
               for (const a of subList.querySelectorAll('a')) {
                 const title = a.querySelector('.history-list-anime-title');
@@ -32400,10 +31542,10 @@ html.ani-theme-vt::view-transition-new(root) {
                   eTitle.match(/\[\s*(\d+(?:\.\d+)?)\s*\]/)?.[1] ||
                   eTitle.match(/EP\.(\d+(?:\.\d+)?)/i)?.[1];
                 const dateStr = a.querySelector('.date')?.textContent?.trim();
-                const ms = parseDateToMs(dateStr);
-                if (ms > latestMs) latestMs = ms;
+                const ms = parseHistoryWatchDate(dateStr, now);
                 const eSn = getSnFromHref(a.getAttribute('href'));
                 if (!ep || !eSn) continue;
+                if (ms > latestMs) latestMs = ms;
                 if (eSn === videoSn) episode = ep;
                 const existing = eps[ep];
                 const entry = existing?.videoSn === eSn ? existing : videoProgress[eSn];
@@ -32411,18 +31553,14 @@ html.ani-theme-vt::view-transition-new(root) {
                   ...entry,
                   videoSn: eSn,
                   watched: true,
-                  watchedAt: entry?.watchedAt || ms,
+                  watchedAt: Math.max(historyWatchTimestamp(entry?.watchedAt), ms),
                 };
                 if (!existing || existing.videoSn === eSn) eps[ep] = position;
                 else videoProgress[eSn] = position;
               }
             }
             if (episode && !eps[episode]) {
-              eps[episode] = {
-                videoSn: videoSn || sn,
-                watchedAt: latestMs || Date.now(),
-                elapsedSec,
-              };
+              eps[episode] = { videoSn: videoSn || sn, watchedAt: 0, elapsedSec };
             }
             const scoreTxt =
               card
@@ -32472,6 +31610,53 @@ html.ani-theme-vt::view-transition-new(root) {
       let permHistoryBusy = false;
       let permActiveTab = 'native';
 
+      function initHistoryTitleMarquees(host) {
+        const selector = '.history-anime-title';
+        const observed = new Set();
+        const resizeObserver =
+          typeof ResizeObserver === 'function'
+            ? new ResizeObserver((entries) =>
+                applyShadowMarquees(entries.map(({ target }) => target)),
+              )
+            : null;
+        let frame = 0;
+        const sync = () => {
+          frame = 0;
+          const titles = new Set(host.querySelectorAll(selector));
+          applyShadowMarquees(titles);
+          for (const title of observed) {
+            if (titles.has(title)) continue;
+            resizeObserver?.unobserve(title);
+            observed.delete(title);
+          }
+          for (const title of titles) {
+            if (observed.has(title)) continue;
+            resizeObserver?.observe(title);
+            observed.add(title);
+          }
+        };
+        const schedule = () => {
+          if (!frame) frame = requestAnimationFrame(sync);
+        };
+        const includesTitle = (node) =>
+          node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector));
+        new MutationObserver((mutations) => {
+          if (
+            mutations.some(
+              ({ target, addedNodes, removedNodes }) =>
+                (target.nodeType === 1 ? target : target.parentElement)?.closest(selector) ||
+                Array.from(addedNodes).some(includesTitle) ||
+                Array.from(removedNodes).some(includesTitle),
+            )
+          )
+            schedule();
+        }).observe(host, { childList: true, characterData: true, subtree: true });
+        if (!resizeObserver) window.addEventListener('resize', schedule);
+        document.fonts?.ready.then(schedule);
+        document.fonts?.addEventListener('loadingdone', schedule);
+        sync();
+      }
+
       const initPermanentHistoryPage = async () => {
         if (location.pathname !== '/viewList.php') return;
         await snapshotNativeHistoryCards();
@@ -32482,6 +31667,8 @@ html.ani-theme-vt::view-transition-new(root) {
           document.querySelector('#BH_background');
         const nativeHistory = document.querySelector('#historyList, .history');
         if (!hostParent || document.querySelector('.ani-perm-history-shell')) return;
+
+        initHistoryTitleMarquees(hostParent);
 
         const shell = document.createElement('section');
         shell.className = 'ani-perm-history-shell';
@@ -32758,8 +31945,8 @@ html.ani-theme-vt::view-transition-new(root) {
             if (last?.querySelector(selector)?.isEqualNode(replacement)) continue;
             const current = card.querySelector(selector);
             if (selector === '.anime-info') {
-              const heading = current.querySelector('.ani-perm-title');
-              const newHeading = replacement.querySelector('.ani-perm-title');
+              const heading = current.querySelector('.history-anime-title');
+              const newHeading = replacement.querySelector('.history-anime-title');
               if (heading?.textContent === newHeading?.textContent) {
                 for (const child of [...current.children]) if (child !== heading) child.remove();
                 current.append(
@@ -32806,16 +31993,33 @@ html.ani-theme-vt::view-transition-new(root) {
           syncTabState(records);
           if (permActiveTab !== 'perm') return;
           const q = searchEl.value.trim().toLocaleLowerCase();
-          const items = Object.values(records || {})
+          const sortedRecords = Object.values(records || {})
             .filter((it) => it && typeof it === 'object' && it.sn)
-            .sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0))
-            .filter((it) => {
-              if (q && !(it.title || '').toLocaleLowerCase().includes(q)) return false;
-              const isDone = episodeIsComplete(it);
-              if (progFilter === 'completed') return isDone;
-              if (progFilter === 'inprogress') return !isDone;
-              return true;
-            });
+            .sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
+          const works = new Map();
+          for (const record of sortedRecords) {
+            const key =
+              traditionalTitle(record.title || '')
+                .normalize('NFKC')
+                .replace(/\s+/g, '')
+                .toLowerCase() || record.sn;
+            const episodes = { ...(record.episodes || {}) };
+            if (record.episode && !episodes[record.episode]) episodes[record.episode] = record;
+            const work = works.get(key);
+            if (work) {
+              work.episodes = { ...episodes, ...work.episodes };
+              work.recordIds.push(String(record.sn));
+            } else {
+              works.set(key, { ...record, episodes, recordIds: [String(record.sn)] });
+            }
+          }
+          const items = [...works.values()].filter((it) => {
+            if (q && !(it.title || '').toLocaleLowerCase().includes(q)) return false;
+            const isDone = episodeIsComplete(it);
+            if (progFilter === 'completed') return isDone;
+            if (progFilter === 'inprogress') return !isDone;
+            return true;
+          });
 
           if (!items.length) {
             panel.innerHTML =
@@ -32824,51 +32028,64 @@ html.ani-theme-vt::view-transition-new(root) {
           }
 
           const renderPermCardHtml = (it) => {
-            const { duration, elapsed, progress } = resolveEpisodeProgress({ local: it });
-            const hasDur = duration > 0;
-            const hasElapsed = elapsed > 0;
-            const pct = progress * 100;
-            const metadata = renderHistoryMetadata(it.tags, it.studio);
+            const studio =
+              it.studio ||
+              (traditionalTitle(it.title) === '螢火蟲的出嫁' ? 'david production' : '');
+            const metadata = renderHistoryMetadata(it.tags, studio);
             const rawCover = safeImageUrl(it.cover);
             const cover = isLandscapeOgBanner(rawCover) ? '' : rawCover;
-            const epKeys = Object.keys(it.episodes || {})
-              .filter((episode) => /^\d+(?:\.\d+)?$/.test(episode))
-              .sort((a, b) => Number(b) - Number(a));
-            const epListHtml = epKeys
-              .map((ep) => {
-                const epObj = it.episodes[ep] || {};
+            const epListHtml = Object.entries(it.episodes)
+              .filter(([episode]) => /^\d+(?:\.\d+)?$/.test(episode))
+              .map(([episode, record]) => ({
+                episode,
+                record: record || {},
+                watchedAt: historyWatchTimestamp(record?.watchedAt),
+              }))
+              .sort((a, b) => b.watchedAt - a.watchedAt || Number(b.episode) - Number(a.episode))
+              .map(({ episode: ep, record: epObj, watchedAt }) => {
                 const epSn = encodeURIComponent(epObj.videoSn || it.videoSn || it.sn);
-                const epDate = formatDateTime(epObj.watchedAt || it.watchedAt);
-                return `<li><a href="animeVideo.php?sn=${epSn}"><span class="history-list-anime-title">EP.${escapeHtml(ep)}</span><span class="date">${escapeHtml(epDate)}</span></a></li>`;
+                const epDate = formatDateTime(watchedAt) || '—';
+                const position = resolveEpisodeProgress({ local: epObj });
+                return `<li class="ani-history-episode-row"><a href="animeVideo.php?sn=${epSn}"><span class="ani-history-episode-pill" style="--ani-episode-progress:${position.progress * 100}%"><span class="history-list-anime-title">EP.${escapeHtml(ep)}</span>${historyEpisodeTiming(position)}</span><span class="date">${escapeHtml(epDate)}</span></a></li>`;
               })
               .join('');
             const drawerId = `perm-sub-list-${escapeHtml(it.sn)}`;
             const open = Boolean(epListHtml) && openDrawerSn === String(it.sn);
             const resumeSn = encodeURIComponent(it.videoSn || it.sn);
+            const resumeEpisode = it.episodes[it.episode];
+            const resumePosition = resolveEpisodeProgress({
+              local: it,
+              native: resumeEpisode?.videoSn === it.videoSn ? resumeEpisode : undefined,
+            });
             const watchedDate = formatDateTime(it.watchedAt);
-            const updateTxt = it.latestEp ? `已更新至 EP.${it.latestEp}` : '';
+            const updateMarkup = historyLatestEpisodeLabel(it.latestEp, it.episode);
 
             return `
           <div class="ani-perm-watch-slot">
             <article class="anime-card ani-history-card ani-perm-card${open ? ' is-open' : ''}" data-perm-sn="${escapeHtml(it.sn)}">
               <a class="click-area" href="animeVideo.php?sn=${resumeSn}" aria-label="${escapeHtml(it.title)}"></a>
-              <button type="button" class="delete-btn ani-perm-del-btn" data-perm-delete="${escapeHtml(it.sn)}" aria-label="刪除「${escapeHtml(it.title)}」的本地紀錄" title="刪除此筆紀錄">×</button>
+              <button type="button" class="delete-btn" data-perm-delete="${escapeHtml(it.sn)}" data-perm-record-ids="${escapeHtml(it.recordIds.join(' '))}" aria-label="刪除「${escapeHtml(it.title)}」的本地紀錄">×</button>
               <div class="postimg ani-perm-cover-wrap">
                 ${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(it.title)}" loading="lazy">` : ''}
                 ${it.score ? `<span class="ani-history-score">★ ${escapeHtml(it.score)}</span>` : ''}
               </div>
               <div class="anime-info ani-perm-info">
-                <p class="history-anime-title ani-perm-title"><span class="ani-marquee-track">${escapeHtml(traditionalTitle(it.title))}</span></p>
+                <p class="history-anime-title" title="${escapeHtml(traditionalTitle(it.title))}">${escapeHtml(traditionalTitle(it.title))}</p>
                 ${metadata.studios ? `<div class="ani-history-meta ani-history-studios" aria-label="製作組">${metadata.studios}</div>` : ''}
                 <div class="ani-history-playback">
-                  <div class="ani-history-position">
-                    <p class="ani-history-timing"><span class="ani-history-elapsed">${hasElapsed ? formatMmSs(elapsed) : '—'}</span> / ${hasDur ? formatMmSs(duration) : '—'}</p>
-                    <div class="progress-bar" role="progressbar" aria-label="觀看進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="progress ani-perm-bar-fill" style="width:${pct}%"></div></div>
-                  </div>
+                  ${
+                    resumePosition.duration || resumePosition.elapsed || resumePosition.completed
+                      ? `
+                    <div class="ani-history-position${resumePosition.completed ? ' is-complete' : ''}">
+                      <p class="ani-history-timing"><span class="ani-history-elapsed">${formatMmSs(resumePosition.elapsed)}</span> / ${resumePosition.duration ? formatMmSs(resumePosition.duration) : '—'}</p>
+                      <div class="progress-bar" role="progressbar" aria-label="播放進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(resumePosition.progress * 100)}"><div class="progress" style="width:${resumePosition.progress * 100}%"></div></div>
+                    </div>`
+                      : ''
+                  }
                   ${it.episode ? `<span class="ani-history-episode ani-perm-ep-badge">EP.${escapeHtml(it.episode)}</span>` : ''}
                 </div>
                 <div class="ani-history-secondary">
-                  ${updateTxt ? `<p class="ani-history-update">${escapeHtml(updateTxt)}</p>` : '<span></span>'}
+                  <p class="ani-history-update">${updateMarkup}</p>
                   ${watchedDate ? `<span class="ani-perm-watched-at">${escapeHtml(watchedDate)}</span>` : ''}
                 </div>
                 <div class="ani-history-meta">${metadata.genres}</div>
@@ -32942,9 +32159,6 @@ html.ani-theme-vt::view-transition-new(root) {
             const scroller = readEpisodeScroller();
             if (scroller) scroller.scrollTop = episodeScrollTop;
           }
-          for (const titleEl of panel.querySelectorAll('.ani-perm-title')) {
-            applyShadowMarquee(titleEl);
-          }
           for (const it of items.slice(0, 12)) {
             enrichPermHistoryItem(it);
           }
@@ -33011,18 +32225,29 @@ html.ani-theme-vt::view-transition-new(root) {
           const sn = del.dataset.permDelete;
           if (openDrawerSn === sn) openDrawerSn = null;
           await mutatePermanentHistory((data) => {
-            if (!Object.hasOwn(data, sn)) return false;
-            delete data[sn];
-            return true;
+            const ids = (del.dataset.permRecordIds || sn)
+              .split(' ')
+              .filter((id) => Object.hasOwn(data, id));
+            for (const id of ids) delete data[id];
+            return ids.length > 0;
           });
           showToast('已從永久本地紀錄刪除');
           renderGrid();
         });
 
         filterCard.querySelector('[data-perm-export]').addEventListener('click', async () => {
-          const records = await storageGet(PERM_HIST_KEY, {});
+          const [records, collectionStates] = await Promise.all([
+            storageGet(PERM_HIST_KEY, {}),
+            storageGet(COL_STATUS_KEY, {}),
+          ]);
           const payload = JSON.stringify(
-            { format: 'anigamer-redesign-history', version: 1, exportedAt: Date.now(), records },
+            {
+              format: 'anigamer-redesign-history',
+              version: 1,
+              exportedAt: Date.now(),
+              records,
+              collectionStates,
+            },
             null,
             2,
           );
@@ -33049,6 +32274,12 @@ html.ani-theme-vt::view-transition-new(root) {
               parsed?.records && typeof parsed.records === 'object' ? parsed.records : parsed;
             if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming))
               throw new Error('invalid');
+            const incomingStates = Object.entries(parsed.collectionStates || {}).filter(
+              ([sn, entry]) =>
+                /^\d+$/.test(sn) &&
+                typeof entry?.status === 'string' &&
+                Object.hasOwn(COL_STATUS_MAP, entry.status),
+            );
             let importedCount = 0;
             await mutatePermanentHistory((data) => {
               for (const [sn, item] of Object.entries(incoming)) {
@@ -33075,7 +32306,19 @@ html.ani-theme-vt::view-transition-new(root) {
               }
               return importedCount > 0;
             });
-            showToast(`已匯入 ${importedCount} 筆觀看紀錄`);
+            if (incomingStates.length) {
+              const states = await storageGet(COL_STATUS_KEY, {});
+              for (const [sn, entry] of incomingStates) {
+                states[sn] = {
+                  status: entry.status,
+                  updatedAt: Number(entry.updatedAt) || Date.now(),
+                };
+              }
+              await storageSet(COL_STATUS_KEY, states);
+              colStatesCache = states;
+            }
+            const statuses = incomingStates.length ? `、${incomingStates.length} 筆觀看狀態` : '';
+            showToast(`已匯入 ${importedCount} 筆觀看紀錄${statuses}`);
             renderGrid();
           } catch {
             showToast('匯入失敗：檔案格式無效');
@@ -34213,9 +33456,8 @@ html.ani-theme-vt::view-transition-new(root) {
               if (sn && blurredSns.has(sn)) match = true;
               if (!match && keywords.length) {
                 const titleText =
-                  card.querySelector(
-                    '.theme-name, .history-anime-title, .ani-perm-title, .anime-name',
-                  )?.textContent || '';
+                  card.querySelector('.theme-name, .history-anime-title, .anime-name')
+                    ?.textContent || '';
                 const imgAlt = cover.querySelector('img')?.getAttribute('alt') || '';
                 const blob = `${titleText} ${imgAlt} ${card.textContent || ''}`.toLocaleLowerCase();
                 match = keywords.some((kw) => blob.includes(kw));
@@ -35756,6 +34998,10 @@ html.ani-theme-vt::view-transition-new(root) {
           playerEl.append(fsTitle);
         }
         if (!fsTitle) return;
+        fsTitle.style.setProperty(
+          '--ani-paused-title-length',
+          Math.max(1, Array.from(animeTitleText).length),
+        );
 
         let epBox = fsTitle.querySelector('.ani-fs-episode');
         let mainBox = fsTitle.querySelector('.ani-fs-title-main');
@@ -35808,7 +35054,8 @@ html.ani-theme-vt::view-transition-new(root) {
           }
         }
 
-        const epSub = playingLink?.dataset?.aniEpTitle || '';
+        const episodeTitle = playingLink?.dataset?.aniEpTitle || '';
+        const epSub = episodeTitle === animeTitleText ? '' : episodeTitle;
         if (subBox) {
           const st = subBox.querySelector('.ani-marquee-track');
           if (epSub) {
@@ -35866,8 +35113,9 @@ html.ani-theme-vt::view-transition-new(root) {
         const shouldAllowPausedIdle = () => {
           if (!playerEl.isConnected || !isPlayerFullscreenOrFullwindow(playerEl)) return false;
           if (
+            !playerEl.classList.contains('vjs-has-started') ||
             playerEl.matches(
-              '.vjs-ad-playing, .vjs-ad-loading, .ani-postplay-active, .ani-postplay-exiting',
+              '.vjs-ad-playing, .vjs-ad-loading, .ani-age-screen-ready, .ani-has-consent, .ani-postplay-active, .ani-postplay-exiting',
             )
           ) {
             return false;
@@ -35880,11 +35128,6 @@ html.ani-theme-vt::view-transition-new(root) {
             playerEl.classList.contains('vjs-paused') ||
             Boolean(video && video.paused && !video.ended);
           if (isPlaying || !isPaused) return false;
-          const hasStarted =
-            playerEl.classList.contains('vjs-has-started') ||
-            playerEl.classList.contains('vjs-paused') ||
-            Boolean(video && video.currentTime > 0);
-          if (!hasStarted) return false;
           if (
             playerEl.querySelector(
               '.vjs-lock-showing, .ani-player-episodes-drawer.open, dialog[open]',
@@ -36307,7 +35550,6 @@ html.ani-theme-vt::view-transition-new(root) {
         const tryCoverChain = (sources) => {
           const list = [...new Set(sources.filter(isHttpsUrl))];
           let aniListTried = false;
-          let nonWideFallback = '';
           const probe = (idx) => {
             if (idx >= list.length) {
               if (!aniListTried) {
@@ -36320,15 +35562,13 @@ html.ani-theme-vt::view-transition-new(root) {
                   if (additions.length) {
                     list.push(...additions);
                     probe(idx);
-                  } else if (nonWideFallback) {
-                    setCover(nonWideFallback);
                   } else {
                     setCover('');
                   }
                 });
                 return;
               }
-              setCover(nonWideFallback || '');
+              setCover('');
               return;
             }
             setCover(list[idx], (loaded, img) => {
@@ -36337,10 +35577,7 @@ html.ani-theme-vt::view-transition-new(root) {
               // YouTube maxresdefault placeholder is 120x90 when missing
               const isMissingYtPlaceholder =
                 loaded && w === 120 && h === 90 && /i\.ytimg\.com/.test(list[idx]);
-              const isMismatchRatio = loaded && w > 0 && h > 0 && (w < h || w > h * 2.4);
-              if (loaded && !isMissingYtPlaceholder && isMismatchRatio && !nonWideFallback) {
-                nonWideFallback = list[idx];
-              }
+              const isMismatchRatio = loaded && w > 0 && h > 0 && (w / h < 1.35 || w / h > 2.4);
               if (!loaded || isMissingYtPlaceholder || isMismatchRatio) {
                 probe(idx + 1);
                 return true;
@@ -36350,6 +35587,10 @@ html.ani-theme-vt::view-transition-new(root) {
           };
           probe(0);
         };
+        if (isHttpsUrl(metadata.previewImage)) {
+          tryCoverChain([metadata.previewImage]);
+          return;
+        }
         const request = globalThis.AniAmbientFetch || fetch;
         request('/seasonal.php', { signal: AbortSignal.timeout(8000) })
           .then((response) => (response.ok ? response.text() : ''))
@@ -36373,6 +35614,36 @@ html.ani-theme-vt::view-transition-new(root) {
             if (preview.isConnected && preview.dataset.coverWork === workTitle) tryCoverChain([]);
           });
       };
+
+      let lineTvSpaceMercenaryTitles = {};
+      let nextLineTvEpisodeRefresh = 0;
+      async function refreshLineTvSpaceMercenaryTitles() {
+        const url = 'https://www.linetv.tw/drama/23533/eps/1';
+        const html =
+          typeof GM_xmlhttpRequest === 'function'
+            ? await new Promise((resolve) =>
+                GM_xmlhttpRequest({
+                  url,
+                  anonymous: true,
+                  timeout: 8000,
+                  onload: (response) =>
+                    resolve(response.status === 200 ? response.responseText : null),
+                  onerror: () => resolve(null),
+                  ontimeout: () => resolve(null),
+                }),
+              )
+            : (await sendWorkerMessage({ type: 'ani-fetch-space-mercenary-line-tv' }))?.html;
+        if (!html) return;
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        let changed = false;
+        for (const item of page.querySelectorAll('.episode-menu-item__episode-title')) {
+          const match = item.textContent.trim().match(/^第\s*(\d+)\s*集[\s：:]+(\S.*)$/s);
+          if (!match || lineTvSpaceMercenaryTitles[match[1]] === match[2]) continue;
+          lineTvSpaceMercenaryTitles[match[1]] = match[2];
+          changed = true;
+        }
+        if (changed) await initEpisodeTitleTooltips();
+      }
 
       const initEpisodeTitleTooltips = async () => {
         if (location.pathname !== '/animeVideo.php') return;
@@ -36470,10 +35741,12 @@ html.ani-theme-vt::view-transition-new(root) {
         const cachedEntry = cache[cleanTitle];
         let epMap = cachedEntry?.episodes || null;
 
+        const episodeLabel = (link) =>
+          (link.querySelector('.ani-episode-original-label') || link).textContent.trim();
         const lastEpisode = Math.max(
           0,
           ...[...(season.querySelector('ul')?.querySelectorAll('li a') || [])]
-            .map((link) => Number(link.textContent.trim()))
+            .map((link) => Number(episodeLabel(link)))
             .filter(Number.isFinite),
         );
         const recentIncomplete =
@@ -36619,7 +35892,7 @@ html.ani-theme-vt::view-transition-new(root) {
             .map((paragraph) => paragraph.textContent.trim())
             .join(' ');
         const isPolarOpposites = /^相反的你和我(?:\s*第[二2][季期])?$/.test(cleanTitle);
-        const isWildLastBoss = /^野生的大魔王出現了[！!]$/.test(cleanTitle);
+        const isWildLastBoss = /^野生的大魔王出現了[！!](?:\s*第[二2]季)?$/.test(cleanTitle);
         const slimeSeasonLabel = cleanTitle.match(
           /^關於我轉生變成史萊姆這檔事(?:\s*第([一二三四1-4])[季期])?$/,
         );
@@ -36638,6 +35911,28 @@ html.ani-theme-vt::view-transition-new(root) {
         const verifiedTitles = (
           slimeSeasonTitles[slimeSeasonNumber] || slimeSpinoff?.titles
         )?.split('｜');
+        // Traditional Chinese episode titles from LINE TV (series 23533).
+        const spaceMercenaryTitles = cleanTitle.startsWith('一覺醒來就有了最強裝備跟太空船')
+          ? '初次踏上太空殖民地｜少女米米｜艾爾瑪｜新日常｜歌唱水晶｜抵達亞雷恩星系｜清剿太空盜賊獨立艦隊｜睡美人｜海洋度假行星 席艾拉III'.split(
+              '｜',
+            )
+          : null;
+        // Summaries adapted from https://www.aniplex.co.jp/lineup/saikyosoubi/story/
+        const spaceMercenarySummaries = spaceMercenaryTitles && [
+          '佐藤孝弘在酷似科幻遊戲的宇宙醒來。他駕著強力太空船擊退太空盜賊，並以傭兵身分前往交易殖民地。',
+          '西羅救下無處可去的米米，邀她成為船員。米米還在適應船上的生活，眾人就收到大規模討伐太空盜賊的消息。',
+          '米米開始分擔船上工作。艾爾瑪卻因先前的戰鬥面臨鉅額賠償，西羅提出一個能幫她解困的條件。',
+          '艾爾瑪加入後，三人靠討伐太空盜賊賺了不少賞金。西羅從一艘可疑的船取得資料，決定找人查清它的價值。',
+          '為了阻止敵方艦隊入侵，西羅一行躲進太空殘骸，試圖以一艘船逼近旗艦，找機會發射魚雷。',
+          '西羅一行救下一艘遭太空盜賊襲擊的客船。在領取報酬時，他遇見一位對自己身世和失憶特別感興趣的醫師。',
+          '西羅協助賽蕾娜討伐太空盜賊。任務告一段落後，一樁緊急委託打斷了度假計畫，等著他的卻是一群不明生物。',
+          '眾人從太空殘骸中救起正在冷凍休眠的伯爵千金。她正遭人追殺，西羅決定在伯爵家派人接應前保護她。',
+          '西羅一行引出追兵並設法甩開對方，來到海洋行星席艾拉III。米米第一次見到大海，西羅則對設計女僕機器人起了興趣。',
+        ];
+        if (spaceMercenaryTitles && Date.now() >= nextLineTvEpisodeRefresh) {
+          nextLineTvEpisodeRefresh = Date.now() + 30 * 60 * 1000;
+          void refreshLineTvSpaceMercenaryTitles().catch(() => {});
+        }
         // https://www.ofiii.com/vod/44765/2/E13?is_force_episode=true
         const mushokuSecondSeasonTitles = /^無職轉生.*(?:第二季|第2季|season\s*2)$/i.test(
           cleanTitle,
@@ -36658,7 +35953,7 @@ html.ani-theme-vt::view-transition-new(root) {
             ]
           : null;
         for (const a of season.querySelectorAll('li a')) {
-          const rawEp = (a.textContent || '').trim();
+          const rawEp = episodeLabel(a);
           const numMatch = rawEp.match(/(\d+(?:\.\d+)?)/)?.[1];
           const list = a.closest('ul');
           const previous = list?.previousElementSibling;
@@ -36698,10 +35993,14 @@ html.ani-theme-vt::view-transition-new(root) {
             /^[冰氷]劍的魔術師將要統一世界\s*(?:2|Ⅱ|II|第二季)$/iu.test(cleanTitle)
               ? '世界最強的魔術師少年參加大規模魔術戰'
               : '';
+          const spaceMercenaryTitle =
+            spaceMercenaryTitles &&
+            (lineTvSpaceMercenaryTitles[episodeNumber] || spaceMercenaryTitles[episodeNumber - 1]);
           const episodeTitle = isMovie
             ? movieSubtitle
             : isStoryList
               ? mushokuSecondSeasonTitles?.[episodeNumber - 13] ||
+                spaceMercenaryTitle ||
                 translatedTitle ||
                 verifiedTitles?.[verifiedIndex] ||
                 icebladeTitle ||
@@ -36768,6 +36067,7 @@ html.ani-theme-vt::view-transition-new(root) {
                     : '') ||
                   (isMovie ? workSynopsis() : '') ||
                   fireflySummaries?.[episodeNumber - 1] ||
+                  spaceMercenarySummaries?.[episodeNumber - 1] ||
                   (isPolarOpposites ? polarOppositesSeasonTwoDescriptions[episodeNumber] : '') ||
                   (foreignStory && cachedEpisodeSynopsis(foreignStory));
             const paintSynopsis = (value) => {
@@ -36810,6 +36110,7 @@ html.ani-theme-vt::view-transition-new(root) {
                   if (!translation || synopsisJobs.get(a)?.text !== foreignStory || !a.isConnected)
                     return;
                   paintSynopsis(translation);
+                  if (a.closest('li.playing')) syncFullscreenSubtitleAndMarquee();
                   season.dispatchEvent(new Event('ani-episode-titles-ready'));
                   if (a.matches(':hover, :focus'))
                     a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -36842,16 +36143,24 @@ html.ani-theme-vt::view-transition-new(root) {
         }
         if (mainEpisodes && !movieWork) {
           const latest = [...mainEpisodes.querySelectorAll(':scope > li > a')]
-            .map((link) => ({ row: link.parentElement, number: Number(link.textContent.trim()) }))
+            .map((link) => ({ row: link.parentElement, number: Number(episodeLabel(link)) }))
             .filter(({ number }) => Number.isInteger(number) && number > 0)
             .reduce((last, item) => (!last || item.number > last.number ? item : last), null);
-          if (latest)
-            renderUpcomingEpisode(
-              latest.row,
-              traditionalTitle(cleanTitle),
-              latest.number + 1,
-              epMap?.[latest.number + 1],
-            );
+          if (latest) {
+            const nextNumber = latest.number + 1;
+            const metadata = epMap?.[nextNumber];
+            // The Taiwan stream is scheduled separately from the Japanese broadcast.
+            const schedule =
+              spaceMercenaryTitles && nextNumber === 10
+                ? {
+                    ...metadata,
+                    airdate: '2026-12-06',
+                    releaseTime: '22:00',
+                    previewImage: 'https://saikyosoubi.com/ogp02.jpg',
+                  }
+                : metadata;
+            renderUpcomingEpisode(latest.row, traditionalTitle(cleanTitle), nextNumber, schedule);
+          }
         }
         season.dispatchEvent(new Event('ani-episode-titles-ready'));
         const hovered = season.querySelector('li a:hover, li a:focus');
@@ -37120,6 +36429,9 @@ html.ani-theme-vt::view-transition-new(root) {
         buildCatalogPageUrl,
         recordVideoProgress,
         resolveEpisodeProgress,
+        historyEpisodeTiming,
+        parseHistoryWatchDate,
+        historyLatestEpisodeLabel,
         isMovieEpisodeTrack,
         normalizeBilingualEpisodeTracks,
         initBrowseFilters: initCatalogEnhancements,
