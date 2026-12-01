@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.8.2
+// @version      3.8.3
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b430703566897b76dc914daedb201e797e7aad5d/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -4184,7 +4184,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       ];
       function getAppVersion() {
         return (
-          globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.2'
+          globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.3'
         );
       }
 
@@ -28850,7 +28850,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       function scheduleUpdateNotice() {
         if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
         const version = options.getAppVersion();
-        if (version !== '3.8.2') return;
+        if (version !== '3.8.3') return;
         const seenKey = 'aniUpdateNoticeSeenVersion';
         function show() {
           if (document.hidden) return;
@@ -28868,13 +28868,11 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             notice.className = 'ani-update-notice';
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
-              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.2 更新日誌</h2>' +
-              '<ul><li>修正部分影片片尾分析超出下載上限的問題。</li>' +
-              '<li>播放器讀到影片資訊後會立即檢查片頭片尾快取。</li>' +
-              '<li>修正播放頁標題的集數重疊。</li>' +
-              '<li>更新後首次開啟時會顯示本版更新日誌。</li></ul>' +
+              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.3 更新日誌</h2>' +
+              '<ul><li>修正播放頁標題的集數重疊。</li>' +
+              '<li>更新日誌改為置中玻璃視窗，更新後顯示一次。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
-              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.2" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.3" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
               '<button type="button">好</button></div>';
             notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
             notice.addEventListener('close', () => notice.remove(), { once: true });
