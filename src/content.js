@@ -2337,7 +2337,8 @@
       const apiOp = apiLookup?.result?.op;
       const apiEd = apiLookup?.result?.ed || apiLookup?.audioCache;
 
-      if (now >= nextPlusCheck && Number.isFinite(duration) && duration >= 300 && video.readyState >= 2) {
+      if (now >= nextPlusCheck && Number.isFinite(duration) && duration >= 300 &&
+          (video.readyState >= 2 || apiLookup?.hasCachedInfo)) {
         nextPlusCheck = now + 1000;
         const progress = readPlusAudioProgress();
         if (progress !== previousAudioProgress) previousAudioProgress = '';

@@ -20,8 +20,9 @@ test('a paused player reads chapter and audio cache before the ending window', a
   w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.fetch = async () => ({ ok: false });
   const video = w.document.querySelector('video');
+  let readyState = 1;
   Object.defineProperties(video, {
-    duration: { value: 1440 }, readyState: { value: 2 }, paused: { value: true },
+    duration: { value: 1440 }, readyState: { get: () => readyState }, paused: { value: true },
   });
   const expiresAt = Date.now() + 10000;
   w.localStorage.setItem('aniSkipResultsV1', JSON.stringify({
@@ -36,6 +37,7 @@ test('a paused player reads chapter and audio cache before the ending window', a
   video.currentTime = 15;
   video.dispatchEvent(new w.Event('timeupdate'));
   assert.equal(w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片頭片尾資訊快取');
+  readyState = 2;
   video.currentTime = 1330;
   video.dispatchEvent(new w.Event('timeupdate'));
   assert.equal(w.document.querySelector('.ani-ending-action')?.textContent, '跳過片尾');
