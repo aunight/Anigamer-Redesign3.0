@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/9433e1240abe132748383867b0cc0b55ada013f6/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -18937,11 +18937,13 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               tag.replaceWith(document.createTextNode(tag.textContent || ''));
             }
             titleH1.normalize();
-            const raw = titleH1.textContent || '';
-            if (/\[\s*\d+(?:\.\d+)?\s*\]\s*$/.test(raw)) {
-              titleH1.dataset.aniDisplayTitle = formatPlayerEpisodeTitle(raw);
-            } else {
-              delete titleH1.dataset.aniDisplayTitle;
+            const walker = document.createTreeWalker(titleH1, NodeFilter.SHOW_TEXT);
+            let lastText;
+            while (walker.nextNode()) {
+              if (walker.currentNode.data.trim()) lastText = walker.currentNode;
+            }
+            if (lastText && /\[\s*\d+(?:\.\d+)?\s*\]\s*$/.test(lastText.data)) {
+              lastText.data = lastText.data.replace(/\s*\[\s*(\d+(?:\.\d+)?)\s*\]\s*$/, ' EP.$1');
             }
           }
           const infoDetail = document.querySelector('.anime-title .anime_info_detail');
@@ -18957,7 +18959,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             }
           }
           const rawTitleText = titleH1?.textContent.trim();
-          const animeTitleText = rawTitleText?.replace(/(?:\s*\[[^\]]+\])+\s*$/, '');
+          const animeTitleText = rawTitleText?.replace(/(?:\s*(?:\[[^\]]+\]|EP\.\d+(?:\.\d+)?))+\s*$/i, '');
           if (animeTitleText && !playerEl.querySelector('.ani-fs-title')) {
             const fsTitle = document.createElement('div');
             fsTitle.className = 'ani-fs-title';
@@ -28862,18 +28864,23 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             } catch {
               return;
             }
-            const notice = document.createElement('aside');
+            const notice = document.createElement('dialog');
             notice.className = 'ani-update-notice';
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
-              '<h2 id="ani-update-notice-title">3.8.2 更新日誌</h2>' +
+              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.2 更新日誌</h2>' +
               '<ul><li>修正部分影片片尾分析超出下載上限的問題。</li>' +
-              '<li>播放器讀到影片資訊後會立即檢查片頭片尾快取。</li></ul>' +
+              '<li>播放器讀到影片資訊後會立即檢查片頭片尾快取。</li>' +
+              '<li>修正播放頁標題的集數重疊。</li>' +
+              '<li>更新後首次開啟時會顯示本版更新日誌。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
-              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.2" target="_blank" rel="noopener noreferrer">完整更新日誌</a>' +
-              '<button type="button">知道了</button></div>';
+              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.2" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+              '<button type="button">好</button></div>';
             notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
+            notice.addEventListener('close', () => notice.remove(), { once: true });
             document.body.append(notice);
+            if (typeof notice.showModal === 'function') notice.showModal();
+            else notice.setAttribute('open', '');
           };
           if (navigator.locks) void navigator.locks.request(seenKey, present).catch(present);
           else present();
