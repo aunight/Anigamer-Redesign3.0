@@ -8,16 +8,20 @@
 
   const install = () => {
     const head = document.head;
-    if (!head || head.querySelector('#ani-favicon')) return;
-    // Wait for the site's icon links so none compete with the replacement.
-    for (const icon of head.querySelectorAll('link[rel~="icon" i]')) icon.remove();
-    const icon = document.createElement('link');
-    icon.id = 'ani-favicon';
-    icon.rel = 'icon';
-    icon.type = 'image/png';
-    icon.setAttribute('sizes', '32x32');
-    icon.href = href;
-    head.append(icon);
+    if (!head) return;
+    const syncIcon = () => {
+      for (const icon of head.querySelectorAll('link[rel~="icon" i]:not(#ani-favicon)')) icon.remove();
+      if (head.querySelector('#ani-favicon')) return;
+      const icon = document.createElement('link');
+      icon.id = 'ani-favicon';
+      icon.rel = 'icon';
+      icon.type = 'image/png';
+      icon.setAttribute('sizes', '32x32');
+      icon.href = href;
+      head.append(icon);
+    };
+    syncIcon();
+    new MutationObserver(syncIcon).observe(head, { childList: true, attributes: true, attributeFilter: ['rel'], subtree: true });
   };
 
   if (document.readyState === 'loading') {
@@ -45,6 +49,7 @@
   const reload = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
   const watchPage = location.pathname === '/animeVideo.php';
   const homePage = location.pathname === '/' || location.pathname === '/index.php';
+  if (homePage) root.dataset.aniRatingHome = 'true';
   const readLightHint = () => {
     try {
       const saved = localStorage.getItem('aniLightMode');

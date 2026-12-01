@@ -3,6 +3,87 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 
+test('Plus playback switches independently control automatic skips and the ending screen', async t => {
+  const dom = new JSDOM(`<div id="BH_background"><div class="container-player">
+    <section class="player"><div id="ani_video"><video></video></div><div class="subtitle">
+      <div class="ani-tabs"><a class="ani-tabs-link" href="#ani-tab-content-1">彈幕列表</a>
+        <a class="ani-tabs-link" href="#plusbox">動畫瘋·Plus</a></div>
+      <div class="ani-tab-content"><div id="ani-tab-content-1" class="ani-tab-content__item"></div>
+        <div id="plusbox" class="ani-tab-content__item plus-settings-section">
+          <div class="plus-header">動畫瘋·Plus</div>
+          <div class="ani-setting-section"><div class="ani-setting-item"><span>跳過片頭曲</span><input id="detect" type="checkbox" checked></div></div>
+          <div class="ani-setting-section"><div class="ani-plus-cap-heading">截圖錄影附加項目</div></div>
+        </div>
+      </div>
+    </div></section><div class="anime-title"><div class="anime_name"><h1>測試作品 [1]</h1></div></div>
+  </div></div>`, {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  const d = w.document;
+  const video = d.querySelector('video');
+  const player = d.querySelector('#ani_video');
+  let ended = false;
+  Object.defineProperties(video, {
+    duration: { value: 1440 }, readyState: { value: 2 }, paused: { value: false },
+    ended: { get: () => ended },
+  });
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.fetch = async () => ({ ok: false });
+  w.AbortSignal = AbortSignal;
+  w.AbortController = AbortController;
+  w.AniEndingAudio = {
+    lookupSkipTimes: async () => ({
+      op: { startTime: 10, endTime: 95 },
+      ed: { startTime: 1330, endTime: 1415, hasFollowingScene: true },
+    }),
+    analyzeAudio: async () => null,
+  };
+  for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync('src/' + file, 'utf8'));
+  const playback = d.querySelector('.ani-plus-playback-options');
+  assert.equal(playback.previousElementSibling.querySelector('.ani-plus-cap-heading').textContent, '截圖錄影附加項目');
+  const detect = d.getElementById('detect');
+  assert.equal(detect.getAttribute('aria-label'), '開啟偵測跳過片頭／片尾');
+  assert.equal(playback.querySelector('input'), detect, 'the original detector is the first switch in the playback group');
+  assert.equal(playback.querySelectorAll('input[type="checkbox"]').length, 4);
+  const intro = playback.querySelector('[data-setting="autoSkipIntro"]');
+  const ending = playback.querySelector('[data-setting="autoSkipEnding"]');
+  const screen = playback.querySelector('[data-setting="showEndingScreen"]');
+  assert.deepEqual([intro.checked, ending.checked, screen.checked], [false, false, true]);
+  assert.match(ending.previousElementSibling.title, /部分片尾.*彩蛋.*手動/);
+
+  const playAt = time => {
+    video.currentTime = time;
+    video.dispatchEvent(new w.Event('timeupdate'));
+  };
+  playAt(12);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(video.currentTime, 12);
+  intro.click();
+  assert.equal(video.currentTime, 95);
+  playAt(1331);
+  assert.equal(video.currentTime, 1331);
+  assert.ok(player.querySelector('.ani-ending-action'));
+  ending.click();
+  assert.equal(video.currentTime, 1415, 'automatic skipping lands before the post-credits scene');
+  assert.equal(player.querySelector('.ani-ending-action'), null);
+  detect.click();
+  playAt(12);
+  assert.equal(video.currentTime, 12, 'the detector master gates the automatic switches');
+
+  screen.click();
+  ended = true;
+  video.dispatchEvent(new w.Event('ended'));
+  assert.equal(player.querySelector('.ani-postplay'), null);
+  assert.ok(player.classList.contains('ani-ending-screen-disabled'));
+  await new Promise(resolve => w.setTimeout(resolve, 380));
+  const saved = JSON.parse(w.localStorage.getItem('aniAmbientSettingsV1'));
+  assert.deepEqual([saved.autoSkipIntro, saved.autoSkipEnding, saved.showEndingScreen], [true, true, false]);
+});
+
 test('the keyboard shortcut stays inside player settings with or without Plus', async t => {
   const dom = new JSDOM(`<div id="BH_background"><div class="image_tool"></div>
     <div id="ani_video"><div class="top-tool-bar"><div class="tools"><button class="shortcut-button"></button></div></div></div>
@@ -111,6 +192,7 @@ test('player settings toggle and drawer avoid backdrop-filter resize stalls and 
 test('capture preview card restores 4 circular icon buttons and enlarges thumbnail even without episode-number caption text', async t => {
   const dom = new JSDOM(`<div id="BH_background">
     <div id="ani_video"><video></video></div>
+    <ul id="sub_list"><li class="sub-list-li"><button type="button" class="edit">複製</button></li></ul>
     <div class="anime-title"><div class="anime_name"><h1>世界最強的魔女，就此開始 [8]</h1></div></div>
     <div class="image_tool">
       <div class="plus_imagetool_box"></div>
@@ -146,6 +228,9 @@ test('capture preview card restores 4 circular icon buttons and enlarges thumbna
   assert.equal(btns.length, 4);
   assert.equal(btns.filter(b => b.querySelector('.ani-capture-glyph')).length, 4);
   assert(btns[3].classList.contains('is-delete'));
+  assert.equal(btns[2].querySelector('path').getAttribute('d'),
+    w.document.querySelector('.ani-danmu-action-icon path').getAttribute('d'));
+  assert(btns.every(btn => btn.querySelector('svg').getAttribute('fill') === 'currentColor'));
 
   const repairsCss = fs.readFileSync('src/ui-repairs.css', 'utf8');
   assert.match(

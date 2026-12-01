@@ -78,6 +78,9 @@
     showEpisodeDescription: true,
     scrollMiniPlayer: true,
     playbackSeekSeconds: 5,
+    autoSkipIntro: false,
+    autoSkipEnding: false,
+    showEndingScreen: true,
     showNews: true,
     showComments: true,
     quickCollapse: true,
@@ -111,6 +114,7 @@
     hideSidebarAds: true,
     showFootprint: true,
     showWeather: true,
+    continuePreviewSound: false,
     spoilerBlurEnabled: false,
     spoilerBlurTags: '',
     spoilerBlurKeywords: '',
@@ -357,6 +361,7 @@
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
         ['showWeather', '顯示天氣實況', 'boolean'],
         ['showHomeNews', '顯示首頁新聞', 'boolean'],
+        ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
         ['showInfo', '顯示作品簡介', 'boolean'],
         ['showRelated', '顯示相關動畫', 'boolean'],
         ['showNews', '顯示相關新聞', 'boolean'],
@@ -782,7 +787,7 @@
     },
   ];
   function getAppVersion() {
-    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.7.0';
+    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.0';
   }
 
   function controlsHTML() {

@@ -6206,21 +6206,18 @@ body.ani-ambientlight-page #blockContinueWatch #continueWatch {
   margin-inline: 0 !important;
   max-width: 100%;
 }
-/* Reserve the native carousel's card geometry before it wraps the slides. */
+/* Use the same larger cards before and after Slick initializes. */
 body.ani-home-page.ani-ambientlight-ui #continueWatch {
-  --ani-continue-visible: 6;
-}
-@media (width < 1440px) {
-  body.ani-home-page.ani-ambientlight-ui #continueWatch { --ani-continue-visible: 5.3; }
+  --ani-continue-visible: 4;
 }
 @media (width < 1200px) {
-  body.ani-home-page.ani-ambientlight-ui #continueWatch { --ani-continue-visible: 4.3; }
-}
-@media (width < 768px) {
   body.ani-home-page.ani-ambientlight-ui #continueWatch { --ani-continue-visible: 3.3; }
 }
-@media (width < 576px) {
+@media (width < 900px) {
   body.ani-home-page.ani-ambientlight-ui #continueWatch { --ani-continue-visible: 2.3; }
+}
+@media (width < 576px) {
+  body.ani-home-page.ani-ambientlight-ui #continueWatch { --ani-continue-visible: 1.5; }
 }
 body.ani-home-page.ani-ambientlight-ui #BH_background #blockContinueWatch #continueWatch:not(.slick-initialized) {
   display: flex !important;
@@ -7110,7 +7107,7 @@ body.ani-catalog-page .ani-catalog-date-status {
   --ani-postplay-top: 7%;
   --ani-postplay-preview-x: calc(100% - var(--ani-postplay-width) - var(--ani-postplay-inset));
 }
-#ani_video:is(.vjs-ended, .ani-postplay-active, .ani-postplay-exiting) .stop:has(#countDownTitle, #stopAutoPlay) {
+#ani_video:is(.vjs-ended:not(.ani-ending-screen-disabled), .ani-postplay-active, .ani-postplay-exiting) .stop:has(#countDownTitle, #stopAutoPlay) {
   display: none !important;
 }
 #ani_video .ani-postplay {

@@ -80,27 +80,49 @@
     });
   }
 
-  // Slick normally measures on window resize, but the homepage theme also
-  // changes the rail width without resizing the window.
+  // Use the loading layout's slide count when Slick takes over the rail.
   if (location.pathname === '/' || location.pathname === '/index.php') {
     const rail = document.getElementById('continueWatch');
     if (rail && typeof ResizeObserver === 'function') {
       let measuredWidth = 0;
+      let themedCarousel;
       const measure = () => {
         if (!rail.isConnected) {
           sizes.disconnect();
+          theme.disconnect();
+          window.removeEventListener('resize', measure);
           return;
         }
         const width = rail.clientWidth;
-        if (!width || width === measuredWidth || !rail.classList.contains('slick-initialized')) return;
-        measuredWidth = width;
+        if (!width || !rail.classList.contains('slick-initialized')) return;
         const carousel = rail.slick;
-        if (typeof carousel?.setPosition === 'function') carousel.setPosition();
-        else window.dispatchEvent(new Event('orientationchange'));
+        const count = Number(getComputedStyle(rail).getPropertyValue('--ani-continue-visible'));
+        if (count > 0 && typeof carousel?.slickSetOption === 'function' &&
+            (themedCarousel !== carousel || carousel.options.slidesToShow !== count)) {
+          // At the default breakpoint Slick shares options with originalSettings.
+          if (themedCarousel !== carousel) carousel.options = { ...carousel.options };
+          themedCarousel = carousel;
+          carousel.slickSetOption({
+            slidesToShow: count,
+            slidesToScroll: Math.min(carousel.originalSettings.slidesToScroll, Math.floor(count)),
+            responsive: null,
+          }, true);
+        } else if (!count && themedCarousel && themedCarousel === carousel) {
+          const { slidesToShow, slidesToScroll, responsive } = carousel.originalSettings;
+          themedCarousel = undefined;
+          carousel.slickSetOption({ slidesToShow, slidesToScroll, responsive }, true);
+        } else if (width !== measuredWidth) {
+          if (typeof carousel?.setPosition === 'function') carousel.setPosition();
+          else window.dispatchEvent(new Event('orientationchange'));
+        }
+        measuredWidth = width;
         rail.dataset.aniContinueSized = 'true';
       };
       const sizes = new ResizeObserver(measure);
       sizes.observe(rail);
+      const theme = new MutationObserver(measure);
+      theme.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('resize', measure);
       if (!rail.classList.contains('slick-initialized')) {
         const initialization = new MutationObserver(() => {
           if (!rail.classList.contains('slick-initialized')) return;

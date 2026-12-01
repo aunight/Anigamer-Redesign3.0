@@ -6,6 +6,7 @@ const root = process.cwd();
 const { format } = await import('prettier');
 const source = path.join(root, 'src');
 const out = path.join(root, 'dist');
+const release = path.join(root, 'release');
 // Pin non-executable userscript resources to the exact committed source.
 // Push this commit before distributing the resulting userscript.
 const resourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -107,6 +108,8 @@ const core = studioCatalog + "\n" + workOrigin + "\n" + opencc + "\n;" + episode
   '\n' +
   fs.readFileSync(path.join(source, 'ending-audio.js'), 'utf8') +
   '\n' +
+  fs.readFileSync(path.join(source, 'continue-preview-player.js'), 'utf8') +
+  '\n' +
   fs.readFileSync(path.join(source, 'content.js'), 'utf8') +
   '\n' +
   fs.readFileSync(path.join(source, 'enhancements.js'), 'utf8');
@@ -116,7 +119,7 @@ const settingsModule = fs.readFileSync(
   'utf8',
 );
 const key = 'aniAmbientSettingsV1';
-fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(release, { recursive: true });
 const bridge = `
 const listeners=new Set();
 let cached={};
@@ -200,8 +203,8 @@ const formattedUserscript = await format(bundled, {
 if (Buffer.byteLength(formattedUserscript, 'utf8') > 2_000_000) {
   throw new Error('Userscript exceeds Greasy Fork’s 2 MB limit.');
 }
-fs.writeFileSync(path.join(out, 'ani-ambilight.user.js'), formattedUserscript);
-fs.writeFileSync(path.join(out, 'ani-ambilight.meta.js'), metadata);
+fs.writeFileSync(path.join(release, 'anigamer-redesign.user.js'), formattedUserscript);
+fs.writeFileSync(path.join(release, 'anigamer-redesign.meta.js'), metadata);
 
 const extension = path.join(out, 'extension');
 fs.mkdirSync(extension, { recursive: true });
@@ -215,6 +218,7 @@ for (const file of [
   'ambient-renderer.js',
   'content.js',
   'ending-audio.js',
+  'continue-preview-player.js',
   'topbar-bridge.js',
   'hero-banner.js',
   'hero-banner.css',

@@ -99,6 +99,8 @@ html[data-ani-rating-integrated]:has(#ani-view-settings-panel) .top_btn_rating_s
 /* The rating helper adds its controls before the themed sorter initializes. */
 #BH_background .theme-title-block label[style*="padding-left"]:has(> input[type="checkbox"][style*="1.5em"]),
 #BH_background .theme-title-block span[style*="padding-left"]:has(+ label[style*="padding-left"] > input[type="checkbox"][style*="1.5em"]),
+.ani-home-page #ani-sort-progress-bar,
+html[data-ani-rating-home="true"] #ani-sort-progress-bar,
 .ani-legacy-rating-progress {
   display: none !important;
 }

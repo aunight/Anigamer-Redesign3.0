@@ -204,7 +204,9 @@ test('home page hides late legacy score pills inside hours block even when cache
   const d = w.document;
   w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
-  w.localStorage.setItem('ani-ambilight-scores-v1', JSON.stringify({ 101: { s: '4.81', t: Date.now() } }));
+  w.localStorage.setItem('ani-ambilight-scores-v1', JSON.stringify({
+    101: { s: '4.81', t: Date.now() - 48 * 60 * 60 * 1000 },
+  }));
   for (const file of ['settings.js', 'content.js']) {
     w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
   }
@@ -225,4 +227,49 @@ test('home page hides late legacy score pills inside hours block even when cache
   await Promise.resolve();
   assert.equal(badge.querySelector('.ani-score-value').textContent, '4.92');
   assert.equal(d.querySelectorAll('.ani-score-badge-top-left').length, 1);
+});
+
+test('home rating notice reflects pending work and weekly scores use compact episode data', async t => {
+  const dom = new JSDOM(`<div id="BH_background"><section id="blockVideoInSeason">
+    <div class="newanime-wrap sort-selected"><div class="newanime-block"><div class="newanime-date-area">
+      <a class="anime-card-block" href="animeVideo.php?sn=101"><div class="anime-pic-block"></div></a>
+    </div></div></div></section></div>`, {
+    url: 'https://ani.gamer.com.tw/', runScripts: 'outside-only', pretendToBeVisual: true,
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window, d = w.document;
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  const observed = [];
+  w.IntersectionObserver = class {
+    constructor(callback) { this.callback = callback; }
+    observe(target) { observed.push([this, target]); }
+    unobserve() {}
+    disconnect() {}
+  };
+  const requested = [];
+  let resolveRating;
+  w.fetch = async () => ({ ok: false });
+  w.AniAmbientFetch = url => {
+    requested.push(String(url));
+    return new Promise(resolve => { resolveRating = resolve; });
+  };
+  for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  const external = d.createElement('div');
+  external.textContent = '讀取評分中 2/4';
+  d.body.append(external);
+  await new Promise(resolve => w.setTimeout(resolve, 200));
+  assert(external.classList.contains('ani-home-rating-source'), 'the original extension notice is replaced');
+  assert.equal(d.querySelector('.ani-home-rating-notice').textContent, '載入評分中');
+
+  const [seasonObserver, area] = observed.find(([, node]) => node.dataset.aniPendingScoreSn === '101');
+  seasonObserver.callback([{ target: area, isIntersecting: true }]);
+  assert.deepEqual(requested, ['https://api.gamer.com.tw/anime/v1/video.php?videoSn=101']);
+  external.textContent = '已強制預先載入所有評等，排序完成！';
+  await Promise.resolve();
+  assert.equal(d.querySelectorAll('.ani-home-rating-notice').length, 1, 'own request still pending after external sort finishes');
+  resolveRating({ ok: true, json: async () => ({ data: { video: { videoSn: 101 }, anime: { score: 4.9 } } }) });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(d.querySelector('.ani-score-badge-top-left .ani-score-value').textContent, '4.9');
+  assert.equal(requested.length, 1, 'a score in JSON avoids downloading the playback page');
+  assert.equal(d.querySelector('.ani-home-rating-notice'), null);
 });

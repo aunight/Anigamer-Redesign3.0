@@ -425,7 +425,48 @@
   }
 
   const malIdCache = new Map();
-  const skipCache = new Map();
+  const episodeCacheStorageKey = 'aniSkipResultsV1';
+  const day = 24 * 60 * 60 * 1000;
+
+  function episodeCacheKey(kind, duration) {
+    const sn = new URLSearchParams(location.search).get('sn');
+    if (!/^\d+$/.test(sn || '') || !Number.isFinite(duration) || duration <= 0) return null;
+    return `${kind}:${sn}:${Math.round(duration)}`;
+  }
+
+  function readEpisodeCache() {
+    try {
+      const data = JSON.parse(localStorage.getItem(episodeCacheStorageKey));
+      if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+    } catch {}
+    return {};
+  }
+
+  function cachedEpisodeResult(key, entries = readEpisodeCache()) {
+    if (!key) return undefined;
+    const entry = entries[key];
+    return entry?.expiresAt > Date.now() ? entry.result : undefined;
+  }
+
+  function readCachedSkipInfo(video) {
+    const entries = readEpisodeCache();
+    return {
+      chapters: cachedEpisodeResult(episodeCacheKey('chapters', video?.duration), entries),
+      audio: cachedEpisodeResult(episodeCacheKey('audio', video?.duration), entries),
+    };
+  }
+
+  function cacheEpisodeResult(key, result, lifetime) {
+    if (!key) return;
+    const now = Date.now();
+    const entries = Object.entries(readEpisodeCache())
+      .filter(([entryKey, entry]) => entryKey !== key && entry?.expiresAt > now)
+      .slice(-199);
+    entries.push([key, { result, expiresAt: now + lifetime }]);
+    try {
+      localStorage.setItem(episodeCacheStorageKey, JSON.stringify(Object.fromEntries(entries)));
+    } catch {}
+  }
 
   function parseAniSkipResponse(data, duration) {
     if (!data?.found || !Array.isArray(data.results)) return null;
@@ -568,11 +609,12 @@
   const animeSkipShowCache = new Map();
   async function lookupAnimeSkip(titles, episode, duration, signal) {
     const queries = [...new Set((titles || []).map(t => String(t || '').trim()).filter(Boolean))];
-    if (!queries.length || !episode) return { op: null, ed: null };
+    if (!queries.length || !episode) return { op: null, ed: null, completed: true };
     const cacheKey = queries[0];
     let episodes = animeSkipShowCache.get(cacheKey);
     if (episodes === undefined) {
       episodes = null;
+      let failed = false;
       for (const search of queries) {
         signal?.throwIfAborted?.();
         try {
@@ -589,37 +631,45 @@
             }),
             signal,
           });
-          if (!res.ok) continue;
+          if (!res.ok) {
+            failed = true;
+            continue;
+          }
           const json = await res.json();
-          const show = json?.data?.searchShows?.find(item => Array.isArray(item?.episodes) && item.episodes.length);
+          const shows = json?.data?.searchShows;
+          if (!Array.isArray(shows)) {
+            failed = true;
+            continue;
+          }
+          const show = shows.find(item => Array.isArray(item?.episodes) && item.episodes.length);
           if (show) {
             episodes = show.episodes;
             break;
           }
         } catch (error) {
           if (signal?.aborted) throw error;
+          failed = true;
         }
       }
+      if (!episodes && failed) return { op: null, ed: null, completed: false };
       animeSkipShowCache.set(cacheKey, episodes);
     }
-    if (!Array.isArray(episodes)) return { op: null, ed: null };
     const epNum = String(episode).replace(/^0+(?=\d)/, '');
-    const match = episodes.find(item => String(item?.number || '').replace(/^0+(?=\d)/, '') === epNum);
-    return match ? parseAnimeSkipEpisode(match, duration) : { op: null, ed: null };
+    const match = episodes?.find(item => String(item?.number || '').replace(/^0+(?=\d)/, '') === epNum);
+    return { ...parseAnimeSkipEpisode(match, duration), completed: true };
   }
 
   async function lookupSkipTimes(video, signal) {
     try {
+      signal?.throwIfAborted?.();
+      const duration = video?.duration;
+      const cacheKey = episodeCacheKey('chapters', duration);
+      const cached = cachedEpisodeResult(cacheKey);
+      if (cached !== undefined) return cached;
       const { title, episode } = readEpisodeAndTitle();
       if (!title || !episode) return { op: null, ed: null, idMal: null, found: false };
 
-      const cacheKey = `${title}#${episode}`;
-      if (skipCache.has(cacheKey)) {
-        const cached = skipCache.get(cacheKey);
-        const parsed = cached.merged || parseAniSkipSegments(cached.data, video?.duration);
-        return { ...parsed, idMal: cached.idMal, found: Boolean(parsed.op || parsed.ed) };
-      }
-
+      let completed = true;
       let meta = malIdCache.get(title);
       if (meta === undefined) {
         let idMal = null;
@@ -636,8 +686,12 @@
             }),
             signal,
           });
-          if (!res.ok) continue;
+          if (!res.ok) {
+            if (res.status !== 404) completed = false;
+            continue;
+          }
           const json = await res.json();
+          if (!json?.data || json.errors?.length) completed = false;
           const media = json?.data?.Media;
           if (media?.idMal) {
             idMal = media.idMal;
@@ -648,28 +702,31 @@
           }
         }
         meta = { idMal, altTitles };
-        malIdCache.set(title, meta);
+        if (completed || idMal) malIdCache.set(title, meta);
       }
       const idMal = meta?.idMal || null;
       let parsed = { op: null, ed: null };
-      let data = { found: false, results: [] };
       if (idMal) {
-        const epLen = Number.isFinite(video?.duration) && video.duration > 0 ? Math.round(video.duration) : 0;
+        const epLen = Number.isFinite(duration) && duration > 0 ? Math.round(duration) : 0;
         const skipRes = await fetch(
           `https://api.aniskip.com/v2/skip-times/${idMal}/${encodeURIComponent(episode)}?types=op&types=mixed-op&types=ed&types=mixed-ed&episodeLength=${epLen}`,
           { signal },
         );
-        if (skipRes.ok) {
-          data = await skipRes.json();
-          parsed = parseAniSkipSegments(data, video?.duration);
-        }
+        if (skipRes.ok || skipRes.status === 404) {
+          const data = await skipRes.json();
+          completed &&= typeof data?.found === 'boolean' && Array.isArray(data.results);
+          parsed = parseAniSkipSegments(data, duration);
+        } else completed = false;
       }
       if ((!parsed.op || !parsed.ed) && meta?.altTitles?.length) {
-        const fallback = await lookupAnimeSkip(meta.altTitles, episode, video?.duration, signal);
+        const fallback = await lookupAnimeSkip(meta.altTitles, episode, duration, signal);
+        completed &&= fallback.completed;
         parsed = { op: parsed.op || fallback.op, ed: parsed.ed || fallback.ed };
       }
-      skipCache.set(cacheKey, { data, idMal, merged: parsed });
-      return { ...parsed, idMal, found: Boolean(parsed.op || parsed.ed) };
+      signal?.throwIfAborted?.();
+      const result = { ...parsed, idMal, found: Boolean(parsed.op || parsed.ed) };
+      if (completed || (parsed.op && parsed.ed)) cacheEpisodeResult(cacheKey, result, parsed.op && parsed.ed ? 7 * day : day);
+      return result;
     } catch (error) {
       if (signal?.aborted) throw error;
       return { op: null, ed: null, idMal: null, found: false };
@@ -682,6 +739,10 @@
   }
 
   async function analyzeAudio(video, signal, since) {
+    signal?.throwIfAborted();
+    const cacheKey = episodeCacheKey('audio', video.duration);
+    const cached = cachedEpisodeResult(cacheKey);
+    if (cached !== undefined) return cached;
     const contextType = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     if (!contextType || !crypto.subtle) return null;
     const {variants, master} = streamUrls(since);
@@ -771,6 +832,8 @@
       for (const segmentSamples of batch) samples.push(...segmentSamples);
     }
     const detected = findEnding(samples, video.duration);
+    signal.throwIfAborted();
+    if (samples.length) cacheEpisodeResult(cacheKey, detected, detected ? 7 * day : day);
     if (!detected && samples.length) {
       const stereoCount = samples.filter(s => s.stereo > 0.045).length;
       const peakCount = samples.filter(s => s.peak >= 0.045).length;
@@ -800,5 +863,5 @@
     return analyzeAudio(video, signal, since);
   }
 
-  globalThis.AniEndingAudio = {analyze, analyzeAudio, lookupSkipTimes, streamUrls};
+  globalThis.AniEndingAudio = {analyze, analyzeAudio, lookupSkipTimes, readCachedSkipInfo, streamUrls};
 })();

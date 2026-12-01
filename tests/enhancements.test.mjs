@@ -282,6 +282,22 @@ test('Playback collection status uses the current work and follows changes from 
   await w.AniEnhancements.reinit();
   const bar = w.document.querySelector('.ani-col-status-bar.is-watch-chip');
   const chip = bar.querySelector('.ani-col-status-chip');
+  const menu = bar.querySelector('.ani-col-status-menu');
+  let top = 280;
+  bar.getBoundingClientRect = () => ({ top, bottom: top + 40 });
+  Object.defineProperty(menu, 'scrollHeight', { value: 180 });
+  bar.dispatchEvent(new w.Event('pointerenter'));
+  assert.equal(menu.hidden, false);
+  assert.equal(bar.classList.contains('opens-up'), false);
+  top = w.innerHeight - 90;
+  w.dispatchEvent(new w.Event('scroll'));
+  assert.equal(bar.classList.contains('opens-up'), true);
+  assert.ok(parseFloat(menu.style.maxHeight) >= 180);
+  bar.dispatchEvent(new w.Event('pointerleave'));
+  assert.equal(menu.hidden, true);
+  chip.click();
+  assert.equal(chip.getAttribute('aria-expanded'), 'true');
+  assert.equal(bar.classList.contains('opens-up'), true);
   assert.equal(chip.textContent, '已看完');
   w.dispatchEvent(new w.StorageEvent('storage', {
     key: 'aniCollectionStatesV1', newValue: JSON.stringify({114044: {status: 'watching'}}),

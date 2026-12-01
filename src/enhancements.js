@@ -976,6 +976,7 @@
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'ani-col-status-chip';
+    chip.setAttribute('aria-expanded', 'false');
     const menu = document.createElement('div');
     menu.className = 'ani-col-status-menu';
     menu.hidden = true;
@@ -994,7 +995,56 @@
     menu.append(clearOpt);
     bar.append(chip, menu);
     favBtn.after(bar);
-    bar.addEventListener('pointerleave', () => { menu.hidden = true; });
+
+    const viewport = window.visualViewport;
+    let openEvents;
+    const positionMenu = () => {
+      const { top, bottom } = bar.getBoundingClientRect();
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      const gap = Number.parseFloat(getComputedStyle(bar).getPropertyValue('--ani-watch-status-gap'));
+      const inset = (Number.isFinite(gap) ? gap : 6) + 8;
+      const above = top - viewportTop - inset;
+      const below = viewportBottom - bottom - inset;
+      const height = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+      const opensUp = below < height && above > below;
+      bar.classList.toggle('opens-up', opensUp);
+      menu.style.maxHeight = `${Math.max(0, Math.floor(opensUp ? above : below))}px`;
+    };
+    const setMenuOpen = (open) => {
+      if (open === !menu.hidden) return;
+      menu.hidden = !open;
+      chip.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        openEvents?.abort();
+        return;
+      }
+      positionMenu();
+      openEvents = new AbortController();
+      const { signal } = openEvents;
+      window.addEventListener('scroll', positionMenu, { capture: true, passive: true, signal });
+      window.addEventListener('resize', positionMenu, { signal });
+      viewport?.addEventListener('resize', positionMenu, { signal });
+      viewport?.addEventListener('scroll', positionMenu, { signal });
+      document.addEventListener('pointerdown', event => {
+        if (!bar.contains(event.target)) setMenuOpen(false);
+      }, { signal });
+    };
+    bar.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') setMenuOpen(true);
+    });
+    bar.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch' && !menu.contains(document.activeElement)) setMenuOpen(false);
+    });
+    bar.addEventListener('focusout', event => {
+      if (!bar.contains(event.relatedTarget) && !bar.matches(':hover')) setMenuOpen(false);
+    });
+    bar.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || menu.hidden) return;
+      event.stopPropagation();
+      setMenuOpen(false);
+      chip.focus({ preventScroll: true });
+    });
 
     const syncChip = () => {
       const entry = colStatesCache?.[sn];
@@ -1016,7 +1066,8 @@
     chip.addEventListener('click', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      menu.hidden = !menu.hidden;
+      if (!menu.hidden && ev.pointerType === 'mouse') return;
+      setMenuOpen(menu.hidden);
     });
 
     menu.addEventListener('click', async (ev) => {
@@ -1025,7 +1076,8 @@
       const btn = ev.target.closest('button[data-choice]');
       if (!btn) return;
       const choice = btn.dataset.choice;
-      menu.hidden = true;
+      setMenuOpen(false);
+      chip.focus({ preventScroll: true });
       await saveCollectionStatus(sn, choice);
       syncChip();
       showToast(choice && COL_STATUS_MAP[choice] ? `已標記為「${COL_STATUS_MAP[choice]}」` : '已切換為自動分類');

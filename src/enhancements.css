@@ -316,28 +316,47 @@ body.ani-ambientlight-ui #BH_background .ani-capture-moved > span {
   display: none !important;
 }
 
-body.ani-ambientlight-ui #BH_background #sub_list .sub-list-li .edit.ani-danmu-action-icon {
+body.ani-ambientlight-ui #BH_background :is(#sub_list .sub-list-li .edit.ani-danmu-action-icon, section.player .subtitle #sub_list .sub-list-li .edit.ani-danmu-action-icon, .ani-plus-capture-actions .ani-plus-capture-btn) {
   display: inline-grid !important;
   place-items: center;
   width: 30px !important;
   height: 30px !important;
   min-width: 30px !important;
+  min-height: 30px !important;
   padding: 0 !important;
-  border: 1px solid rgb(255 255 255 / 16%) !important;
+  box-sizing: border-box;
+  border: 1px solid var(--ani-round-action-border, rgb(255 255 255 / 16%)) !important;
   border-radius: 999px !important;
-  background: rgb(255 255 255 / 8%) !important;
+  background: var(--ani-round-action-bg, var(--ani-round-action-base, rgb(255 255 255 / 8%))) !important;
   color: #edf5ff !important;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
 }
 
-body.ani-ambientlight-ui #BH_background #sub_list .sub-list-li .edit.ani-danmu-action-icon:is(:hover, :focus-visible) {
-  background: rgb(61 175 182 / 28%) !important;
-  border-color: rgb(61 175 182 / 72%) !important;
+body.ani-ambientlight-ui #BH_background :is(.ani-danmu-action-icon, .ani-plus-capture-actions .ani-plus-capture-btn):is(:hover, :focus-visible) {
+  --ani-round-action-bg: var(--ani-round-action-hover, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28));
+  --ani-round-action-border: var(--ani-round-action-hover-border, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72));
 }
 
-body.ani-ambientlight-ui #BH_background #sub_list .edit.ani-danmu-action-icon > svg {
+body.ani-ambientlight-ui #BH_background :is(:where(#sub_list .sub-list-li) .edit.ani-danmu-action-icon, .ani-plus-capture-actions .ani-plus-capture-btn) > svg {
   width: 14px !important;
   height: 14px !important;
   display: block !important;
+}
+
+/* Captures can be nearly white, so keep a dark glass base under the shared icons. */
+body.ani-ambientlight-ui #BH_background .ani-plus-capture-actions .ani-plus-capture-btn {
+  --ani-round-action-base: rgb(22 34 49 / 85%);
+  --ani-round-action-hover: color-mix(in srgb, var(--ani-accent, #3dafb6) 28%, #162231);
+  backdrop-filter: blur(8px);
+}
+body.ani-ambientlight-ui #BH_background .ani-plus-capture-actions .ani-plus-capture-btn.is-delete {
+  --ani-round-action-hover: #4f2c38;
+  --ani-round-action-hover-border: rgb(255 136 150 / 68%);
+}
+body.ani-ambientlight-ui #BH_background .ani-plus-capture-btn > .ani-capture-glyph {
+  fill: currentColor !important;
+  stroke: none !important;
+  pointer-events: none !important;
 }
 
 body.ani-ambientlight-ui #BH_background .animate-theme-list > [data-ani-region="news"] {
@@ -797,14 +816,10 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   top: 100%;
   height: 10px;
 }
-.ani-col-status-bar.is-watch-chip .ani-col-status-menu::before {
-  top: auto;
-  bottom: 100%;
-}
 .ani-col-status-menu[hidden] {
   display: none !important;
 }
-.ani-col-status-bar:hover .ani-col-status-menu[hidden] {
+.ani-col-status-bar:not(.is-watch-chip):hover .ani-col-status-menu[hidden] {
   display: flex !important;
 }
 .ani-poster-card .theme-img-block:has(.ani-col-status-bar:is(:hover, :focus-within)),
@@ -817,6 +832,7 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   overflow: visible !important;
 }
 .ani-col-status-bar.is-watch-chip {
+  --ani-watch-status-gap: 6px;
   position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -842,13 +858,35 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   display: none !important;
 }
 .ani-col-status-bar.is-watch-chip .ani-col-status-menu {
-  top: calc(100% + 6px);
+  top: calc(100% + var(--ani-watch-status-gap));
   bottom: auto;
   left: 50%;
   transform: translateX(-50%);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
   z-index: 9999 !important;
 }
+.ani-col-status-bar.is-watch-chip.opens-up {
+  --ani-watch-status-bridge: auto 100%;
+}
+.ani-col-status-bar.is-watch-chip.opens-up .ani-col-status-menu {
+  top: auto;
+  bottom: calc(100% + var(--ani-watch-status-gap));
+}
+.ani-col-status-bar.is-watch-chip .ani-col-status-menu::before {
+  content: none;
+}
+.ani-col-status-bar.is-watch-chip:has(> .ani-col-status-menu:not([hidden]))::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--ani-watch-status-bridge, 100% auto);
+  inset-inline: 0;
+  height: var(--ani-watch-status-gap);
+}
 #BH_background .ani-col-status-bar.is-watch-chip .ani-col-status-menu button {
+  flex-shrink: 0;
   border: 0 !important;
   background: transparent !important;
   color: #e6eff8 !important;

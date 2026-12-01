@@ -219,6 +219,9 @@ body.ani-ambientlight-ui #BH_background :is(.continue-watch-card, .anime-card-bl
   border-radius: 10px;
   background: transparent !important;
 }
+body.ani-ambientlight-ui #BH_background .continue-watch-card > .ani-hover-outline {
+  bottom: 0;
+}
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card:is(:hover, :focus-within) .content-block {
   border: 0 !important;
   left: 0 !important;

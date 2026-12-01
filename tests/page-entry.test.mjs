@@ -64,6 +64,11 @@ test('the project favicon replaces native tab icons after the head is parsed', a
   assert.equal(icons[0].href, 'chrome-extension://test-extension/icon-32.png');
   assert.equal(icons[0].getAttribute('sizes'), '32x32');
   assert(w.document.head.querySelector('link[rel="apple-touch-icon"]'));
+  icons[0].replaceWith(Object.assign(w.document.createElement('link'), { rel: 'icon', href: '/late.ico' }));
+  await Promise.resolve();
+  assert.deepEqual([...w.document.head.querySelectorAll('link[rel~="icon"]')].map(icon => icon.href), [
+    'chrome-extension://test-extension/icon-32.png',
+  ]);
 });
 
 test('the homepage reveals after core UI paints without a fixed delay', t => {

@@ -6,9 +6,40 @@ import { JSDOM } from 'jsdom';
 
 const source = readFileSync(new URL('../src/ending-audio.js', import.meta.url), 'utf8');
 const { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist } = runInNewContext(
-  source.replace('globalThis.AniEndingAudio = {analyze, analyzeAudio, lookupSkipTimes, streamUrls};', 'return { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist };'),
+  source.replace(/globalThis\.AniEndingAudio = \{[^}]+\};/, 'return { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist };'),
   { location: { pathname: '/' }, URL },
 );
+
+test('a paused player reads chapter and audio cache before the ending window', async t => {
+  const dom = new JSDOM('<div id="BH_background"><div id="ani_video"><video></video></div></div>', {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=99999',
+    runScripts: 'outside-only',
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.fetch = async () => ({ ok: false });
+  const video = w.document.querySelector('video');
+  Object.defineProperties(video, {
+    duration: { value: 1440 }, readyState: { value: 2 }, paused: { value: true },
+  });
+  const expiresAt = Date.now() + 10000;
+  w.localStorage.setItem('aniSkipResultsV1', JSON.stringify({
+    'chapters:99999:1440': { expiresAt, result: { op: { startTime: 10, endTime: 90 }, ed: null } },
+    'audio:99999:1440': { expiresAt, result: { startTime: 1320, endTime: 1410, hasFollowingScene: true } },
+  }));
+  w.eval(readFileSync('src/settings.js', 'utf8'));
+  w.eval(source);
+  w.AniEndingAudio.lookupSkipTimes = () => assert.fail('chapter cache should skip network lookup');
+  w.AniEndingAudio.analyzeAudio = () => assert.fail('audio cache should skip audio analysis');
+  w.eval(readFileSync('src/content.js', 'utf8'));
+  video.currentTime = 15;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  assert.equal(w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片頭片尾資訊快取');
+  video.currentTime = 1330;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  assert.equal(w.document.querySelector('.ani-ending-action')?.textContent, '跳過片尾');
+});
 
 function sampleTail(peakAt) {
   return Array.from({ length: 240 * 8 }, (_, index) => {
@@ -183,12 +214,12 @@ test('lookupSkipTimes resolves Japanese title via Bangumi before querying AniLis
     },
   };
   const { lookupSkipTimes } = runInNewContext(
-    source.replace('globalThis.AniEndingAudio = {analyze, analyzeAudio, lookupSkipTimes, streamUrls};', 'return { lookupSkipTimes };'),
+    source.replace(/globalThis\.AniEndingAudio = \{[^}]+\};/, 'return { lookupSkipTimes };'),
     {
       location: { pathname: '/animeVideo.php' },
       window: { addEventListener: () => {} },
       document: doc,
-      URL,
+      URL, URLSearchParams,
       fetch: async (url, opts) => {
         requests.push({ url, body: opts?.body ? JSON.parse(opts.body) : null });
         if (url.includes('api.bgm.tv/v0/search/subjects')) {
@@ -285,7 +316,7 @@ test('lookupSkipTimes falls back to Anime-Skip when AniSkip lacks ED timestamps'
     location: { pathname: '/animeVideo.php', search: '?sn=99999' },
     window: { addEventListener() {} },
     document: { querySelector: (sel) => (sel.includes('h1') ? { textContent: '葬送的芙莉蓮 [1]' } : null) },
-    URL,
+    URL, URLSearchParams,
     AbortSignal,
     fetch: async (url, opts) => {
       const target = String(url);
@@ -333,7 +364,7 @@ test('lookupSkipTimes falls back to Anime-Skip when AniSkip lacks ED timestamps'
     },
   };
   const api = runInNewContext(
-    source.replace('globalThis.AniEndingAudio = {analyze, analyzeAudio, lookupSkipTimes, streamUrls};', 'return { lookupSkipTimes };'),
+    source.replace(/globalThis\.AniEndingAudio = \{[^}]+\};/, 'return { lookupSkipTimes };'),
     ctx,
   );
   const res = await api.lookupSkipTimes({ duration: 1560 });
@@ -342,6 +373,76 @@ test('lookupSkipTimes falls back to Anime-Skip when AniSkip lacks ED timestamps'
   assert.equal(res.ed?.startTime, 1460);
   assert.equal(res.ed?.endTime, 1550);
   assert.equal(res.ed?.hasFollowingScene, false);
+});
+
+test('chapter lookups reuse confirmed misses after reload and retry temporary failures', async () => {
+  const data = new Map();
+  const localStorage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  let skipRequests = 0;
+  const load = (search, status) => {
+    const context = {
+      location: { pathname: '/animeVideo.php', search },
+      window: { addEventListener() {} },
+      document: { querySelector: sel => sel.includes('h1') ? { textContent: '測試作品 [2]' } : null },
+      URL, URLSearchParams, localStorage,
+      fetch: async (url) => {
+        if (url.includes('api.bgm.tv')) return { ok: true, json: async () => ({ data: [] }) };
+        if (url.includes('anilist.co')) return { ok: true, json: async () => ({ data: { Media: { idMal: 123 } } }) };
+        skipRequests++;
+        return { ok: false, status, json: async () => ({ found: false, results: [] }) };
+      },
+    };
+    runInNewContext(source, context);
+    return context.AniEndingAudio;
+  };
+  const video = { duration: 1419.989 };
+  assert.equal((await load('?sn=1', 404).lookupSkipTimes(video)).found, false);
+  assert.equal((await load('?sn=1', 404).lookupSkipTimes(video)).found, false);
+  assert.equal(skipRequests, 1);
+  await load('?sn=1', 404).lookupSkipTimes({ duration: 1440 });
+  assert.equal(skipRequests, 2, 'another cut gets its own cache entry');
+  await load('?sn=2', 503).lookupSkipTimes(video);
+  await load('?sn=2', 404).lookupSkipTimes(video);
+  assert.equal(skipRequests, 4, 'a server failure leaves the episode eligible for retry');
+});
+
+test('completed audio analysis caches an empty result but a missing stream stays retryable', async () => {
+  const data = new Map();
+  const localStorage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const video = { duration: 240 };
+  const signal = new AbortController().signal;
+  let requests = 0;
+  const load = (playlistReady) => {
+    const context = {
+      location: { pathname: '/animeVideo.php', search: '?sn=1234' },
+      window: { addEventListener() {} },
+      URL, URLSearchParams, localStorage,
+      performance: { getEntriesByType: () => playlistReady ? [{
+        startTime: 1, name: 'https://bahamut.akamaized.net/test/chunklist-audio.m3u8',
+      }] : [] },
+      crypto: { subtle: {} },
+      OfflineAudioContext: class {
+        async decodeAudioData() {
+          return { duration: 240, sampleRate: 8, numberOfChannels: 1, getChannelData: () => new Float32Array(1920) };
+        }
+      },
+      console: { info() {} },
+      fetch: async (url) => {
+        requests++;
+        if (url.endsWith('.m3u8')) return { ok: true, text: async () => '#EXTM3U\n#EXTINF:240,\nsilent.ts\n#EXT-X-ENDLIST' };
+        const packet = new Uint8Array(188);
+        packet.set([0x47, 0x40, 0x01, 0x10, 0, 0, 1, 0xc0, 0, 0, 0, 0, 0, 0xff, 0xf1]);
+        return { ok: true, arrayBuffer: async () => packet.buffer };
+      },
+    };
+    runInNewContext(source, context);
+    return context.AniEndingAudio;
+  };
+  assert.equal(await load(false).analyzeAudio(video, signal), undefined);
+  assert.equal(await load(true).analyzeAudio(video, signal), null);
+  assert.equal(requests, 2);
+  assert.equal(await load(false).analyzeAudio(video, signal), null);
+  assert.equal(requests, 2);
 });
 
 test('detects 90s tail ED even when a 2-second quiet bridge splits the song', () => {
