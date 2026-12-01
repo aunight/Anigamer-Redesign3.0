@@ -3,7 +3,7 @@
 [下載安裝包 (Releases)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest) · [Userscript 直接安裝](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/userscript/ani-ambilight.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
 [![Release](https://img.shields.io/github/v/release/aunight/Anigamer-Redesign3.0?style=flat-square&label=Release&color=3b82f6)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest)
-![Version](https://img.shields.io/badge/Version-3.7.0-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.8.0-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -22,6 +22,20 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.8.0 更新日誌
+
+- **繼續觀看**：付費會員移入首頁卡片時，可放大並從上次進度預覽。移出時暫停，移入時續播。點進播放頁會接到同一個時間點。預覽時間碼隨畫面更新，聲音可在「一般」設定開啟。
+- **片頭、片尾與彩蛋**：播放頁將偵測、自動跳過片頭、自動跳過片尾及結尾畫面集中為四個獨立開關。重開同一集會先讀取快取，命中時顯示「已偵測到片頭片尾資訊快取」。片尾後有彩蛋時，手動跳過會停在彩蛋前。
+- **片尾推薦**：調整片尾縮小畫面與推薦內容的選取，並保留繼續播放、重播與留言入口。
+- **評分載入**：首頁與播放頁採用主色玻璃提示。評分優先使用快取與單集資料，減少重複載入。
+- **播放頁卡片**：統一分集簡介的兩行高度，並整理雙語配音、電影卡片與相關新聞版面。
+
+![3.8 片頭片尾播放設定](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/v3.8.0/docs/screenshots/27-plus-playback-settings.png)
+
+![片尾縮小與推薦畫面](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/v3.8.0/docs/screenshots/endscreen.jpg)
+
+[3.8 官網截圖與檔案索引](https://github.com/aunight/Anigamer-Redesign3.0/blob/v3.8.0/docs/screenshots/README.md) · [油猴直接安裝](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/v3.8.0/userscript/ani-ambilight.user.js)
 
 ## v3.7.0 更新日誌
 
@@ -187,13 +201,13 @@ npm test
 npm run build
 ```
 
-建置完成後會在 `dist/` 產生三種版本：
-
 | 產物路徑 | 適用環境 | 載入方式 |
 | --- | --- | --- |
 | `dist/extension/` | Chrome / Edge / Dia（Chromium） | 開啟擴充功能頁的「開發人員模式」→「載入未封裝項目」選擇此資料夾 |
-| `dist/ani-ambilight.user.js` | Violentmonkey / Tampermonkey | 直接匯入單檔 Userscript |
+| `release/anigamer-redesign.user.js` | Violentmonkey / Tampermonkey | 直接匯入單檔 Userscript |
 | `dist/extension-firefox/` | Firefox | `about:debugging#/runtime/this-firefox` 暫時載入 `manifest.json` |
+
+執行 `npm run pack:crx -- "<Chromium 執行檔>" "<既有簽署金鑰>"` 會重新建置，並將簽署完成的 CRX 輸出至 `release/anigamer-redesign.crx`。
 
 ---
 

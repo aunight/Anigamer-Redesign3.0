@@ -6,6 +6,14 @@
 
 ![動畫瘋重製版 3.0 首頁預覽](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/preview-home-20261120.jpg)
 
+## 3.8.0
+
+- 首頁「繼續觀看」可在滑鼠移入時預覽與續播。付費會員可在「一般」設定開啟預覽聲音。
+- 播放頁將片頭片尾偵測、自動跳過及結尾畫面集中，重開同集時會優先讀取快取。
+- 片頭片尾設定、快取提示、評分載入及片尾畫面收錄在 [官網截圖索引](https://github.com/aunight/Anigamer-Redesign3.0/blob/v3.8.0/docs/screenshots/README.md)。
+
+[油猴 3.8.0 直接安裝](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/v3.8.0/userscript/ani-ambilight.user.js)
+
 ---
 
 ## ✨ 主要特色

@@ -162,9 +162,11 @@ npm run build
 
 | Output                       | Purpose                     |
 | ---------------------------- | --------------------------- |
-| `dist/ani-ambilight.user.js` | Single-file userscript      |
+| `release/anigamer-redesign.user.js` | Single-file userscript      |
 | `dist/extension/`            | Chromium extension          |
 | `dist/extension-firefox/`    | Firefox temporary extension |
+
+Run `npm run pack:crx -- "<Chromium executable>" "<existing signing key>"` to rebuild and write the signed CRX to `release/anigamer-redesign.crx`.
 
 ```text
 src/                   settings, renderer, letterbox detection, page integration, styles

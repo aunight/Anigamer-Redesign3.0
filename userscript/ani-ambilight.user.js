@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.7.0
+// @version      3.8.0
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7e44652092ded0746a680c056c32a478f4ec153a/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/a44163426843f37398005addc34a330ad33e4cda/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -130,7 +130,7 @@ Additional section icons: film, newspaper, comments.
     observer.observe(document, { childList: true, subtree: true });
   }
   GM_addStyle(
-    '/*! Animate.css 4.1.1 | https://animate.style/\nThe MIT License (MIT)\n\nCopyright (c) 2020 Daniel Eden\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n*/\n:root {\n  --animate-duration: 1s;\n  --animate-delay: 1s;\n  --animate-repeat: 1;\n}\n\n.animate__animated {\n  animation-duration: var(--animate-duration);\n  animation-fill-mode: both;\n}\n\n.animate__animated.animate__infinite {\n  animation-iteration-count: infinite;\n}\n\n.animate__animated.animate__repeat-1 {\n  animation-iteration-count: var(--animate-repeat);\n}\n\n.animate__animated.animate__repeat-2 {\n  animation-iteration-count: calc(var(--animate-repeat) * 2);\n}\n\n.animate__animated.animate__repeat-3 {\n  animation-iteration-count: calc(var(--animate-repeat) * 3);\n}\n\n.animate__animated.animate__delay-1s {\n  animation-delay: var(--animate-delay);\n}\n\n.animate__animated.animate__delay-2s {\n  animation-delay: calc(var(--animate-delay) * 2);\n}\n\n.animate__animated.animate__delay-3s {\n  animation-delay: calc(var(--animate-delay) * 3);\n}\n\n.animate__animated.animate__delay-4s {\n  animation-delay: calc(var(--animate-delay) * 4);\n}\n\n.animate__animated.animate__delay-5s {\n  animation-delay: calc(var(--animate-delay) * 5);\n}\n\n.animate__animated.animate__faster {\n  animation-duration: calc(var(--animate-duration) / 2);\n}\n\n.animate__animated.animate__fast {\n  animation-duration: calc(var(--animate-duration) * 0.8);\n}\n\n.animate__animated.animate__slow {\n  animation-duration: calc(var(--animate-duration) * 2);\n}\n\n.animate__animated.animate__slower {\n  animation-duration: calc(var(--animate-duration) * 3);\n}\n\n@media print, (prefers-reduced-motion: reduce) {\n  .animate__animated {\n    animation-duration: 1ms !important;\n    transition-duration: 1ms !important;\n    animation-iteration-count: 1 !important;\n  }\n\n  .animate__animated[class*=\'Out\'] {\n    opacity: 0;\n  }\n}\n\n@keyframes fadeIn {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.animate__fadeIn {\n  animation-name: fadeIn;\n}\n\n@keyframes fadeOut {\n  from {\n    opacity: 1;\n  }\n\n  to {\n    opacity: 0;\n  }\n}\n\n.animate__fadeOut {\n  animation-name: fadeOut;\n}\n\nhtml[data-ani-booting=\'true\'] { background:#111c2b !important;overflow:hidden !important; }\r\nhtml[data-ani-booting=\'true\'] > body { opacity: 0 !important; }\r\nhtml.ani-light-mode[data-ani-booting=\'true\'] { background:#eaf1f8 !important; }\r\n@media (prefers-reduced-motion: no-preference) {\r\n  html:not([data-ani-booting]) > body.ani-home-page.ani-ambientlight-page #BH_background\r\n    :is(.big_banner.ani-hero-enabled > .ani-hero, .ani-fp-card, .ani-wx-card, #continueWatch[data-ani-continue-sized], #blockVideoInSeason .newanime-wrap, .animate-theme-list) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  body.ani-home-page.ani-ambientlight-page .ani-wx-card[data-ani-wx-ready] > :is(.ani-wx-sky, .ani-wx-side) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  @keyframes aniHomeModuleIn {\r\n    from { opacity: 0; }\r\n    to { opacity: 1; }\r\n  }\r\n}\r\nhtml[data-ani-episode-preview=\'true\'] #BH_background .season ul:not([data-ani-ep-rendered]) > li:nth-of-type(n + 7),\r\nhtml[data-ani-episode-preview=\'true\'] #BH_background .ani-season-more-btn {\r\n  display: none !important;\r\n}\r\n/* The opaque intro covers the live page until the crossfade begins. */\r\n#ani_video .vjs-poster { filter:blur(6px); }\r\n.ani-home-intro {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 2147483000;\r\n  display: grid;\r\n  place-items: center;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  pointer-events: none;\r\n  background: radial-gradient(ellipse at center, #244351, #111c2b 72%);\r\n  transition: opacity 180ms ease-out;\r\n}\r\n.ani-home-intro.ani-intro-reveal { opacity: 0; }\r\n.ani-home-intro::before, .ani-home-intro::after {\r\n  content: \'\';\r\n  position: absolute;\r\n  width: min(95vw, 125vh);\r\n  aspect-ratio: 1;\r\n  border-radius: 50%;\r\n  background: radial-gradient(closest-side, transparent 32%, #4db9c323 48%, #52d2d854 58%, transparent 80%);\r\n  animation: aniIntroRipple 2.6s ease-out infinite;\r\n  will-change: transform, opacity;\r\n}\r\n.ani-home-intro::after { animation-delay: -1.3s; }\r\n@keyframes aniIntroRipple {\r\n  from { transform: scale(.55); opacity: .95; }\r\n  to { transform: scale(1.7); opacity: 0; }\r\n}\r\n.ani-intro-plate {\r\n  position: relative;\r\n  z-index: 1;\r\n  display: grid;\r\n  justify-items: center;\r\n  gap: 16px;\r\n  max-width: calc(100vw - 40px);\r\n  text-align: center;\r\n}\r\n.ani-intro-logo { position: relative; width: min(220px, 65vw); aspect-ratio: 516 / 200; }\r\n.ani-logo-layer { position: absolute; inset: 0; animation: aniIntroHop 1.4s ease-in-out infinite; will-change: transform; }\r\n.ani-logo-layer-2 { animation-delay: -1.3s; }\r\n.ani-logo-layer-3 { animation-delay: -1.2s; }\r\n.ani-logo-layer svg { width: 100%; height: 100%; overflow: visible; }\r\n@keyframes aniIntroHop {\r\n  0%, 40%, 72%, 100% { transform: translateY(0); }\r\n  20% { transform: translateY(-9px); }\r\n  55% { transform: translateY(-5px); }\r\n  84% { transform: translateY(-2px); }\r\n}\r\n.ani-intro-caption { color: #e8f4fa; font: 600 clamp(28px,4vw,44px)/1.2 var(--ani-font,system-ui,sans-serif); }\r\n.ani-intro-credit { color: #aac4d0; font: 400 13px/1.6 var(--ani-font,system-ui,sans-serif); }\r\n@media (prefers-reduced-motion: reduce) {\r\n  .ani-home-intro { transition: none; }\r\n  .ani-logo-layer, .ani-home-intro::before, .ani-home-intro::after { animation: none; }\r\n}\r\n.ani-route-cover { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: #111c2b; transition: opacity 240ms cubic-bezier(.2,.65,.3,1); }\r\n.ani-route-visible { opacity: 0; }\r\n@media (prefers-reduced-motion: reduce) { .ani-route-cover { transition: none; } }\r\nhtml.ani-light-mode .ani-home-intro { background: radial-gradient(ellipse at center, #f6fafe, #e4eef7 72%); }\r\nhtml.ani-light-mode .ani-intro-caption { color: #142232; }\r\nhtml.ani-light-mode .ani-intro-credit { color: #526478; }\r\nhtml.ani-light-mode .ani-route-cover { background: #eaf1f8; }\r\n\r\n/* Native review stars have a viewBox, but no intrinsic width or height. */\r\n#acg_review .user-star-block svg.user-star {\r\n  width: 24px;\r\n  height: 24px;\r\n  max-width: 32px;\r\n  max-height: 32px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n/* Keep StarMap\'s launcher available to the settings category. */\r\nhtml[data-ani-rating-integrated]:has(#ani-view-settings-panel) .top_btn_rating_setting {\r\n  display: none !important;\r\n}\r\n\r\n/* The rating helper adds its controls before the themed sorter initializes. */\r\n#BH_background .theme-title-block label[style*="padding-left"]:has(> input[type="checkbox"][style*="1.5em"]),\r\n#BH_background .theme-title-block span[style*="padding-left"]:has(+ label[style*="padding-left"] > input[type="checkbox"][style*="1.5em"]),\r\n.ani-legacy-rating-progress {\r\n  display: none !important;\r\n}\r\n\r\n/* The clock contains only its icon and time. Rating helpers can append an inline pill here. */\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area :is(.tm-acg-rating, .ani-custom-rating),\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area .anime-hours-block > :not(.anime-clock-img, .anime-hours) {\r\n  display: none !important;\r\n}\r\n',
+    '/*! Animate.css 4.1.1 | https://animate.style/\nThe MIT License (MIT)\n\nCopyright (c) 2020 Daniel Eden\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n*/\n:root {\n  --animate-duration: 1s;\n  --animate-delay: 1s;\n  --animate-repeat: 1;\n}\n\n.animate__animated {\n  animation-duration: var(--animate-duration);\n  animation-fill-mode: both;\n}\n\n.animate__animated.animate__infinite {\n  animation-iteration-count: infinite;\n}\n\n.animate__animated.animate__repeat-1 {\n  animation-iteration-count: var(--animate-repeat);\n}\n\n.animate__animated.animate__repeat-2 {\n  animation-iteration-count: calc(var(--animate-repeat) * 2);\n}\n\n.animate__animated.animate__repeat-3 {\n  animation-iteration-count: calc(var(--animate-repeat) * 3);\n}\n\n.animate__animated.animate__delay-1s {\n  animation-delay: var(--animate-delay);\n}\n\n.animate__animated.animate__delay-2s {\n  animation-delay: calc(var(--animate-delay) * 2);\n}\n\n.animate__animated.animate__delay-3s {\n  animation-delay: calc(var(--animate-delay) * 3);\n}\n\n.animate__animated.animate__delay-4s {\n  animation-delay: calc(var(--animate-delay) * 4);\n}\n\n.animate__animated.animate__delay-5s {\n  animation-delay: calc(var(--animate-delay) * 5);\n}\n\n.animate__animated.animate__faster {\n  animation-duration: calc(var(--animate-duration) / 2);\n}\n\n.animate__animated.animate__fast {\n  animation-duration: calc(var(--animate-duration) * 0.8);\n}\n\n.animate__animated.animate__slow {\n  animation-duration: calc(var(--animate-duration) * 2);\n}\n\n.animate__animated.animate__slower {\n  animation-duration: calc(var(--animate-duration) * 3);\n}\n\n@media print, (prefers-reduced-motion: reduce) {\n  .animate__animated {\n    animation-duration: 1ms !important;\n    transition-duration: 1ms !important;\n    animation-iteration-count: 1 !important;\n  }\n\n  .animate__animated[class*=\'Out\'] {\n    opacity: 0;\n  }\n}\n\n@keyframes fadeIn {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.animate__fadeIn {\n  animation-name: fadeIn;\n}\n\n@keyframes fadeOut {\n  from {\n    opacity: 1;\n  }\n\n  to {\n    opacity: 0;\n  }\n}\n\n.animate__fadeOut {\n  animation-name: fadeOut;\n}\n\nhtml[data-ani-booting=\'true\'] { background:#111c2b !important;overflow:hidden !important; }\r\nhtml[data-ani-booting=\'true\'] > body { opacity: 0 !important; }\r\nhtml.ani-light-mode[data-ani-booting=\'true\'] { background:#eaf1f8 !important; }\r\n@media (prefers-reduced-motion: no-preference) {\r\n  html:not([data-ani-booting]) > body.ani-home-page.ani-ambientlight-page #BH_background\r\n    :is(.big_banner.ani-hero-enabled > .ani-hero, .ani-fp-card, .ani-wx-card, #continueWatch[data-ani-continue-sized], #blockVideoInSeason .newanime-wrap, .animate-theme-list) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  body.ani-home-page.ani-ambientlight-page .ani-wx-card[data-ani-wx-ready] > :is(.ani-wx-sky, .ani-wx-side) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  @keyframes aniHomeModuleIn {\r\n    from { opacity: 0; }\r\n    to { opacity: 1; }\r\n  }\r\n}\r\nhtml[data-ani-episode-preview=\'true\'] #BH_background .season ul:not([data-ani-ep-rendered]) > li:nth-of-type(n + 7),\r\nhtml[data-ani-episode-preview=\'true\'] #BH_background .ani-season-more-btn {\r\n  display: none !important;\r\n}\r\n/* The opaque intro covers the live page until the crossfade begins. */\r\n#ani_video .vjs-poster { filter:blur(6px); }\r\n.ani-home-intro {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 2147483000;\r\n  display: grid;\r\n  place-items: center;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  pointer-events: none;\r\n  background: radial-gradient(ellipse at center, #244351, #111c2b 72%);\r\n  transition: opacity 180ms ease-out;\r\n}\r\n.ani-home-intro.ani-intro-reveal { opacity: 0; }\r\n.ani-home-intro::before, .ani-home-intro::after {\r\n  content: \'\';\r\n  position: absolute;\r\n  width: min(95vw, 125vh);\r\n  aspect-ratio: 1;\r\n  border-radius: 50%;\r\n  background: radial-gradient(closest-side, transparent 32%, #4db9c323 48%, #52d2d854 58%, transparent 80%);\r\n  animation: aniIntroRipple 2.6s ease-out infinite;\r\n  will-change: transform, opacity;\r\n}\r\n.ani-home-intro::after { animation-delay: -1.3s; }\r\n@keyframes aniIntroRipple {\r\n  from { transform: scale(.55); opacity: .95; }\r\n  to { transform: scale(1.7); opacity: 0; }\r\n}\r\n.ani-intro-plate {\r\n  position: relative;\r\n  z-index: 1;\r\n  display: grid;\r\n  justify-items: center;\r\n  gap: 16px;\r\n  max-width: calc(100vw - 40px);\r\n  text-align: center;\r\n}\r\n.ani-intro-logo { position: relative; width: min(220px, 65vw); aspect-ratio: 516 / 200; }\r\n.ani-logo-layer { position: absolute; inset: 0; animation: aniIntroHop 1.4s ease-in-out infinite; will-change: transform; }\r\n.ani-logo-layer-2 { animation-delay: -1.3s; }\r\n.ani-logo-layer-3 { animation-delay: -1.2s; }\r\n.ani-logo-layer svg { width: 100%; height: 100%; overflow: visible; }\r\n@keyframes aniIntroHop {\r\n  0%, 40%, 72%, 100% { transform: translateY(0); }\r\n  20% { transform: translateY(-9px); }\r\n  55% { transform: translateY(-5px); }\r\n  84% { transform: translateY(-2px); }\r\n}\r\n.ani-intro-caption { color: #e8f4fa; font: 600 clamp(28px,4vw,44px)/1.2 var(--ani-font,system-ui,sans-serif); }\r\n.ani-intro-credit { color: #aac4d0; font: 400 13px/1.6 var(--ani-font,system-ui,sans-serif); }\r\n@media (prefers-reduced-motion: reduce) {\r\n  .ani-home-intro { transition: none; }\r\n  .ani-logo-layer, .ani-home-intro::before, .ani-home-intro::after { animation: none; }\r\n}\r\n.ani-route-cover { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: #111c2b; transition: opacity 240ms cubic-bezier(.2,.65,.3,1); }\r\n.ani-route-visible { opacity: 0; }\r\n@media (prefers-reduced-motion: reduce) { .ani-route-cover { transition: none; } }\r\nhtml.ani-light-mode .ani-home-intro { background: radial-gradient(ellipse at center, #f6fafe, #e4eef7 72%); }\r\nhtml.ani-light-mode .ani-intro-caption { color: #142232; }\r\nhtml.ani-light-mode .ani-intro-credit { color: #526478; }\r\nhtml.ani-light-mode .ani-route-cover { background: #eaf1f8; }\r\n\r\n/* Native review stars have a viewBox, but no intrinsic width or height. */\r\n#acg_review .user-star-block svg.user-star {\r\n  width: 24px;\r\n  height: 24px;\r\n  max-width: 32px;\r\n  max-height: 32px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n/* Keep StarMap\'s launcher available to the settings category. */\r\nhtml[data-ani-rating-integrated]:has(#ani-view-settings-panel) .top_btn_rating_setting {\r\n  display: none !important;\r\n}\r\n\r\n/* The rating helper adds its controls before the themed sorter initializes. */\r\n#BH_background .theme-title-block label[style*="padding-left"]:has(> input[type="checkbox"][style*="1.5em"]),\r\n#BH_background .theme-title-block span[style*="padding-left"]:has(+ label[style*="padding-left"] > input[type="checkbox"][style*="1.5em"]),\r\n.ani-home-page #ani-sort-progress-bar,\r\nhtml[data-ani-rating-home="true"] #ani-sort-progress-bar,\r\n.ani-legacy-rating-progress {\r\n  display: none !important;\r\n}\r\n\r\n/* The clock contains only its icon and time. Rating helpers can append an inline pill here. */\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area :is(.tm-acg-rating, .ani-custom-rating),\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area .anime-hours-block > :not(.anime-clock-img, .anime-hours) {\r\n  display: none !important;\r\n}\r\n',
   );
   (function setFavicon() {
     if (window.self !== window.top) return;
@@ -143,16 +143,26 @@ Additional section icons: film, newspaper, comments.
 
     const install = () => {
       const head = document.head;
-      if (!head || head.querySelector('#ani-favicon')) return;
-      // Wait for the site's icon links so none compete with the replacement.
-      for (const icon of head.querySelectorAll('link[rel~="icon" i]')) icon.remove();
-      const icon = document.createElement('link');
-      icon.id = 'ani-favicon';
-      icon.rel = 'icon';
-      icon.type = 'image/png';
-      icon.setAttribute('sizes', '32x32');
-      icon.href = href;
-      head.append(icon);
+      if (!head) return;
+      const syncIcon = () => {
+        for (const icon of head.querySelectorAll('link[rel~="icon" i]:not(#ani-favicon)'))
+          icon.remove();
+        if (head.querySelector('#ani-favicon')) return;
+        const icon = document.createElement('link');
+        icon.id = 'ani-favicon';
+        icon.rel = 'icon';
+        icon.type = 'image/png';
+        icon.setAttribute('sizes', '32x32');
+        icon.href = href;
+        head.append(icon);
+      };
+      syncIcon();
+      new MutationObserver(syncIcon).observe(head, {
+        childList: true,
+        attributes: true,
+        attributeFilter: ['rel'],
+        subtree: true,
+      });
     };
 
     if (document.readyState === 'loading') {
@@ -180,6 +190,7 @@ Additional section icons: film, newspaper, comments.
     const reload = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
     const watchPage = location.pathname === '/animeVideo.php';
     const homePage = location.pathname === '/' || location.pathname === '/index.php';
+    if (homePage) root.dataset.aniRatingHome = 'true';
     const readLightHint = () => {
       try {
         const saved = localStorage.getItem('aniLightMode');
@@ -742,28 +753,47 @@ body.ani-ambientlight-ui #BH_background .ani-capture-moved > span {
   display: none !important;
 }
 
-body.ani-ambientlight-ui #BH_background #sub_list .sub-list-li .edit.ani-danmu-action-icon {
+body.ani-ambientlight-ui #BH_background :is(#sub_list .sub-list-li .edit.ani-danmu-action-icon, section.player .subtitle #sub_list .sub-list-li .edit.ani-danmu-action-icon, .ani-plus-capture-actions .ani-plus-capture-btn) {
   display: inline-grid !important;
   place-items: center;
   width: 30px !important;
   height: 30px !important;
   min-width: 30px !important;
+  min-height: 30px !important;
   padding: 0 !important;
-  border: 1px solid rgb(255 255 255 / 16%) !important;
+  box-sizing: border-box;
+  border: 1px solid var(--ani-round-action-border, rgb(255 255 255 / 16%)) !important;
   border-radius: 999px !important;
-  background: rgb(255 255 255 / 8%) !important;
+  background: var(--ani-round-action-bg, var(--ani-round-action-base, rgb(255 255 255 / 8%))) !important;
   color: #edf5ff !important;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
 }
 
-body.ani-ambientlight-ui #BH_background #sub_list .sub-list-li .edit.ani-danmu-action-icon:is(:hover, :focus-visible) {
-  background: rgb(61 175 182 / 28%) !important;
-  border-color: rgb(61 175 182 / 72%) !important;
+body.ani-ambientlight-ui #BH_background :is(.ani-danmu-action-icon, .ani-plus-capture-actions .ani-plus-capture-btn):is(:hover, :focus-visible) {
+  --ani-round-action-bg: var(--ani-round-action-hover, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28));
+  --ani-round-action-border: var(--ani-round-action-hover-border, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72));
 }
 
-body.ani-ambientlight-ui #BH_background #sub_list .edit.ani-danmu-action-icon > svg {
+body.ani-ambientlight-ui #BH_background :is(:where(#sub_list .sub-list-li) .edit.ani-danmu-action-icon, .ani-plus-capture-actions .ani-plus-capture-btn) > svg {
   width: 14px !important;
   height: 14px !important;
   display: block !important;
+}
+
+/* Captures can be nearly white, so keep a dark glass base under the shared icons. */
+body.ani-ambientlight-ui #BH_background .ani-plus-capture-actions .ani-plus-capture-btn {
+  --ani-round-action-base: rgb(22 34 49 / 85%);
+  --ani-round-action-hover: color-mix(in srgb, var(--ani-accent, #3dafb6) 28%, #162231);
+  backdrop-filter: blur(8px);
+}
+body.ani-ambientlight-ui #BH_background .ani-plus-capture-actions .ani-plus-capture-btn.is-delete {
+  --ani-round-action-hover: #4f2c38;
+  --ani-round-action-hover-border: rgb(255 136 150 / 68%);
+}
+body.ani-ambientlight-ui #BH_background .ani-plus-capture-btn > .ani-capture-glyph {
+  fill: currentColor !important;
+  stroke: none !important;
+  pointer-events: none !important;
 }
 
 body.ani-ambientlight-ui #BH_background .animate-theme-list > [data-ani-region="news"] {
@@ -1223,14 +1253,10 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   top: 100%;
   height: 10px;
 }
-.ani-col-status-bar.is-watch-chip .ani-col-status-menu::before {
-  top: auto;
-  bottom: 100%;
-}
 .ani-col-status-menu[hidden] {
   display: none !important;
 }
-.ani-col-status-bar:hover .ani-col-status-menu[hidden] {
+.ani-col-status-bar:not(.is-watch-chip):hover .ani-col-status-menu[hidden] {
   display: flex !important;
 }
 .ani-poster-card .theme-img-block:has(.ani-col-status-bar:is(:hover, :focus-within)),
@@ -1243,6 +1269,7 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   overflow: visible !important;
 }
 .ani-col-status-bar.is-watch-chip {
+  --ani-watch-status-gap: 6px;
   position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1268,13 +1295,35 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   display: none !important;
 }
 .ani-col-status-bar.is-watch-chip .ani-col-status-menu {
-  top: calc(100% + 6px);
+  top: calc(100% + var(--ani-watch-status-gap));
   bottom: auto;
   left: 50%;
   transform: translateX(-50%);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
   z-index: 9999 !important;
 }
+.ani-col-status-bar.is-watch-chip.opens-up {
+  --ani-watch-status-bridge: auto 100%;
+}
+.ani-col-status-bar.is-watch-chip.opens-up .ani-col-status-menu {
+  top: auto;
+  bottom: calc(100% + var(--ani-watch-status-gap));
+}
+.ani-col-status-bar.is-watch-chip .ani-col-status-menu::before {
+  content: none;
+}
+.ani-col-status-bar.is-watch-chip:has(> .ani-col-status-menu:not([hidden]))::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--ani-watch-status-bridge, 100% auto);
+  inset-inline: 0;
+  height: var(--ani-watch-status-gap);
+}
 #BH_background .ani-col-status-bar.is-watch-chip .ani-col-status-menu button {
+  flex-shrink: 0;
   border: 0 !important;
   background: transparent !important;
   color: #e6eff8 !important;
@@ -3414,6 +3463,9 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         showEpisodeDescription: true,
         scrollMiniPlayer: true,
         playbackSeekSeconds: 5,
+        autoSkipIntro: false,
+        autoSkipEnding: false,
+        showEndingScreen: true,
         showNews: true,
         showComments: true,
         quickCollapse: true,
@@ -3447,6 +3499,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         hideSidebarAds: true,
         showFootprint: true,
         showWeather: true,
+        continuePreviewSound: false,
         spoilerBlurEnabled: false,
         spoilerBlurTags: '',
         spoilerBlurKeywords: '',
@@ -3719,6 +3772,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
             ['showWeather', '顯示天氣實況', 'boolean'],
             ['showHomeNews', '顯示首頁新聞', 'boolean'],
+            ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
             ['showInfo', '顯示作品簡介', 'boolean'],
             ['showRelated', '顯示相關動畫', 'boolean'],
             ['showNews', '顯示相關新聞', 'boolean'],
@@ -4154,7 +4208,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         return (
           globalThis.chrome?.runtime?.getManifest?.()?.version ||
           globalThis.GM_info?.script?.version ||
-          '3.7.0'
+          '3.8.0'
         );
       }
 
@@ -10211,28 +10265,58 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         });
       }
 
-      // Slick normally measures on window resize, but the homepage theme also
-      // changes the rail width without resizing the window.
+      // Use the loading layout's slide count when Slick takes over the rail.
       if (location.pathname === '/' || location.pathname === '/index.php') {
         const rail = document.getElementById('continueWatch');
         if (rail && typeof ResizeObserver === 'function') {
           let measuredWidth = 0;
+          let themedCarousel;
           const measure = () => {
             if (!rail.isConnected) {
               sizes.disconnect();
+              theme.disconnect();
+              window.removeEventListener('resize', measure);
               return;
             }
             const width = rail.clientWidth;
-            if (!width || width === measuredWidth || !rail.classList.contains('slick-initialized'))
-              return;
-            measuredWidth = width;
+            if (!width || !rail.classList.contains('slick-initialized')) return;
             const carousel = rail.slick;
-            if (typeof carousel?.setPosition === 'function') carousel.setPosition();
-            else window.dispatchEvent(new Event('orientationchange'));
+            const count = Number(getComputedStyle(rail).getPropertyValue('--ani-continue-visible'));
+            if (
+              count > 0 &&
+              typeof carousel?.slickSetOption === 'function' &&
+              (themedCarousel !== carousel || carousel.options.slidesToShow !== count)
+            ) {
+              // At the default breakpoint Slick shares options with originalSettings.
+              if (themedCarousel !== carousel) carousel.options = { ...carousel.options };
+              themedCarousel = carousel;
+              carousel.slickSetOption(
+                {
+                  slidesToShow: count,
+                  slidesToScroll: Math.min(
+                    carousel.originalSettings.slidesToScroll,
+                    Math.floor(count),
+                  ),
+                  responsive: null,
+                },
+                true,
+              );
+            } else if (!count && themedCarousel && themedCarousel === carousel) {
+              const { slidesToShow, slidesToScroll, responsive } = carousel.originalSettings;
+              themedCarousel = undefined;
+              carousel.slickSetOption({ slidesToShow, slidesToScroll, responsive }, true);
+            } else if (width !== measuredWidth) {
+              if (typeof carousel?.setPosition === 'function') carousel.setPosition();
+              else window.dispatchEvent(new Event('orientationchange'));
+            }
+            measuredWidth = width;
             rail.dataset.aniContinueSized = 'true';
           };
           const sizes = new ResizeObserver(measure);
           sizes.observe(rail);
+          const theme = new MutationObserver(measure);
+          theme.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+          window.addEventListener('resize', measure);
           if (!rail.classList.contains('slick-initialized')) {
             const initialization = new MutationObserver(() => {
               if (!rail.classList.contains('slick-initialized')) return;
@@ -11265,7 +11349,48 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       }
 
       const malIdCache = new Map();
-      const skipCache = new Map();
+      const episodeCacheStorageKey = 'aniSkipResultsV1';
+      const day = 24 * 60 * 60 * 1000;
+
+      function episodeCacheKey(kind, duration) {
+        const sn = new URLSearchParams(location.search).get('sn');
+        if (!/^\d+$/.test(sn || '') || !Number.isFinite(duration) || duration <= 0) return null;
+        return `${kind}:${sn}:${Math.round(duration)}`;
+      }
+
+      function readEpisodeCache() {
+        try {
+          const data = JSON.parse(localStorage.getItem(episodeCacheStorageKey));
+          if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+        } catch {}
+        return {};
+      }
+
+      function cachedEpisodeResult(key, entries = readEpisodeCache()) {
+        if (!key) return undefined;
+        const entry = entries[key];
+        return entry?.expiresAt > Date.now() ? entry.result : undefined;
+      }
+
+      function readCachedSkipInfo(video) {
+        const entries = readEpisodeCache();
+        return {
+          chapters: cachedEpisodeResult(episodeCacheKey('chapters', video?.duration), entries),
+          audio: cachedEpisodeResult(episodeCacheKey('audio', video?.duration), entries),
+        };
+      }
+
+      function cacheEpisodeResult(key, result, lifetime) {
+        if (!key) return;
+        const now = Date.now();
+        const entries = Object.entries(readEpisodeCache())
+          .filter(([entryKey, entry]) => entryKey !== key && entry?.expiresAt > now)
+          .slice(-199);
+        entries.push([key, { result, expiresAt: now + lifetime }]);
+        try {
+          localStorage.setItem(episodeCacheStorageKey, JSON.stringify(Object.fromEntries(entries)));
+        } catch {}
+      }
 
       function parseAniSkipResponse(data, duration) {
         if (!data?.found || !Array.isArray(data.results)) return null;
@@ -11457,11 +11582,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         const queries = [
           ...new Set((titles || []).map((t) => String(t || '').trim()).filter(Boolean)),
         ];
-        if (!queries.length || !episode) return { op: null, ed: null };
+        if (!queries.length || !episode) return { op: null, ed: null, completed: true };
         const cacheKey = queries[0];
         let episodes = animeSkipShowCache.get(cacheKey);
         if (episodes === undefined) {
           episodes = null;
+          let failed = false;
           for (const search of queries) {
             signal?.throwIfAborted?.();
             try {
@@ -11479,9 +11605,17 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                 }),
                 signal,
               });
-              if (!res.ok) continue;
+              if (!res.ok) {
+                failed = true;
+                continue;
+              }
               const json = await res.json();
-              const show = json?.data?.searchShows?.find(
+              const shows = json?.data?.searchShows;
+              if (!Array.isArray(shows)) {
+                failed = true;
+                continue;
+              }
+              const show = shows.find(
                 (item) => Array.isArray(item?.episodes) && item.episodes.length,
               );
               if (show) {
@@ -11490,30 +11624,30 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               }
             } catch (error) {
               if (signal?.aborted) throw error;
+              failed = true;
             }
           }
+          if (!episodes && failed) return { op: null, ed: null, completed: false };
           animeSkipShowCache.set(cacheKey, episodes);
         }
-        if (!Array.isArray(episodes)) return { op: null, ed: null };
         const epNum = String(episode).replace(/^0+(?=\d)/, '');
-        const match = episodes.find(
+        const match = episodes?.find(
           (item) => String(item?.number || '').replace(/^0+(?=\d)/, '') === epNum,
         );
-        return match ? parseAnimeSkipEpisode(match, duration) : { op: null, ed: null };
+        return { ...parseAnimeSkipEpisode(match, duration), completed: true };
       }
 
       async function lookupSkipTimes(video, signal) {
         try {
+          signal?.throwIfAborted?.();
+          const duration = video?.duration;
+          const cacheKey = episodeCacheKey('chapters', duration);
+          const cached = cachedEpisodeResult(cacheKey);
+          if (cached !== undefined) return cached;
           const { title, episode } = readEpisodeAndTitle();
           if (!title || !episode) return { op: null, ed: null, idMal: null, found: false };
 
-          const cacheKey = `${title}#${episode}`;
-          if (skipCache.has(cacheKey)) {
-            const cached = skipCache.get(cacheKey);
-            const parsed = cached.merged || parseAniSkipSegments(cached.data, video?.duration);
-            return { ...parsed, idMal: cached.idMal, found: Boolean(parsed.op || parsed.ed) };
-          }
-
+          let completed = true;
           let meta = malIdCache.get(title);
           if (meta === undefined) {
             let idMal = null;
@@ -11531,8 +11665,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                 }),
                 signal,
               });
-              if (!res.ok) continue;
+              if (!res.ok) {
+                if (res.status !== 404) completed = false;
+                continue;
+              }
               const json = await res.json();
+              if (!json?.data || json.errors?.length) completed = false;
               const media = json?.data?.Media;
               if (media?.idMal) {
                 idMal = media.idMal;
@@ -11543,36 +11681,32 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               }
             }
             meta = { idMal, altTitles };
-            malIdCache.set(title, meta);
+            if (completed || idMal) malIdCache.set(title, meta);
           }
           const idMal = meta?.idMal || null;
           let parsed = { op: null, ed: null };
-          let data = { found: false, results: [] };
           if (idMal) {
-            const epLen =
-              Number.isFinite(video?.duration) && video.duration > 0
-                ? Math.round(video.duration)
-                : 0;
+            const epLen = Number.isFinite(duration) && duration > 0 ? Math.round(duration) : 0;
             const skipRes = await fetch(
               `https://api.aniskip.com/v2/skip-times/${idMal}/${encodeURIComponent(episode)}?types=op&types=mixed-op&types=ed&types=mixed-ed&episodeLength=${epLen}`,
               { signal },
             );
-            if (skipRes.ok) {
-              data = await skipRes.json();
-              parsed = parseAniSkipSegments(data, video?.duration);
-            }
+            if (skipRes.ok || skipRes.status === 404) {
+              const data = await skipRes.json();
+              completed &&= typeof data?.found === 'boolean' && Array.isArray(data.results);
+              parsed = parseAniSkipSegments(data, duration);
+            } else completed = false;
           }
           if ((!parsed.op || !parsed.ed) && meta?.altTitles?.length) {
-            const fallback = await lookupAnimeSkip(
-              meta.altTitles,
-              episode,
-              video?.duration,
-              signal,
-            );
+            const fallback = await lookupAnimeSkip(meta.altTitles, episode, duration, signal);
+            completed &&= fallback.completed;
             parsed = { op: parsed.op || fallback.op, ed: parsed.ed || fallback.ed };
           }
-          skipCache.set(cacheKey, { data, idMal, merged: parsed });
-          return { ...parsed, idMal, found: Boolean(parsed.op || parsed.ed) };
+          signal?.throwIfAborted?.();
+          const result = { ...parsed, idMal, found: Boolean(parsed.op || parsed.ed) };
+          if (completed || (parsed.op && parsed.ed))
+            cacheEpisodeResult(cacheKey, result, parsed.op && parsed.ed ? 7 * day : day);
+          return result;
         } catch (error) {
           if (signal?.aborted) throw error;
           return { op: null, ed: null, idMal: null, found: false };
@@ -11585,6 +11719,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       }
 
       async function analyzeAudio(video, signal, since) {
+        signal?.throwIfAborted();
+        const cacheKey = episodeCacheKey('audio', video.duration);
+        const cached = cachedEpisodeResult(cacheKey);
+        if (cached !== undefined) return cached;
         const contextType = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
         if (!contextType || !crypto.subtle) return null;
         const { variants, master } = streamUrls(since);
@@ -11700,6 +11838,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           for (const segmentSamples of batch) samples.push(...segmentSamples);
         }
         const detected = findEnding(samples, video.duration);
+        signal.throwIfAborted();
+        if (samples.length) cacheEpisodeResult(cacheKey, detected, detected ? 7 * day : day);
         if (!detected && samples.length) {
           const stereoCount = samples.filter((s) => s.stereo > 0.045).length;
           const peakCount = samples.filter((s) => s.peak >= 0.045).length;
@@ -11729,7 +11869,139 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         return analyzeAudio(video, signal, since);
       }
 
-      globalThis.AniEndingAudio = { analyze, analyzeAudio, lookupSkipTimes, streamUrls };
+      globalThis.AniEndingAudio = {
+        analyze,
+        analyzeAudio,
+        lookupSkipTimes,
+        readCachedSkipInfo,
+        streamUrls,
+      };
+    })();
+
+    (() => {
+      'use strict';
+
+      // Runs only inside the native preview frame. Keep its temporary playback
+      // separate from the normal player's volume and resume preferences.
+      function prepareContinuePreviewFrame(position, autoConfirmRating = false) {
+        if (globalThis.__aniContinuePreviewPrepared) return;
+        globalThis.__aniContinuePreviewPrepared = true;
+        const saveItem = Storage.prototype.setItem;
+        const temporaryKeys = new Set(['ANIME_volume', 'ANIME_mute', 'ANIME_BP']);
+        Storage.prototype.setItem = function (key, value) {
+          if (this === localStorage && temporaryKeys.has(key)) return;
+          return saveItem.call(this, key, value);
+        };
+        const soundEnabled = () =>
+          document.documentElement?.dataset.aniContinuePreviewSound === 'true';
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () {
+          if (!soundEnabled()) this.defaultMuted = this.muted = true;
+          return play.call(this);
+        };
+        const muteMedia = () => {
+          if (document.documentElement)
+            document.documentElement.dataset.aniContinuePreviewPrepared = 'true';
+          if (soundEnabled()) return;
+          for (const media of document.querySelectorAll('video, audio')) {
+            media.defaultMuted = media.muted = true;
+          }
+        };
+        new MutationObserver(muteMedia).observe(document, { childList: true, subtree: true });
+        document.addEventListener(
+          'volumechange',
+          (event) => {
+            if (!soundEnabled() && event.target instanceof HTMLMediaElement && !event.target.muted)
+              event.target.muted = true;
+          },
+          true,
+        );
+        muteMedia();
+        let seekAttempts = 0;
+        let starting = false;
+        const confirmedButtons = new WeakSet();
+        const check = setInterval(() => {
+          const root = document.documentElement;
+          if (!root) return;
+          const video = document.querySelector('#ani_video video');
+          const player = document.querySelector('#ani_video')?.player || video?.player;
+          const playback = player?.m3u8?.();
+          if (playback?.isShowAgeGate?.()) {
+            root.dataset.aniContinuePreviewPhase = autoConfirmRating ? 'opening' : 'rating';
+            if (autoConfirmRating) {
+              const agree = document.querySelector(
+                '#ani_video .choose-btn-agree:not(:disabled):not([aria-disabled="true"])',
+              );
+              if (agree && !confirmedButtons.has(agree)) {
+                confirmedButtons.add(agree);
+                agree.click();
+              }
+            }
+            return;
+          }
+          if (player?.error?.() || document.querySelector('.video > .vjs-error')) {
+            root.dataset.aniContinuePreviewError = 'player';
+            clearInterval(check);
+            return;
+          }
+          const token = playback?.getTokenData?.();
+          root.dataset.aniContinuePreviewPhase = playback?.isVideoLoaded?.()
+            ? 'buffering'
+            : 'opening';
+          if (
+            !playback?.isVideoLoaded?.() ||
+            ![true, 1, '1'].includes(token?.vip) ||
+            token.time !== 1
+          )
+            return;
+          if (!video || video.seeking || video.readyState < 1) return;
+          player.breakPoint?.()?.stop?.();
+          const destination = Math.max(0, Math.min(position, video.duration - 0.35));
+          if (!Number.isFinite(destination)) return;
+          if (Math.abs(video.currentTime - destination) > 0.5) {
+            if (seekAttempts++ >= 2) clearInterval(check);
+            else video.currentTime = destination;
+            return;
+          }
+          if (video.paused) {
+            if (!starting) {
+              starting = true;
+              video
+                .play()
+                .catch((error) => {
+                  document.documentElement.dataset.aniContinuePreviewError = error.name;
+                })
+                .finally(() => {
+                  starting = false;
+                });
+            }
+            return;
+          }
+          if (video.readyState < 2) return;
+          clearInterval(check);
+          root.dataset.aniContinuePreviewReady = 'true';
+        }, 75);
+      }
+
+      if (window === window.top) {
+        globalThis.AniPrepareContinuePreviewFrame = prepareContinuePreviewFrame;
+        return;
+      }
+      const previewParams = new URLSearchParams(location.search);
+      const rawPosition = previewParams.get('aniContinuePreview');
+      if (location.pathname !== '/animeVideo.php' || rawPosition === null) return;
+      const position = Number(rawPosition);
+      if (!Number.isFinite(position) || position < 0) return;
+      try {
+        if (
+          window.parent.location.origin !== location.origin ||
+          !['/', '/index.php'].includes(window.parent.location.pathname)
+        )
+          return;
+      } catch {
+        return;
+      }
+      prepareContinuePreviewFrame(position, true);
     })();
 
     (() => {
@@ -11810,7 +12082,71 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       const SAMPLE_WIDTH = 192;
       const SAMPLE_HEIGHT = 108;
       const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      const copyActionPath =
+        'M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z';
       const settings = { ...DEFAULTS };
+      const playbackOptions = [
+        [
+          'autoSkipIntro',
+          '自動跳過片頭',
+          '偵測到片頭後，自動跳到片頭結束。',
+          '<path d="m6 5 11 7-11 7zM20 5v14"/>',
+        ],
+        [
+          'autoSkipEnding',
+          '自動跳過片尾',
+          '部分片尾可能偵測不準。關閉此開關時，有彩蛋的片尾需手動按「跳過片尾」。',
+          '<path d="m4 5 10 7-10 7zM17 5v14M21 5v14"/>',
+        ],
+        [
+          'showEndingScreen',
+          '顯示結尾畫面',
+          '顯示縮小播放器與推薦動畫的結尾畫面。',
+          '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4m2-6h4v3"/>',
+        ],
+      ];
+      let refreshEpisodeEnding;
+
+      function mountPlaybackOptions(plus) {
+        const capture = plus.querySelector(
+          ':scope > .ani-setting-section:has(.ani-plus-cap-heading)',
+        );
+        let section = plus.querySelector(':scope > .ani-plus-playback-options');
+        if (!section) {
+          section = document.createElement('section');
+          section.className = 'ani-setting-section ani-plus-playback-options';
+          section.setAttribute('aria-label', '片頭片尾播放設定');
+          for (const [key, name, tip, icon] of playbackOptions) {
+            const row = document.createElement('label');
+            row.className = 'ani-plus-form-row';
+            row.innerHTML = `<span class="ani-plus-row-title"><span class="ani-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>${name}</span><input class="ani-plus-row-tail-item" type="checkbox" role="switch">`;
+            row.firstElementChild.setAttribute('data-ani-playback-tip', '');
+            row.firstElementChild.title = tip;
+            const toggle = row.lastElementChild;
+            toggle.dataset.setting = key;
+            toggle.setAttribute('aria-description', tip);
+            toggle.checked = settings[key];
+            toggle.addEventListener('change', () => updateSetting(key, toggle.checked));
+            section.append(row);
+          }
+          plus.append(section);
+        }
+        if (capture && capture.nextElementSibling !== section) capture.after(section);
+
+        const detector = plus.querySelector('[data-ani-plus-skip-segments]');
+        if (detector && !section.contains(detector)) {
+          const progress = detector.nextElementSibling;
+          if (progress?.matches('.ani-setting-item:has(.progress_box)')) {
+            const group = document.createElement('div');
+            group.className = 'ani-plus-detector-group';
+            detector.before(group);
+            group.append(detector, progress);
+            section.prepend(group);
+          } else {
+            section.prepend(detector);
+          }
+        }
+      }
       // 第一季主要製作名單，以 8bit 作品頁與首播時公布的 STAFF 為準。
       const slimeSeasonOneStaff = [
         ['原作', '川上泰樹、伏瀨、みっつばー'],
@@ -12011,17 +12347,21 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       let danmuContainerObserver = null;
       let observedDanmuWarp = null;
       const videoDetails = new Map();
-      const getEpisodeDetails = (sn) => {
+      const getEpisodeDetails = (sn, requestDetails = fetch) => {
         if (!videoDetails.has(sn)) {
-          const request = fetch(`https://api.gamer.com.tw/anime/v1/video.php?videoSn=${sn}`, {
-            credentials: 'include',
-            signal: AbortSignal.timeout(8000),
-          })
+          const request = requestDetails(
+            `https://api.gamer.com.tw/anime/v1/video.php?videoSn=${sn}`,
+            {
+              credentials: 'include',
+              signal: AbortSignal.timeout(8000),
+            },
+          )
             .then((response) => (response.ok ? response.json() : null))
             .then((result) => {
               const video = result?.data?.video;
               if (String(video?.videoSn) !== sn) throw new Error('Missing episode');
               const breakpoint = video.breakpoint;
+              const score = Number(result.data.anime?.score);
               const elapsedSec = Number(breakpoint?.breakPoint);
               const watchTime = String(breakpoint?.watchTime || '').replace(' ', 'T');
               const taipeiTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(watchTime)
@@ -12039,6 +12379,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                   .replaceAll('-', '/'),
                 cover: video.cover,
                 views: result.data.anime?.popular,
+                score: score > 0 && score <= 5 ? String(score) : '',
                 duration: Number(video.duration) * 60,
                 playback:
                   elapsedSec > 0 ? { elapsedSec, watchedAt: Date.parse(taipeiTime) || 0 } : null,
@@ -12302,6 +12643,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           markInitialUiReady();
         });
         const enhancementOnlyKeys = new Set([
+          ...playbackOptions.map(([key]) => key),
           'episodeThumbnailGrid',
           'episodeAutoGroup',
           'showOffshelfAlert',
@@ -13185,6 +13527,9 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           if (watchRelatedPlacement.merchAnchor?.isConnected && watchRelatedPlacement.merchEl) {
             watchRelatedPlacement.merchAnchor.replaceWith(watchRelatedPlacement.merchEl);
           }
+          if (watchRelatedPlacement.newsAnchor?.isConnected && watchRelatedPlacement.newsEl) {
+            watchRelatedPlacement.newsAnchor.replaceWith(watchRelatedPlacement.newsEl);
+          }
           watchRelatedPlacement.row.remove();
           watchRelatedPlacement = null;
         }
@@ -13238,6 +13583,41 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             state.merchEl = merchContainer;
             state.merchAnchor = anchor;
             state.merchCol = col;
+          }
+          const hasProducts = storeEl?.querySelector(
+            '.store_item:not([hidden]), li:not([hidden]) img, :scope > :not([hidden]) img',
+          );
+          const newsSection = watchContainer.querySelector(
+            ':scope > .animate-theme-list:has(> .theme-extend-block .extend-card:not([hidden])), :scope > .ani-watch-related-row > .ani-watch-col-news > .animate-theme-list:has(> .theme-extend-block .extend-card:not([hidden]))',
+          );
+          const newsToGroup =
+            settings.newsLayout &&
+            settings.showRelated &&
+            settings.showNews &&
+            relatedCount > 0 &&
+            (!hasProducts || !settings.showMerch)
+              ? newsSection
+              : null;
+          if (state.newsEl !== newsToGroup) {
+            if (state.newsEl?.isConnected && state.newsAnchor?.isConnected) {
+              state.newsAnchor.replaceWith(state.newsEl);
+            } else {
+              state.newsAnchor?.remove();
+            }
+            state.newsCol?.remove();
+            state.newsEl = newsToGroup;
+            state.newsAnchor = null;
+            state.newsCol = null;
+            if (newsToGroup) {
+              const anchor = document.createComment('ani-original-news');
+              newsToGroup.before(anchor);
+              const col = document.createElement('div');
+              col.className = 'ani-watch-col ani-watch-col-news';
+              col.append(newsToGroup);
+              state.row.append(col);
+              state.newsAnchor = anchor;
+              state.newsCol = col;
+            }
           }
         }
         const hasSidebarTabs = Boolean(document.querySelector('.subtitle .ani-tabs'));
@@ -13537,32 +13917,73 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       });
 
       const SCORE_CACHE_KEY = 'ani-ambilight-scores-v1';
-      const SCORE_CACHE_TTL = 6 * 60 * 60 * 1000;
+      const SCORE_CACHE_TTL = 72 * 60 * 60 * 1000;
+      const RECOMMENDATION_METADATA_TTL = 6 * 60 * 60 * 1000;
       const SCORE_STAR_SVG =
         '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
       let scoreCacheStore = null;
       const scorePendingFetches = new Set();
       const scoreFetchQueue = [];
       let activeScoreFetches = 0;
+      const isRatingHome = location.pathname === '/' || location.pathname === '/index.php';
+      const homeRatingSources = new Map();
+      let homeRatingNotice;
+      let homeRatingNoticeTimer;
+      let externalRatingExpiry;
+      let homePosterScoreFetches = 0;
 
-      function readScoreCache() {
-        if (scoreCacheStore) return scoreCacheStore;
-        scoreCacheStore = {};
+      function syncHomeRatingNotice() {
+        if (!isRatingHome) return;
+        const loading =
+          scorePendingFetches.size > 0 || homeRatingSources.size > 0 || homePosterScoreFetches > 0;
+        if (!loading) {
+          clearTimeout(homeRatingNoticeTimer);
+          homeRatingNoticeTimer = undefined;
+          homeRatingNotice?.remove();
+          homeRatingNotice = undefined;
+          return;
+        }
+        if (homeRatingNotice || homeRatingNoticeTimer) return;
+        homeRatingNoticeTimer = setTimeout(() => {
+          homeRatingNoticeTimer = undefined;
+          if (!document.body) return;
+          const notice = document.createElement('div');
+          notice.className = 'ani-home-rating-notice';
+          notice.setAttribute('role', 'status');
+          notice.textContent = '載入評分中';
+          const headerBottom = document.querySelector('.top_sky')?.getBoundingClientRect().bottom;
+          if (headerBottom > 0)
+            notice.style.setProperty('--ani-home-rating-top', `${Math.ceil(headerBottom) + 8}px`);
+          homeRatingNotice = notice;
+          document.body.append(notice);
+        }, 180);
+      }
+
+      function trackHomePosterScore(request) {
+        if (!isRatingHome) return request;
+        homePosterScoreFetches += 1;
+        syncHomeRatingNotice();
+        return request.finally(() => {
+          homePosterScoreFetches -= 1;
+          syncHomeRatingNotice();
+        });
+      }
+
+      function loadStoredScores() {
+        const scores = {};
         try {
-          const raw = localStorage.getItem(SCORE_CACHE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              const now = Date.now();
-              for (const [k, v] of Object.entries(parsed)) {
-                if (v && typeof v.s === 'string' && now - (v.t || 0) < SCORE_CACHE_TTL) {
-                  scoreCacheStore[k] = v;
-                }
-              }
-            }
+          const cutoff = Date.now() - SCORE_CACHE_TTL;
+          for (const [key, record] of Object.entries(
+            JSON.parse(localStorage.getItem(SCORE_CACHE_KEY) || '{}') || {},
+          )) {
+            if (typeof record?.s === 'string' && record.t >= cutoff) scores[key] = record;
           }
         } catch {}
-        return scoreCacheStore;
+        return scores;
+      }
+
+      function readScoreCache() {
+        return (scoreCacheStore ??= loadStoredScores());
       }
 
       let scoreFlushQueued = false;
@@ -13574,7 +13995,17 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         queueMicrotask(() => {
           scoreFlushQueued = false;
           try {
-            scoreCacheStore = Object.fromEntries(Object.entries(cache).slice(-300));
+            const stored = loadStoredScores();
+            for (const [key, record] of Object.entries(cache)) {
+              if (!stored[key] || stored[key].t < record.t) stored[key] = record;
+            }
+            const cutoff = Date.now() - SCORE_CACHE_TTL;
+            scoreCacheStore = Object.fromEntries(
+              Object.entries(stored)
+                .filter(([, record]) => record.t >= cutoff)
+                .sort(([, a], [, b]) => b.t - a.t)
+                .slice(0, 600),
+            );
             localStorage.setItem(SCORE_CACHE_KEY, JSON.stringify(scoreCacheStore));
           } catch {}
         });
@@ -13830,6 +14261,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         let apiLookup;
         let continuingEnding;
         let dismissedCue, dismissedIntroCue;
+        let autoClickedIntro;
         let retryAnalysisAt = 0;
         let endingSourceDeadline = 0;
         let endingReadAttempts = 0;
@@ -14389,6 +14821,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             endingSourceDeadline = 0;
             endingReadAttempts = 0;
             dismissedCue = dismissedIntroCue = null;
+            autoClickedIntro = null;
             stopApiLookup();
             stopAnalysis();
             clear();
@@ -14402,6 +14835,9 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             return;
           }
           const duration = video.duration;
+          const skipEnabled = endingSkipEnabled();
+          player.classList.toggle('ani-ending-screen-disabled', !settings.showEndingScreen);
+          if (!settings.showEndingScreen && overlay && owner === player) clear();
           const now = performance.now();
           const verified = verifiedEndingChapters.get(new URLSearchParams(episodeSearch).get('sn'));
           const verifiedInterval =
@@ -14420,41 +14856,50 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           if (
             hasSplitApi &&
             !apiLookup &&
-            endingSkipEnabled() &&
+            skipEnabled &&
             Number.isFinite(duration) &&
             duration >= 300 &&
             video.readyState >= 1
           ) {
             const controller = new AbortController();
-            const task = { video, duration, controller, result: null, done: false };
+            const cached = audioApi.readCachedSkipInfo?.(video);
+            const task = {
+              video,
+              duration,
+              controller,
+              result: cached?.chapters ?? null,
+              audioCache: cached?.audio,
+              hasCachedInfo: Boolean(cached?.chapters?.op || cached?.chapters?.ed || cached?.audio),
+            };
             apiLookup = task;
-            const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]);
-            void audioApi
-              .lookupSkipTimes(video, signal)
-              .catch(() => ({ op: null, ed: null, found: false }))
-              .then((res) => {
-                if (apiLookup !== task || !video.isConnected) return;
-                controller.abort();
-                task.result = res || { op: null, ed: null, found: false };
-                task.done = true;
-                nextPlusCheck = 0;
-                syncEnding(video);
-              });
+            if (cached?.chapters === undefined) {
+              const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]);
+              void audioApi
+                .lookupSkipTimes(video, signal)
+                .catch(() => null)
+                .then((res) => {
+                  if (apiLookup !== task || !video.isConnected) return;
+                  controller.abort();
+                  task.result = res;
+                  nextPlusCheck = 0;
+                  syncEnding(video);
+                });
+            }
           }
-          const apiOp = apiLookup?.done ? apiLookup.result?.op : null;
-          const apiEd = apiLookup?.done ? apiLookup.result?.ed : null;
+          const apiOp = apiLookup?.result?.op;
+          const apiEd = apiLookup?.result?.ed || apiLookup?.audioCache;
 
           if (
             now >= nextPlusCheck &&
             Number.isFinite(duration) &&
             duration >= 300 &&
-            video.readyState >= 2
+            (video.readyState >= 2 || apiLookup?.hasCachedInfo)
           ) {
             nextPlusCheck = now + 1000;
             const progress = readPlusAudioProgress();
             if (progress !== previousAudioProgress) previousAudioProgress = '';
             const staleProgress = Boolean(previousAudioProgress);
-            if (endingSkipEnabled()) {
+            if (skipEnabled) {
               const waiting = /^正在初始化/.test(progress || '');
               if (waiting && !(apiOp && apiEd)) {
                 plusReadyAt ||= now;
@@ -14463,14 +14908,21 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               const initializing = waiting && !(apiOp && apiEd) && now - plusReadyAt <= 25000;
               const plusWorking =
                 progress && !waiting && !/完成|未找到|失敗|錯誤|停止|無法/.test(progress);
-              if (!staleProgress && (initializing || plusWorking)) {
+              const pausedAtFullProgress =
+                video.paused && /^正在載入音訊中.*100\s*%/.test(progress);
+              if (apiLookup?.hasCachedInfo) {
+                syncAudioStatus(player, '已偵測到片頭片尾資訊快取', 'done');
+              } else if (apiEd) {
+                syncAudioStatus(player, '已偵測到片尾曲', 'done');
+              } else if (
+                !staleProgress &&
+                (initializing || (plusWorking && !pausedAtFullProgress))
+              ) {
                 syncAudioStatus(
                   player,
                   initializing ? '片頭片尾分析正在初始化' : progress,
                   'loading',
                 );
-              } else if (apiEd) {
-                syncAudioStatus(player, '已偵測到片尾曲', 'done');
               } else if (analysis && !analysis.controller.signal.aborted) {
                 syncAudioStatus(player, '正在分析片尾音訊…', 'loading');
               } else if (analysis?.interval) {
@@ -14484,7 +14936,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                 syncAudioStatus(player, '已載入 AniSkip 片頭時間', 'done');
               } else if (!staleProgress && waiting) {
                 syncAudioStatus(player, '片頭音訊暫時無法載入', 'error');
-              } else if (!staleProgress && progress) {
+              } else if (!staleProgress && progress && !pausedAtFullProgress) {
                 const failed = /未找到|失敗|錯誤|停止|無法/.test(progress);
                 syncAudioStatus(player, progress, failed ? 'error' : 'done');
               } else syncAudioStatus(player, '');
@@ -14509,10 +14961,11 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           // into the ending to start analysis immediately.
           if (
             allowAudioEstimate &&
+            apiLookup?.audioCache === undefined &&
             inTailWindow &&
             !analysis &&
             performance.now() >= retryAnalysisAt &&
-            endingSkipEnabled() &&
+            skipEnabled &&
             Number.isFinite(duration) &&
             duration >= 300 &&
             video.readyState >= 2 &&
@@ -14554,8 +15007,19 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           }
           const hasFollowingScene =
             ending?.hasFollowingScene ?? (ending && ending.endTime < duration - 0.1);
-          const skipEnabled = endingSkipEnabled();
+          const canAutoSkip = skipEnabled && !video.paused && !video.seeking;
+          const jumpTo = (chapter) => {
+            if (!Number.isFinite(chapter.endTime) || chapter.endTime - video.currentTime < 0.05)
+              return false;
+            video.currentTime = Math.min(chapter.endTime, duration);
+            return true;
+          };
+          if (ending && settings.autoSkipEnding && canAutoSkip && jumpTo(ending)) {
+            clear();
+            return;
+          }
           if (
+            settings.showEndingScreen &&
             ending &&
             !hasFollowingScene &&
             skipEnabled &&
@@ -14567,12 +15031,40 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           }
 
           const intro = activeIntroChapter(video, apiOp);
-          const externalIntroPill = player.querySelector(
-            '.ani-skip-intro-pill:not(.ani-ending-skip, .ani-aniskip-intro)',
+          const isIntroAction = (element) =>
+            /^(?:按此\s*)?(?:跳過|略過)\s*(?:片頭|OP)/i.test(element.textContent.trim());
+          const externalIntroPill = [
+            ...player.querySelectorAll(
+              '.ani-skip-intro-pill:not(.ani-ending-skip, .ani-aniskip-intro)',
+            ),
+          ].find(
+            (pill) =>
+              isIntroAction(pill) &&
+              pill.getClientRects().length &&
+              !pill.closest('[hidden], :disabled, [aria-hidden="true"], [aria-disabled="true"]'),
           );
+          if (!externalIntroPill) autoClickedIntro = null;
+          if (settings.autoSkipIntro && canAutoSkip && !overlay) {
+            if (intro && jumpTo(intro)) {
+              skipIntro?.remove();
+              skipIntro = null;
+              return;
+            }
+            if (externalIntroPill && externalIntroPill !== autoClickedIntro) {
+              const action = [
+                ...externalIntroPill.querySelectorAll('button, a, [role="button"]'),
+              ].find(
+                (element) =>
+                  isIntroAction(element) &&
+                  !element.matches('.ani-skip-close, :disabled, [aria-disabled="true"]'),
+              );
+              autoClickedIntro = externalIntroPill;
+              (action || externalIntroPill).click();
+            }
+          }
           if (
             !intro ||
-            !endingSkipEnabled() ||
+            !skipEnabled ||
             overlay ||
             externalIntroPill ||
             dismissedIntroCue === intro
@@ -14609,7 +15101,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             player.append(skipIntro);
           }
 
-          if (!hasFollowingScene || !skipEnabled || overlay) {
+          if (
+            !ending ||
+            (!hasFollowingScene && settings.showEndingScreen) ||
+            !skipEnabled ||
+            overlay
+          ) {
             skip?.remove();
             skip = null;
             return;
@@ -14622,13 +15119,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           const button = action(pill, '跳過片尾', () => {
             const chapter = getEnding();
             if (!chapter || !endingSkipEnabled()) return;
-            const following = chapter.hasFollowingScene ?? chapter.endTime < duration - 0.1;
-            if (following) video.currentTime = chapter.endTime;
+            jumpTo(chapter);
             skip?.remove();
             skip = null;
           });
           button.className = 'ani-ending-action';
-          button.setAttribute('aria-description', '跳到彩蛋開頭');
+          if (hasFollowingScene) button.setAttribute('aria-description', '跳到彩蛋前');
           const close = action(pill, '×', () => {
             dismissedCue = ending;
             skip?.remove();
@@ -14641,6 +15137,16 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         }
         document.addEventListener('timeupdate', (event) => syncEnding(event.target), true);
         document.addEventListener('playing', (event) => syncEnding(event.target), true);
+        refreshEpisodeEnding = () => {
+          const video = document.querySelector(
+            '#ani_video video, #video-container video, section.player video',
+          );
+          const player = video?.closest('.video-js, #ani_video');
+          if (!player) return;
+          player.classList.toggle('ani-ending-screen-disabled', !settings.showEndingScreen);
+          if (!settings.showEndingScreen && overlay && owner === player) clear();
+          syncEnding(video);
+        };
         document.addEventListener(
           'change',
           (event) => {
@@ -14661,6 +15167,11 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               return;
             const player = video.closest('.video-js, #ani_video');
             if (!player) return;
+            if (!settings.showEndingScreen) {
+              player.classList.add('ani-ending-screen-disabled');
+              clear();
+              return;
+            }
             // The native mask can also start its countdown after an asynchronous callback.
             const stopNativeCountdown = () => {
               const mask = player.querySelector(
@@ -14938,7 +15449,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             for (const [href, item] of Object.entries(
               JSON.parse(localStorage.getItem(recommendationMetadataKey) || '{}'),
             )) {
-              if (item && Date.now() - item.updatedAt < SCORE_CACHE_TTL) metaCache.set(href, item);
+              if (item && Date.now() - item.updatedAt < RECOMMENDATION_METADATA_TTL)
+                metaCache.set(href, item);
             }
           } catch {}
           const renderMetadata = (link, meta) => {
@@ -15109,19 +15621,31 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         while (activeScoreFetches < 1 && scoreFetchQueue.length > 0) {
           const sn = scoreFetchQueue.shift();
           activeScoreFetches += 1;
-          aniFetch(`animeVideo.php?sn=${encodeURIComponent(sn)}`, {
-            credentials: 'same-origin',
-          })
-            .then((res) => (res.ok ? res.text() : ''))
-            .then((html) => {
-              const score = html ? parseScoreFromVideoHtml(html) : '';
+          const loadScore = async () => {
+            const cached = readScoreCache()[sn]?.s;
+            if (cached) return cached;
+            const details = await getEpisodeDetails(sn, (url, init) =>
+              aniFetch(url, { ...init, timeoutMs: 4500 }),
+            );
+            // A rating helper may have populated the same episode while the request was queued.
+            const available = readScoreCache()[sn]?.s || details?.score;
+            if (available) return available;
+            const response = await aniFetch(`animeVideo.php?sn=${encodeURIComponent(sn)}`, {
+              credentials: 'same-origin',
+              timeoutMs: 6000,
+            });
+            return response.ok ? parseScoreFromVideoHtml(await response.text()) : '';
+          };
+          void loadScore()
+            .then((score) => {
               if (!score) return;
-              writeScoreCache(sn, score);
+              if (!readScoreCache()[sn]?.s) writeScoreCache(sn, score);
               isBindingPlayer = true;
               try {
                 for (const link of document.querySelectorAll(
                   `#blockVideoInSeason .anime-card-block[href*="sn=${sn}"]`,
                 )) {
+                  if (new URL(link.href).searchParams.get('sn') !== sn) continue;
                   const pic = link.querySelector('.anime-pic-block');
                   if (pic) renderTopLeftScoreBadge(pic, score);
                 }
@@ -15134,6 +15658,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             .finally(() => {
               scorePendingFetches.delete(sn);
               activeScoreFetches -= 1;
+              syncHomeRatingNotice();
               pumpScoreFetchQueue();
             });
         }
@@ -15151,6 +15676,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         }
         scorePendingFetches.add(sn);
         scoreFetchQueue.push(sn);
+        syncHomeRatingNotice();
         pumpScoreFetchQueue();
       }
 
@@ -15177,6 +15703,453 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       let continueTimesRequested = false;
       let continueTimesSettled = false;
       const continueTimes = new Map();
+      const continuePreviewPositions = new Map();
+      let continuePreviewMembership;
+      let continuePreview;
+
+      function getContinuePreviewMembership() {
+        if (continuePreviewMembership?.until > Date.now()) return continuePreviewMembership.request;
+        const membership = { until: Date.now() + 20_000 };
+        membership.request = fetch('/animePayed.php', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(6000),
+        })
+          .then(async (response) => {
+            if (!response.ok) return null;
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const status = page.querySelector('.user-status .status-info');
+            const plan = status?.querySelector('.status-info-program')?.textContent || '';
+            const expires = status?.textContent.match(
+              /(?:到期(?:日|時間)?|結束時間)[^\d]*(\d{4}[/-]\d{2}[/-]\d{2})\s+(\d{2}:\d{2})(?::(\d{2}))?/,
+            );
+            const end = expires
+              ? Date.parse(
+                  `${expires[1].replaceAll('/', '-')}T${expires[2]}:${expires[3] || '00'}+08:00`,
+                )
+              : null;
+            const paid =
+              /無廣告|每\s*\d+\s*天自動扣款/.test(plan) && (end === null || end > Date.now());
+            if (paid) membership.until = Math.min(end ?? Infinity, Date.now() + 60_000);
+            if (!paid && !status && !/登入|免費會員|免費方案/.test(page.body.textContent))
+              return null;
+            return paid;
+          })
+          .catch(() => null);
+        continuePreviewMembership = membership;
+        return membership.request;
+      }
+
+      function stopContinuePreview() {
+        const preview = continuePreview;
+        if (!preview) return;
+        continuePreview = undefined;
+        clearTimeout(preview.timer);
+        clearInterval(preview.poll);
+        restoreContinuePreviewTime(preview);
+        preview.card.classList.remove('ani-continue-preview-expanded');
+        preview.card.style.removeProperty('--ani-continue-preview-offset');
+        preview.element?.remove();
+        preview.loadingHint?.remove();
+      }
+
+      function pauseContinuePreview() {
+        const preview = continuePreview;
+        if (!preview) return;
+        if (!preview.video) return stopContinuePreview();
+        if (!preview.active) return;
+        preview.active = false;
+        preview.playRequest = undefined;
+        clearTimeout(preview.timer);
+        preview.element.classList.remove('is-ready');
+        preview.video.pause();
+        delete preview.video.ownerDocument.documentElement.dataset.aniContinuePreviewSound;
+        preview.video.muted = true;
+        restoreContinuePreviewTime(preview);
+        continuePreviewPositions.set(preview.sn, {
+          checkpoint: preview.checkpoint,
+          position: preview.video.currentTime,
+        });
+        // Reuse one native player when the pointer returns to the same card.
+        preview.timer = setTimeout(stopContinuePreview, 30_000);
+      }
+
+      function syncContinuePreviewTime(preview, currentTime = preview.video.currentTime) {
+        if (continuePreview !== preview || !preview.timeBadge) return;
+        const second = Math.floor(currentTime);
+        const { duration } = preview.video;
+        if (second === preview.displayedSecond && duration === preview.displayedDuration) return;
+        preview.displayedSecond = second;
+        preview.displayedDuration = duration;
+        const label = formatContinuePosition(second, duration);
+        if (preview.timeBadge.textContent !== label) preview.timeBadge.textContent = label;
+      }
+
+      function restoreContinuePreviewTime(preview) {
+        if (preview.timeFrame !== undefined) {
+          preview.video.cancelVideoFrameCallback(preview.timeFrame);
+          preview.timeFrame = undefined;
+        }
+        const badge = preview.timeBadge;
+        if (!badge) return;
+        preview.timeBadge = undefined;
+        const timing = continueTimes.get(preview.sn);
+        if (Number.isFinite(timing?.position)) {
+          badge.textContent = formatContinuePosition(timing.position, timing.duration);
+        } else if (preview.originalTimeLabel !== undefined) {
+          badge.textContent = preview.originalTimeLabel;
+        } else {
+          badge.remove();
+        }
+      }
+
+      function expandContinuePreview(preview) {
+        if (!preview.card.classList.contains('ani-continue-preview-expanded')) {
+          const card = preview.card.getBoundingClientRect();
+          const viewport = preview.card
+            .closest('.slick-list, #continueWatch')
+            ?.getBoundingClientRect();
+          if (viewport && card.width * 1.2 <= viewport.width) {
+            const left = card.left - card.width * 0.1;
+            const offset = clamp(left, viewport.left, viewport.right - card.width * 1.2) - left;
+            preview.card.style.setProperty('--ani-continue-preview-offset', `${offset}px`);
+            preview.card.classList.add('ani-continue-preview-expanded');
+          }
+        }
+      }
+
+      function showContinuePreview(preview) {
+        const row = preview.card.querySelector('.info-row');
+        if (row) {
+          const badge = row.querySelector('.ani-continue-position');
+          preview.originalTimeLabel = badge?.textContent;
+          preview.timeBadge = badge || createContinuePosition(row);
+          preview.displayedSecond = undefined;
+          syncContinuePreviewTime(preview);
+          const { video } = preview;
+          if (typeof video.requestVideoFrameCallback === 'function') {
+            const update = (_timestamp, { mediaTime }) => {
+              if (continuePreview !== preview || !preview.timeBadge) return;
+              syncContinuePreviewTime(preview, mediaTime);
+              preview.timeFrame = video.requestVideoFrameCallback(update);
+            };
+            preview.timeFrame = video.requestVideoFrameCallback(update);
+          }
+        }
+        preview.element.classList.add('is-ready');
+        if (settings.continuePreviewSound) {
+          const { video } = preview;
+          const status = video.ownerDocument.documentElement.dataset;
+          status.aniContinuePreviewSound = 'true';
+          video.muted = false;
+          void video.play().catch(() => {
+            if (continuePreview !== preview || !preview.active) return;
+            delete status.aniContinuePreviewSound;
+            video.muted = true;
+            void video.play().catch(() => {});
+          });
+        }
+        clearTimeout(preview.timer);
+      }
+
+      function bindContinuePreviews(section) {
+        if (section.dataset.aniPreviewBound) return;
+        section.dataset.aniPreviewBound = 'true';
+        const episodeLink = (target) =>
+          target.closest?.('a[href*="animeVideo.php"]:not(.btn-next)') || null;
+        section.addEventListener('pointerover', (event) => {
+          if (event.target.closest?.('.btn-next')) return pauseContinuePreview();
+          const card = event.target.closest?.('.continue-watch-card');
+          if (
+            !card ||
+            event.pointerType !== 'mouse' ||
+            (card.contains(event.relatedTarget) && !event.relatedTarget?.closest?.('.btn-next')) ||
+            !settings.themeEnabled
+          )
+            return;
+          const picture = card.querySelector('.img-block');
+          const link =
+            card.closest('a[href*="animeVideo.php"]') ||
+            card.querySelector('a[href*="animeVideo.php"]:not(.btn-next)');
+          const sn =
+            card.closest('[data-video-sn]')?.dataset.videoSn ||
+            link?.getAttribute('href').match(/[?&]sn=(\d+)/)?.[1];
+          if (!picture || !/^\d+$/.test(sn || '')) return;
+          const previous = continuePreview;
+          if (
+            previous?.card === card &&
+            previous.sn === sn &&
+            previous.video?.isConnected &&
+            !previous.video.error
+          ) {
+            if (previous.active) return;
+            previous.active = true;
+            clearTimeout(previous.timer);
+            previous.timer = setTimeout(stopContinuePreview, 8000);
+            const playRequest = previous.video.play();
+            previous.playRequest = playRequest;
+            playRequest.then(
+              () => {
+                if (continuePreview === previous && previous.playRequest === playRequest)
+                  showContinuePreview(previous);
+              },
+              () => {
+                if (continuePreview === previous && previous.playRequest === playRequest)
+                  stopContinuePreview();
+              },
+            );
+            return;
+          }
+          stopContinuePreview();
+          const preview = { card, sn, active: true };
+          continuePreview = preview;
+          const createHint = (message, loading = false) => {
+            const hint = document.createElement('span');
+            hint.className = 'ani-continue-preview-hint';
+            hint.dataset.state = loading ? 'loading' : 'notice';
+            hint.setAttribute('role', 'status');
+            hint.textContent = message;
+            picture.append(hint);
+            return hint;
+          };
+          const showHint = (message) => {
+            preview.element?.remove();
+            preview.loadingHint?.remove();
+            clearInterval(preview.poll);
+            clearTimeout(preview.timer);
+            preview.element = createHint(message);
+          };
+          preview.timer = setTimeout(async () => {
+            preview.element = createHint('正在確認會員狀態', true);
+            const paid = await getContinuePreviewMembership();
+            if (
+              continuePreview !== preview ||
+              !card.isConnected ||
+              !settings.themeEnabled ||
+              document.hidden
+            )
+              return;
+            if (paid === false) return showHint('預覽播放功能為付費會員專屬');
+            if (!paid) return showHint('暫時無法確認動畫瘋會員狀態');
+            const displayed = card
+              .querySelector('.ani-continue-position')
+              ?.textContent.match(/^(\d+):(\d{2})/);
+            let seconds = continueTimes.get(sn)?.position;
+            if (!Number.isFinite(seconds)) {
+              if (displayed) seconds = Number(displayed[1]) * 60 + Number(displayed[2]);
+              else {
+                const details = await getEpisodeDetails(sn);
+                seconds = details?.playback?.elapsedSec ?? (details ? 0 : NaN);
+              }
+            }
+            if (
+              continuePreview !== preview ||
+              !card.isConnected ||
+              !settings.themeEnabled ||
+              document.hidden
+            )
+              return;
+            if (!Number.isFinite(seconds) || seconds < 0) return showHint('暫時無法取得觀看進度');
+            preview.checkpoint = seconds;
+            const saved = continuePreviewPositions.get(sn);
+            if (saved?.checkpoint === seconds) seconds = saved.position;
+            else continuePreviewPositions.delete(sn);
+            expandContinuePreview(preview);
+            const frame = document.createElement('iframe');
+            frame.className = 'ani-continue-preview-frame';
+            frame.title = '繼續觀看播放預覽';
+            frame.tabIndex = -1;
+            frame.setAttribute('aria-hidden', 'true');
+            frame.setAttribute('allow', 'autoplay');
+            frame.src = `/animeVideo.php?sn=${sn}&aniContinuePreview=${seconds}`;
+            const loadingHint = preview.element;
+            loadingHint.textContent = '正在開啟播放器';
+            preview.element = frame;
+            preview.loadingHint = loadingHint;
+            picture.append(frame);
+            let installedDocument;
+            let styledDocument;
+            let awaitingRating = false;
+            const unavailable = (message = '播放器回應逾時') => showHint(message);
+            preview.timer = setTimeout(unavailable, 8000);
+            preview.poll = setInterval(() => {
+              if (!card.isConnected || !settings.themeEnabled) return stopContinuePreview();
+              let playerPage;
+              try {
+                if (frame.contentWindow.location.pathname !== '/animeVideo.php') return;
+                playerPage = frame.contentDocument;
+              } catch {
+                return unavailable('請在播放頁開啟這一集');
+              }
+              if (!playerPage?.documentElement) return;
+              const root = playerPage.documentElement;
+              const status = root.dataset;
+              if (status.aniContinuePreviewError === 'NotAllowedError')
+                return unavailable('瀏覽器暫時無法自動播放');
+              if (status.aniContinuePreviewError) return unavailable('動畫瘋播放器暫時無法播放');
+              const prepare = globalThis.AniPrepareContinuePreviewFrame;
+              if (
+                installedDocument !== playerPage &&
+                prepare &&
+                !playerPage.documentElement.dataset.aniContinuePreviewPrepared
+              ) {
+                installedDocument = playerPage;
+                const script = playerPage.createElement('script');
+                script.textContent = `(${prepare.toString()})(${seconds}, true);`;
+                playerPage.documentElement.append(script);
+                script.remove();
+              }
+              const rating = status.aniContinuePreviewPhase === 'rating';
+              const ready = status.aniContinuePreviewReady === 'true';
+              if ((rating || ready) && styledDocument !== playerPage) {
+                styledDocument = playerPage;
+                const style = playerPage.createElement('style');
+                style.textContent = `
+              html, body { width: 100% !important; height: 100% !important; margin: 0 !important; overflow: hidden !important; scrollbar-gutter: auto !important; }
+              body { min-height: 0 !important; background: #111925 !important; }
+              body * { visibility: hidden !important; }
+              body:has(#video-container), body :has(#video-container) { transform: none !important; filter: none !important; perspective: none !important; }
+              #video-container, #ani_video, #ani_video video.vjs-tech {
+                inset: 0 !important; width: 100% !important; height: 100% !important;
+                max-width: none !important; max-height: none !important;
+                margin: 0 !important; padding: 0 !important; border: 0 !important;
+                box-sizing: border-box !important; transform: none !important;
+              }
+              #video-container { position: fixed !important; z-index: 2147483647 !important; overflow: hidden !important; }
+              #ani_video, #ani_video video.vjs-tech { position: absolute !important; }
+              #ani_video video.vjs-tech { object-fit: cover !important; object-position: center !important; }
+              html[data-ani-continue-preview-ready] #ani_video .vjs-tech,
+              html[data-ani-continue-preview-phase="rating"] #ani_video .R18,
+              html[data-ani-continue-preview-phase="rating"] #ani_video .R18 * { visibility: visible !important; }
+              #ani_video .R18 { position: fixed !important; inset: 0 !important; display: grid !important; place-items: center; overflow: auto; }
+              #ani_video .video-cover-ncc { position: static !important; width: min(92%, 380px) !important; height: auto !important; padding: 8px !important; margin: auto !important; transform: none !important; }
+              #ani_video .ncc-choosearea { display: flex !important; align-items: center; gap: 10px; }
+              #ani_video .ncc-choosearea > img { width: 32px !important; height: auto !important; flex: none; }
+              #ani_video .ncc-choosebar p { font-size: 12px !important; line-height: 1.35; margin: 0 0 4px; }
+            `;
+                root.append(style);
+              }
+              if (rating !== awaitingRating) {
+                awaitingRating = rating;
+                frame.classList.toggle('is-rating', rating);
+                frame.tabIndex = rating ? 0 : -1;
+                frame.title = rating ? '動畫瘋分級確認' : '繼續觀看播放預覽';
+                if (rating) frame.removeAttribute('aria-hidden');
+                else frame.setAttribute('aria-hidden', 'true');
+                loadingHint.hidden = rating;
+                clearTimeout(preview.timer);
+                if (!rating) preview.timer = setTimeout(unavailable, 8000);
+              }
+              if (!ready) {
+                const message =
+                  status.aniContinuePreviewPhase === 'buffering'
+                    ? '正在跳到上次觀看進度'
+                    : '正在開啟播放器';
+                if (loadingHint.textContent !== message) loadingHint.textContent = message;
+                return;
+              }
+              const video = playerPage.querySelector('#ani_video video');
+              if (!video) return;
+              preview.video = video;
+              if (typeof video.requestVideoFrameCallback !== 'function') {
+                video.addEventListener('timeupdate', () => syncContinuePreviewTime(preview));
+              }
+              video.addEventListener('ended', () => {
+                if (continuePreview !== preview) return;
+                continuePreviewPositions.delete(sn);
+                stopContinuePreview();
+              });
+              loadingHint.remove();
+              clearInterval(preview.poll);
+              showContinuePreview(preview);
+            }, 40);
+          }, 450);
+        });
+        const stopAfterLeavingCard = (event) => {
+          if (!continuePreview || continuePreview.card.contains(event.relatedTarget)) return;
+          if (continuePreview.element?.classList.contains('is-rating') && !event.relatedTarget) {
+            const rect = continuePreview.element.getBoundingClientRect();
+            if (
+              event.clientX >= rect.left &&
+              event.clientX < rect.right &&
+              event.clientY >= rect.top &&
+              event.clientY < rect.bottom
+            )
+              return;
+          }
+          pauseContinuePreview();
+        };
+        section.addEventListener('pointerout', stopAfterLeavingCard);
+        section.addEventListener('pointerleave', stopAfterLeavingCard);
+        document.addEventListener('pointerover', (event) => {
+          if (continuePreview && !continuePreview.card.contains(event.target))
+            pauseContinuePreview();
+        });
+        section.addEventListener(
+          'pointerdown',
+          (event) => {
+            if (!episodeLink(event.target)) stopContinuePreview();
+          },
+          true,
+        );
+        const openAtPreviewPosition = (event) => {
+          const link = episodeLink(event.target);
+          if (!link || !event.target.closest?.('.continue-watch-card')) return;
+          const url = new URL(link.href);
+          if (url.origin !== location.origin || url.pathname !== '/animeVideo.php') return;
+          const sn = url.searchParams.get('sn');
+          const saved = continuePreviewPositions.get(sn);
+          const checkpoint = continueTimes.get(sn)?.position;
+          const savedPosition =
+            saved && (!Number.isFinite(checkpoint) || saved.checkpoint === checkpoint)
+              ? saved.position
+              : undefined;
+          const position =
+            continuePreview?.sn === sn
+              ? (continuePreview.video?.currentTime ?? savedPosition)
+              : savedPosition;
+          if (Number.isFinite(position) && !url.searchParams.has('t')) {
+            const href = link.getAttribute('href');
+            url.searchParams.set('t', String(Math.floor(position)));
+            link.href = url.href;
+            setTimeout(() => {
+              if (link.href === url.href) link.setAttribute('href', href);
+            }, 0);
+            const preview = continuePreview;
+            if (
+              preview?.sn === sn &&
+              preview.active &&
+              preview.video &&
+              event.type === 'click' &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.shiftKey &&
+              !event.altKey &&
+              (!link.target || link.target === '_self')
+            ) {
+              // Keep the last frame and its timecode visible until navigation.
+              preview.video.pause();
+              syncContinuePreviewTime(preview);
+              clearTimeout(preview.timer);
+              preview.timer = setTimeout(pauseContinuePreview, 6000);
+              return;
+            }
+          }
+          stopContinuePreview();
+        };
+        section.addEventListener('click', openAtPreviewPosition, true);
+        section.addEventListener(
+          'auxclick',
+          (event) => {
+            if (event.button === 1) openAtPreviewPosition(event);
+          },
+          true,
+        );
+        window.addEventListener('pagehide', stopContinuePreview);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) stopContinuePreview();
+        });
+      }
       const continueDetailsRequested = new Set();
       let continueDetailsObserver;
       const observedContinueCards = new WeakMap();
@@ -15202,6 +16175,15 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         const value = Math.floor(seconds);
         return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
       };
+      const formatContinuePosition = (seconds, duration) =>
+        `${formatContinueTime(seconds)} / ${Number.isFinite(duration) ? formatContinueTime(duration) : '—'}`;
+      function createContinuePosition(row) {
+        const badge = document.createElement('span');
+        badge.className = 'ani-continue-position';
+        badge.title = '播放時間／完整片長';
+        row.append(badge);
+        return badge;
+      }
       const continueTitleObserver =
         typeof ResizeObserver === 'function'
           ? new ResizeObserver((entries) => {
@@ -15213,7 +16195,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
 
       function enhanceContinueWatch() {
         const section = document.querySelector('#blockContinueWatch');
+        if (continuePreview && (!continuePreview.card.isConnected || !settings.themeEnabled))
+          stopContinuePreview();
         if (!section) return;
+        bindContinuePreviews(section);
         const list = section.querySelector('#continueWatch');
         if (list && !section.querySelector('.ani-continue-body')) {
           const body = document.createElement('div');
@@ -15309,17 +16294,15 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             section.addEventListener(event, refresh, { passive: true });
         }
         const syncContinueCardPosition = (card, sn) => {
+          if (continuePreview?.card === card && continuePreview.timeBadge) return;
           const row = card.querySelector('.info-row');
           const timing = continueTimes.get(sn);
           const seconds = timing?.position;
           if (!row || !Number.isFinite(seconds)) return;
           const position =
-            row.querySelector('.ani-continue-position') || document.createElement('span');
-          position.className = 'ani-continue-position';
-          const label = `${formatContinueTime(seconds)} / ${Number.isFinite(timing.duration) ? formatContinueTime(timing.duration) : '—'}`;
+            row.querySelector('.ani-continue-position') || createContinuePosition(row);
+          const label = formatContinuePosition(seconds, timing.duration);
           if (position.textContent !== label) position.textContent = label;
-          position.title = '播放時間／完整片長';
-          if (!position.isConnected) row.append(position);
         };
         const queueContinueDetails = (sn) => {
           if (!sn || continueDetailsRequested.has(sn)) return;
@@ -15752,30 +16735,32 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         if (url.origin !== location.origin || !/^\/anime(?:Ref|Video)\.php$/.test(url.pathname))
           return;
         card.dataset.aniScoreRequested = 'true';
-        aniFetch(
-          url.href,
-          { credentials: 'same-origin', signal: AbortSignal.timeout(8000) },
-          () => starMapLive.fetchInterval,
-        )
-          .then((response) => (response.ok ? response.text() : ''))
-          .then((html) => {
-            const rawScore = Number(html.match(/"ratingValue"\s*:\s*"?([\d.]+)/)?.[1]);
-            const score = Number.isFinite(rawScore)
-              ? (rawScore > 5 ? rawScore / 2 : rawScore).toFixed(2)
-              : parseScoreFromVideoHtml(html);
-            if (!score || !card.isConnected) return;
-            card.dataset.aniRelatedScore = score;
-            const count = html.match(/"ratingCount"\s*:\s*"?(\d+)/)?.[1];
-            if (count) card.dataset.aniRatingCount = count;
-            starMapRatingCache[url.searchParams.get('sn')] = {
-              score,
-              count,
-              timestamp: Date.now(),
-            };
-            pruneStarMapRatingCache();
-            scheduleStarMapCardRefresh();
-          })
-          .catch(() => {});
+        void trackHomePosterScore(
+          aniFetch(
+            url.href,
+            { credentials: 'same-origin', timeoutMs: 8000 },
+            () => starMapLive.fetchInterval,
+          )
+            .then((response) => (response.ok ? response.text() : ''))
+            .then((html) => {
+              const rawScore = Number(html.match(/"ratingValue"\s*:\s*"?([\d.]+)/)?.[1]);
+              const score = Number.isFinite(rawScore)
+                ? (rawScore > 5 ? rawScore / 2 : rawScore).toFixed(2)
+                : parseScoreFromVideoHtml(html);
+              if (!score || !card.isConnected) return;
+              card.dataset.aniRelatedScore = score;
+              const count = html.match(/"ratingCount"\s*:\s*"?(\d+)/)?.[1];
+              if (count) card.dataset.aniRatingCount = count;
+              starMapRatingCache[url.searchParams.get('sn')] = {
+                score,
+                count,
+                timestamp: Date.now(),
+              };
+              pruneStarMapRatingCache();
+              scheduleStarMapCardRefresh();
+            })
+            .catch(() => {}),
+        );
       }
 
       function scheduleStarMapCardRefresh() {
@@ -16336,6 +17321,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         outline.className = 'ani-hover-outline';
         outline.setAttribute('aria-hidden', 'true');
         card.append(outline);
+        if (card.classList.contains('continue-watch-card')) return;
         let footerObserver;
         const measure = () => {
           const bounds = card.getBoundingClientRect();
@@ -16438,24 +17424,36 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           return;
         card.dataset.aniScoreRequested = 'true';
         const section = card.closest(fallbackScoreSections);
-        aniFetch(card.href, { timeoutMs: 8000 })
-          .then((response) => (response.ok ? response.text() : ''))
-          .then((html) => {
-            const parsed = parseScoreFromVideoHtml(html);
-            if (parsed && card.isConnected && section?.isConnected) {
+        const url = new URL(card.href);
+        const cacheKey = `poster:${url.pathname}:${url.searchParams.get('sn')}`;
+        const render = (score) => {
+          if (!card.isConnected || !section?.isConnected) return;
+          card.dataset.aniRelatedScore = score;
+          const image = card.querySelector('.theme-img-block');
+          if (!image || image.querySelector('.ani-poster-score')) return;
+          const pill = document.createElement('span');
+          pill.className = 'ani-poster-score';
+          pill.textContent = `★ ${score}`;
+          image.append(pill);
+          applyStarMapRatingToCard(card, score, image);
+        };
+        const cached = isRatingHome && readScoreCache()[cacheKey];
+        if (cached) {
+          render(cached.s);
+          return;
+        }
+        void trackHomePosterScore(
+          aniFetch(card.href, { timeoutMs: 8000 })
+            .then((response) => (response.ok ? response.text() : ''))
+            .then((html) => {
+              const parsed = parseScoreFromVideoHtml(html);
+              if (!parsed) return;
               const score = Number(parsed).toFixed(2);
-              card.dataset.aniRelatedScore = score;
-              const image = card.querySelector('.theme-img-block');
-              if (image && !image.querySelector('.ani-poster-score')) {
-                const pill = document.createElement('span');
-                pill.className = 'ani-poster-score';
-                pill.textContent = `★ ${score}`;
-                image.append(pill);
-                applyStarMapRatingToCard(card, score, image);
-              }
-            }
-          })
-          .catch(() => {});
+              if (isRatingHome) writeScoreCache(cacheKey, score);
+              render(score);
+            })
+            .catch(() => {}),
+        );
       }
 
       const pendingPosterTitleMeasures = new Set();
@@ -18819,7 +19817,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         }
         for (const box of document.querySelectorAll('.plus_imagetool_box .plus_button_box')) {
           for (const child of box.children) {
-            if (!child.matches('.plus_button, input, label')) {
+            if (!child.matches('.plus_button, input, label, .ani-plus-tool-tip')) {
               child.style.setProperty('display', 'none', 'important');
             }
           }
@@ -18923,6 +19921,22 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                 : '映像重構：開啟 AniGamer Plus 映像重構編輯面板';
             tool.classList.add('ani-tool-fixed-icon');
             if (box && box.dataset.aniPlusTip !== description) box.dataset.aniPlusTip = description;
+            if (box && !box.querySelector(':scope > .ani-plus-tool-tip')) {
+              const tip = document.createElement('span');
+              tip.className = 'ani-plus-tool-tip';
+              tip.textContent = description;
+              tip.setAttribute('aria-hidden', 'true');
+              box.append(tip);
+              const fitTip = () => {
+                const left = box.getBoundingClientRect().left;
+                tip.style.insetInlineStart =
+                  clamp(left, 8, document.documentElement.clientWidth - tip.offsetWidth - 8) -
+                  left +
+                  'px';
+              };
+              box.addEventListener('pointerenter', fitTip);
+              box.addEventListener('focusin', fitTip);
+            }
             if (!tool.hasAttribute('aria-label')) tool.setAttribute('aria-label', fixedLabel);
             if (tool.hasAttribute('title')) tool.removeAttribute('title');
           }
@@ -19031,19 +20045,22 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         const captureIcons = [
           {
             re: /播放|預覽|play|preview/i,
-            path: '<polygon points="7 5 19 12 7 19 7 5" fill="currentColor" stroke="none"/>',
+            label: '播放',
+            viewBox: '0 0 24 24',
+            path: 'M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5Z',
           },
           {
             re: /下載|儲存|保存|save|download/i,
-            path: '<path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+            label: '下載',
+            viewBox: '0 0 24 24',
+            path: 'M10.5 2a1.5 1.5 0 0 1 3 0v9l2.4-2.4a1.4 1.4 0 0 1 2 2l-4.9 4.9a1.4 1.4 0 0 1-2 0l-4.9-4.9a1.4 1.4 0 1 1 2-2l2.4 2.4V2ZM3.5 15A1.5 1.5 0 0 1 5 16.5V19h14v-2.5a1.5 1.5 0 0 1 3 0V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.5A1.5 1.5 0 0 1 3.5 15Z',
           },
-          {
-            re: /複製|copy/i,
-            path: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-          },
+          { re: /複製|copy/i, label: '複製', viewBox: '0 0 448 512', path: copyActionPath },
           {
             re: /刪除|移除|delete|remove|trash/i,
-            path: '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+            label: '刪除',
+            viewBox: '0 0 24 24',
+            path: 'M9 2h6a2 2 0 0 1 2 2v1h4a1.5 1.5 0 0 1 0 3H3a1.5 1.5 0 0 1 0-3h4V4a2 2 0 0 1 2-2Zm0 2v1h6V4H9Zm-4 6h14l-.85 10.2A2 2 0 0 1 16.16 22H7.84a2 2 0 0 1-1.99-1.8L5 10Zm4 2v7h2v-7H9Zm4 0v7h2v-7h-2Z',
             isDelete: true,
           },
         ];
@@ -19106,6 +20123,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               const hint = `${btn.title || ''} ${btn.getAttribute('aria-label') || ''} ${btn.className || ''} ${btn.textContent || ''}`;
               const matched = captureIcons.find((item) => item.re.test(hint)) || captureIcons[idx];
               if (matched?.isDelete) btn.classList.add('is-delete');
+              if (!btn.hasAttribute('aria-label'))
+                btn.setAttribute('aria-label', btn.title || matched.label);
               for (const child of [...btn.childNodes]) {
                 if (child.nodeType === 3 && /SVGSVGElement/i.test(child.nodeValue || '')) {
                   child.remove();
@@ -19116,22 +20135,11 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               )) {
                 oldIcon.style.setProperty('display', 'none', 'important');
               }
-              let glyph = btn.querySelector('.ani-capture-glyph');
-              if (!glyph) {
-                const created = svg(matched.path, 'ani-tool-glyph ani-capture-glyph');
-                if (typeof created === 'string') {
-                  btn.insertAdjacentHTML('afterbegin', created);
-                  glyph = btn.querySelector('.ani-capture-glyph');
-                } else if (created) {
-                  btn.prepend(created);
-                  glyph = created;
-                }
-              }
-              if (glyph) {
-                glyph.classList.add('ani-tool-glyph', 'ani-capture-glyph');
-                glyph.style.setProperty('display', 'block', 'important');
-                glyph.style.setProperty('visibility', 'visible', 'important');
-                glyph.style.setProperty('opacity', '1', 'important');
+              if (!btn.querySelector('.ani-capture-glyph')) {
+                btn.insertAdjacentHTML(
+                  'afterbegin',
+                  `<svg class="ani-capture-glyph" viewBox="${matched.viewBox}" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${matched.path}"/></svg>`,
+                );
               }
             });
           }
@@ -24028,7 +25036,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             btn.dataset.aniIconified = 'true';
             const label = btn.textContent.trim();
             const icon = /複製/.test(label)
-              ? '<svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z"/></svg>'
+              ? `<svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="${copyActionPath}"/></svg>`
               : /消音|靜音/.test(label)
                 ? '<svg viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M301.1 34.8C312.6 40 320 51.4 320 64l0 384c0 12.6-7.4 24-18.9 29.2s-25 3.1-34.4-5.3L131.8 352 64 352c-35.3 0-64-28.7-64-64l0-64c0-35.3 28.7-64 64-64l67.8 0L266.7 40.1c9.4-8.4 22.9-10.4 34.4-5.3zM425 167l55 55 55-55c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-55 55 55 55c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-55-55-55 55c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l55-55-55-55c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z"/></svg>'
                 : /檢舉/.test(label)
@@ -24220,6 +25228,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               };
               const attachInfoIcon = (host) => {
                 if (!host) return;
+                if (host.closest('[data-ani-playback-tip]')) return;
                 if (
                   host.matches(
                     'svg, img, input, select, textarea, .ani-hidden-glyph, .ani-plus-info-trigger, .ani-info-badge-host, .ani-plus-add-icon-btn, .ani-keyword-header > .bluebtn',
@@ -24482,7 +25491,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               // Normalize real 動畫瘋·Plus row DOM BEFORE icon & status placement so titles always align flush-left (matching 圖2)
               if (panelEl.closest('.ani-drawer-slot-extra')) {
                 const plusRowTitleRe =
-                  /^(?:自動同意分級警告|無縫連播下一集|跳過片頭|彈幕格式修改|彈幕軌跡|彈魂軌跡|彈幕熱度|截圖\s*按鍵設定|時間跳躍|過濾關鍵字)/;
+                  /^(?:自動同意分級警告|無縫連播下一集|(?:開啟偵測)?跳過片頭|彈幕格式修改|彈幕軌跡|彈魂軌跡|彈幕熱度|截圖\s*按鍵設定|時間跳躍|過濾關鍵字)/;
                 for (const cand of panelEl.querySelectorAll('span, label, div, p')) {
                   if (
                     cand.closest(
@@ -24703,7 +25712,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 5 15 12 5 19 5 5"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
                 ],
                 [
-                  '跳過片頭',
+                  '(?:開啟偵測)?跳過片頭',
                   'skip-op',
                   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 6 12 12 4 18 4 6"/><polygon points="13 6 21 12 13 18 13 6"/></svg>',
                 ],
@@ -24830,20 +25839,29 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                   }
                 }
               }
-              // Preserve the Plus control while giving both skip actions one label.
+              // Keep the Plus detector switch as the master for both skip actions.
               for (const title of panelEl.querySelectorAll('.ani-plus-row-title')) {
-                if (!/^跳過片頭/.test(title.textContent.trim())) continue;
-                title
-                  .closest('.ani-plus-form-row')
-                  ?.setAttribute('data-ani-plus-skip-segments', '');
-                for (const node of title.childNodes) {
-                  if (node.nodeType === Node.TEXT_NODE) {
-                    const label = node.nodeValue.replace(
-                      /跳過片頭(?:曲|(?!／片尾))/,
-                      '跳過片頭／片尾',
-                    );
-                    if (label !== node.nodeValue) node.nodeValue = label;
-                  }
+                if (!/^(?:開啟偵測)?跳過片頭/.test(title.textContent.trim())) continue;
+                const row = title.closest('.ani-plus-form-row');
+                const toggle = row?.querySelector('input[type="checkbox"], [role="switch"]');
+                if (!toggle) continue;
+                row.setAttribute('data-ani-plus-skip-segments', '');
+                const name = '開啟偵測跳過片頭／片尾';
+                const tip =
+                  '偵測片頭與片尾的時間。部分片尾可能偵測不準，關閉自動跳過片尾時，有彩蛋的片尾需手動按「跳過片尾」。';
+                title.setAttribute('data-ani-playback-tip', '');
+                title.title = tip;
+                toggle.setAttribute('aria-label', name);
+                toggle.setAttribute('aria-description', tip);
+                const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                  if (!/^\s*(?:開啟偵測)?跳過片頭/.test(node.nodeValue)) continue;
+                  const label = node.nodeValue.replace(
+                    /(?:開啟偵測)?跳過片頭(?:曲)?(?:\s*[／/]\s*片尾)?/,
+                    name,
+                  );
+                  if (label !== node.nodeValue) node.nodeValue = label;
+                  break;
                 }
               }
               for (const el of panelEl.querySelectorAll('div, p, span')) {
@@ -25613,6 +26631,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                 filterRow.before(filterGroup);
                 filterGroup.append(filterRow, sourceRow);
               }
+              const plus = panelEl.matches('#plusbox')
+                ? panelEl
+                : panelEl.querySelector('#plusbox');
+              if (plus) mountPlaybackOptions(plus);
               panelEl.dataset.aniDecorated = '1';
               delete panelEl.dataset.aniNeedsDecorate;
             } finally {
@@ -28095,6 +29117,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       let layoutChangeId = 0;
       function updateSettings(values) {
         const enhancementOnlyKeys = new Set([
+          ...playbackOptions.map(([key]) => key),
           'episodeThumbnailGrid',
           'episodeAutoGroup',
           'showOffshelfAlert',
@@ -28129,11 +29152,21 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           );
         }
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => storage?.set({ ...settings }), 350);
+        saveTimer = setTimeout(() => {
+          if (storage) storage.set({ ...settings });
+          else {
+            try {
+              localStorage.setItem('aniAmbientSettingsV1', JSON.stringify(settings));
+            } catch {}
+          }
+        }, 350);
       }
 
       function syncSettingsPanel() {
         syncPlaybackSeekLabels();
+        const playbackPanel = document.querySelector('.ani-plus-playback-options');
+        if (playbackPanel) options.sync(playbackPanel, settings);
+        refreshEpisodeEnding?.();
         if (!settingsPanel) return;
         options.sync(settingsPanel, settings);
         const fontLabel = settingsPanel.querySelector('[data-font-status]');
@@ -29383,26 +30416,49 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       }
 
       const ratingPillSelector =
-        '#BH_background :is(button, a, div, span), body > :is(button, div)';
+        '#BH_background :is(button, a, div, span, p), body > :is(button, div, span, p)';
+      const externalRatingText =
+        /預先載入.*(?:評等|評分)|(?:載入|讀取)(?:所有|全部)?(?:評等|評分)|(?:評等|評分)(?:載入|已就緒)|排序完成/;
+      const externalRatingDone = /排序完成|載入完成|讀取完成|評分已就緒|載入失敗|讀取失敗|載入逾時/;
+      const externalRatingLabel = (pill) => pill.textContent.replace(/\s+/g, ' ').trim();
+
+      function trackExternalHomeRating(pill, label) {
+        if (
+          !isRatingHome ||
+          pill.matches('button, a, label, [role="button"]') ||
+          pill.querySelector('button, a, input, [role="button"]')
+        )
+          return false;
+        pill.classList.add('ani-home-rating-source');
+        if (externalRatingDone.test(label)) {
+          if (/排序完成|所有評等/.test(label)) homeRatingSources.clear();
+          else homeRatingSources.delete(pill);
+        } else if (homeRatingSources.get(pill) !== label) {
+          homeRatingSources.set(pill, label);
+          clearTimeout(externalRatingExpiry);
+          externalRatingExpiry = setTimeout(() => {
+            homeRatingSources.clear();
+            syncHomeRatingNotice();
+          }, 30000);
+        }
+        syncHomeRatingNotice();
+        return true;
+      }
+
       function decorateRatingPill(pill) {
         if (
           pill.closest(
-            '#ani_video, .ani-player-settings-drawer, .ani-settings-panel, .ani-view-settings-panel, .ani-home-dash',
+            '#ani_video, .ani-player-settings-drawer, .ani-settings-panel, .ani-view-settings-panel, .ani-home-dash, .ani-home-rating-notice',
           )
         )
           return;
         if (pill.childElementCount > 2) return;
-        const txt = (pill.textContent || '').replace(/\s+/g, ' ').trim();
+        const txt = externalRatingLabel(pill);
         if (!txt || txt.length > 48) return;
+        if (!externalRatingText.test(txt)) return;
+        if ([...pill.children].some((c) => externalRatingText.test(c.textContent || ''))) return;
+        if (trackExternalHomeRating(pill, txt)) return;
         if (!/(?:預先載入.*評等|排序完成|載入所有評等)/.test(txt)) return;
-        if (
-          [...pill.children].some(
-            (c) =>
-              !c.classList.contains('ani-ext-sort-icon') &&
-              /(?:預先載入.*評等|排序完成|載入所有評等)/.test(c.textContent || ''),
-          )
-        )
-          return;
         pill.classList.add('ani-ext-rating-pill');
         if (/排序完成/.test(txt)) pill.classList.add('is-done');
         const tw = document.createTreeWalker(pill, NodeFilter.SHOW_TEXT);
@@ -29423,7 +30479,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         }
       }
       function syncAddedRatingPills(node) {
-        if (!/(?:預先載入|排序完成|載入所有評等)/.test(node.textContent || '')) return;
+        if (!externalRatingText.test(node.textContent || '')) return;
         const element = node.nodeType === 1 ? node : node.parentElement;
         if (!element) return;
         for (const pill of element.querySelectorAll(ratingPillSelector)) decorateRatingPill(pill);
@@ -29522,7 +30578,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           const nodes = record.type === 'characterData' ? [record.target] : record.addedNodes;
           for (const node of nodes) {
             const txt = node.nodeType === 3 ? node.data : node.textContent || '';
-            const hasRatingKeyword = /(?:預先載入|排序完成|載入所有評等)/.test(txt);
+            const hasRatingKeyword = externalRatingText.test(txt);
             if (hasRatingKeyword) {
               syncAddedRatingPills(node);
               if (txt.includes('已強制預先載入所有評等')) hideRatingPreloadNotice(node);
@@ -29536,6 +30592,19 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               syncPlayerNotices(node);
           }
         }
+        let removedRatingSource = false;
+        for (const pill of homeRatingSources.keys()) {
+          const label = externalRatingLabel(pill);
+          if (
+            !pill.isConnected ||
+            !externalRatingText.test(label) ||
+            externalRatingDone.test(label)
+          ) {
+            homeRatingSources.delete(pill);
+            removedRatingSource = true;
+          }
+        }
+        if (removedRatingSource) syncHomeRatingNotice();
         if (watchInfoDirty) syncWatchDatePills();
       });
       preloadNoticeObserver.observe(document.documentElement, {
@@ -30856,6 +31925,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'ani-col-status-chip';
+        chip.setAttribute('aria-expanded', 'false');
         const menu = document.createElement('div');
         menu.className = 'ani-col-status-menu';
         menu.hidden = true;
@@ -30874,8 +31944,62 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         menu.append(clearOpt);
         bar.append(chip, menu);
         favBtn.after(bar);
-        bar.addEventListener('pointerleave', () => {
-          menu.hidden = true;
+
+        const viewport = window.visualViewport;
+        let openEvents;
+        const positionMenu = () => {
+          const { top, bottom } = bar.getBoundingClientRect();
+          const viewportTop = viewport?.offsetTop ?? 0;
+          const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+          const gap = Number.parseFloat(
+            getComputedStyle(bar).getPropertyValue('--ani-watch-status-gap'),
+          );
+          const inset = (Number.isFinite(gap) ? gap : 6) + 8;
+          const above = top - viewportTop - inset;
+          const below = viewportBottom - bottom - inset;
+          const height = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+          const opensUp = below < height && above > below;
+          bar.classList.toggle('opens-up', opensUp);
+          menu.style.maxHeight = `${Math.max(0, Math.floor(opensUp ? above : below))}px`;
+        };
+        const setMenuOpen = (open) => {
+          if (open === !menu.hidden) return;
+          menu.hidden = !open;
+          chip.setAttribute('aria-expanded', String(open));
+          if (!open) {
+            openEvents?.abort();
+            return;
+          }
+          positionMenu();
+          openEvents = new AbortController();
+          const { signal } = openEvents;
+          window.addEventListener('scroll', positionMenu, { capture: true, passive: true, signal });
+          window.addEventListener('resize', positionMenu, { signal });
+          viewport?.addEventListener('resize', positionMenu, { signal });
+          viewport?.addEventListener('scroll', positionMenu, { signal });
+          document.addEventListener(
+            'pointerdown',
+            (event) => {
+              if (!bar.contains(event.target)) setMenuOpen(false);
+            },
+            { signal },
+          );
+        };
+        bar.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'touch') setMenuOpen(true);
+        });
+        bar.addEventListener('pointerleave', (event) => {
+          if (event.pointerType !== 'touch' && !menu.contains(document.activeElement))
+            setMenuOpen(false);
+        });
+        bar.addEventListener('focusout', (event) => {
+          if (!bar.contains(event.relatedTarget) && !bar.matches(':hover')) setMenuOpen(false);
+        });
+        bar.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || menu.hidden) return;
+          event.stopPropagation();
+          setMenuOpen(false);
+          chip.focus({ preventScroll: true });
         });
 
         const syncChip = () => {
@@ -30901,7 +32025,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         chip.addEventListener('click', (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
-          menu.hidden = !menu.hidden;
+          if (!menu.hidden && ev.pointerType === 'mouse') return;
+          setMenuOpen(menu.hidden);
         });
 
         menu.addEventListener('click', async (ev) => {
@@ -30910,7 +32035,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           const btn = ev.target.closest('button[data-choice]');
           if (!btn) return;
           const choice = btn.dataset.choice;
-          menu.hidden = true;
+          setMenuOpen(false);
+          chip.focus({ preventScroll: true });
           await saveCollectionStatus(sn, choice);
           syncChip();
           showToast(
