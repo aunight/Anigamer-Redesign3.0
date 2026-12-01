@@ -25,11 +25,11 @@ test('update notes appear once on an existing installation and stay hidden on a 
     await new Promise(resolve => w.requestAnimationFrame(resolve));
     return dom;
   };
-  const updated = await open({ existing: true, seen: '3.8.1' });
+  const updated = await open({ existing: true, seen: '3.8.2' });
   const fresh = await open();
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
-    assert.match(notice?.textContent || '', /3\.8\.2 更新日誌/);
+    assert.match(notice?.textContent || '', /3\.8\.3 更新日誌/);
     assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
     assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
     const done = notice.querySelector('button');
@@ -39,7 +39,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
     const reopened = await open({ existing: true, seen });
     try {
-      assert.equal(seen, '3.8.2');
+      assert.equal(seen, '3.8.3');
       assert.equal(reopened.window.document.querySelector('.ani-update-notice'), null);
       assert.equal(fresh.window.document.querySelector('.ani-update-notice'), null);
     } finally { reopened.window.close(); }
