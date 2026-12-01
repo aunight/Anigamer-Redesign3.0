@@ -30,7 +30,11 @@ test('update notes appear once on an existing installation and stay hidden on a 
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
     assert.match(notice?.textContent || '', /3\.8\.2 更新日誌/);
-    notice.querySelector('button').click();
+    assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
+    assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
+    const done = notice.querySelector('button');
+    assert.equal(done.textContent, '好');
+    done.click();
     assert.equal(updated.window.document.querySelector('.ani-update-notice'), null);
     const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
     const reopened = await open({ existing: true, seen });

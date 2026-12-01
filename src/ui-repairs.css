@@ -4415,19 +4415,6 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .anim
   font-size: clamp(20px, 1.9vw, 27px) !important;
   margin: 0 !important;
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .anime_name h1[data-ani-display-title] {
-  position: relative !important;
-  color: transparent !important;
-  text-shadow: none !important;
-}
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .anime_name h1[data-ani-display-title]::before {
-  content: attr(data-ani-display-title);
-  position: absolute;
-  inset: 0;
-  color: #f4f8fc;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-}
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .anime_name > .ani-title-actions {
   grid-column: 2 !important;
   grid-row: 1 !important;
@@ -9799,7 +9786,7 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background #blockVideoInSeason .newa
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .ani-fp-head, .ani-fp-stat b, .ani-wx-city, .ani-wx-temp, .ani-wx-hours b, .ani-wx-hi, .ani-wx-dn, .ani-wx-clock,
-  .theme-name, .anime-name, .anime-name *, .theme-title, h1:not([data-ani-display-title]), h2, h3, .data-intro, .anime_name h1:not([data-ani-display-title]),
+  .theme-name, .anime-name, .anime-name *, .theme-title, h1, h2, h3, .data-intro,
   .extend-title, .season ul li:not(.playing) a, .ani-review-user, .commend-content, .commend-content *,
   .ani-player-settings-body :is(div, span, label, h4, p):not(.ani-plus-pill-btn):not(.ani-plus-pill-btn *):not(.ani-plus-status-pill),
   .ani-merch-section a:not(.ani-merch-buy-btn):not(.store_buy):not(.store_btn):not(.btn),
@@ -9807,16 +9794,6 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
 ):not(.ani-poster-score):not(.ani-age-restricted):not(.ani-serial-label) {
   color: #142232 !important;
   -webkit-text-fill-color: #142232 !important;
-}
-body.ani-light-mode.ani-ambientlight-ui #BH_background .anime-title .anime_name h1[data-ani-display-title] {
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  text-shadow: none !important;
-}
-body.ani-light-mode.ani-ambientlight-ui #BH_background .anime-title .anime_name h1[data-ani-display-title]::before {
-  color: #142232 !important;
-  -webkit-text-fill-color: #142232 !important;
-  text-shadow: none !important;
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background .anime-title .anime_info_detail > :is(p, div, span, .ani-info-upload-time, .ani-info-views, .ani-info-counting):not(:empty),
 body.ani-light-mode.ani-ambientlight-ui #BH_background .anime-title .anime_info_detail > :is(.ani-info-upload-time, .ani-info-views, .ani-info-counting) * {

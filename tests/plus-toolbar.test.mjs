@@ -100,6 +100,8 @@ test('the keyboard shortcut moves to the top toolbar row with or without Plus', 
   const shortcut = d.querySelector('.shortcut-button');
   const player = d.getElementById('ani_video');
   for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync('src/' + file, 'utf8'));
+  assert.equal(d.querySelector('.anime_name h1').textContent, '測試作品 EP.1');
+  assert.equal(d.querySelector('.anime_name h1').hasAttribute('data-ani-display-title'), false);
   assert.equal(shortcut.parentElement, player);
   assert(shortcut.classList.contains('ani-shortcut-in-player'));
   assert.equal(d.querySelector('.anime_name .shortcut-button'), null);

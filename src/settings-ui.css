@@ -1216,22 +1216,36 @@ body .ani-view-settings-panel .ani-settings-heading { position: relative; z-inde
 }
 .ani-update-notice {
   position: fixed;
-  inset-block-start: 76px;
-  inset-inline-end: clamp(12px, 2vw, 28px);
+  inset: 0;
+  margin: auto;
   z-index: 10000;
   box-sizing: border-box;
-  inline-size: min(380px, calc(100vw - 24px));
-  padding: 20px;
+  inline-size: min(480px, calc(100vw - 32px));
+  max-block-size: calc(100dvh - 32px);
+  padding: clamp(20px, 4vw, 28px);
   border: 1px solid var(--ani-line, #506477);
   border-radius: 16px;
-  background: var(--ani-panel, #192430);
+  background: color-mix(in srgb, var(--ani-panel, #192430) 83%, transparent);
+  backdrop-filter: blur(16px) saturate(125%);
   color: var(--ani-text, #edf4fb);
   box-shadow: 0 12px 36px #0005;
 }
+.ani-update-notice::backdrop {
+  background: rgb(8 14 22 / 20%);
+}
 .ani-update-notice h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font-size: 19px;
   line-height: 1.3;
+}
+.ani-update-notice h2 svg {
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+  color: #fff;
 }
 .ani-update-notice ul {
   margin: 12px 0 18px;
@@ -1245,7 +1259,20 @@ body .ani-view-settings-panel .ani-settings-heading { position: relative; z-inde
   justify-content: space-between;
   gap: 8px 12px;
 }
-.ani-update-notice-actions a { color: inherit; text-decoration: underline; }
+.ani-update-notice-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  border-block-end: 1px solid currentColor;
+  text-decoration: none;
+}
+.ani-update-notice-actions a svg {
+  inline-size: 14px;
+  block-size: 14px;
+  flex: none;
+  color: #fff;
+}
 .ani-update-notice-actions button {
   min-block-size: 34px;
   padding-inline: 14px;
