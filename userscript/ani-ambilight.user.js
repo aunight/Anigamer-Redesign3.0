@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.8.1
+// @version      3.8.2
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/76b18105a5242f2f90a10e1d6b191f910f33f7cc/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/e081c26ba627efa1a322eef31fa77a9326914733/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -4184,7 +4184,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       ];
       function getAppVersion() {
         return (
-          globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.1'
+          globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.2'
         );
       }
 
@@ -4813,6 +4813,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         sync,
         wire,
         themePresets,
+        getAppVersion,
         backupIcons,
         danmuKeywordLimit,
         normalizeDanmuKeywords,
@@ -10452,12 +10453,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           .map((entry) => new URL(entry.name));
         const media = urls.findLast((url) => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname));
         const announced = announcedPlaylist?.time >= since ? announcedPlaylist.url : null;
+        const sameStream = (url) => !media || new URL('.', url).pathname === new URL('.', media).pathname;
         const master =
-          urls.findLast(
-            (url) =>
-              /\/playlist\.m3u8$/i.test(url.pathname) &&
-              (!media || new URL('.', url).pathname === new URL('.', media).pathname),
-          ) || announced;
+          urls.findLast((url) => /\/playlist(?:_[\w-]+)?\.m3u8$/i.test(url.pathname) && sameStream(url)) ||
+          (announced && sameStream(announced) ? announced : null);
         const variants = [
           ...new Map(
             urls.filter((url) => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname)).map((url) => [url.href, url]),
@@ -12468,6 +12467,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           : null;
 
       const SETTINGS_BOOT_CACHE_KEY = 'aniSettingsBootCacheV1';
+      let existingInstallation = false;
+      try {
+        existingInstallation = Boolean(
+          localStorage.getItem(SETTINGS_BOOT_CACHE_KEY) || localStorage.getItem('aniAmbientSettingsV1'),
+        );
+      } catch {}
       const storage = globalThis.AniAmbientStorage || globalThis.chrome?.storage?.sync;
       let resolveSharedSettings;
       globalThis.__aniSettingsPromise = new Promise((resolve) => {
@@ -14645,7 +14650,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                 syncAudioStatus(player, '已載入 AniSkip 片頭時間', 'done');
               } else if (!staleProgress && waiting) {
                 syncAudioStatus(player, '片頭音訊暫時無法載入', 'error');
-              } else if (!staleProgress && progress && !pausedAtFullProgress) {
+              } else if (
+                !staleProgress &&
+                progress &&
+                !pausedAtFullProgress &&
+                !isPlusAudioExecutionFailure(progress)
+              ) {
                 const failed = /未找到|失敗|錯誤|停止|無法/.test(progress);
                 syncAudioStatus(player, progress, failed ? 'error' : 'done');
               } else syncAudioStatus(player, '');
@@ -14654,7 +14664,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               syncAudioStatus(player, '');
             }
           }
-          if (analysis && (analysis.video !== video || analysis.duration !== duration || apiEd)) stopAnalysis();
+          if (analysis && (analysis.video !== video || Math.abs(analysis.duration - duration) >= 1 || apiEd))
+            stopAnalysis();
           const allowAudioEstimate = !verifiedInterval && !apiEd;
           function getEnding() {
             return activeEndingChapter(
@@ -14770,7 +14781,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             skipIntro = document.createElement('div');
             skipIntro.className = 'ani-skip-intro-pill ani-aniskip-intro';
             const introBtn = action(skipIntro, '跳過片頭', () => {
-              const chapter = activeIntroChapter(video, apiLookup?.done ? apiLookup.result?.op : null);
+              const chapter = activeIntroChapter(video, apiLookup?.result?.op);
               if (chapter && endingSkipEnabled()) {
                 video.currentTime = chapter.endTime;
                 skipIntro?.remove();
@@ -14823,6 +14834,14 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           player.append(skip);
         }
         document.addEventListener('timeupdate', (event) => syncEnding(event.target), true);
+        document.addEventListener(
+          'loadedmetadata',
+          (event) => {
+            nextPlusCheck = 0;
+            syncEnding(event.target);
+          },
+          true,
+        );
         document.addEventListener('playing', (event) => syncEnding(event.target), true);
         refreshEpisodeEnding = () => {
           const video = document.querySelector(
@@ -28823,6 +28842,44 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         if (!initialUiBound || !fontSettingsKnown || root.dataset.aniUiReady) return;
         root.dataset.aniUiReady = 'true';
         window.dispatchEvent(new Event('ani-ui-ready'));
+        scheduleUpdateNotice();
+      }
+
+      function scheduleUpdateNotice() {
+        if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
+        const version = options.getAppVersion();
+        if (version !== '3.8.2') return;
+        const seenKey = 'aniUpdateNoticeSeenVersion';
+        function show() {
+          if (document.hidden) return;
+          document.removeEventListener('visibilitychange', show);
+          const present = () => {
+            try {
+              const seen = localStorage.getItem(seenKey);
+              if (seen === version) return;
+              localStorage.setItem(seenKey, version);
+              if (!seen && !existingInstallation) return;
+            } catch {
+              return;
+            }
+            const notice = document.createElement('aside');
+            notice.className = 'ani-update-notice';
+            notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
+            notice.innerHTML =
+              '<h2 id="ani-update-notice-title">3.8.2 更新日誌</h2>' +
+              '<ul><li>修正部分影片片尾分析超出下載上限的問題。</li>' +
+              '<li>播放器讀到影片資訊後會立即檢查片頭片尾快取。</li></ul>' +
+              '<div class="ani-update-notice-actions">' +
+              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.2" target="_blank" rel="noopener noreferrer">完整更新日誌</a>' +
+              '<button type="button">知道了</button></div>';
+            notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
+            document.body.append(notice);
+          };
+          if (navigator.locks) void navigator.locks.request(seenKey, present).catch(present);
+          else present();
+        }
+        if (document.hidden) document.addEventListener('visibilitychange', show);
+        else show();
       }
 
       function bindPlayer() {
@@ -29274,6 +29331,9 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         }
       }
       const settingsToastSelector = '.plus-toast-item, #toast-container > .toast, .toast_box .toast_content';
+      function isPlusAudioExecutionFailure(text) {
+        return /^執行失敗[，,]?請查看Console$/i.test(text.replace(/\s+/g, ''));
+      }
       const plusAudioToastPattern =
         /^(?:正在初始化|正在載入音訊中|轉換中|正在分析音訊中|準備重新下載與轉檔|相關段落分析完成|未找到或偵測不到相關段落)/;
       function syncPlayerNotices(node) {
@@ -29298,6 +29358,13 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
                   phase === '相關段落分析完成' ||
                   phase === '未找到或偵測不到相關段落'),
             );
+            if (!isAudioToast && isPlusAudioExecutionFailure(text)) {
+              isAudioToast = Boolean(
+                [...document.querySelectorAll('#plusbox .progress_box .progress > div')].some((item) =>
+                  isPlusAudioExecutionFailure(item.textContent),
+                ),
+              );
+            }
           }
           notice.classList.toggle('ani-plus-legacy-audio-toast', isAudioToast);
         }
