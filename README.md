@@ -40,8 +40,6 @@
 - **播放頁卡片**：統一分集簡介的兩行高度，並整理雙語配音、電影卡片與相關新聞版面。
 - **播放器與彈幕設定**：重新整理播放器設定與時間跳躍，集中片頭片尾開關。彈幕關鍵字支援搜尋、匯入、匯出與捲動清單，設定備份也會帶入關鍵字。
 
-![3.8 片頭片尾播放設定](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/v3.8.0/docs/screenshots/27-plus-playback-settings.png)
-
 ![片尾縮小與推薦畫面](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/v3.8.0/docs/screenshots/endscreen.jpg)
 
 [3.8 官網截圖與檔案索引](https://github.com/aunight/Anigamer-Redesign3.0/blob/v3.8.0/docs/screenshots/README.md) · [油猴直接安裝](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/v3.8.0/userscript/ani-ambilight.user.js)
