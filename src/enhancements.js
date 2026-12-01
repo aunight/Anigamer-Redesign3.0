@@ -4696,6 +4696,11 @@
     }
   }
 
+  const upcomingEpisodePreviews = new Map([
+    // Official episode 35 preview: https://x.com/kanteiskill/status/2127296574229266897
+    ['轉生貴族憑鑑定技能扭轉人生 第三季:35', 'https://pbs.twimg.com/media/HYGCWIEbAAAf3mW?format=jpg&name=large'],
+  ]);
+
   const renderUpcomingEpisode = (latest, workTitle, number, metadata) => {
     let preview = latest.parentElement.querySelector(':scope > li > .ani-upcoming-episode');
     let date = metadata?.airdate;
@@ -4759,8 +4764,12 @@
     const [, month, day] = date.split('-');
     time.querySelector('span').textContent = `${month}/${day}${releaseTime ? ` ${releaseTime}` : ''}`;
     time.setAttribute('aria-label', `預計更新 ${time.querySelector('span').textContent}`);
-    if (preview.dataset.coverWork === workTitle) return;
-    preview.dataset.coverWork = workTitle;
+    const episodeKey = `${workTitle}:${number}`;
+    const previewSource = upcomingEpisodePreviews.get(episodeKey) || metadata.previewImage;
+    const coverKey = JSON.stringify([episodeKey, previewSource]);
+    if (preview.dataset.coverKey === coverKey) return;
+    preview.dataset.coverKey = coverKey;
+    const isCurrentCover = () => preview.isConnected && preview.dataset.coverKey === coverKey;
     const image = preview.querySelector('img');
     const card = image.closest('.ani-upcoming-episode-card');
     const setCover = (source, onResult) => {
@@ -4768,14 +4777,12 @@
       card.querySelector('.ani-episode-card-glow').replaceChildren();
       image.hidden = true;
       const finish = async loaded => {
-        if (!preview.isConnected || preview.dataset.coverWork !== workTitle) return;
+        if (!isCurrentCover()) return;
         image.onload = image.onerror = null;
         if (onResult && onResult(loaded, image)) return;
         const glow = loaded ? await decodeEpisodeGlow(image) : null;
-        if (!preview.isConnected || preview.dataset.coverWork !== workTitle) return;
+        if (!isCurrentCover()) return;
         if (loaded) {
-          const ratio = image.naturalWidth > 0 && image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 16 / 9;
-          image.classList.toggle('ani-episode-image-contain', ratio < 1.35 || ratio > 2.4);
           if (glow) card.querySelector('.ani-episode-card-glow').replaceChildren(glow);
           image.hidden = false;
         }
@@ -4789,116 +4796,32 @@
       image.onerror = () => finish(false);
       image.src = source;
     };
-    const isHttpsUrl = (url) => /^https:\/\//i.test(url || '');
     const normalizeTitle = (text) => traditionalTitle(String(text || '')).normalize('NFKC').replace(/[\s\p{P}]/gu, '');
-    const fetchJapaneseWorkTitle = async () => {
+    // Only use artwork associated with this work. A fuzzy AniList search can
+    // return a trailer from a different series, and is not episode artwork.
+    const loadWorkCover = async () => {
+      let source = '';
       try {
-        const res = await fetch('https://api.bgm.tv/v0/search/subjects?limit=3', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ keyword: workTitle, filter: { type: [2] } }),
-          signal: AbortSignal.timeout(5000),
-        });
-        if (!res.ok) return '';
-        const json = await res.json();
-        const list = Array.isArray(json?.data) ? json.data : [];
-        const target = normalizeTitle(workTitle);
-        const exact = list.find((item) => normalizeTitle(item?.name_cn || '') === target || normalizeTitle(item?.name || '') === target);
-        return String((exact || list[0])?.name || '').trim();
-      } catch {
-        return '';
-      }
-    };
-    const fetchAniListArtwork = async () => {
-      const jpTitle = await fetchJapaneseWorkTitle();
-      const queries = [...new Set([jpTitle, workTitle].filter(Boolean))];
-      for (const search of queries) {
-        try {
-          const res = await fetch('https://graphql.anilist.co', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              query: 'query($search:String){Media(search:$search,type:ANIME){bannerImage trailer{id site}}}',
-              variables: { search },
-            }),
-            signal: AbortSignal.timeout(5000),
-          });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const media = json?.data?.Media;
-          if (!media) continue;
-          const results = [];
-          if (media.trailer?.site === 'youtube' && /^[A-Za-z0-9_-]{11}$/.test(media.trailer?.id || '')) {
-            results.push(
-              `https://i.ytimg.com/vi/${media.trailer.id}/maxresdefault.jpg`,
-              `https://i.ytimg.com/vi/${media.trailer.id}/mqdefault.jpg`,
-            );
-          }
-          if (isHttpsUrl(media.bannerImage)) results.push(media.bannerImage);
-          if (results.length) return results;
-        } catch {}
-      }
-      return [];
-    };
-    const tryCoverChain = (sources) => {
-      const list = [...new Set(sources.filter(isHttpsUrl))];
-      let aniListTried = false;
-      const probe = (idx) => {
-        if (idx >= list.length) {
-          if (!aniListTried) {
-            aniListTried = true;
-            void fetchAniListArtwork().then((artworks) => {
-              if (!preview.isConnected || preview.dataset.coverWork !== workTitle) return;
-              const additions = artworks.filter((url) => isHttpsUrl(url) && !list.includes(url));
-              if (additions.length) {
-                list.push(...additions);
-                probe(idx);
-              } else {
-                setCover('');
-              }
-            });
-            return;
-          }
-          setCover('');
-          return;
-        }
-        setCover(list[idx], (loaded, img) => {
-          const w = img.naturalWidth;
-          const h = img.naturalHeight;
-          // YouTube maxresdefault placeholder is 120x90 when missing
-          const isMissingYtPlaceholder = loaded && w === 120 && h === 90 && /i\.ytimg\.com/.test(list[idx]);
-          const isMismatchRatio = loaded && w > 0 && h > 0 && (w / h < 1.35 || w / h > 2.4);
-          if (!loaded || isMissingYtPlaceholder || isMismatchRatio) {
-            probe(idx + 1);
-            return true;
-          }
-          return false;
-        });
-      };
-      probe(0);
-    };
-    if (isHttpsUrl(metadata.previewImage)) {
-      tryCoverChain([metadata.previewImage]);
-      return;
-    }
-    const request = globalThis.AniAmbientFetch || fetch;
-    request('/seasonal.php', { signal: AbortSignal.timeout(8000) })
-      .then(response => response.ok ? response.text() : '')
-      .then(html => {
-        if (!preview.isConnected || preview.dataset.coverWork !== workTitle) return;
-        if (!html) {
-          tryCoverChain([]);
-          return;
-        }
+        const request = globalThis.AniAmbientFetch || fetch;
+        const response = await request('/seasonal.php', { signal: AbortSignal.timeout(8000) });
+        const html = response.ok ? await response.text() : '';
         const page = new DOMParser().parseFromString(html, 'text/html');
         const work = [...page.querySelectorAll('.program-card')].find(card =>
           normalizeTitle(card.querySelector('.title-row .title')?.textContent || '') === normalizeTitle(workTitle));
         const style = work?.querySelector('.theme-img-bg')?.style.backgroundImage || '';
-        const source = style.match(/^url\(["']?(https:\/\/[^"')]+)["']?\)$/i)?.[1];
-        tryCoverChain(source ? [source] : []);
-      }).catch(() => {
-        if (preview.isConnected && preview.dataset.coverWork === workTitle) tryCoverChain([]);
+        source = style.match(/^url\(["']?(https:\/\/[^"')]+)["']?\)$/i)?.[1] || '';
+      } catch {}
+      if (isCurrentCover()) setCover(source);
+    };
+    if (/^https:\/\//i.test(previewSource || '')) {
+      setCover(previewSource, loaded => {
+        if (loaded) return false;
+        void loadWorkCover();
+        return true;
       });
+    } else {
+      void loadWorkCover();
+    }
   };
 
   let lineTvSpaceMercenaryTitles = {};

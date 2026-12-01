@@ -29,7 +29,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
   const fresh = await open();
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
-    assert.match(notice?.textContent || '', /3\.8\.3 更新日誌/);
+    assert.match(notice?.textContent || '', /3\.8\.4 更新日誌/);
     assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
     assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
     const done = notice.querySelector('button');
@@ -39,7 +39,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
     const reopened = await open({ existing: true, seen });
     try {
-      assert.equal(seen, '3.8.3');
+      assert.equal(seen, '3.8.4');
       assert.equal(reopened.window.document.querySelector('.ani-update-notice'), null);
       assert.equal(fresh.window.document.querySelector('.ani-update-notice'), null);
     } finally { reopened.window.close(); }
@@ -50,7 +50,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
 });
 
 test('a paused player reads chapter and audio cache before the ending window', async t => {
-  const dom = new JSDOM('<div id="BH_background"><div id="ani_video"><video></video></div></div>', {
+  const dom = new JSDOM('<div id="BH_background"><div class="videoframe"><div id="ani_video"><video></video></div></div></div>', {
     url: 'https://ani.gamer.com.tw/animeVideo.php?sn=99999',
     runScripts: 'outside-only',
   });
@@ -77,6 +77,15 @@ test('a paused player reads chapter and audio cache before the ending window', a
   assert.equal(w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片頭片尾資訊快取');
   readyState = 2;
   video.currentTime = 15;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  const external = w.document.createElement('button');
+  external.className = 'ani-skip-intro-pill';
+  external.textContent = 'fast_forward 跳過片頭';
+  external.getClientRects = () => [{ width: 90, height: 22 }];
+  video.parentElement.after(external);
+  video.dispatchEvent(new w.Event('timeupdate'));
+  assert.equal(w.document.querySelector('.ani-aniskip-intro'), null, 'the visible button in the outer player frame takes precedence');
+  external.hidden = true;
   video.dispatchEvent(new w.Event('timeupdate'));
   w.document.querySelector('.ani-intro-action').click();
   assert.equal(video.currentTime, 90, 'the cached intro can be skipped manually');
@@ -450,6 +459,39 @@ test('chapter lookups reuse confirmed misses after reload and retry temporary fa
   assert.equal(skipRequests, 4, 'a server failure leaves the episode eligible for retry');
 });
 
+test('cumulative episode numbers use the linked season episode and replace stale misses', async t => {
+  const dom = new JSDOM(`<div class="anime_name"><h1>測試作品 第三季 [33]</h1></div>
+    <a class="ani-bgm-work-link" href="https://bgm.tv/subject/530104"></a>
+    <section class="season"><ul><li class="playing"><a><span class="ani-episode-frame" data-label="EP.33"></span></a></li>
+    <li><a>25</a></li></ul></section>`, {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=1234', runScripts: 'outside-only',
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.localStorage.setItem('aniSkipResultsV1', JSON.stringify({
+    'chapters:1234:1420': { expiresAt: Date.now() + 10000, result: { op: null, ed: null, found: false } },
+  }));
+  const requests = [];
+  w.fetch = async url => {
+    requests.push(url);
+    if (url.includes('/episodes?subject_id=530104')) return { ok: true, json: async () => ({ data: [{ sort: 33, ep: 9 }] }) };
+    if (url.includes('/subjects/530104')) return { ok: true, json: async () => ({ name: 'テスト作品 第3期' }) };
+    if (url.includes('graphql.anilist.co')) return { ok: true, json: async () => ({ data: { Media: { idMal: 60601 } } }) };
+    if (url.includes('/skip-times/60601/9?')) return { ok: true, json: async () => ({ found: true, results: [
+      { skipType: 'op', interval: { startTime: 86, endTime: 170 }, episodeLength: 1420 },
+    ] }) };
+    return { ok: false, status: 404 };
+  };
+  w.eval(source);
+  const video = { duration: 1420 };
+  assert.equal(w.AniEndingAudio.readCachedSkipInfo(video).chapters, undefined);
+  const result = await w.AniEndingAudio.lookupSkipTimes(video);
+  assert.equal(result.op?.startTime, 86);
+  assert.equal(result.ed, null);
+  assert.equal(w.AniEndingAudio.readCachedSkipInfo(video).chapters?.op?.startTime, 86);
+  assert.equal(requests.some(url => url.includes('/skip-times/60601/33?')), false);
+});
+
 test('completed audio analysis caches an empty result but a missing stream stays retryable', async () => {
   const data = new Map();
   const localStorage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
@@ -494,6 +536,90 @@ test('completed audio analysis caches an empty result but a missing stream stays
   assert.equal(requests, 3);
   assert.equal(await load(false).analyzeAudio(video, signal), null);
   assert.equal(requests, 3);
+});
+
+test('an unavailable tail segment falls back to the next rendition before writing the cache', async () => {
+  const retries = [];
+  const cache = new Map();
+  const context = {
+    location: { pathname: '/animeVideo.php', search: '?sn=1234' },
+    window: { addEventListener() {} },
+    URL, URLSearchParams,
+    localStorage: { getItem: key => cache.get(key), setItem: (key, value) => cache.set(key, value) },
+    performance: { getEntriesByType: () => [
+      { startTime: 1, name: 'https://bahamut.akamaized.net/test/playlist.m3u8' },
+      { startTime: 2, name: 'https://bahamut.akamaized.net/another/playlist.m3u8' },
+      { startTime: 3, name: 'https://bahamut.akamaized.net/test/1080p/signed-1080/chunklist-high.m3u8' },
+    ] },
+    crypto: { subtle: {} },
+    OfflineAudioContext: class {
+      async decodeAudioData() {
+        return { duration: 120, sampleRate: 8, numberOfChannels: 1, getChannelData: () => new Float32Array(960) };
+      }
+    },
+    console: { info() {} },
+    fetch: async url => {
+      const file = new URL(url).pathname.split('/').at(-1);
+      retries.push(file);
+      if (file === 'playlist.m3u8') {
+        assert.equal(new URL(url).pathname, '/test/playlist.m3u8');
+        return { ok: true, text: async () =>
+          '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=400000\n360p/signed-360/chunklist-low.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=800000\n540p/signed-540/chunklist-mid.m3u8' };
+      }
+      if (file.endsWith('.m3u8')) {
+        const rendition = file.includes('low') ? 'low' : 'mid';
+        return { ok: true, text: async () => `#EXTM3U\n#EXTINF:120,\n${rendition}-1.ts\n#EXTINF:120,\n${rendition}-2.ts\n#EXT-X-ENDLIST` };
+      }
+      if (file === 'low-2.ts') return { ok: false, status: 403 };
+      const packet = new Uint8Array(188);
+      packet.set([0x47, 0x40, 0x01, 0x10, 0, 0, 1, 0xc0, 0, 0, 0, 0, 0, 0xff, 0xf1]);
+      return { ok: true, arrayBuffer: async () => packet.buffer };
+    },
+  };
+  runInNewContext(source, context);
+  const video = { duration: 240 };
+  assert.equal(await context.AniEndingAudio.analyzeAudio(video, new AbortController().signal), null);
+  assert.deepEqual(retries, ['playlist.m3u8', 'chunklist-low.m3u8', 'low-1.ts', 'low-2.ts', 'chunklist-mid.m3u8', 'mid-1.ts', 'mid-2.ts']);
+  assert.equal(JSON.parse(cache.get('aniSkipResultsV1'))['audio:1234:240'].result, null);
+});
+
+test('a temporary ending read failure retries while playback remains paused', async t => {
+  const dom = new JSDOM('<div id="BH_background"><div id="ani_video"><video></video></div></div>', {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=1234', runScripts: 'outside-only',
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.fetch = async () => ({ ok: false });
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.AbortSignal = AbortSignal;
+  w.AbortController = AbortController;
+  let retry;
+  const setTimeout = w.setTimeout.bind(w);
+  w.setTimeout = (fn, wait, ...args) => {
+    if (wait === 5000 && !retry) retry = fn;
+    return setTimeout(fn, wait, ...args);
+  };
+  let attempts = 0;
+  w.AniEndingAudio = {
+    lookupSkipTimes: async () => ({ op: null, ed: null }),
+    analyzeAudio: async () => {
+      if (++attempts === 1) throw new Error('segment: HTTP 403');
+      return { startTime: 1310, endTime: 1400, hasFollowingScene: true };
+    },
+  };
+  w.eval(readFileSync('src/settings.js', 'utf8'));
+  w.eval(readFileSync('src/content.js', 'utf8'));
+  const video = w.document.querySelector('video');
+  Object.defineProperties(video, { duration: { value: 1420 }, readyState: { value: 2 }, paused: { value: true } });
+  video.currentTime = 1328;
+  video.dispatchEvent(new w.Event('seeked'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(attempts, 1);
+  assert.equal(typeof retry, 'function');
+  retry();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(attempts, 2);
+  assert.equal(w.document.querySelector('.ani-ending-action')?.textContent, '跳過片尾');
 });
 
 test('detects 90s tail ED even when a 2-second quiet bridge splits the song', () => {

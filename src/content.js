@@ -179,6 +179,50 @@
     }
   }
 
+  function mountDanmuFontChoices(select) {
+    if (select.nextElementSibling?.classList.contains('ani-danmu-font-choices')) return;
+    const choices = [
+      ['預設', /^(?:預設|默認|默认)/],
+      ['粉圓', /粉圓/],
+      ['雅黑', /雅黑/],
+    ].map(([label, match]) => [label, [...select.options].find(option => match.test(option.text))]);
+    if (choices.some(([, option]) => !option)) return;
+    const row = select.closest('.ani-setting-item, .ani-plus-format-opt-row');
+    if (!row) return;
+
+    const group = document.createElement('div');
+    group.className = 'ani-danmu-font-choices';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', '彈幕字體');
+    const buttons = choices.map(([label, option]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ani-danmu-font-option';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        if (option.selected) return;
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      group.append(button);
+      return [button, option];
+    });
+    const updateSelection = () => {
+      for (const [button, option] of buttons) {
+        button.setAttribute('aria-pressed', String(option.selected));
+        button.disabled = select.disabled || option.disabled;
+      }
+    };
+    select.addEventListener('change', updateSelection);
+    new MutationObserver(updateSelection).observe(select, {
+      attributes: true, subtree: true, attributeFilter: ['disabled', 'selected'],
+    });
+    row.classList.add('ani-danmu-font-row');
+    select.classList.add('ani-danmu-font-source');
+    select.after(group);
+    updateSelection();
+  }
+
   function mountKeywordTools(component, list) {
     if (list.dataset.aniKeywordTools) return;
     const editor = list.parentElement;
@@ -210,15 +254,22 @@
         <input type="search" placeholder="搜尋關鍵字" aria-label="搜尋已過濾的關鍵字">
       </label>`);
     const search = entry.nextElementSibling.querySelector('input[type="search"]');
+    const count = document.createElement('span');
+    count.className = 'ani-keyword-count';
+    count.title = '關鍵字數量';
+    count.setAttribute('aria-live', 'polite');
+    const filterSwitch = component.querySelector('.ani-setting-value:has(input[type="checkbox"])');
+    const nativeCount = [...(filterSwitch?.children || [])].find(child =>
+      /^\(\s*\d+\s*\/\s*\d+\s*\)$/.test(child.textContent.trim()));
+    if (nativeCount) nativeCount.hidden = true;
+    if (filterSwitch) filterSwitch.prepend(count);
+    else editor.before(count);
     const tools = document.createElement('div');
-    tools.className = 'ani-keyword-tools';
+    tools.className = 'ani-keyword-tools ani-keyword-backup';
     tools.innerHTML = `
-      <span class="ani-keyword-count" title="關鍵字數量" aria-live="polite"></span>
-      <div class="ani-keyword-backup">
-        <button type="button" data-keyword-export>${options.backupIcons.export}匯出</button>
-        <button type="button" data-keyword-import>${options.backupIcons.import}匯入</button>
-        <input type="file" accept=".json,application/json" hidden>
-      </div>`;
+      <button type="button" data-keyword-export>${options.backupIcons.export}匯出</button>
+      <button type="button" data-keyword-import>${options.backupIcons.import}匯入</button>
+      <input type="file" accept=".json,application/json" hidden>`;
     list.before(tools);
     const scrollbar = document.createElement('input');
     scrollbar.type = 'range';
@@ -229,7 +280,6 @@
     list.setAttribute('aria-label', '過濾關鍵字清單');
     input.placeholder = '新增關鍵字';
     input.setAttribute('aria-label', '新增過濾關鍵字');
-    const count = tools.querySelector('.ani-keyword-count');
     const importButton = tools.querySelector('[data-keyword-import]');
     const fileInput = tools.querySelector('input[type="file"]');
     let applying = false;
@@ -262,8 +312,9 @@
         if (node.title !== text) node.title = text;
         const remove = node.querySelector('.plus_ani-keyword-close');
         if (remove) {
-          if (!remove.querySelector('[data-ani-setting-icon]')) {
-            remove.insertAdjacentHTML('afterbegin', playerSettingsIcon('xmark'));
+          if (!remove.querySelector('.ani-keyword-remove-icon')) {
+            remove.insertAdjacentHTML('afterbegin',
+              '<svg class="ani-keyword-remove-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>');
           }
           remove.setAttribute('role', 'button');
           remove.setAttribute('aria-label', `移除「${text}」`);
@@ -2095,6 +2146,16 @@
       ? fallback : null;
   }
 
+  const isIntroSkip = element => /(?:跳過|略過)\s*(?:片頭|OP\b)/i.test(element.textContent);
+
+  function findExternalIntroSkip(player) {
+    const scope = player.closest('.videoframe') || player;
+    return [...scope.querySelectorAll('.ani-skip-intro-pill:not(.ani-ending-skip, .ani-aniskip-intro)')]
+      .find(pill => isIntroSkip(pill) && pill.getClientRects().length &&
+        getComputedStyle(pill).visibility !== 'hidden' &&
+        !pill.closest('[hidden], :disabled, [aria-hidden="true"], [aria-disabled="true"]'));
+  }
+
   function activeEndingChapter(video, fallback) {
     for (const track of Array.from(video.textTracks || [])) {
       if (track.kind !== 'chapters') continue;
@@ -2130,7 +2191,7 @@
     let continuingEnding;
     let dismissedCue, dismissedIntroCue;
     let autoClickedIntro;
-    let retryAnalysisAt = 0;
+    let endingRetryTimer = 0;
     let endingSourceDeadline = 0;
     let endingReadAttempts = 0;
     let sourceSince = 0;
@@ -2143,6 +2204,8 @@
       return panel?.querySelector('.progress_box .progress > div')?.textContent.trim() || '';
     };
     function stopAnalysis() {
+      clearTimeout(endingRetryTimer);
+      endingRetryTimer = 0;
       analysis?.controller.abort();
       analysis = null;
     }
@@ -2577,7 +2640,7 @@
         syncAudioStatus(null, '');
         episodeSearch = location.search;
         sourceSince = performance.now() - 1500;
-        plusReadyAt = nextPlusCheck = retryAnalysisAt = 0;
+        plusReadyAt = nextPlusCheck = 0;
         endingSourceDeadline = 0;
         endingReadAttempts = 0;
         dismissedCue = dismissedIntroCue = null;
@@ -2653,7 +2716,7 @@
             syncAudioStatus(player, '已偵測到片尾曲', 'done');
           } else if (!staleProgress && (initializing || (plusWorking && !pausedAtFullProgress))) {
             syncAudioStatus(player, initializing ? '片頭片尾分析正在初始化' : progress, 'loading');
-          } else if (analysis && !analysis.controller.signal.aborted) {
+          } else if (endingRetryTimer || (analysis && !analysis.controller.signal.aborted)) {
             syncAudioStatus(player, '正在分析片尾音訊…', 'loading');
           } else if (analysis?.interval) {
             syncAudioStatus(player, '已偵測到片尾曲', 'done');
@@ -2685,8 +2748,8 @@
       const ending = getEnding();
       // Keep tail downloads off the startup path, while allowing a direct seek
       // into the ending to start analysis immediately.
-      if (allowAudioEstimate && apiLookup?.audioCache === undefined && inTailWindow && !analysis &&
-          performance.now() >= retryAnalysisAt && skipEnabled && Number.isFinite(duration) && duration >= 300 &&
+      if (allowAudioEstimate && apiLookup?.audioCache === undefined && inTailWindow && !analysis && !endingRetryTimer &&
+          skipEnabled && Number.isFinite(duration) && duration >= 300 &&
           video.readyState >= 2 && video.currentTime > 0 && audioApi) {
         const controller = new AbortController();
         const task = {video, duration, controller, interval: null};
@@ -2704,7 +2767,10 @@
           if ((interval === undefined && performance.now() < endingSourceDeadline) ||
               (task.error && endingReadAttempts++ === 0)) {
             analysis = null;
-            retryAnalysisAt = performance.now() + (task.error ? 5000 : 2500);
+            endingRetryTimer = setTimeout(() => {
+              endingRetryTimer = 0;
+              if (video.isConnected) syncEnding(video);
+            }, task.error ? 5000 : 2500);
             return;
           }
           if (interval === undefined) task.error = 'matching playlist unavailable';
@@ -2729,10 +2795,7 @@
       }
 
       const intro = activeIntroChapter(video, apiOp);
-      const isIntroAction = element => /^(?:按此\s*)?(?:跳過|略過)\s*(?:片頭|OP)/i.test(element.textContent.trim());
-      const externalIntroPill = [...player.querySelectorAll('.ani-skip-intro-pill:not(.ani-ending-skip, .ani-aniskip-intro)')]
-        .find(pill => isIntroAction(pill) && pill.getClientRects().length &&
-          !pill.closest('[hidden], :disabled, [aria-hidden="true"], [aria-disabled="true"]'));
+      const externalIntroPill = findExternalIntroSkip(player);
       if (!externalIntroPill) autoClickedIntro = null;
       if (settings.autoSkipIntro && canAutoSkip && !overlay) {
         if (intro && jumpTo(intro)) {
@@ -2742,7 +2805,7 @@
         }
         if (externalIntroPill && externalIntroPill !== autoClickedIntro) {
           const action = [...externalIntroPill.querySelectorAll('button, a, [role="button"]')]
-            .find(element => isIntroAction(element) && !element.matches('.ani-skip-close, :disabled, [aria-disabled="true"]'));
+            .find(element => isIntroSkip(element) && !element.matches('.ani-skip-close, :disabled, [aria-disabled="true"]'));
           autoClickedIntro = externalIntroPill;
           (action || externalIntroPill).click();
         }
@@ -2806,7 +2869,9 @@
       skip.append(pill);
       player.append(skip);
     }
-    document.addEventListener('timeupdate', event => syncEnding(event.target), true);
+    for (const type of ['timeupdate', 'seeked', 'pause']) {
+      document.addEventListener(type, event => syncEnding(event.target), true);
+    }
     document.addEventListener('loadedmetadata', event => {
       nextPlusCheck = 0;
       syncEnding(event.target);
@@ -2824,7 +2889,7 @@
       if (!event.target.closest?.(skipSetting)) return;
       if (!endingSkipEnabled()) {
         if (apiLookup && !apiLookup.controller.signal.aborted) stopApiLookup();
-        if (analysis && !analysis.controller.signal.aborted) stopAnalysis();
+        stopAnalysis();
       }
       requestAnimationFrame(() => syncEnding(document.querySelector(VIDEO_SELECTOR)));
     }, true);
@@ -2875,7 +2940,6 @@
           syncAudioStatus(null, '');
           stopAnalysis();
           dismissedCue = null;
-          retryAnalysisAt = 0;
           endingSourceDeadline = 0;
           endingReadAttempts = 0;
         }
@@ -5119,7 +5183,8 @@
     }
   }
   function styleSkipIntroPill(box) {
-    if (!box || box.closest('.ani-ending-skip-group') || box.querySelector('.ani-ending-skip-group')) return;
+    const ownedSkip = '.ani-aniskip-intro, .ani-ending-skip-group';
+    if (!box || box.closest(ownedSkip) || box.querySelector(ownedSkip)) return;
     box.classList.add('ani-skip-intro-pill');
     box.style.setProperty('border-radius', '999px', 'important');
     const twSkip = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
@@ -5188,6 +5253,7 @@
       inner.style.setProperty('box-shadow', 'none', 'important');
       inner.style.setProperty('border', '0', 'important');
     }
+    if (isIntroSkip(box)) refreshEpisodeEnding?.();
   }
   let fullscreenObserver;
 
@@ -5664,26 +5730,26 @@
       const styleCounts = () => {
         for (const tip of danmuPane.querySelectorAll(tipSelector)) {
           const counts = tip.querySelector(':scope > div');
-          if (!counts || !counts.textContent.trim()) continue;
+          if (!counts) continue;
+          const source = counts.textContent;
+          const total = source.match(/本動畫共\s*[\d,，]+\s*筆彈幕/)?.[0];
+          if (!total) continue;
+          const filtered = source.match(/動畫瘋[·‧．.]Plus\s*已過濾\s*[\d,，]+\s*筆彈幕/)?.[0];
           tip.classList.add('ani-danmu-count-box');
-          // Plus replaces the contents of .anime-tip > div after filtering.
           counts.classList.add('ani-danmu-count-lines');
-          const filterHint = /對於特定彈幕字詞反感時|自訂過濾關鍵字|請勿發表帶有侮辱|將會自動進入系統黑名單/;
-          for (const node of counts.querySelectorAll('span, p, div, font, small')) {
-            if (filterHint.test(node.textContent) && !/本動畫共|已過濾/.test(node.textContent)) node.remove();
-          }
-          const hintText = document.createTreeWalker(counts, NodeFilter.SHOW_TEXT);
-          const hintNodes = [];
-          while (hintText.nextNode()) {
-            if (filterHint.test(hintText.currentNode.textContent)) hintNodes.push(hintText.currentNode);
-          }
-          for (const node of hintNodes) {
-            const text = node.textContent.replace(/(?:對於特定彈幕字詞反感時|請勿發表帶有侮辱)[\s\S]*$|^.*(?:自訂過濾關鍵字|將會自動進入系統黑名單).*$/g, '');
-            if (text !== node.textContent) node.textContent = text;
-          }
-          counts.classList.toggle('ani-plus-danmu-count', /動畫瘋[·.]Plus\s*已過濾/.test(counts.textContent));
-          for (const icon of counts.querySelectorAll('i, svg, img, .material-icons, .material-icons-round, .qa-icon')) {
-            if (!icon.closest('.is-hint, button')) icon.classList.add('ani-danmu-hidden-info');
+          counts.classList.toggle('ani-plus-danmu-count', Boolean(filtered));
+          // Plus rewrites this container after filtering. Render only the count rows.
+          const lines = filtered ? [total, filtered] : [total];
+          if (counts.childNodes.length !== lines.length || lines.some((line, index) => {
+            const node = counts.childNodes[index];
+            return !node.matches?.('.ani-danmu-count-short') || node.textContent !== line;
+          })) {
+            counts.replaceChildren(...lines.map(line => {
+              const row = document.createElement('span');
+              row.className = 'ani-danmu-count-short';
+              row.textContent = line;
+              return row;
+            }));
           }
           if (!tip.querySelector(':scope > .ani-danmu-count-icon')) {
             tip.insertAdjacentHTML('afterbegin', '<svg class="ani-danmu-count-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3.2"/><path d="M6.5 9.5h5M13.5 9.5h4M6.5 14h3.5M12 14h5.5"/></svg>');
@@ -10043,7 +10109,7 @@
           ['自動同意分級警告', 'age-skip', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>'],
           ['無縫連播下一集', 'auto-next', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 5 15 12 5 19 5 5"/><line x1="19" y1="5" x2="19" y2="19"/></svg>'],
           ['(?:開啟偵測)?跳過片頭', 'skip-op', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 6 12 12 4 18 4 6"/><polygon points="13 6 21 12 13 18 13 6"/></svg>'],
-          ['(?:彈幕格式修改|格式)$', 'dm-format', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="12" y2="17"/></svg>'],
+          ['(?:彈幕格式修改|格式)$', 'dm-format', playerSettingsIcon('sliders')],
           ['彈幕軌跡|彈魂軌跡|彈幕熱度', 'dm-track', playerSettingsIcon('wave-square')],
           ['截圖\\s*按鍵設定|按鍵設定', 'cap-key', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h2M11 10h2M15 10h2M8 14h8"/></svg>'],
           ['時間跳躍', 'time-jump', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'],
@@ -10432,7 +10498,7 @@
                 close.closest('#plus_dan_keywords')?.classList.add('ani-plus-kw-list');
               }
               const isChipNode = (node) => {
-                if (node.closest('.ani-plus-kw-input-row, .ani-plus-form-row, .ani-plus-add-icon-btn, .ani-plus-info-trigger, .ani-plus-kw-chip, .ani-plus-format-subinline, .ani-plus-jump-controls, .ani-plus-jump-editor-row') || node.classList.contains('ani-plus-kw-chip')) return null;
+                if (node.closest('#plus_dan_keywords, .ani-plus-kw-input-row, .ani-plus-form-row, .ani-plus-add-icon-btn, .ani-plus-info-trigger, .ani-plus-kw-chip, .ani-plus-format-subinline, .ani-plus-jump-controls, .ani-plus-jump-editor-row')) return null;
                 if (node.querySelector('input, select, .ani-plus-kw-input-row, .ani-plus-form-row, .ani-plus-jump-editor-row')) return null;
                 if (kwWrap && (kwWrap.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) === 0) return null;
                 const nt = (node.textContent || '').replace(/\s+/g, ' ').trim();
@@ -10628,6 +10694,9 @@
             const text = node.textContent.replace(/^彈幕來源顯示$/, '來源顯示').replace(/^彈幕格式修改$/, '格式').replace(/^(字體|陰影深度|外框距離)修改$/, '$1');
             if (node.textContent !== text) node.textContent = text;
           }
+        }
+        for (const select of danmuSection?.querySelectorAll('.ani-plus-format-moved select') || []) {
+          mountDanmuFontChoices(select);
         }
         const filterRow = danmuSection?.querySelector('[data-ani-row-key="auto-filter"]')?.closest('.ani-setting-item');
         const sourceRow = danmuSection?.querySelector('[data-ani-row-key="source-region"]')?.closest('.ani-setting-item');
@@ -13379,7 +13448,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.8.3') return;
+    if (version !== '3.8.4') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -13395,11 +13464,12 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.3 更新日誌</h2>' +
-          '<ul><li>修正播放頁標題的集數重疊。</li>' +
-          '<li>更新日誌改為置中玻璃視窗，更新後顯示一次。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.4 更新日誌</h2>' +
+          '<ul><li>調整播放與動畫瘋·Plus 設定版面，統一間距與對齊。</li>' +
+          '<li>改善彈幕字體切換、關鍵字清單及匯入匯出。</li>' +
+          '<li>改善片頭片尾偵測、快取與油猴版載入。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.3" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.4" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

@@ -2003,7 +2003,7 @@ test('emoji-wrapped ACG staff/cast headers, Japanese kanji cast variants, and MV
   assert.match(repairsCss, /\.ani-ep-row:has\(>\s*\[aria-expanded="true"\]\)\s*>\s*\.ani-ep-play:is\(:hover,\s*:focus-visible\)\s*svg\s*\{[^}]*color:\s*var\(--ani-accent/);
 });
 
-test('upcoming episode never reuses previous episode poster and resolves 16:9 trailer thumbnail via Japanese title', async t => {
+test('upcoming episode uses the exact seasonal artwork rather than an unrelated trailer', async t => {
   const ep8Poster = 'https://p2.bahamut.com.tw/B/ep8-screenshot.jpg';
   const portraitSeasonal = 'https://p2.bahamut.com.tw/B/ACG/c/78/0000151278.JPG';
   const anilistBanner = 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/211778-ZbXEhqfFkj62.jpg';
@@ -2064,7 +2064,38 @@ test('upcoming episode never reuses previous episode poster and resolves 16:9 tr
   img.onload?.();
   await new Promise((r) => dom.window.setTimeout(r, 40));
   assert.notEqual(img.src, ep8Poster);
-  assert.equal(img.src, trailerThumb);
+  assert.equal(img.src, portraitSeasonal);
+  assert.notEqual(img.src, trailerThumb);
+  assert.equal(img.classList.contains('ani-episode-image-contain'), false);
+});
+
+test('episode 35 uses its official widescreen preview before falling back to the same work', async t => {
+  const title = '轉生貴族憑鑑定技能扭轉人生 第三季';
+  const cover = 'https://p2.bahamut.com.tw/B/ACG/c/64/0000143064.JPG';
+  let seasonalReads = 0;
+  const dom = bootEnhancements(`<div id="BH_background">
+    <div class="anime_name"><h1>${title} [34]</h1></div>
+    <section class="season"><ul><li class="playing"><a href="?sn=888">34</a></li></ul></section>
+  </div>`, '/animeVideo.php?sn=888', {
+    sharedStorage: { aniEpTitlesCacheV5: { [title]: {
+      ts: Date.now(), metadataVersion: 6, lastEpisode: 34,
+      episodes: { 34: { name: '兩位優秀人才' }, 35: { name: '刺客', airdate: '2099-12-06' } },
+    } } },
+    fetchImpl: async url => {
+      if (String(url) !== '/seasonal.php') return { ok: false };
+      seasonalReads++;
+      return { ok: true, text: async () => `<div class="program-card"><div class="title-row"><h5 class="title">${title}</h5></div><div class="theme-img-bg" style="background-image: url(${cover});"></div></div>` };
+    },
+  });
+  t.after(() => dom.window.close());
+  await new Promise(resolve => dom.window.setTimeout(resolve, 40));
+  const img = dom.window.document.querySelector('.ani-upcoming-episode img');
+  assert.equal(img.src, 'https://pbs.twimg.com/media/HYGCWIEbAAAf3mW?format=jpg&name=large');
+  assert.equal(seasonalReads, 0);
+  img.onerror();
+  await new Promise(resolve => dom.window.setTimeout(resolve, 0));
+  assert.equal(img.src, cover);
+  assert.equal(seasonalReads, 1);
 });
 
 test('light mode preserves comment rounded corners and syncs high-contrast overrides across danmu, intro, rating, and drawer UI', () => {

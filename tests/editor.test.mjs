@@ -359,10 +359,17 @@ assert.equal(w.document.getElementById('ani-rating-overlay'), null);
 w.document.querySelector('.ani-view-settings').click();
 openRating();
 assert.equal(ratingPage.querySelector('#arm-mask-toggle').getAttribute('aria-checked'), 'true', 'storage fallback survives reopening');
-nativeDanmuCount.innerHTML = '<div><i class="material-icons">info_outline</i><div>本動畫共 433 筆彈幕<br>動畫瘋·Plus已過濾 3 筆彈幕</div></div>';
+nativeDanmuCount.innerHTML = '<div><i class="material-icons">info_outline</i><div>本動畫共 433 筆彈幕<br>動畫瘋·Plus已過濾 3 筆彈幕<br><span style="color:red">請注意並尊重隱私個資，勿發表自己或他人姓名、地域等人身資訊。</span></div></div>';
 await new Promise(resolve => setTimeout(resolve, 0));
 assert(nativeDanmuCount.classList.contains('ani-plus-danmu-count'));
 assert.match(nativeDanmuCount.textContent, /Plus已過濾 3 筆彈幕/);
+assert.doesNotMatch(nativeDanmuCount.textContent, /請注意並尊重隱私個資/);
+nativeDanmuCount.innerHTML = '<div>本動畫共 <strong>242</strong> 筆彈幕<br>動畫瘋·Plus已過濾 8 筆彈幕<br><font color="red">每天看完一集動畫，在動畫結尾會出現動漫通問答，<br>答對就有機會抽到一個月的會員資格喔！</font></div>';
+await new Promise(resolve => setTimeout(resolve, 0));
+assert.deepEqual([...nativeDanmuCount.children].map(line => line.textContent), ['本動畫共 242 筆彈幕', '動畫瘋·Plus已過濾 8 筆彈幕']);
+nativeDanmuCount.append('另一則稍後插入的宣傳訊息');
+await new Promise(resolve => setTimeout(resolve, 0));
+assert.equal(nativeDanmuCount.childNodes.length, 2);
 assert.equal(w.document.body.dataset.aniBackground,'silk','extension/page reload retains this tab random background');
 {
   const aniVideo = w.document.querySelector('#ani_video');

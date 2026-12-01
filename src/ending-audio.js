@@ -29,19 +29,30 @@
     });
   }
 
+  function streamDirectory(url) {
+    // Bahamut puts signed rendition URLs under /<episode>/<resolution>/<token>/.
+    const rendition = url.pathname.match(/^(.*\/)\d{3,4}p\/[^/]+\/chunklist[^/]*\.m3u8$/i);
+    return rendition?.[1] || new URL('.', url).pathname;
+  }
+
   function streamUrls(since = 0) {
     const urls = [...performance.getEntriesByType('resource'), ...recentPlaylists.values()]
       .filter(entry => entry.startTime >= since && entry.name.startsWith('https://' + mediaHost + '/'))
       .sort((a, b) => a.startTime - b.startTime)
       .map(entry => new URL(entry.name));
-    const media = urls.findLast(url => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname));
+    const episodeUrls = urls.filter(url => !url.pathname.startsWith('/ad/'));
+    const media = episodeUrls.findLast(url => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname));
     const announced = announcedPlaylist?.time >= since ? announcedPlaylist.url : null;
-    const sameStream = url => !media || new URL('.', url).pathname === new URL('.', media).pathname;
-    const master = urls.findLast(url => /\/playlist(?:_[\w-]+)?\.m3u8$/i.test(url.pathname) &&
-      sameStream(url)) || (announced && sameStream(announced) ? announced : null);
-    const variants = [...new Map(urls.filter(url => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname))
+    const directory = media && streamDirectory(media);
+    const sameStream = url => !directory || streamDirectory(url) === directory;
+    const masters = [...new Map(episodeUrls.filter(url => /\/playlist(?:_[\w-]+)?\.m3u8$/i.test(url.pathname) && sameStream(url))
+      .map(url => [url.href, url])).values()].reverse();
+    if (announced && !announced.pathname.startsWith('/ad/') && sameStream(announced) &&
+        !masters.some(url => url.href === announced.href)) masters.unshift(announced);
+    const master = masters[0] || null;
+    const variants = [...new Map(episodeUrls.filter(url => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname) && sameStream(url))
       .map(url => [url.href, url])).values()].reverse().slice(0, 4);
-    return {media, master, variants};
+    return {media, master, masters: masters.slice(0, 3), variants};
   }
 
   function mediaPlaylist(text, url) {
@@ -432,6 +443,7 @@
   function episodeCacheKey(kind, duration) {
     const sn = new URLSearchParams(location.search).get('sn');
     if (!/^\d+$/.test(sn || '') || !Number.isFinite(duration) || duration <= 0) return null;
+    if (kind === 'chapters' && readEpisodeAndTitle().cumulative) kind = 'chapters-season';
     return `${kind}:${sn}:${Math.round(duration)}`;
   }
 
@@ -506,24 +518,41 @@
     return { op, ed };
   }
 
+  function episodeLinkNumber(link) {
+    const label = link?.querySelector(':scope > .ani-episode-original-label')?.textContent?.trim()
+      || link?.querySelector(':scope > .ani-episode-frame')?.dataset?.label?.trim()
+      || Array.from(link?.childNodes || []).filter(n => n.nodeType === 3).map(n => n.textContent || '').join('').trim()
+      || link?.textContent?.trim() || '';
+    return label.match(/^(?:EP\.?\s*)?(\d+(?:\.\d+)?)$/i)?.[1];
+  }
+
   function readEpisodeAndTitle() {
     const h1 = document.querySelector('.anime_name h1, .anime-title h1, h1')?.textContent?.trim() || '';
     const epFromTitle = h1.match(/(?:\[\s*(\d+(?:\.\d+)?)\s*\]|\bEP\.?\s*(\d+(?:\.\d+)?))(?:\s*\[[^\]]+\])*\s*$/i);
     const playingLink = document.querySelector('.season li.playing a');
-    let rawSeasonEp = '';
-    if (playingLink) {
-      rawSeasonEp = playingLink.querySelector(':scope > .ani-episode-original-label')?.textContent?.trim()
-        || playingLink.querySelector(':scope > .ani-episode-frame')?.dataset?.label?.trim()
-        || Array.from(playingLink.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent || '').join('').trim()
-        || playingLink.textContent?.trim()
-        || '';
-    }
-    const epFromSeason = rawSeasonEp.match(/^(?:EP\.?\s*)?(\d+(?:\.\d+)?)$/i)?.[1];
-    const episode = epFromTitle?.[1] || epFromTitle?.[2] || epFromSeason || '';
+    const episode = epFromTitle?.[1] || epFromTitle?.[2] || episodeLinkNumber(playingLink) || '';
     const title = h1
       .replace(/(?:\s*(?:\[\s*(?:\d+(?:\.\d+)?|中文配音|中配|國語(?:配音)?|雙語|特別篇|OAD|OVA|電影|劇場版)\s*\]|EP\.?\s*\d+(?:\.\d+)?))+\s*$/i, '')
       .trim();
-    return { title, episode };
+    const links = playingLink?.closest?.('ul')?.querySelectorAll(':scope > li > a');
+    const numbers = Array.from(links || [], link => Number(episodeLinkNumber(link))).filter(Number.isInteger);
+    const first = Math.min(...numbers);
+    const cumulative = numbers.includes(Number(episode)) && first > 1;
+    return { title, episode, cumulative };
+  }
+
+  function linkedBangumiSubject() {
+    const link = document.querySelector('#bgmtv a[href*="bgm.tv/subject/"], a#bgmtv[href*="bgm.tv/subject/"], .ani-bgm-work-link[href*="bgm.tv/subject/"]');
+    return link?.getAttribute('href')?.match(/\/subject\/(\d+)/)?.[1];
+  }
+
+  async function seasonEpisodeNumber(bgmId, episode, signal) {
+    const response = await fetch(`https://api.bgm.tv/v0/episodes?subject_id=${bgmId}&type=0&limit=100`, { signal });
+    if (!response.ok) return null;
+    const json = await response.json();
+    if (!Array.isArray(json?.data)) return null;
+    const match = json.data.find(item => item.sort === Number(episode));
+    return Number.isInteger(match?.ep) && match.ep > 0 ? String(match.ep) : null;
   }
 
   async function resolveSearchTitles(title, signal) {
@@ -533,8 +562,7 @@
       if (clean && !candidates.includes(clean)) candidates.push(clean);
     };
     const isMovie = /電影|劇場版/.test(document.querySelector('.anime_name h1, .anime-title h1, h1')?.textContent || '');
-    const bgmLink = document.querySelector('#bgmtv a[href*="bgm.tv/subject/"], a#bgmtv[href*="bgm.tv/subject/"], .ani-bgm-work-link[href*="bgm.tv/subject/"]');
-    const bgmId = bgmLink?.getAttribute('href')?.match(/\/subject\/(\d+)/)?.[1];
+    const bgmId = linkedBangumiSubject();
     if (bgmId) {
       try {
         const res = await fetch(`https://api.bgm.tv/v0/subjects/${bgmId}`, {
@@ -667,10 +695,20 @@
       const cacheKey = episodeCacheKey('chapters', duration);
       const cached = cachedEpisodeResult(cacheKey);
       if (cached !== undefined) return cached;
-      const { title, episode } = readEpisodeAndTitle();
+      const { title, episode, cumulative } = readEpisodeAndTitle();
       if (!title || !episode) return { op: null, ed: null, idMal: null, found: false };
 
       let completed = true;
+      let lookupEpisode = episode;
+      if (cumulative) {
+        const bgmId = linkedBangumiSubject();
+        const mapped = bgmId && await seasonEpisodeNumber(bgmId, episode, signal).catch(error => {
+          if (signal?.aborted) throw error;
+          return null;
+        });
+        if (mapped) lookupEpisode = mapped;
+        else completed = false;
+      }
       let meta = malIdCache.get(title);
       if (meta === undefined) {
         let idMal = null;
@@ -710,7 +748,7 @@
       if (idMal) {
         const epLen = Number.isFinite(duration) && duration > 0 ? Math.round(duration) : 0;
         const skipRes = await fetch(
-          `https://api.aniskip.com/v2/skip-times/${idMal}/${encodeURIComponent(episode)}?types=op&types=mixed-op&types=ed&types=mixed-ed&episodeLength=${epLen}`,
+          `https://api.aniskip.com/v2/skip-times/${idMal}/${encodeURIComponent(lookupEpisode)}?types=op&types=mixed-op&types=ed&types=mixed-ed&episodeLength=${epLen}`,
           { signal },
         );
         if (skipRes.ok || skipRes.status === 404) {
@@ -720,7 +758,7 @@
         } else completed = false;
       }
       if ((!parsed.op || !parsed.ed) && meta?.altTitles?.length) {
-        const fallback = await lookupAnimeSkip(meta.altTitles, episode, duration, signal);
+        const fallback = await lookupAnimeSkip(meta.altTitles, lookupEpisode, duration, signal);
         completed &&= fallback.completed;
         parsed = { op: parsed.op || fallback.op, ed: parsed.ed || fallback.ed };
       }
@@ -746,8 +784,8 @@
     if (cached !== undefined) return cached;
     const contextType = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     if (!contextType || !crypto.subtle) return null;
-    const {variants, master} = streamUrls(since);
-    if (!master && !variants.length) return undefined;
+    const {variants, masters} = streamUrls(since);
+    if (!masters.length && !variants.length) return undefined;
     let useFallback = false;
     const read = async (url, format) => {
       if (useFallback) {
@@ -779,15 +817,20 @@
       const resource = format === 'text' ? 'playlist' : url.includes('m3u8key') ? 'key' : 'segment';
       throw new Error(resource + ': ' + failure);
     };
-    let lowBandwidth = [];
-    if (master) {
+    const playlists = new Map();
+    const readPlaylist = async url => {
+      if (!playlists.has(url.href)) playlists.set(url.href, await read(url.href, 'text'));
+      return playlists.get(url.href);
+    };
+    const lowBandwidth = [];
+    for (const master of masters) {
       try {
-        lowBandwidth = lowerBandwidthUrls(await read(master.href, 'text'), master);
+        lowBandwidth.push(...lowerBandwidthUrls(await readPlaylist(master), master));
       } catch (error) {
         if (signal.aborted) throw error;
       }
     }
-    const candidates = new Map([...lowBandwidth.slice(0, 2), ...variants, ...(master ? [master] : [])]
+    const candidates = new Map([...lowBandwidth, ...variants, ...masters]
       .map(url => [url.href, url]));
     const context = new contextType(2, 1, 12000);
     const keys = new Map();
@@ -811,27 +854,30 @@
       if (Math.abs(decoded.duration - segment.length) > 0.5) throw new Error('Audio timing mismatch');
       return sampleAudio(decoded, segment.start).filter(sample => sample.time < segment.start + segment.length);
     };
-    let playlist, samples, failedRead;
+    let samples, failedRead;
+    const batchSize = 2;
     for (const url of candidates.values()) {
       try {
-        const candidate = mediaPlaylist(await read(url.href, 'text'), url);
+        const candidate = mediaPlaylist(await readPlaylist(url), url);
         if (!candidate?.segments.length || Math.abs(candidate.duration - video.duration) > 3.5) continue;
-        samples = await analyzeSegment(candidate.segments[0]);
-        playlist = candidate;
+        const candidateSamples = [];
+        for (let i = 0; i < candidate.segments.length; i += batchSize) {
+          signal.throwIfAborted();
+          const batch = await Promise.allSettled(candidate.segments.slice(i, i + batchSize).map(analyzeSegment));
+          for (const segment of batch) {
+            if (segment.status === 'rejected') throw segment.reason;
+            candidateSamples.push(...segment.value);
+          }
+        }
+        samples = candidateSamples;
         break;
       } catch (error) {
-        if (signal.aborted) throw error;
+        if (signal.aborted || bytes > maxAudioBytes) throw error;
         failedRead = error;
       }
     }
-    if (!playlist && failedRead) throw failedRead;
-    if (!playlist) return undefined;
-    const batchSize = 2;
-    for (let i = 1; i < playlist.segments.length; i += batchSize) {
-      signal.throwIfAborted();
-      const batch = await Promise.all(playlist.segments.slice(i, i + batchSize).map(analyzeSegment));
-      for (const segmentSamples of batch) samples.push(...segmentSamples);
-    }
+    if (!samples && failedRead) throw failedRead;
+    if (!samples) return undefined;
     const detected = findEnding(samples, video.duration);
     signal.throwIfAborted();
     if (samples.length) cacheEpisodeResult(cacheKey, detected, detected ? 7 * day : day);
