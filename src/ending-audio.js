@@ -36,8 +36,9 @@
       .map(entry => new URL(entry.name));
     const media = urls.findLast(url => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname));
     const announced = announcedPlaylist?.time >= since ? announcedPlaylist.url : null;
-    const master = urls.findLast(url => /\/playlist\.m3u8$/i.test(url.pathname) &&
-      (!media || new URL('.', url).pathname === new URL('.', media).pathname)) || announced;
+    const sameStream = url => !media || new URL('.', url).pathname === new URL('.', media).pathname;
+    const master = urls.findLast(url => /\/playlist(?:_[\w-]+)?\.m3u8$/i.test(url.pathname) &&
+      sameStream(url)) || (announced && sameStream(announced) ? announced : null);
     const variants = [...new Map(urls.filter(url => /\/chunklist[^/]*\.m3u8$/i.test(url.pathname))
       .map(url => [url.href, url])).values()].reverse().slice(0, 4);
     return {media, master, variants};

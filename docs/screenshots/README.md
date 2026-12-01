@@ -16,6 +16,7 @@
 | 檔案 | 圖片替代文字 |
 | --- | --- |
 | [30-continue-watch-free.png](30-continue-watch-free.png) | 免費會員移入繼續觀看卡片時，顯示預覽播放為付費會員專屬 |
+| [32-continue-watching-preview.jpg](32-continue-watching-preview.jpg) | 首頁繼續觀看的放大播放預覽，顯示集數、時間碼、進度與下一集按鈕 |
 | [endscreen.jpg](endscreen.jpg) | 片尾縮小畫面及推薦動畫，含作品評分、重播與留言入口 |
 
 30 為瀏覽器測試畫面。`endscreen.jpg` 是既有的動畫瘋實播截圖，推薦作品依當次播放而異。

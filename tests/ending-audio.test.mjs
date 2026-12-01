@@ -10,6 +10,41 @@ const { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist } 
   { location: { pathname: '/' }, URL },
 );
 
+test('update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
+  const open = async ({ existing = false, seen } = {}) => {
+    const dom = new JSDOM('<main id="BH_background"></main>', {
+      url: 'https://ani.gamer.com.tw/index.php', runScripts: 'outside-only', pretendToBeVisual: true,
+    });
+    const w = dom.window;
+    w.matchMedia = () => ({ matches: false, addEventListener() {} });
+    w.fetch = async () => ({ ok: false });
+    if (existing) w.localStorage.setItem('aniSettingsBootCacheV1', '{}');
+    if (seen) w.localStorage.setItem('aniUpdateNoticeSeenVersion', seen);
+    w.eval(readFileSync('src/settings.js', 'utf8'));
+    w.eval(readFileSync('src/content.js', 'utf8'));
+    await new Promise(resolve => w.requestAnimationFrame(resolve));
+    return dom;
+  };
+  const updated = await open({ existing: true, seen: '3.8.1' });
+  const fresh = await open();
+  try {
+    const notice = updated.window.document.querySelector('.ani-update-notice');
+    assert.match(notice?.textContent || '', /3\.8\.2 更新日誌/);
+    notice.querySelector('button').click();
+    assert.equal(updated.window.document.querySelector('.ani-update-notice'), null);
+    const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
+    const reopened = await open({ existing: true, seen });
+    try {
+      assert.equal(seen, '3.8.2');
+      assert.equal(reopened.window.document.querySelector('.ani-update-notice'), null);
+      assert.equal(fresh.window.document.querySelector('.ani-update-notice'), null);
+    } finally { reopened.window.close(); }
+  } finally {
+    updated.window.close();
+    fresh.window.close();
+  }
+});
+
 test('a paused player reads chapter and audio cache before the ending window', async t => {
   const dom = new JSDOM('<div id="BH_background"><div id="ani_video"><video></video></div></div>', {
     url: 'https://ani.gamer.com.tw/animeVideo.php?sn=99999',
@@ -34,10 +69,13 @@ test('a paused player reads chapter and audio cache before the ending window', a
   w.AniEndingAudio.lookupSkipTimes = () => assert.fail('chapter cache should skip network lookup');
   w.AniEndingAudio.analyzeAudio = () => assert.fail('audio cache should skip audio analysis');
   w.eval(readFileSync('src/content.js', 'utf8'));
-  video.currentTime = 15;
-  video.dispatchEvent(new w.Event('timeupdate'));
+  video.dispatchEvent(new w.Event('loadedmetadata'));
   assert.equal(w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片頭片尾資訊快取');
   readyState = 2;
+  video.currentTime = 15;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  w.document.querySelector('.ani-intro-action').click();
+  assert.equal(video.currentTime, 90, 'the cached intro can be skipped manually');
   video.currentTime = 1330;
   video.dispatchEvent(new w.Event('timeupdate'));
   assert.equal(w.document.querySelector('.ani-ending-action')?.textContent, '跳過片尾');
@@ -421,6 +459,8 @@ test('completed audio analysis caches an empty result but a missing stream stays
       URL, URLSearchParams, localStorage,
       performance: { getEntriesByType: () => playlistReady ? [{
         startTime: 1, name: 'https://bahamut.akamaized.net/test/chunklist-audio.m3u8',
+      }, {
+        startTime: 2, name: 'https://bahamut.akamaized.net/test/playlist_basic.m3u8',
       }] : [] },
       crypto: { subtle: {} },
       OfflineAudioContext: class {
@@ -431,6 +471,11 @@ test('completed audio analysis caches an empty result but a missing stream stays
       console: { info() {} },
       fetch: async (url) => {
         requests++;
+        assert.notEqual(url, 'https://bahamut.akamaized.net/test/chunklist-audio.m3u8',
+          'prefer the small stream from the basic master');
+        if (url.endsWith('playlist_basic.m3u8')) return {
+          ok: true, text: async () => '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=400000\nchunklist-low.m3u8',
+        };
         if (url.endsWith('.m3u8')) return { ok: true, text: async () => '#EXTM3U\n#EXTINF:240,\nsilent.ts\n#EXT-X-ENDLIST' };
         const packet = new Uint8Array(188);
         packet.set([0x47, 0x40, 0x01, 0x10, 0, 0, 1, 0xc0, 0, 0, 0, 0, 0, 0xff, 0xf1]);
@@ -442,9 +487,9 @@ test('completed audio analysis caches an empty result but a missing stream stays
   };
   assert.equal(await load(false).analyzeAudio(video, signal), undefined);
   assert.equal(await load(true).analyzeAudio(video, signal), null);
-  assert.equal(requests, 2);
+  assert.equal(requests, 3);
   assert.equal(await load(false).analyzeAudio(video, signal), null);
-  assert.equal(requests, 2);
+  assert.equal(requests, 3);
 });
 
 test('detects 90s tail ED even when a 2-second quiet bridge splits the song', () => {

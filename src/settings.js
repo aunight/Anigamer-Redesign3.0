@@ -791,7 +791,7 @@
     },
   ];
   function getAppVersion() {
-    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.1';
+    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.2';
   }
 
   function controlsHTML() {
@@ -1386,6 +1386,7 @@
     sync,
     wire,
     themePresets,
+    getAppVersion,
     backupIcons,
     danmuKeywordLimit,
     normalizeDanmuKeywords,

@@ -687,6 +687,11 @@
       : null;
 
   const SETTINGS_BOOT_CACHE_KEY = 'aniSettingsBootCacheV1';
+  let existingInstallation = false;
+  try {
+    existingInstallation = Boolean(localStorage.getItem(SETTINGS_BOOT_CACHE_KEY) ||
+      localStorage.getItem('aniAmbientSettingsV1'));
+  } catch {}
   const storage =
     globalThis.AniAmbientStorage || globalThis.chrome?.storage?.sync;
   let resolveSharedSettings;
@@ -2661,7 +2666,8 @@
             syncAudioStatus(player, '已載入 AniSkip 片頭時間', 'done');
           } else if (!staleProgress && waiting) {
             syncAudioStatus(player, '片頭音訊暫時無法載入', 'error');
-          } else if (!staleProgress && progress && !pausedAtFullProgress) {
+          } else if (!staleProgress && progress && !pausedAtFullProgress &&
+                     !isPlusAudioExecutionFailure(progress)) {
             const failed = /未找到|失敗|錯誤|停止|無法/.test(progress);
             syncAudioStatus(player, progress, failed ? 'error' : 'done');
           } else syncAudioStatus(player, '');
@@ -2670,7 +2676,7 @@
           syncAudioStatus(player, '');
         }
       }
-      if (analysis && (analysis.video !== video || analysis.duration !== duration || apiEd)) stopAnalysis();
+      if (analysis && (analysis.video !== video || Math.abs(analysis.duration - duration) >= 1 || apiEd)) stopAnalysis();
       const allowAudioEstimate = !verifiedInterval && !apiEd;
       function getEnding() {
         return activeEndingChapter(video, verifiedInterval || apiEd || (allowAudioEstimate ? analysis?.interval : null));
@@ -2748,7 +2754,7 @@
         skipIntro = document.createElement('div');
         skipIntro.className = 'ani-skip-intro-pill ani-aniskip-intro';
         const introBtn = action(skipIntro, '跳過片頭', () => {
-          const chapter = activeIntroChapter(video, apiLookup?.done ? apiLookup.result?.op : null);
+          const chapter = activeIntroChapter(video, apiLookup?.result?.op);
           if (chapter && endingSkipEnabled()) {
             video.currentTime = chapter.endTime;
             skipIntro?.remove();
@@ -2801,6 +2807,10 @@
       player.append(skip);
     }
     document.addEventListener('timeupdate', event => syncEnding(event.target), true);
+    document.addEventListener('loadedmetadata', event => {
+      nextPlusCheck = 0;
+      syncEnding(event.target);
+    }, true);
     document.addEventListener('playing', event => syncEnding(event.target), true);
     refreshEpisodeEnding = () => {
       const video = document.querySelector('#ani_video video, #video-container video, section.player video');
@@ -13361,6 +13371,42 @@
     if (!initialUiBound || !fontSettingsKnown || root.dataset.aniUiReady) return;
     root.dataset.aniUiReady = 'true';
     window.dispatchEvent(new Event('ani-ui-ready'));
+    scheduleUpdateNotice();
+  }
+
+  function scheduleUpdateNotice() {
+    if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
+    const version = options.getAppVersion();
+    if (version !== '3.8.2') return;
+    const seenKey = 'aniUpdateNoticeSeenVersion';
+    function show() {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', show);
+      const present = () => {
+        try {
+          const seen = localStorage.getItem(seenKey);
+          if (seen === version) return;
+          localStorage.setItem(seenKey, version);
+          if (!seen && !existingInstallation) return;
+        } catch { return; }
+        const notice = document.createElement('aside');
+        notice.className = 'ani-update-notice';
+        notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
+        notice.innerHTML =
+          '<h2 id="ani-update-notice-title">3.8.2 更新日誌</h2>' +
+          '<ul><li>修正部分影片片尾分析超出下載上限的問題。</li>' +
+          '<li>播放器讀到影片資訊後會立即檢查片頭片尾快取。</li></ul>' +
+          '<div class="ani-update-notice-actions">' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.2" target="_blank" rel="noopener noreferrer">完整更新日誌</a>' +
+          '<button type="button">知道了</button></div>';
+        notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
+        document.body.append(notice);
+      };
+      if (navigator.locks) void navigator.locks.request(seenKey, present).catch(present);
+      else present();
+    }
+    if (document.hidden) document.addEventListener('visibilitychange', show);
+    else show();
   }
 
   function bindPlayer() {
@@ -13765,6 +13811,9 @@
     }
   }
   const settingsToastSelector = '.plus-toast-item, #toast-container > .toast, .toast_box .toast_content';
+  function isPlusAudioExecutionFailure(text) {
+    return /^執行失敗[，,]?請查看Console$/i.test(text.replace(/\s+/g, ''));
+  }
   const plusAudioToastPattern = /^(?:正在初始化|正在載入音訊中|轉換中|正在分析音訊中|準備重新下載與轉檔|相關段落分析完成|未找到或偵測不到相關段落)/;
   function syncPlayerNotices(node) {
     const element = node.nodeType === 1 ? node : node.parentElement;
@@ -13780,6 +13829,10 @@
         const progress = phase && document.querySelector('#plusbox .progress_box .progress > div')?.textContent.trim();
         isAudioToast = Boolean(phase && (progress?.startsWith(phase) ||
           phase === '相關段落分析完成' || phase === '未找到或偵測不到相關段落'));
+        if (!isAudioToast && isPlusAudioExecutionFailure(text)) {
+          isAudioToast = Boolean([...document.querySelectorAll('#plusbox .progress_box .progress > div')]
+            .some(item => isPlusAudioExecutionFailure(item.textContent)));
+        }
       }
       notice.classList.toggle('ani-plus-legacy-audio-toast',
         isAudioToast);
