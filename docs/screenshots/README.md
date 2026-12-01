@@ -15,12 +15,10 @@
 
 | 檔案 | 圖片替代文字 |
 | --- | --- |
-| [28-watch-rating-loading.png](28-watch-rating-loading.png) | 播放頁上方置中的主色玻璃評分載入提示 |
-| [29-playback-skip-cache.png](29-playback-skip-cache.png) | 播放頁顯示「已偵測到片頭片尾資訊快取」 |
 | [30-continue-watch-free.png](30-continue-watch-free.png) | 免費會員移入繼續觀看卡片時，顯示預覽播放為付費會員專屬 |
 | [endscreen.jpg](endscreen.jpg) | 片尾縮小畫面及推薦動畫，含作品評分、重播與留言入口 |
 
-28 至 30 為瀏覽器測試畫面。`endscreen.jpg` 是既有的動畫瘋實播截圖，推薦作品依當次播放而異。
+30 為瀏覽器測試畫面。`endscreen.jpg` 是既有的動畫瘋實播截圖，推薦作品依當次播放而異。
 
 ## 其他介面
 
