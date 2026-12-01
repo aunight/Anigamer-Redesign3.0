@@ -198,7 +198,8 @@ const bundled =
 const formattedUserscript = await format(bundled, {
     parser: 'babel',
     singleQuote: true,
-    printWidth: 100,
+    // Keep the generated file readable while reducing line-wrap overhead.
+    printWidth: 112,
   });
 if (Buffer.byteLength(formattedUserscript, 'utf8') > 2_000_000) {
   throw new Error('Userscript exceeds Greasy Fork’s 2 MB limit.');

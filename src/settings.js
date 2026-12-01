@@ -747,6 +747,10 @@
   // ── 四、共用選單：userscript 和擴充功能使用同一份控制項 ──
   const resetIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const backupIcons = {
+    export: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  };
   const categoryIcons = {
     themes: '<path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7" cy="10" r="1"/><circle cx="10" cy="6" r="1"/><circle cx="15" cy="7" r="1"/>',
     light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
@@ -787,7 +791,7 @@
     },
   ];
   function getAppVersion() {
-    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.0';
+    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.1';
   }
 
   function controlsHTML() {
@@ -892,8 +896,8 @@
     const backup =
       '<div class="ani-settings-actions">'
       + '<button type="button" class="ani-pill-btn" data-action="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6"/></svg><span>還原預設</span></button>'
-      + '<button type="button" class="ani-pill-btn" data-action="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>匯出設定</span></button>'
-      + '<button type="button" class="ani-pill-btn" data-action="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>匯入設定</span></button>'
+      + `<button type="button" class="ani-pill-btn" data-action="export">${backupIcons.export}<span>匯出設定</span></button>`
+      + `<button type="button" class="ani-pill-btn" data-action="import">${backupIcons.import}<span>匯入設定</span></button>`
       + '<input type="file" data-import-file accept="application/json,.json" hidden></div>';
     const githubIcon = '<svg aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" /></svg>';
     const greasyForkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg>';
@@ -1059,7 +1063,37 @@
   }
 
   // ── 五、即時套用、鍵盤返回與設定備份 ──
-  function wire(root, getValues, update) {
+  const danmuKeywordLimit = 50;
+
+  function normalizeDanmuKeywords(values) {
+    if (!Array.isArray(values) || values.some(value => typeof value !== 'string' || value.length > 4096)) {
+      throw new Error('關鍵字清單格式不符');
+    }
+    return [...new Set(values.map(value => value.trim()).filter(Boolean))];
+  }
+
+  async function danmuBackup(kind, values) {
+    const key = `aniDanmuKeywords:${kind}`;
+    const store = globalThis.chrome?.storage?.local;
+    if (values !== undefined) {
+      if (store) await store.set({ [key]: values });
+      else localStorage.setItem(key, JSON.stringify(values));
+      return values;
+    }
+    return store ? (await store.get(key))[key] : JSON.parse(localStorage.getItem(key) || 'null');
+  }
+
+  function downloadBackup(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function wire(root, getValues, update, applyKeywordImport) {
     const status = root.querySelector('.ani-settings-status');
     const report = (text) => {
       status.textContent = text;
@@ -1290,30 +1324,23 @@
     root
       .querySelector('[data-action="export"]')
       .addEventListener('click', async () => {
-        const footprint = await globalThis.AniHomeDashboard?.exportFootprint();
-        const blob = new Blob(
-          [
-            JSON.stringify(
-              {
-                format: 'anigamer-ambilight',
-                version: 1,
-                scriptVersion: getAppVersion(),
-                settings: normalize(getValues()),
-                footprint,
-              },
-              null,
-              2,
-            ),
-          ],
-          { type: 'application/json' },
-        );
-        const url = URL.createObjectURL(blob),
-          link = document.createElement('a');
-        link.href = url;
-        link.download = 'anigamer-ambilight-settings.json';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        report('已匯出設定。');
+        try {
+          const [footprint, danmuKeywords] = await Promise.all([
+            globalThis.AniHomeDashboard?.exportFootprint(),
+            danmuBackup('saved'),
+          ]);
+          downloadBackup({
+            format: 'anigamer-ambilight',
+            version: 1,
+            scriptVersion: getAppVersion(),
+            settings: normalize(getValues()),
+            footprint,
+            danmuKeywords: danmuKeywords ?? undefined,
+          }, 'anigamer-ambilight-settings.json');
+          report(danmuKeywords?.length ? '已匯出設定與關鍵字。' : '已匯出設定。');
+        } catch {
+          report('無法匯出設定。');
+        }
       });
     const fileInput = root.querySelector('[data-import-file]');
     root
@@ -1335,10 +1362,17 @@
           )
         )
           throw new Error('格式不符');
+        const keywords = data.danmuKeywords === undefined ? [] : normalizeDanmuKeywords(data.danmuKeywords);
         // 缺少的新欄位補預設，未知欄位不執行；舊檔的 version: 1 仍可匯入。
         if (data.footprint !== undefined) await globalThis.AniHomeDashboard?.importFootprint(data.footprint);
         update(normalize(data.settings));
-        report(data.footprint === undefined ? '已匯入設定。' : '已匯入設定與足跡。');
+        const message = data.footprint === undefined ? '已匯入設定。' : '已匯入設定與足跡。';
+        if (keywords.length) {
+          const pending = await danmuBackup('pending');
+          await danmuBackup('pending', normalizeDanmuKeywords([...(pending || []), ...keywords]));
+          const result = await applyKeywordImport?.();
+          report(message + (result || '關鍵字會在播放頁的過濾功能開啟時匯入。'));
+        } else report(message);
       } catch {
         report('無法匯入，請選擇本工具匯出的 JSON 設定檔。');
       }
@@ -1352,5 +1386,10 @@
     sync,
     wire,
     themePresets,
+    backupIcons,
+    danmuKeywordLimit,
+    normalizeDanmuKeywords,
+    danmuBackup,
+    downloadBackup,
   };
 })();

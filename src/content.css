@@ -152,7 +152,7 @@ body.ani-layout-watch.ani-is-fullscreen #BH_background section.player.ani-ambien
   padding: 0 !important;
   max-width: none !important;
 }
-body.ani-layout-watch :is(.videoframe.vjs-fullwindow, .videoframe.fullwindow, .videoframe:has(.vjs-fullscreen, .fullwindow)) {
+body.ani-layout-watch :is(.videoframe:has(.vjs-fullscreen), :fullscreen .videoframe) {
   position: fixed !important;
   inset: 0 !important;
   width: 100% !important;

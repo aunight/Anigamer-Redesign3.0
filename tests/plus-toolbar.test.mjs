@@ -84,7 +84,7 @@ test('Plus playback switches independently control automatic skips and the endin
   assert.deepEqual([saved.autoSkipIntro, saved.autoSkipEnding, saved.showEndingScreen], [true, true, false]);
 });
 
-test('the keyboard shortcut stays inside player settings with or without Plus', async t => {
+test('the keyboard shortcut moves to the top toolbar row with or without Plus', async t => {
   const dom = new JSDOM(`<div id="BH_background"><div class="image_tool"></div>
     <div id="ani_video"><div class="top-tool-bar"><div class="tools"><button class="shortcut-button"></button></div></div></div>
     <div class="anime-title"><div class="anime_name"><h1>測試作品 [1]</h1><button>收藏</button></div></div>
@@ -105,26 +105,31 @@ test('the keyboard shortcut stays inside player settings with or without Plus', 
   assert.equal(d.querySelector('.anime_name .shortcut-button'), null);
   assert.equal(shortcut.getAttribute('aria-label'), '鍵盤快捷鍵');
 
-  const settingsBody = d.createElement('div');
-  settingsBody.className = 'ani-player-settings-body';
-  settingsBody.innerHTML = '<div class="ani-settings-anim-inner"></div>';
-  const settingsHost = settingsBody.firstElementChild;
-  d.getElementById('BH_background').append(settingsBody);
+  const drawer = d.createElement('section');
+  drawer.className = 'ani-player-settings-drawer';
+  drawer.innerHTML = '<div class="ani-drawer-toggles"><button class="ani-player-settings-toggle"></button></div><div class="ani-player-settings-body"><div class="ani-settings-anim-inner"></div></div>';
+  const drawerToggles = drawer.querySelector('.ani-drawer-toggles');
+  d.getElementById('BH_background').append(drawer);
   await new Promise(resolve => w.setTimeout(resolve, 230));
-  assert.equal(shortcut.parentElement, settingsHost);
-  assert(shortcut.classList.contains('ani-shortcut-in-settings'));
+  assert.equal(shortcut.parentElement, drawerToggles);
+  assert(shortcut.classList.contains('ani-shortcut-in-toolbar'));
   assert(!shortcut.classList.contains('ani-shortcut-in-player'));
 
   const toolbar = d.createElement('div');
   toolbar.className = 'plus_imagetool_box';
   d.querySelector('.image_tool').append(toolbar);
   await new Promise(resolve => w.setTimeout(resolve, 230));
-  assert.equal(shortcut.parentElement, settingsHost);
-  assert.equal(toolbar.querySelector('.shortcut-button'), null);
+  assert.equal(shortcut.parentElement, toolbar);
+  assert(shortcut.classList.contains('ani-shortcut-in-toolbar'));
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   shortcut.click();
   assert(d.querySelector('#ani-shortcut-modal').open);
   assert.equal(shortcut.querySelectorAll('.ani-shortcut-btn-glyph').length, 1);
+
+  player.classList.add('vjs-fullwindow');
+  await new Promise(resolve => w.setTimeout(resolve, 40));
+  assert.equal(d.body.classList.contains('ani-is-fullwindow'), true);
+  assert.equal(d.body.classList.contains('ani-is-fullscreen'), false);
 });
 
 test('late Plus toolbar buttons get tooltips and stay mounted across player updates', async t => {
@@ -173,7 +178,7 @@ test('player settings toggle and drawer avoid backdrop-filter resize stalls and 
 
   assert.match(
     repairsCss,
-    /:is\(\.plus_imagetool_box,\s*\.ani-drawer-toggles\)\s+\.ani-player-settings-toggle\s*\{[^}]*display:\s*inline-grid\s*!important;[^}]*grid-template-columns:\s*17px\s+0fr\s+0px\s*!important;[^}]*backdrop-filter:\s*none\s*!important;/,
+    /:is\(\.plus_imagetool_box,\s*\.ani-drawer-toggles\)\s+\.ani-player-settings-toggle\s*\{[^}]*display:\s*inline-grid\s*!important;[^}]*grid-template-columns:\s*20px\s+0fr\s+0px\s*!important;[^}]*backdrop-filter:\s*none\s*!important;/,
   );
   assert.match(
     repairsCss,

@@ -57,24 +57,62 @@
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const copyActionPath = 'M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z';
   const settings = { ...DEFAULTS };
+  // Font Awesome Free 6.7.2, CC BY 4.0. See FONT-AWESOME-NOTICE.txt.
+  const playerSettingsIcons = {
+    "filter": ["0 0 512 512", "M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"],
+    "globe": ["0 0 512 512", "M352 256c0 22.2-1.2 43.6-3.3 64l-185.3 0c-2.2-20.4-3.3-41.8-3.3-64s1.2-43.6 3.3-64l185.3 0c2.2 20.4 3.3 41.8 3.3 64zm28.8-64l123.1 0c5.3 20.5 8.1 41.9 8.1 64s-2.8 43.5-8.1 64l-123.1 0c2.1-20.6 3.2-42 3.2-64s-1.1-43.4-3.2-64zm112.6-32l-116.7 0c-10-63.9-29.8-117.4-55.3-151.6c78.3 20.7 142 77.5 171.9 151.6zm-149.1 0l-176.6 0c6.1-36.4 15.5-68.6 27-94.7c10.5-23.6 22.2-40.7 33.5-51.5C239.4 3.2 248.7 0 256 0s16.6 3.2 27.8 13.8c11.3 10.8 23 27.9 33.5 51.5c11.6 26 20.9 58.2 27 94.7zm-209 0L18.6 160C48.6 85.9 112.2 29.1 190.6 8.4C165.1 42.6 145.3 96.1 135.3 160zM8.1 192l123.1 0c-2.1 20.6-3.2 42-3.2 64s1.1 43.4 3.2 64L8.1 320C2.8 299.5 0 278.1 0 256s2.8-43.5 8.1-64zM194.7 446.6c-11.6-26-20.9-58.2-27-94.6l176.6 0c-6.1 36.4-15.5 68.6-27 94.6c-10.5 23.6-22.2 40.7-33.5 51.5C272.6 508.8 263.3 512 256 512s-16.6-3.2-27.8-13.8c-11.3-10.8-23-27.9-33.5-51.5zM135.3 352c10 63.9 29.8 117.4 55.3 151.6C112.2 482.9 48.6 426.1 18.6 352l116.7 0zm358.1 0c-30 74.1-93.6 130.9-171.9 151.6c25.5-34.2 45.2-87.7 55.3-151.6l116.7 0z"],
+    "wave-square": ["0 0 640 512", "M128 64c0-17.7 14.3-32 32-32l160 0c17.7 0 32 14.3 32 32l0 352 96 0 0-160c0-17.7 14.3-32 32-32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-96 0 0 160c0 17.7-14.3 32-32 32l-160 0c-17.7 0-32-14.3-32-32l0-352-96 0 0 160c0 17.7-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32s14.3-32 32-32l96 0 0-160z"],
+    "ban": ["0 0 512 512", "M367.2 412.5L99.5 144.8C77.1 176.1 64 214.5 64 256c0 106 86 192 192 192c41.5 0 79.9-13.1 111.2-35.5zm45.3-45.3C434.9 335.9 448 297.5 448 256c0-106-86-192-192-192c-41.5 0-79.9 13.1-111.2 35.5L412.5 367.2zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"],
+    "plus": ["0 0 448 512", "M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z"],
+    "magnifying-glass": ["0 0 512 512", "M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"],
+    "xmark": ["0 0 384 512", "M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"],
+    sliders: ["0 0 512 512", "M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z"],
+    camera: ["0 0 512 512", "M149.1 64.8L138.7 96 64 96C28.7 96 0 124.7 0 160L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64l-74.7 0L362.9 64.8C356.4 45.2 338.1 32 317.4 32L194.6 32c-20.7 0-39 13.2-45.5 32.8zM256 192a96 96 0 1 1 0 192 96 96 0 1 1 0-192z"],
+    film: ["0 0 512 512", "M0 96C0 60.7 28.7 32 64 32l384 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zM48 368l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM48 240l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM48 112l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16L64 96c-8.8 0-16 7.2-16 16zM416 96c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM160 128l0 64c0 17.7 14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32L192 96c-17.7 0-32 14.3-32 32zm32 160c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-128 0z"],
+    clock: ["0 0 512 512", "M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"],
+  };
   const playbackOptions = [
-    ['autoSkipIntro', '自動跳過片頭', '偵測到片頭後，自動跳到片頭結束。', '<path d="m6 5 11 7-11 7zM20 5v14"/>'],
-    ['autoSkipEnding', '自動跳過片尾', '部分片尾可能偵測不準。關閉此開關時，有彩蛋的片尾需手動按「跳過片尾」。', '<path d="m4 5 10 7-10 7zM17 5v14M21 5v14"/>'],
-    ['showEndingScreen', '顯示結尾畫面', '顯示縮小播放器與推薦動畫的結尾畫面。', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4m2-6h4v3"/>'],
+    ['autoSkipIntro', '自動跳過片頭', '偵測到片頭後，自動跳到片頭結束。'],
+    ['autoSkipEnding', '自動跳過片尾', '部分片尾可能偵測不準。關閉此開關時，有彩蛋的片尾需手動按「跳過片尾」。'],
+    ['showEndingScreen', '顯示結尾畫面', '顯示縮小播放器與推薦動畫的結尾畫面。'],
   ];
   let refreshEpisodeEnding;
+  let applyKeywordImport;
+
+  function playerSettingsIcon(name, className = '') {
+    const [viewBox, path] = playerSettingsIcons[name];
+    return `<svg class="${className}" data-ani-setting-icon="${name}" viewBox="${viewBox}" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
+  }
+
+  function addPlusHeading(section, text, icon) {
+    const heading = document.createElement('h3');
+    heading.className = 'ani-plus-group-heading';
+    heading.textContent = text;
+    heading.insertAdjacentHTML('afterbegin', playerSettingsIcon(icon, 'ani-settings-heading-icon'));
+    section.prepend(heading);
+  }
 
   function mountPlaybackOptions(plus) {
-    const capture = plus.querySelector(':scope > .ani-setting-section:has(.ani-plus-cap-heading)');
-    let section = plus.querySelector(':scope > .ani-plus-playback-options');
+    const capture = plus.querySelector('.ani-setting-section:has(.ani-plus-cap-heading)');
+    const general = plus.querySelector('.ani-plus-general-options, .ani-setting-section:has([data-ani-row-key="age-skip"], [data-ani-row-key="auto-next"])');
+    if (general && !general.classList.contains('ani-plus-general-options')) {
+      general.classList.add('ani-plus-general-options');
+      addPlusHeading(general, '播放設定', 'sliders');
+    }
+    if (capture && !capture.classList.contains('ani-plus-capture-options')) {
+      capture.classList.add('ani-plus-capture-options');
+      addPlusHeading(capture, '截圖與錄影', 'camera');
+    }
+    let section = plus.querySelector('.ani-plus-playback-options');
     if (!section) {
       section = document.createElement('section');
       section.className = 'ani-setting-section ani-plus-playback-options';
       section.setAttribute('aria-label', '片頭片尾播放設定');
-      for (const [key, name, tip, icon] of playbackOptions) {
+      addPlusHeading(section, '片頭與片尾', 'film');
+      for (const [key, name, tip] of playbackOptions) {
         const row = document.createElement('label');
         row.className = 'ani-plus-form-row';
-        row.innerHTML = `<span class="ani-plus-row-title"><span class="ani-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>${name}</span><input class="ani-plus-row-tail-item" type="checkbox" role="switch">`;
+        row.innerHTML = `<span class="ani-plus-row-title">${name}</span><input class="ani-plus-row-tail-item" type="checkbox" role="switch">`;
         row.firstElementChild.setAttribute('data-ani-playback-tip', '');
         row.firstElementChild.title = tip;
         const toggle = row.lastElementChild;
@@ -86,7 +124,7 @@
       }
       plus.append(section);
     }
-    if (capture && capture.nextElementSibling !== section) capture.after(section);
+    if (capture?.parentElement === plus && capture.nextElementSibling !== section) capture.after(section);
 
     const detector = plus.querySelector('[data-ani-plus-skip-segments]');
     if (detector && !section.contains(detector)) {
@@ -96,11 +134,263 @@
         group.className = 'ani-plus-detector-group';
         detector.before(group);
         group.append(detector, progress);
-        section.prepend(group);
+        section.firstElementChild.after(group);
       } else {
-        section.prepend(detector);
+        section.firstElementChild.after(detector);
       }
     }
+
+    let jump = plus.querySelector('.ani-plus-time-options');
+    if (!jump) {
+      const title = plus.querySelector('[data-ani-row-key="time-jump"]');
+      const row = title?.closest('.ani-plus-form-row, .ani-setting-item');
+      if (row) {
+        // Plus renders its presets and editor as siblings of the title row.
+        let control = row;
+        while (control.parentElement !== plus && !control.parentElement.matches('.ani-setting-section')) {
+          control = control.parentElement;
+        }
+        jump = document.createElement('section');
+        jump.className = 'ani-setting-section ani-plus-time-options';
+        addPlusHeading(jump, '時間跳躍', 'clock');
+        control.before(jump);
+        jump.append(control);
+        row.classList.add('ani-plus-time-title');
+      }
+    }
+    for (const presets of jump?.querySelectorAll('.plus_time_body') || []) {
+      const times = [...presets.children].filter(element => /^[+-]?\d{1,2}:\d{2}$/.test(element.textContent.trim()));
+      if (!times.length) continue;
+      presets.classList.add('ani-plus-jump-controls');
+      for (const time of times) time.classList.add('ani-plus-pill-btn');
+    }
+    if (!general && !jump) return;
+    let columns = plus.querySelector(':scope > .ani-plus-settings-columns');
+    if (!columns) {
+      columns = document.createElement('div');
+      columns.className = 'ani-plus-settings-columns';
+      columns.innerHTML = '<div class="ani-plus-settings-column"></div><div class="ani-plus-settings-column"></div>';
+      plus.querySelector(':scope > .plus-header')?.after(columns);
+      if (!columns.parentElement) plus.prepend(columns);
+    }
+    const [left, right] = columns.children;
+    for (const [card, column] of [[general, left], [capture, left], [section, right], [jump, right]]) {
+      if (card && card.parentElement !== column) column.append(card);
+    }
+  }
+
+  function mountKeywordTools(component, list) {
+    if (list.dataset.aniKeywordTools) return;
+    const editor = list.parentElement;
+    const entry = editor.querySelector('.ani-keyword-header');
+    const input = entry?.querySelector('input[type="text"]');
+    const add = entry?.querySelector('input[type="submit"], button');
+    if (!input || !add) return;
+    list.dataset.aniKeywordTools = '1';
+    editor.classList.add('ani-keyword-editor');
+    entry.classList.add('ani-keyword-entry');
+    let addAction = entry.querySelector('.ani-plus-add-icon-btn') || add;
+    if (addAction === add && add.matches('input')) {
+      addAction = document.createElement('button');
+      addAction.type = 'button';
+      add.hidden = true;
+      add.after(addAction);
+      addAction.addEventListener('click', () => add.click());
+    }
+    addAction.classList.add('ani-plus-add-icon-btn', 'ani-keyword-add');
+    addAction.setAttribute('aria-label', '新增關鍵字');
+    addAction.title = '新增關鍵字';
+    addAction.innerHTML = playerSettingsIcon('plus');
+    const notices = document.createElement('p');
+    notices.className = 'ani-keyword-notice';
+    notices.setAttribute('role', 'status');
+    entry.insertAdjacentHTML('afterend', `
+      <label class="ani-keyword-search">
+        ${playerSettingsIcon('magnifying-glass')}
+        <input type="search" placeholder="搜尋關鍵字" aria-label="搜尋已過濾的關鍵字">
+      </label>`);
+    const search = entry.nextElementSibling.querySelector('input[type="search"]');
+    const tools = document.createElement('div');
+    tools.className = 'ani-keyword-tools';
+    tools.innerHTML = `
+      <span class="ani-keyword-count" title="關鍵字數量" aria-live="polite"></span>
+      <div class="ani-keyword-backup">
+        <button type="button" data-keyword-export>${options.backupIcons.export}匯出</button>
+        <button type="button" data-keyword-import>${options.backupIcons.import}匯入</button>
+        <input type="file" accept=".json,application/json" hidden>
+      </div>`;
+    list.before(tools);
+    const scrollbar = document.createElement('input');
+    scrollbar.type = 'range';
+    scrollbar.min = 0;
+    scrollbar.className = 'ani-keyword-scroll';
+    scrollbar.setAttribute('aria-label', '關鍵字捲動位置');
+    list.after(scrollbar, notices);
+    list.setAttribute('aria-label', '過濾關鍵字清單');
+    input.placeholder = '新增關鍵字';
+    input.setAttribute('aria-label', '新增過濾關鍵字');
+    const count = tools.querySelector('.ani-keyword-count');
+    const importButton = tools.querySelector('[data-keyword-import]');
+    const fileInput = tools.querySelector('input[type="file"]');
+    let applying = false;
+    let lastSnapshot;
+    const items = () => [...list.children].flatMap(node => {
+      const text = node.querySelector('.plus_k-label > span')?.textContent?.trim();
+      return text ? [{ node, text }] : [];
+    });
+    const syncOverflow = () => {
+      const limit = list.scrollHeight - list.clientHeight;
+      scrollbar.hidden = limit <= 1;
+      list.classList.toggle('has-overflow', !scrollbar.hidden);
+      if (scrollbar.hidden) return;
+      scrollbar.max = limit;
+      scrollbar.value = list.scrollTop;
+      scrollbar.style.top = `${list.offsetTop}px`;
+      scrollbar.style.height = `${list.clientHeight}px`;
+    };
+    list.addEventListener('scroll', syncOverflow, { passive: true });
+    scrollbar.addEventListener('input', () => { list.scrollTop = scrollbar.valueAsNumber; });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(syncOverflow).observe(list);
+
+    function syncList() {
+      const all = items();
+      const query = search.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      for (const { node, text } of all) {
+        node.hidden = !text.toLocaleLowerCase().includes(query);
+        if (!node.hidden) visible++;
+        if (node.title !== text) node.title = text;
+        const remove = node.querySelector('.plus_ani-keyword-close');
+        if (remove) {
+          if (!remove.querySelector('[data-ani-setting-icon]')) {
+            remove.insertAdjacentHTML('afterbegin', playerSettingsIcon('xmark'));
+          }
+          remove.setAttribute('role', 'button');
+          remove.setAttribute('aria-label', `移除「${text}」`);
+          remove.tabIndex = input.disabled ? -1 : 0;
+        }
+      }
+      list.hidden = !visible;
+      list.tabIndex = visible ? 0 : -1;
+      const countLabel = query ? (visible ? `找到 ${visible} 個` : '找不到關鍵字') : `${all.length} / ${options.danmuKeywordLimit}`;
+      if (count.textContent !== countLabel) count.textContent = countLabel;
+      addAction.disabled = add.disabled;
+      syncOverflow();
+      if (all.length || !input.disabled || lastSnapshot !== undefined) {
+        const words = all.map(({ text }) => text);
+        const snapshot = JSON.stringify(words);
+        if (snapshot !== lastSnapshot) {
+          lastSnapshot = snapshot;
+          options.danmuBackup('saved', words).catch(() => {});
+        }
+      }
+    }
+
+    const notify = message => {
+      if (notices.textContent !== message) notices.textContent = message;
+      return message;
+    };
+    async function applyPending() {
+      if (applying || !component.isConnected) return;
+      applying = true;
+      importButton.disabled = true;
+      try {
+        const pending = await options.danmuBackup('pending');
+        if (!pending?.length) return;
+        if (input.disabled || add.disabled) {
+          return notify('已保留待匯入清單。開啟過濾關鍵字後會接著匯入。');
+        }
+        const draft = input.value;
+        const existing = new Set(items().map(({ text }) => text));
+        let available = Math.max(0, options.danmuKeywordLimit - items().length);
+        let added = 0;
+        try {
+          for (const word of pending) {
+            if (existing.has(word)) continue;
+            if (!available || input.disabled || add.disabled || !component.isConnected) break;
+            input.value = word;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            add.click();
+            // Wait for the Plus component to commit this entry before checking capacity again.
+            await new Promise(resolve => setTimeout(resolve, 0));
+            if (!items().some(({ text }) => text === word)) break;
+            existing.add(word);
+            available--;
+            added++;
+          }
+        } finally {
+          if (input.isConnected) {
+            input.value = draft;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        const remaining = pending.filter(word => !existing.has(word));
+        const latest = await options.danmuBackup('pending');
+        if (latest) {
+          await options.danmuBackup('pending', latest.filter(word => !existing.has(word)));
+        }
+        syncList();
+        if (remaining.length && !available) {
+          return notify(`新增 ${added} 個。已達 ${options.danmuKeywordLimit} 個上限，剩餘 ${remaining.length} 個，移除部分詞條後會繼續匯入。`);
+        }
+        if (remaining.length) return notify(`新增 ${added} 個。剩餘 ${remaining.length} 個尚未套用，重新開啟播放器設定可重試。`);
+        return notify(added ? `已匯入 ${added} 個關鍵字。` : '清單中的關鍵字都已存在。');
+      } catch {
+        return notify('無法套用關鍵字清單。');
+      } finally {
+        applying = false;
+        importButton.disabled = false;
+      }
+    }
+    applyKeywordImport = applyPending;
+    search.addEventListener('input', () => {
+      list.scrollTop = 0;
+      syncList();
+    });
+    list.addEventListener('keydown', event => {
+      if (input.disabled || !['Enter', ' '].includes(event.key) || !event.target.matches('.plus_ani-keyword-close')) return;
+      event.preventDefault();
+      event.target.click();
+    });
+    tools.querySelector('[data-keyword-export]').addEventListener('click', () => {
+      options.downloadBackup({
+        format: 'anigamer-danmu-keywords',
+        version: 1,
+        danmuKeywords: items().map(({ text }) => text),
+      }, 'anigamer-danmu-keywords.json');
+      notify('已匯出關鍵字清單。');
+    });
+    importButton.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      try {
+        if (file.size > 5_000_000) throw new Error();
+        const data = JSON.parse(await file.text());
+        if (!['anigamer-danmu-keywords', 'anigamer-ambilight'].includes(data?.format) || data.version !== 1) throw new Error();
+        const words = options.normalizeDanmuKeywords(data.danmuKeywords);
+        if (!words.length) return notify('這份檔案沒有關鍵字。');
+        const pending = await options.danmuBackup('pending');
+        await options.danmuBackup('pending', options.normalizeDanmuKeywords([...(pending || []), ...words]));
+        await applyPending();
+      } catch {
+        notify('無法匯入，請選擇含關鍵字的 JSON 備份檔。');
+      }
+    });
+    let previousSize = items().length;
+    new MutationObserver(() => {
+      syncList();
+      const size = items().length;
+      if (size < previousSize) void applyPending();
+      previousSize = size;
+    }).observe(list, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => {
+      syncList();
+      if (!input.disabled) void applyPending();
+    }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
+    syncList();
+    void applyPending();
   }
   // 第一季主要製作名單，以 8bit 作品頁與首播時公布的 STAFF 為準。
   const slimeSeasonOneStaff = [
@@ -5168,7 +5458,9 @@
   };
 
   const playerShortcuts = new WeakMap();
-  const getShortcutSettingsHost = () => document.querySelector('#BH_background .ani-player-settings-body > .ani-settings-anim-inner');
+  const getShortcutToolbarHost = () =>
+    document.querySelector('#BH_background .plus_imagetool_box') ||
+    document.querySelector('#BH_background .ani-player-settings-drawer:not(.has-toolbar-host) > .ani-drawer-toggles');
   function enhancePlayerControls() {
     syncDanmuHeat();
     syncDanmuAntiOverlap();
@@ -5719,11 +6011,23 @@
         const previousShortcut = playerShortcuts.get(playerEl);
         if (previousShortcut && previousShortcut !== shortcutBtn) previousShortcut.remove();
         playerShortcuts.set(playerEl, shortcutBtn);
-        const settingsHost = getShortcutSettingsHost();
-        const host = settingsHost || playerEl;
-        shortcutBtn.classList.toggle('ani-shortcut-in-settings', Boolean(settingsHost));
-        shortcutBtn.classList.toggle('ani-shortcut-in-player', !settingsHost);
-        if (shortcutBtn.parentElement !== host) host.append(shortcutBtn);
+        const toolbarHost = getShortcutToolbarHost();
+        const host = toolbarHost || playerEl;
+        shortcutBtn.classList.remove('ani-shortcut-in-settings');
+        shortcutBtn.classList.toggle('ani-shortcut-in-toolbar', Boolean(toolbarHost));
+        shortcutBtn.classList.toggle('ani-shortcut-in-player', !toolbarHost);
+        if (toolbarHost) {
+          const settingsToggle = toolbarHost.querySelector(':scope > .ani-player-settings-toggle');
+          if (settingsToggle) {
+            if (shortcutBtn.nextElementSibling !== settingsToggle || shortcutBtn.parentElement !== toolbarHost) {
+              settingsToggle.before(shortcutBtn);
+            }
+          } else if (shortcutBtn.parentElement !== toolbarHost) {
+            toolbarHost.append(shortcutBtn);
+          }
+        } else if (shortcutBtn.parentElement !== host) {
+          host.append(shortcutBtn);
+        }
         if(!shortcutBtn.dataset.aniShortcutModal){
             shortcutBtn.dataset.aniShortcutModal='true';
             shortcutBtn.setAttribute('role','button');
@@ -5976,7 +6280,7 @@
           : /封面/.test(cleanLabel)
             ? '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-4 4-2-2-7 7"/>'
             : /截圖/.test(cleanLabel)
-              ? '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>'
+              ? '<rect x="3" y="6.5" width="18" height="14" rx="2"/><path d="m8 6.5 2-3h4l2 3"/><circle cx="12" cy="13.5" r="4"/>'
               : /圖像融合/.test(cleanLabel)
                 ? '<rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2"/>'
                 : '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>';
@@ -6181,7 +6485,7 @@
       }
     }
     if (plusToolBox) {
-      let anchor = plusToolBox.querySelector(':scope > .ani-player-settings-toggle');
+      let anchor = plusToolBox.querySelector(':scope > .shortcut-button, :scope > .ani-player-settings-toggle');
       const boxes = plusToolBox.querySelectorAll(':scope > .plus_button_box[data-ani-plus-tip]');
       for (const box of Array.from(boxes).reverse()) {
         if (box.nextElementSibling !== anchor) plusToolBox.insertBefore(box, anchor);
@@ -6206,9 +6510,10 @@
       aniPlayer.dataset.aniFsSyncBound = 'true';
       const syncFullscreen = () => {
         const fullWindow = Boolean(document.querySelector('.vjs-fullwindow, .fullwindow'));
-        const fullScreen = fullWindow || Boolean(document.fullscreenElement ||
+        const fullScreen = Boolean(document.fullscreenElement ||
           document.webkitFullscreenElement || document.querySelector('.vjs-fullscreen'));
-        const changed = document.body.classList.contains('ani-is-fullscreen') !== fullScreen;
+        const changed = document.body.classList.contains('ani-is-fullscreen') !== fullScreen
+          || document.body.classList.contains('ani-is-fullwindow') !== fullWindow;
         document.body.classList.toggle('ani-is-fullscreen', fullScreen);
         document.body.classList.toggle('ani-is-fullwindow', fullWindow);
         if (changed) setTimeout(enhancePlayerControls, 0);
@@ -8667,7 +8972,7 @@
         const floatingToggle = document.querySelector('.ani-player-settings-toggle');
         const shortcut = playerShortcuts.get(player);
         const shortcutNeedsPlacement = player.querySelector('.top-tool-bar .shortcut-button')
-          || (shortcut && shortcut.parentElement !== (getShortcutSettingsHost() || player));
+          || (shortcut && shortcut.parentElement !== (getShortcutToolbarHost() || player));
         if (orphanBgm || shortcutNeedsPlacement || (plusToolbar && floatingToggle && !plusToolbar.contains(floatingToggle))) {
           enhancePlayerControls();
         }
@@ -9437,7 +9742,7 @@
         // Remove any section-level title icons so both column headers (彈幕設定 & 動畫瘋・Plus) are clean & uniform in size
         for (const oldSecIc of panelEl.querySelectorAll('.ani-sec-icon')) oldSecIc.remove();
         for (const hdr of panelEl.querySelectorAll('.ani-setting-section > h4, .ani-setting-section > .title, .plus_menu_title')) {
-          for (const ic of hdr.querySelectorAll('svg:not(.ani-info-i-icon), img, i, .ani-row-icon')) {
+          for (const ic of hdr.querySelectorAll('svg:not(.ani-info-i-icon):not(.ani-settings-heading-icon), img, i, .ani-row-icon')) {
             if (!ic.closest('.ani-plus-info-trigger, .ani-info-badge-host')) ic.remove();
           }
         }
@@ -9496,7 +9801,7 @@
         }
         for (const tipHost of panelEl.querySelectorAll('[tip-content], [data-tooltip], [title], [class*="question" i], [class*="help" i]')) {
           if (tipHost.matches('.ani-plus-info-trigger, .ani-hidden-glyph, .ani-info-badge-host, .ani-info-i-icon, svg, img, input, button, select, textarea')) continue;
-          if (tipHost.closest('.ani-hidden-glyph, .ani-plus-info-trigger, .ani-info-badge-host, .tooltip, [role="tooltip"], [class*="tooltip" i], [class*="popper" i], [class*="popover" i]')) continue;
+          if (tipHost.closest('#plus_dan_keywords, .ani-hidden-glyph, .ani-plus-info-trigger, .ani-info-badge-host, .tooltip, [role="tooltip"], [class*="tooltip" i], [class*="popper" i], [class*="popover" i]')) continue;
           const ownText = [...tipHost.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue || '').join('').trim();
           if (ownText.length > 6 && !/^[?!？！]+$/.test(ownText)) continue;
           if (!tipHost.querySelector('svg, i, span') && !/^[?!？！]+$/.test(ownText)) continue;
@@ -9504,7 +9809,7 @@
         }
         // Catch standalone leaf ?/！ triggers (even without [tip-content]/[title], e.g. Vue hover listeners on span/div/button)
         for (const leafTxtEl of panelEl.querySelectorAll('span, i, div, a, b, small')) {
-          if (leafTxtEl.closest('.ani-hidden-glyph, .ani-plus-info-trigger, .ani-info-badge-host, .tooltip, [role="tooltip"], [class*="tooltip" i], [class*="popper" i], [class*="popover" i], button, input, select, textarea')) continue;
+          if (leafTxtEl.closest('#plus_dan_keywords, .ani-hidden-glyph, .ani-plus-info-trigger, .ani-info-badge-host, .tooltip, [role="tooltip"], [class*="tooltip" i], [class*="popper" i], [class*="popover" i], button, input, select, textarea')) continue;
           if (leafTxtEl.childElementCount > 0) continue;
           const lt = (leafTxtEl.textContent || '').trim();
           if (/^(?:[?!？！]|help(?:_outline)?|info(?:_outline)?|error(?:_outline)?|warning|question_mark|contact_support|live_help)$/i.test(lt)) {
@@ -9599,7 +9904,7 @@
           if (capDanmu && capLogo && capInfo && !panelEl.querySelector('.ani-plus-cap-row')) {
             const heading = document.createElement('div');
             heading.className = 'ani-plus-cap-heading';
-            heading.innerHTML = '<span>截圖錄影附加項目</span>';
+            heading.innerHTML = '<span>附加項目</span>';
             const rowWrap = document.createElement('div');
             rowWrap.className = 'ani-plus-cap-row';
             capDanmu.before(heading, rowWrap);
@@ -9625,7 +9930,7 @@
         if (panelEl.closest('.ani-drawer-slot-extra')) {
           const plusRowTitleRe = /^(?:自動同意分級警告|無縫連播下一集|(?:開啟偵測)?跳過片頭|彈幕格式修改|彈幕軌跡|彈魂軌跡|彈幕熱度|截圖\s*按鍵設定|時間跳躍|過濾關鍵字)/;
           for (const cand of panelEl.querySelectorAll('span, label, div, p')) {
-            if (cand.closest('.ani-plus-cap-row, .ani-plus-info-trigger, .ani-plus-pill-btn, .ani-plus-kw-chip, .ani-plus-status-pill, .ani-plus-format-subinline, .ani-plus-jump-editor-row, button')) continue;
+            if (cand.closest('.ani-plus-group-heading, .ani-plus-cap-row, .ani-plus-info-trigger, .ani-plus-pill-btn, .ani-plus-kw-chip, .ani-plus-status-pill, .ani-plus-format-subinline, .ani-plus-jump-editor-row, button')) continue;
             if (cand.matches('div') && cand.querySelector('span, label, p, input, button')) continue;
             if (cand.children.length > 3) continue;
             const rawT = (cand.textContent || '').replace(/\s+/g, ' ').trim();
@@ -9635,7 +9940,7 @@
             if (!pr || pr.closest('.ani-plus-cap-row, .plus_menu_title, .ani-plus-format-subinline')) continue;
             while (
               pr.parentElement &&
-              !pr.parentElement.matches('.plus_menu_root, .ani-drawer-slot-extra, .ani-plus-format-moved, .ani-drawer-slot') &&
+              !pr.parentElement.matches('.plus_menu_root, .plus-settings-section, .ani-setting-section, .ani-drawer-slot-extra, .ani-plus-format-moved, .ani-drawer-slot') &&
               pr.parentElement.children.length <= 5 &&
               (!pr.querySelector('input, button, select, [role="button"], .ani-plus-gear-btn') || pr.children.length === 1)
             ) {
@@ -9718,8 +10023,8 @@
         // Left & Right column row icons in FRONT of every setting title
         const uniqueRowIcons = [
           ['弹幕開關|彈幕開關', 'danmu-on', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h10"/></svg>'],
-          ['自動過濾', 'auto-filter', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z"/></svg>'],
-          ['彈幕來源顯示', 'source-region', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'],
+          ['自動過濾', 'auto-filter', playerSettingsIcon('filter')],
+          ['彈幕來源顯示', 'source-region', playerSettingsIcon('globe')],
           ['彈幕不透明度', 'opacity', '<svg data-ani-fa="true" viewBox="0 0 512 512" fill="currentColor" stroke="none"><path d="M448 256c0-106-86-192-192-192l0 384c106 0 192-86 192-192zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"/></svg>'],
           ['彈幕字體大小', 'font-size', '<svg data-ani-fa="true" viewBox="0 0 576 512" fill="currentColor" stroke="none"><path d="M64 128l0-32 64 0 0 320-32 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l128 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-32 0 0-320 64 0 0 32c0 17.7 14.3 32 32 32s32-14.3 32-32l0-48c0-26.5-21.5-48-48-48L160 32 48 32C21.5 32 0 53.5 0 80l0 48c0 17.7 14.3 32 32 32s32-14.3 32-32zM502.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-64 64c-9.2 9.2-11.9 22.9-6.9 34.9s16.6 19.8 29.6 19.8l32 0 0 192-32 0c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l64 64c12.5 12.5 32.8 12.5 45.3 0l64-64c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8l-32 0 0-192 32 0c12.9 0 24.6-7.8 29.6-19.8s2.2-25.7-6.9-34.9l-64-64z"/></svg>'],
           ['彈幕類型開關', 'danmu-type', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 9h1m3 0h8M6 15h1m3 0h8"/></svg>'],
@@ -9727,17 +10032,16 @@
           ['無縫連播下一集', 'auto-next', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 5 15 12 5 19 5 5"/><line x1="19" y1="5" x2="19" y2="19"/></svg>'],
           ['(?:開啟偵測)?跳過片頭', 'skip-op', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 6 12 12 4 18 4 6"/><polygon points="13 6 21 12 13 18 13 6"/></svg>'],
           ['(?:彈幕格式修改|格式)$', 'dm-format', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="12" y2="17"/></svg>'],
-          ['彈幕軌跡|彈魂軌跡|彈幕熱度', 'dm-track', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 7 12 10 6 14 18 17 12 21 12"/></svg>'],
-          ['截圖錄影附加項目', 'cap-extra', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>'],
+          ['彈幕軌跡|彈魂軌跡|彈幕熱度', 'dm-track', playerSettingsIcon('wave-square')],
           ['截圖\\s*按鍵設定|按鍵設定', 'cap-key', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h2M11 10h2M15 10h2M8 14h8"/></svg>'],
           ['時間跳躍', 'time-jump', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'],
-          ['過濾關鍵字', 'kw-filter', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="6.5" y1="17.5" x2="17.5" y2="6.5"/></svg>'],
+          ['過濾關鍵字', 'kw-filter', playerSettingsIcon('ban')],
         ];
         for (const [pat, key, svgHtml] of uniqueRowIcons) {
           const re = new RegExp(`^${pat}`);
           const iconRoot = key === 'dm-format' && danmuSection ? unifiedGridEl : panelEl;
           for (const lbl of iconRoot.querySelectorAll('.ani-setting-label__mian, .ani-setting-label, .ani-plus-cap-heading > span:first-child, .ani-plus-row-title, .plus_row > span, div > span, div > label')) {
-            if (lbl.closest('.ani-sec-icon, .ani-info-badge-host, .ani-plus-info-trigger, .ani-danmu-position-btn, .ani-plus-pill-btn, .ani-plus-cap-row, .ani-plus-format-subinline, .ani-plus-jump-editor-row, .ani-dup-hidden, .ani-setting-section > h4, .ani-setting-section > .title, .plus_menu_title, button, input, select')) continue;
+            if (lbl.closest('.ani-sec-icon, .ani-plus-group-heading, .ani-info-badge-host, .ani-plus-info-trigger, .ani-danmu-position-btn, .ani-plus-pill-btn, .ani-plus-cap-row, .ani-plus-format-subinline, .ani-plus-jump-editor-row, .ani-dup-hidden, .ani-setting-section > h4, .ani-setting-section > .title, .plus_menu_title, button, input, select')) continue;
             if (lbl.querySelector('.ani-row-icon')) continue;
             const ownerRow = lbl.closest('.ani-plus-form-row, .ani-setting-item, .ani-plus-cap-heading, .plus_row');
             if (ownerRow?.matches('.ani-plus-form-row') && ownerRow.querySelector(':scope > .ani-plus-row-title') && !lbl.classList.contains('ani-plus-row-title')) continue;
@@ -9746,10 +10050,10 @@
             const txt = (lbl.textContent || '').replace(/\s+/g, ' ').trim();
             if (re.test(txt)) {
               if (key === 'dm-track') {
-                for (const node of lbl.childNodes) {
-                  if (node.nodeType === Node.TEXT_NODE) {
-                    node.textContent = node.textContent.replace(/彈魂軌跡|彈幕軌跡/, '彈幕熱度');
-                  }
+                const labelText = lbl.querySelector('.ani-setting-label__mian') || lbl;
+                for (const node of labelText.childNodes) {
+                  if (node.nodeType !== Node.TEXT_NODE) continue;
+                  node.textContent = node.textContent.replace(/彈魂軌跡|彈幕軌跡/, '彈幕熱度');
                 }
               }
               const ic = document.createElement('span');
@@ -9873,7 +10177,7 @@
         if (panelEl.closest('.ani-drawer-slot-extra')) {
           for (const cand of panelEl.querySelectorAll('button, a, [role="button"], div, span, svg')) {
             if (cand.closest('.ani-plus-refresh-btn, .ani-plus-add-icon-btn, .ani-plus-icon-action, .ani-row-icon, .ani-info-badge-host, .ani-plus-info-trigger, .ani-hidden-glyph, .ani-plus-kw-chip, .ani-plus-kw-del, .ani-plus-format-subinline, .ani-plus-jump-editor-row')) continue;
-            if ((cand.matches('div, span') && (cand.childElementCount > 2 || cand.querySelector('input, select')))) continue;
+            if ((cand.matches('div, span') && (cand.childElementCount > 2 || cand.querySelector('input, select, .plus_time_body, .ani-plus-row-title')))) continue;
             const bt = (cand.textContent || '').trim();
             const isSvg = cand.tagName.toLowerCase() === 'svg';
             const meta = `${bt} ${cand.className?.baseVal || cand.className || ''} ${cand.getAttribute('aria-label') || ''} ${isSvg ? cand.innerHTML : (cand.querySelector('svg')?.innerHTML || '')}`;
@@ -10023,7 +10327,7 @@
           }
         }
         if (!panelEl.closest('.ani-drawer-slot-extra')) {
-          for (const range of panelEl.querySelectorAll('input[type="range"]')) {
+          for (const range of panelEl.querySelectorAll('input[type="range"]:not(.ani-keyword-scroll)')) {
             const syncRange = () => {
               const min = Number(range.min || 0);
               const max = Number(range.max || 100);
@@ -10072,6 +10376,7 @@
         }
         // Convert 過濾關鍵字 input + 新增 button reliably + style added keyword tags (e.g. 第一 ×, 頭 ×) as pill capsules
         for (const inp of panelEl.querySelectorAll('input[type="text"], input:not([type="checkbox"]):not([type="range"]):not([type="button"]):not([type="submit"])')) {
+          if (inp.closest('.ani-keyword-tools, .ani-keyword-search')) continue;
           const ph = inp.placeholder || '';
           if (!inp.readOnly && (/過濾|關鍵字|字詞/.test(ph) || inp.closest('[class*="keyword" i], [class*="filter" i]'))) {
             inp.classList.add('ani-plus-filter-input');
@@ -10214,7 +10519,12 @@
           const isBtnLike = el.matches('button, a, [role="button"], input[type="button"], input[type="submit"]');
           const isTimeJumpEditorBtn = isBtnLike && /^(?:[+-]|新增|取消)$/.test(txt) && !!el.closest('[class*="jump" i], .ani-plus-jump-editor-row, div')?.querySelector('input:not([type="button"]):not([type="submit"])');
           if (isBtnLike && txt === '儲存' && el.childElementCount <= 1) {
+            const isCaptureKey = !!el.closest('.ani-plus-form-row:has([data-ani-row-key="cap-key"]), .ani-setting-item:has([data-ani-row-key="cap-key"])');
             if (el.tagName === 'INPUT') {
+              if (isCaptureKey) {
+                el.classList.add('ani-plus-key-save');
+                continue;
+              }
               el.style.setProperty('display', 'none', 'important');
               if (!el.nextElementSibling?.classList.contains('is-save')) {
                 const proxy = document.createElement('button');
@@ -10227,6 +10537,10 @@
                 el.after(proxy);
               }
             } else {
+              if (isCaptureKey) {
+                el.classList.add('ani-plus-key-save');
+                continue;
+              }
               el.classList.add('ani-plus-icon-action', 'is-save');
               el.setAttribute('aria-label', '儲存');
               el.title = '儲存';
@@ -10279,10 +10593,22 @@
           if (iconEl.closest('.ani-sec-icon, .ani-row-icon, .ani-info-badge-host, .ani-plus-info-trigger, .ani-danmu-position-btn, .ani-plus-refresh-btn, .ani-plus-add-icon-btn, .ani-plus-gear-btn, .ani-plus-icon-action')) continue;
           iconEl.classList.add('ani-mono-icon');
         }
-        const keywords = unifiedGridEl?.querySelector('#plusbox #plus_dan_keywords')?.closest('.ani-setting-item');
-        if (keywords && danmuSection) {
-          keywords.classList.add('ani-danmu-keywords');
-          danmuSection.append(keywords);
+        if (danmuSection) {
+          danmuSection.classList.add('ani-player-danmu-settings');
+          const heat = unifiedGridEl.querySelector('#plusbox input[data-ani-plus-danmu-heat]')?.closest('.ani-plus-form-row');
+          if (heat) {
+            heat.classList.add('ani-danmu-heat-row');
+            const filter = danmuSection.querySelector('.ani-danmu-keywords');
+            if (filter && filter.previousElementSibling !== heat) filter.before(heat);
+            else if (!filter && heat.parentElement !== danmuSection) danmuSection.append(heat);
+          }
+          const keywordList = unifiedGridEl.querySelector('#plus_dan_keywords');
+          const keywords = keywordList?.closest('.ani-setting-item');
+          if (keywords) {
+            keywords.classList.add('ani-danmu-keywords');
+            if (keywords.parentElement !== danmuSection) danmuSection.append(keywords);
+            mountKeywordTools(keywords, keywordList);
+          }
         }
         for (const label of danmuSection?.querySelectorAll('.ani-setting-label__mian') || []) {
           for (const node of label.childNodes) {
@@ -10298,6 +10624,11 @@
           filterGroup.className = 'ani-danmu-filter-row';
           filterRow.before(filterGroup);
           filterGroup.append(filterRow, sourceRow);
+        }
+        const filterGroup = filterRow?.closest('.ani-danmu-filter-row');
+        const heatRow = danmuSection?.querySelector('.ani-danmu-heat-row');
+        if (filterGroup && heatRow && heatRow.nextElementSibling !== filterRow) {
+          filterGroup.insertBefore(heatRow, filterRow);
         }
         const plus = panelEl.matches('#plusbox') ? panelEl : panelEl.querySelector('#plusbox');
         if (plus) mountPlaybackOptions(plus);
@@ -10348,6 +10679,7 @@
                 }
               }
               for (const p of bodyWrap.querySelectorAll('.ani-drawer-slot > *')) decorateSettingsPanel(p);
+              void applyKeywordImport?.();
             }
             btn.setAttribute('aria-expanded', String(opening));
             btn.classList.toggle('is-open', opening);
@@ -12200,7 +12532,7 @@
       close();
       button.focus();
     });
-    options.wire(panel, () => settings, updateSettings);
+    options.wire(panel, () => settings, updateSettings, () => applyKeywordImport?.());
     document.addEventListener('pointerdown', (event) => {
       if (
         !panel.hidden &&

@@ -3,3 +3,4 @@ Icons: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Bundled icons: circle-half-stroke, text-height, palette, rectangle-list.
 Section icons: user-ninja, flag-checkered, music, briefcase, clock-rotate-left, hourglass-half.
 Additional section icons: film, newspaper, comments.
+Player settings icons: sliders, camera, film, clock, filter, globe, wave-square, ban, plus, magnifying-glass, xmark.

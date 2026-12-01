@@ -2,17 +2,25 @@
 
 3.8 的固定圖片路徑以 [v3.8.0 的 screenshots 目錄](https://github.com/aunight/Anigamer-Redesign3.0/tree/v3.8.0/docs/screenshots) 為準。下表的檔名可用在官網圖片網址與替代文字。
 
+## 設定版面預覽
+
+下列截圖以本機測試頁取得。關鍵字使用示範資料。
+
+| 檔案 | 圖片替代文字 |
+| --- | --- |
+| [27-plus-playback-settings.png](27-plus-playback-settings.png) | 時間跳躍按鈕的右緣對齊上方開關，下緣對齊左側儲存按鈕 |
+| [31-plus-danmu-keywords.png](31-plus-danmu-keywords.png) | 新增和搜尋關鍵字並排，匯入匯出沿用設定頁的圖示，下方露出三排標籤與右側滑條 |
+
 ## 3.8 畫面
 
 | 檔案 | 圖片替代文字 |
 | --- | --- |
-| [27-plus-playback-settings.png](27-plus-playback-settings.png) | 動畫瘋·Plus 播放設定，右欄對齊顯示片頭片尾偵測、自動跳過片頭、自動跳過片尾與結尾畫面 |
 | [28-watch-rating-loading.png](28-watch-rating-loading.png) | 播放頁上方置中的主色玻璃評分載入提示 |
 | [29-playback-skip-cache.png](29-playback-skip-cache.png) | 播放頁顯示「已偵測到片頭片尾資訊快取」 |
 | [30-continue-watch-free.png](30-continue-watch-free.png) | 免費會員移入繼續觀看卡片時，顯示預覽播放為付費會員專屬 |
 | [endscreen.jpg](endscreen.jpg) | 片尾縮小畫面及推薦動畫，含作品評分、重播與留言入口 |
 
-27 至 30 為瀏覽器測試畫面。`endscreen.jpg` 是既有的動畫瘋實播截圖，推薦作品依當次播放而異。
+28 至 30 為瀏覽器測試畫面。`endscreen.jpg` 是既有的動畫瘋實播截圖，推薦作品依當次播放而異。
 
 ## 其他介面
 
