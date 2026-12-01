@@ -11643,8 +11643,16 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settin
     min-width:0;
   }
   .ani-plus-playback-options .ani-plus-detector-group { position:relative; min-width:0; }
-  .ani-plus-playback-options .ani-plus-form-row { width:100%; flex:none; }
-  .ani-plus-playback-options .ani-plus-row-title { gap:8px !important; white-space:normal !important; }
+  .ani-plus-playback-options .ani-plus-form-row {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:12px !important;
+    width:100%;
+    flex:none;
+  }
+  .ani-plus-playback-options .ani-plus-row-title { min-width:0; gap:8px !important; white-space:normal !important; }
+  .ani-plus-playback-options .ani-plus-form-row > :is(input[type="checkbox"], [role="switch"]) { flex:none; margin-inline-start:auto !important; }
 }
 @container ani-plus (min-width: 480px) {
   body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-body #plusbox:has(> .ani-plus-playback-options) {
