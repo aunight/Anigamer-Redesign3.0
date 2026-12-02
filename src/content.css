@@ -134,13 +134,16 @@ body.ani-layout-nav .mainmenu .ani-nav-icon svg {
   body.ani-layout-nav.fullscreen .footer,
   body.ani-layout-nav.ani-is-fullscreen #BH_background,
   body.ani-layout-nav.ani-is-fullscreen .footer,
+  body.ani-layout-nav.ani-is-fullwindow #BH_background,
+  body.ani-layout-nav.ani-is-fullwindow .footer,
   :fullscreen #BH_background,
   :-webkit-full-screen #BH_background {
     padding-left: 0 !important;
     margin-left: 0 !important;
   }
   body.ani-layout-nav.fullscreen :is(.top_sky, .mainmenu > .container-player > ul),
-  body.ani-layout-nav.ani-is-fullscreen :is(.top_sky, .mainmenu > .container-player > ul) {
+  body.ani-layout-nav.ani-is-fullscreen :is(.top_sky, .mainmenu > .container-player > ul),
+  body.ani-layout-nav.ani-is-fullwindow :is(.top_sky, .mainmenu, .mainmenu > .container-player > ul) {
     display: none !important;
   }
 }
@@ -174,8 +177,8 @@ body.ani-layout-watch :where(#BH_background) #ani_video {
   padding: 0 !important;
   box-sizing: border-box !important;
 }
-body.ani-layout-watch :is(#ani_video, .video-js, .video, #video-container, .videoframe):is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .vjs-fullwindow, .fullwindow),
-body.ani-layout-watch :is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .vjs-fullwindow, .fullwindow) :is(#ani_video, .video-js, .video, #video-container) {
+body.ani-layout-watch :is(#ani_video, .video-js, .video, #video-container, .videoframe):is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen),
+body.ani-layout-watch :is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen) :is(#ani_video, .video-js, .video, #video-container) {
   position: fixed !important;
   inset: 0 !important;
   width: 100% !important;

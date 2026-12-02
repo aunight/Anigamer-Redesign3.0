@@ -4,6 +4,24 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { Converter } from 'opencc-js';
 
+test('theater restores the original offscreen danmu nodes', async t => {
+  let visibility;
+  const rows = '<li class="sub-list-li"><b>00:10</b><span class="sub_content">test</span></li>'.repeat(501);
+  const dom = bootEnhancements(`<div id="BH_background"><section class="player"><div id="ani_video"><video></video></div>
+    <div class="subtitle"><div id="ani-tab-content-1"><div class="danmu-scroll"><ul id="sub_list">${rows}</ul></div></div></div></section></div>`,
+    '/animeVideo.php?sn=30789', {onObserve(el, cb) { if (el.matches('.danmu-scroll')) visibility = cb; }});
+  t.after(() => dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 50));
+  const d = dom.window.document;
+  d.body.classList.add('ani-is-fullwindow');
+  const original = d.querySelector('.sub_content');
+  visibility([{isIntersecting:false}]);
+  assert.equal(original.isConnected, false);
+  visibility([{isIntersecting:true}]);
+  assert.equal(d.querySelector('.sub_content'), original);
+  assert.equal(d.querySelectorAll('.sub_content').length, 501);
+});
+
 function bootEnhancements(html, path, { sharedStorage = {}, fetchImpl, chromeMock, onObserve } = {}) {
   const dom = new JSDOM(html, {
     url: 'https://ani.gamer.com.tw' + path,
@@ -1192,7 +1210,12 @@ test('Polar Opposites season two fills missing Traditional Chinese episode descr
   for (let number = 12; number <= 26; number++) {
     const card = document.querySelector(`a[href="?sn=${5000 + number}"]`);
     const synopsis = card.querySelector('.ani-episode-card-description').dataset.text;
-    assert.equal(Boolean(synopsis), number >= 13 && number <= 25, `episode ${number}`);
+    if (number >= 13 && number <= 25) {
+      assert.ok(synopsis);
+      assert.notEqual(synopsis, '本集暫無簡介');
+    } else {
+      assert.equal(synopsis, '本集暫無簡介');
+    }
     assert.equal(card.querySelector('.ani-episode-card-synopsis').dataset.text, synopsis);
     assert.equal(card.querySelector('.ani-episode-card-details > .ani-episode-card-synopsis + time')?.className, 'ani-episode-card-date');
   }
@@ -1830,6 +1853,44 @@ test('legacy danmu refresh icon is hidden unconditionally before new danmu tools
   assert.match(enhCss, /body\.ani-ambientlight-ui\s+#BH_background\s+\.subtitle\s+#ani-tab-content-1\s+:is\([^\n]*button\.refresh[^\n]*\):not\(\.ani-dm-refresh-btn\)/);
 });
 
+test('Bleach Kashintan fills missing cast and music credits with the verified articles and videos', async t => {
+  const dom = bootEnhancements(`<div id="BH_background">
+    <div class="anime_name"><h1>BLEACH 死神 千年血戰篇-禍進譚- [41]</h1></div>
+    <section class="data"><a href="https://acg.gamer.com.tw/acgDetail.php?s=146138">作品資料</a></section>
+    <div class="subtitle"><div class="ani-tabs"></div><div class="ani-tab-content"></div></div>
+    <div id="ani-info"><div class="grid cast">
+      <span>阿散井戀次</span><span>伊藤健太郎</span><span></span>
+    </div></div>
+  </div>`, '/animeVideo.php?sn=50402', { chromeMock: { runtime: {
+    sendMessage(message, reply) {
+      if (message.type !== 'ani-fetch-acg-credits') return;
+      queueMicrotask(() => reply({ credits: `
+        <b>＜製作團隊＞</b><ul><li>｜總導演：田口智久</li></ul>
+        <b>＜音樂＞</b><ul>
+          <li>｜OP主題曲：jo0ji－「I-BULL」（Sony Music Labels）</li>
+          <li>｜ED主題曲：9Lana－「螺旋」（Sony Music Labels）</li>
+          <li>｜插曲：「其他曲目」</li>
+        </ul>` }));
+    },
+  } } });
+  t.after(() => dom.window.close());
+  const { document } = dom.window;
+  await new Promise(resolve => dom.window.setTimeout(resolve, 0));
+  const wiki = document.querySelector('.ani-side-cast li a');
+  assert.match(decodeURIComponent(wiki.href), /伊藤健太郎_\(配音員\)$/);
+  const rows = [...document.querySelectorAll('[data-credit-panel="主題曲"] .ani-theme-song')];
+  assert.deepEqual(rows.map(row => [row.querySelector('small').textContent, row.dataset.themeVideo]), [
+    ['OP', '9idm6v9jNbg'],
+    ['ED', 'E2c3V6nxjCw'],
+    ['插曲／ED · 第 45 集', 'tMUTO_gtdkc'],
+    ['特別 ED · 第 50 集', '4gr85YSci5o'],
+    ['插曲', undefined],
+  ]);
+  document.querySelector('[data-credit-choice="主題曲"]').click();
+  rows[2].click();
+  assert.match(document.querySelector('.ani-theme-player iframe').src, /\/embed\/tMUTO_gtdkc\?/);
+});
+
 test('theme song fallback cards resolve YouTube thumbnails asynchronously and keep unified grid layout', async t => {
   const vm = await import('node:vm');
   const originContext = vm.createContext({ URL, Number, String, Array, Object, Set, JSON });
@@ -1931,6 +1992,9 @@ test('emoji-wrapped ACG staff/cast headers, Japanese kanji cast variants, and MV
     'Kanawanai, (かなわない、)',
   );
   assert.equal(mvId, 'XuWrM94AYfQ');
+  const unrelated = { videoRenderer: { videoId: 'uCOI6fWtheI', title: { simpleText: '偶像劇主題曲精選' } } };
+  assert.equal(originContext.extractYoutubeThemeVideoId(`<script>var ytInitialData = ${JSON.stringify(unrelated)};</script>`, 'Still Water'), '');
+  assert.equal(originContext.extractYoutubeThemeVideoId('{"videoId":"uCOI6fWtheI"}', 'Still Water'), '');
 
   const acgHtml = `<b>💐製作團隊🧪</b><ul>
     <li>｜原作性質：輕小說（2019年04月）</li>

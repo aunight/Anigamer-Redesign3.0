@@ -401,8 +401,11 @@ assert.equal(w.document.body.dataset.aniBackground,'silk','extension/page reload
   const r2 = makeCmt('rolling', 360);
   const r3 = makeCmt('rolling', 180);
   const r4 = makeCmt('rolling', 150);
-  warp.append(topCmt, r1, r2, r3, r4);
-  await new Promise(resolve => setTimeout(resolve, 0));
+  warp.append(topCmt, r1);
+  await Promise.resolve();
+  warp.append(r2, r3, r4);
+  await Promise.resolve();
+  await new Promise(resolve => w.requestAnimationFrame(resolve));
 
   assert.equal(topCmt.style.top, '6px');
   assert.equal(r1.style.top, '34px');

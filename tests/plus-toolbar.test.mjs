@@ -132,6 +132,13 @@ test('the keyboard shortcut moves to the top toolbar row with or without Plus', 
   await new Promise(resolve => w.setTimeout(resolve, 40));
   assert.equal(d.body.classList.contains('ani-is-fullwindow'), true);
   assert.equal(d.body.classList.contains('ani-is-fullscreen'), false);
+
+  const contentCss = fs.readFileSync('src/content.css', 'utf8');
+  const repairsCss = fs.readFileSync('src/ui-repairs.css', 'utf8');
+  assert.doesNotMatch(contentCss, /\.vjs-fullwindow[^{]*\{[^}]*position:\s*fixed/i);
+  assert.match(repairsCss, /:not\(\.ani-is-fullscreen,\s*\.ani-is-fullwindow\)\s+#BH_background\s+section\.player:has\(>\s*\.videoframe\):has\(>\s*\.subtitle\)/);
+  assert.match(repairsCss, /ani-is-fullwindow:not\(\.ani-is-fullscreen\)[^{]*section\.player\s*>\s*\.subtitle\s*\{[^}]*position:\s*relative\s*!important;/);
+  assert.match(repairsCss, /ani-is-fullwindow:not\(\.ani-is-fullscreen\)[^{]*\.videoframe\s+:is\(\.video,\s*#video-container\)\s*\{[^}]*position:\s*relative\s*!important;/);
 });
 
 test('late Plus toolbar buttons get tooltips and stay mounted across player updates', async t => {
@@ -243,5 +250,39 @@ test('capture preview card restores 4 circular icon buttons and enlarges thumbna
   assert.match(
     repairsCss,
     /#BH_background\s+\.image_tool\s+\.ani-plus-capture-card[^}]*width:\s*clamp\(340px,\s*30vw,\s*480px\)\s*!important;/,
+  );
+});
+
+test('theater mode hides left nav rail, renders full-bleed 100dvh player, and pushes 3-tab subtitle panel below on the right', () => {
+  const contentCss = fs.readFileSync('src/content.css', 'utf8');
+  const repairsCss = fs.readFileSync('src/ui-repairs.css', 'utf8');
+  const contentJs = fs.readFileSync('src/content.js', 'utf8');
+  assert.match(
+    contentCss,
+    /body\.ani-layout-nav\.ani-is-fullwindow\s+#BH_background[\s\S]*?padding-left:\s*0\s*!important;/,
+  );
+  assert.match(
+    contentCss,
+    /body\.ani-layout-nav\.ani-is-fullwindow\s+:is\(\.top_sky,\s*\.mainmenu,\s*\.mainmenu > \.container-player > ul\)\s*\{[^}]*display:\s*none\s*!important;/,
+  );
+  assert.match(
+    repairsCss,
+    /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+:is\(\.top_sky,\s*\.mainmenu,\s*\.mainmenu > \.container-player > ul\)\s*\{\s*display:none !important;\s*\}/,
+  );
+  assert.match(
+    repairsCss,
+    /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+#BH_background > \.container-player:has\(> section\.player\)\s*\{\s*display:grid !important;[^}]*grid-template-columns:0 minmax\(0,1fr\) var\(--ani-watch-sidebar-width\) 0 !important;/,
+  );
+  assert.match(
+    contentJs,
+    /theaterToggled[\s\S]*?!matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches[\s\S]*?animation\.id = 'ani-theater-motion'/,
+  );
+  assert.match(
+    repairsCss,
+    /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+#BH_background > \.container-player:has\(> section\.player\) > section\.player > \.subtitle\s*\{\s*grid-column:3 !important;\s*grid-row:2 \/ auto !important;[^}]*position:absolute !important;/,
+  );
+  assert.match(
+    repairsCss,
+    /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+#BH_background > \.container-player:has\(> section\.player\) > :not\(section\.player\)\s*\{\s*grid-column:2 !important;/,
   );
 });

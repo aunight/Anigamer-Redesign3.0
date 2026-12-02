@@ -32,16 +32,28 @@ test('confirmed native review posts and edits update the sidebar immediately', a
     if (message.type === 'ani-fetch-reviews') requests.push(respond);
     else respond({});
   } } };
+  w.fetch = async (url, { credentials } = {}) => {
+    const endpoint = new URL(url);
+    assert.equal(endpoint.pathname, '/acg/v1/reviews_list.php');
+    assert.equal(endpoint.searchParams.get('sn'), '123');
+    assert.equal(credentials, 'omit');
+    return { ok: true, json: async () => ({ data: { list: [[{
+      id: '8', publisher: { name: '公開評論作者' }, reviews: { rating: 4 }, content: '公開評論內容',
+    }]] } }) };
+  };
   for (const file of ['settings.js', 'content.js', 'topbar-bridge.js']) w.eval(fs.readFileSync('src/' + file, 'utf8'));
   await new Promise(resolve => w.setTimeout(resolve, 0));
   const button = () => d.querySelector('.ani-my-write-review-btn');
   const displayed = () => d.querySelector('.ani-rating-own-review .ani-rev-body')?.textContent;
   const review = content => ({ id: '12345', author: '測試勇者', rating: 5, content });
   assert.equal(requests.length, 1);
-  requests.shift()({ reviews: [] });
+  requests.shift()({ myRating: 5, reviews: [] });
   await new Promise(resolve => w.setTimeout(resolve, 0));
   assert.equal(button().textContent, '寫評論');
   assert.equal(displayed(), undefined);
+  assert.equal(d.querySelector('.ani-rating-reviews').hidden, false);
+  assert.equal(d.querySelector('.ani-rating-reviews .ani-rev-body').textContent, '公開評論內容');
+  assert.equal(d.querySelectorAll('.ani-sidebar-rating button.is-filled[aria-pressed="true"]').length, 5);
 
   handlers.get('AcgScorePostNew')({}, { content: '新評論 <文字>' });
   assert.equal(button().textContent, '修改評論');

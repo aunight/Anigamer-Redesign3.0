@@ -18,6 +18,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const w = dom.window;
     w.matchMedia = () => ({ matches: false, addEventListener() {} });
     w.fetch = async () => ({ ok: false });
+    w.GM_info = { script: { version: '3.8.5' } };
     if (existing) w.localStorage.setItem('aniSettingsBootCacheV1', '{}');
     if (seen) w.localStorage.setItem('aniUpdateNoticeSeenVersion', seen);
     w.eval(readFileSync('src/settings.js', 'utf8'));
@@ -29,7 +30,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
   const fresh = await open();
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
-    assert.match(notice?.textContent || '', /3\.8\.4 更新日誌/);
+    assert.match(notice?.textContent || '', /3\.8\.5 更新日誌/);
     assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
     assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
     const done = notice.querySelector('button');
@@ -39,7 +40,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
     const reopened = await open({ existing: true, seen });
     try {
-      assert.equal(seen, '3.8.4');
+      assert.equal(seen, '3.8.5');
       assert.equal(reopened.window.document.querySelector('.ani-update-notice'), null);
       assert.equal(fresh.window.document.querySelector('.ani-update-notice'), null);
     } finally { reopened.window.close(); }
@@ -581,6 +582,22 @@ test('an unavailable tail segment falls back to the next rendition before writin
   assert.equal(await context.AniEndingAudio.analyzeAudio(video, new AbortController().signal), null);
   assert.deepEqual(retries, ['playlist.m3u8', 'chunklist-low.m3u8', 'low-1.ts', 'low-2.ts', 'chunklist-mid.m3u8', 'mid-1.ts', 'mid-2.ts']);
   assert.equal(JSON.parse(cache.get('aniSkipResultsV1'))['audio:1234:240'].result, null);
+});
+
+test('hide multiline next notices outside video.js without hiding postplay', async t => {
+  const dom = new JSDOM('<div id="BH_background"><div class="videoframe"><div id="ani_video"><video></video></div></div></div>', {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=1234', runScripts: 'outside-only',
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.fetch = async () => ({ ok: false });
+  w.matchMedia = () => ({matches:false, addEventListener() {}});
+  w.eval(readFileSync('src/settings.js', 'utf8'));
+  w.eval(readFileSync('src/content.js', 'utf8'));
+  const frame = w.document.querySelector('.videoframe');
+  frame.insertAdjacentHTML('beforeend', '<div id="notice">即將播放\n<span>EP.8</span> ×</div><div class="ani-postplay">即將播放 EP.8</div>');
+  await Promise.resolve();
+  assert.deepEqual([...frame.querySelectorAll('.ani-native-next-notice')].map(el => el.id), ['notice']);
 });
 
 test('a temporary ending read failure retries while playback remains paused', async t => {

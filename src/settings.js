@@ -791,7 +791,7 @@
     },
   ];
   function getAppVersion() {
-    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.4';
+    return globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.GM_info?.script?.version || '3.8.5';
   }
 
   function controlsHTML() {

@@ -1716,7 +1716,7 @@ body #BH_background .ani-danmu-tools-bar .ani-dm-refresh-btn {
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 38px;
+  width: 32px;
   padding: 0;
   box-shadow: none;
   transition: color 160ms ease;
@@ -1738,14 +1738,16 @@ body #BH_background .ani-danmu-tools-bar .ani-dm-refresh-btn > svg {
   justify-content: space-between;
   gap: 12px;
 }
+body #BH_background .ani-danmu-tools-bar :is(.ani-dm-refresh-btn, .ani-danmu-muted-pill) { height: 32px; }
+body #BH_background .ani-danmu-tools-bar .ani-dm-refresh-btn > svg { width: 14px; height: 14px; }
 body #BH_background .ani-danmu-search-capsule {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   width: auto !important;
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 38px !important;
+  grid-template-columns: minmax(0, 1fr) 32px !important;
   align-items: center !important;
-  height: 42px !important;
+  height: 32px !important;
   border-radius: 999px !important;
   border: 1px solid var(--ani-filter-pill-border, rgba(255, 255, 255, 0.2)) !important;
   background: var(--ani-filter-pill-bg, rgba(48, 71, 93, 0.42)) !important;
@@ -1758,14 +1760,14 @@ body #BH_background .ani-danmu-search-capsule > .ani-danmu-search {
   min-width: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  padding: 0 12px 0 16px !important;
+  padding: 0 8px 0 12px !important;
   border: 0 !important;
   background: transparent !important;
   background-color: transparent !important;
   -webkit-appearance: none !important;
   appearance: none !important;
   color: #f0f6fc !important;
-  font-size: 13.5px !important;
+  font-size: 12px !important;
   outline: none !important;
   box-shadow: none !important;
 }
@@ -1773,7 +1775,7 @@ body #BH_background .ani-danmu-search-capsule > button.ani-danmu-search-icon {
   position: static !important;
   margin: 0 !important;
   transform: none !important;
-  width: 38px !important;
+  width: 32px !important;
   height: 100% !important;
   padding: 0 !important;
   border: 0 !important;
@@ -1786,8 +1788,8 @@ body #BH_background .ani-danmu-search-capsule > button.ani-danmu-search-icon {
 }
 body #BH_background .ani-danmu-search-icon > svg {
   display: block;
-  width: 18px !important;
-  height: 18px !important;
+  width: 14px !important;
+  height: 14px !important;
   position: static !important;
   margin: 0 !important;
   transform: none !important;
@@ -1800,9 +1802,7 @@ body #BH_background .ani-danmu-search-icon > svg {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  padding: 0 13px;
-  font-size: 12.5px;
+  padding: 0 10px;
   font-weight: 600;
 }
 .ani-danmu-muted-pill[aria-expanded='true'] {
@@ -1820,7 +1820,7 @@ body #BH_background .ani-danmu-search-icon > svg {
 }
 .ani-danmu-count {
   flex: none;
-  font-size: 12.5px;
+  font-size: 11px;
   color: rgba(212, 226, 240, 0.82);
   font-variant-numeric: tabular-nums;
 }
@@ -1829,20 +1829,23 @@ body #BH_background .ani-danmu-search-icon > svg {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 38px;
-  padding: 0 14px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--ani-filter-pill-border, rgba(255, 255, 255, 0.18));
   background: var(--ani-filter-pill-bg, rgba(48, 71, 93, 0.4));
   color: var(--ani-danmu-control-ink, #dbe8f6);
-  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
+body #BH_background .ani-danmu-tools-bar :is(.ani-dm-sort-btn, .ani-danmu-muted-pill),
+body #BH_background .ani-danmu-tools-bar :is(.ani-dm-sort-btn, .ani-danmu-muted-pill) > span {
+  font-size: 12px !important;
+}
 body #BH_background .ani-danmu-tools-bar :is(.ani-dm-sort-btn, .ani-danmu-muted-pill) > svg {
-  width: 17px !important;
-  height: 17px !important;
+  width: 14px !important;
+  height: 14px !important;
   flex: none;
 }
 .ani-dm-sort-btn[aria-pressed='true'] {

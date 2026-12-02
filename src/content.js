@@ -1402,6 +1402,12 @@
     }
   }
 
+  function watchMerchCards(store) {
+    if (!store) return [];
+    const cards = [...store.querySelectorAll('.store_item, .product-card, li:has(img)')];
+    return cards.length ? cards : [...store.children].filter(element => element.querySelector('img'));
+  }
+
   function syncCollapsibleRegions() {
     const rearrangeInfo = settings.themeEnabled && settings.infoLayout;
     if (!rearrangeInfo && infoLinkPlacement) {
@@ -1527,8 +1533,20 @@
           lastPage = key;
           more.click();
         };
-        new MutationObserver(loadMore).observe(list, {childList:true, subtree:true});
-        loadMore();
+        if (typeof IntersectionObserver === 'function') {
+          const pager = new IntersectionObserver(entries => {
+            if (entries.some(e => e.isIntersecting && e.target.parentNode === list)) loadMore();
+          }, { rootMargin: '150px 0px' });
+          const watchPage = () => {
+            pager.disconnect();
+            const more = list.querySelector(':scope > [data-evt-morecomment]');
+            if (more) pager.observe(more);
+          };
+          new MutationObserver(records => {
+            if (records.some(({ target }) => target === list || target.parentNode === list)) watchPage();
+          }).observe(list, { childList: true, subtree: true, attributeFilter: ['data-evt-morecomment'] });
+          watchPage();
+        }
 
       }
     }
@@ -1541,6 +1559,10 @@
       : null;
     if (merchContainer) merchContainer.classList.add('ani-merch-section');
     const relatedEl = watchContainer?.querySelector('.old_list:not(:has(.search_result))') || null;
+    const newsEl = watchContainer?.querySelector(
+      ':is(:scope, .ani-watch-col-news) > .animate-theme-list:has(> .theme-extend-block > .extend-card)'
+    );
+    const groupNews = settings.newsLayout && settings.showNews && location.pathname === '/animeVideo.php';
     const shouldGroupWatchRow = Boolean(settings.themeEnabled && settings.watchLayout && watchContainer && (relatedEl || merchContainer));
     if (watchRelatedPlacement && (!shouldGroupWatchRow || watchRelatedPlacement.container !== watchContainer)) {
       if (watchRelatedPlacement.relatedAnchor?.isConnected && watchRelatedPlacement.relatedEl) {
@@ -1549,7 +1571,7 @@
       if (watchRelatedPlacement.merchAnchor?.isConnected && watchRelatedPlacement.merchEl) {
         watchRelatedPlacement.merchAnchor.replaceWith(watchRelatedPlacement.merchEl);
       }
-      if (watchRelatedPlacement.newsAnchor?.isConnected && watchRelatedPlacement.newsEl) {
+      if (watchRelatedPlacement.newsAnchor?.isConnected) {
         watchRelatedPlacement.newsAnchor.replaceWith(watchRelatedPlacement.newsEl);
       }
       watchRelatedPlacement.row.remove();
@@ -1560,12 +1582,12 @@
       if (!state || !state.row.isConnected) {
         const row = document.createElement('div');
         row.className = 'ani-watch-related-row';
-        state = { container: watchContainer, row, relatedEl: null, relatedAnchor: null, merchEl: null, merchAnchor: null, relatedCol: null, merchCol: null };
+        const grid = document.createElement('div');
+        grid.className = 'ani-watch-related-grid';
+        row.append(grid);
+        state = { container: watchContainer, row, grid };
         watchRelatedPlacement = state;
       }
-      const relatedCount = relatedEl?.querySelectorAll('.theme-list-main').length ?? 0;
-      const productCount = storeEl?.querySelectorAll('.store_item, li').length ?? 0;
-      state.row.classList.toggle('ani-watch-related-compact', relatedCount <= 2 && productCount <= 2);
       const afterEl = watchContainer.querySelector(':scope > .ani-episode-shelf, :scope > .anime-title');
       if (afterEl && afterEl.nextElementSibling !== state.row) afterEl.after(state.row);
       else if (!afterEl && state.row.parentElement !== watchContainer) watchContainer.append(state.row);
@@ -1575,7 +1597,7 @@
         const col = document.createElement('div');
         col.className = 'ani-watch-col ani-watch-col-related';
         col.append(relatedEl);
-        state.row.prepend(col);
+        state.grid.prepend(col);
         state.relatedEl = relatedEl;
         state.relatedAnchor = anchor;
         state.relatedCol = col;
@@ -1586,37 +1608,37 @@
         const col = document.createElement('div');
         col.className = 'ani-watch-col ani-watch-col-merch';
         col.append(merchContainer);
-        state.row.append(col);
+        state.grid.insertBefore(col, state.newsCol || null);
         state.merchEl = merchContainer;
         state.merchAnchor = anchor;
         state.merchCol = col;
       }
-      const hasProducts = storeEl?.querySelector('.store_item:not([hidden]), li:not([hidden]) img, :scope > :not([hidden]) img');
-      const newsSection = watchContainer.querySelector(
-        ':scope > .animate-theme-list:has(> .theme-extend-block .extend-card:not([hidden])), :scope > .ani-watch-related-row > .ani-watch-col-news > .animate-theme-list:has(> .theme-extend-block .extend-card:not([hidden]))',
-      );
-      const newsToGroup = settings.newsLayout && settings.showRelated && settings.showNews && relatedCount > 0 &&
-        (!hasProducts || !settings.showMerch) ? newsSection : null;
-      if (state.newsEl !== newsToGroup) {
-        if (state.newsEl?.isConnected && state.newsAnchor?.isConnected) {
+      if (state.newsCol && (!groupNews || state.newsEl !== newsEl)) {
+        if (state.newsAnchor.isConnected && state.newsEl.isConnected) {
           state.newsAnchor.replaceWith(state.newsEl);
-        } else {
-          state.newsAnchor?.remove();
-        }
-        state.newsCol?.remove();
-        state.newsEl = newsToGroup;
-        state.newsAnchor = null;
-        state.newsCol = null;
-        if (newsToGroup) {
-          const anchor = document.createComment('ani-original-news');
-          newsToGroup.before(anchor);
-          const col = document.createElement('div');
-          col.className = 'ani-watch-col ani-watch-col-news';
-          col.append(newsToGroup);
-          state.row.append(col);
-          state.newsAnchor = anchor;
-          state.newsCol = col;
-        }
+        } else state.newsAnchor.remove();
+        state.newsCol.remove();
+        state.newsCol = state.newsEl = state.newsAnchor = null;
+      }
+      if (groupNews && newsEl && !state.newsCol) {
+        const anchor = document.createComment('ani-original-news');
+        const col = document.createElement('div');
+        col.className = 'ani-watch-col ani-watch-col-news';
+        newsEl.before(anchor);
+        col.append(newsEl);
+        state.grid.append(col);
+        state.newsCol = col;
+        state.newsEl = newsEl;
+        state.newsAnchor = anchor;
+      }
+      const animeCount = relatedEl?.querySelectorAll('.theme-list-main:not([hidden])').length || 0;
+      const merchCount = watchMerchCards(storeEl).filter(card => !card.hidden).length;
+      for (const [property, count] of [
+        ['--ani-related-anime-count', animeCount],
+        ['--ani-related-merch-count', merchCount],
+      ]) {
+        const value = String(Math.max(1, count));
+        if (state.row.style.getPropertyValue(property) !== value) state.row.style.setProperty(property, value);
       }
     }
     const hasSidebarTabs = Boolean(document.querySelector('.subtitle .ani-tabs'));
@@ -2215,6 +2237,18 @@
     }
     const recommendationObservers = [];
     const skipSetting = '[data-ani-plus-skip-segments]';
+    function autoplayEnabled() {
+      // Seamless playback disables the site's checkbox while it owns playback.
+      return document.querySelector('#autoPlay')?.checked ||
+        document.querySelector('[data-ani-row-key="auto-next"]')?.closest('.ani-setting-item')?.querySelector('input')?.checked;
+    }
+    function nextEpisodeUrl() {
+      const next = document.querySelector('.season li.playing + li:not(.ani-upcoming-episode) a[href]');
+      const url = next && new URL(next.href, location.href);
+      return url?.origin === location.origin && url.pathname === location.pathname &&
+        /^\d+$/.test(url.searchParams.get('sn') || '') &&
+        url.searchParams.get('sn') !== new URLSearchParams(location.search).get('sn') ? url : null;
+    }
     function endingSkipEnabled() {
       const row = document.querySelector(skipSetting);
       const toggle = row?.querySelector('input[type="checkbox"], [role="switch"][aria-checked]');
@@ -2333,7 +2367,7 @@
       let playbackFinished = false;
       const startWhenReady = () => {
         if (playbackFinished && recommendationsReady && !autoplayCancelled &&
-            !overlay?.inert && document.querySelector('#autoPlay')?.checked) startCountdown?.();
+            !overlay?.inert && autoplayEnabled()) startCountdown?.();
       };
       async function openRating() {
         autoplayCancelled = true;
@@ -2377,10 +2411,8 @@
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         }));
       });
-      const next = document.querySelector('.season li.playing + li:not(.ani-upcoming-episode) a[href]');
-      const nextUrl = next ? new URL(next.href) : null;
-      if (nextUrl?.origin === location.origin && nextUrl.pathname === location.pathname &&
-          /^\d+$/.test(nextUrl.searchParams.get('sn') || '') && nextUrl.search !== location.search) {
+      const nextUrl = nextEpisodeUrl();
+      if (nextUrl) {
         const go = () => { clear(); location.assign(nextUrl.href); };
         action(previewButton, '下一集', go);
         const nextGroup = document.createElement('div');
@@ -2409,7 +2441,8 @@
           };
           countdown = setInterval(() => {
             if (!video.isConnected || !video.ended) return clear();
-            if (!document.querySelector('#autoPlay')?.checked) return cancelCountdown();
+            if (!autoplayEnabled()) return cancelCountdown();
+            if (document.hidden) return;
             if (--seconds === 0) return go();
             play.lastChild.nodeValue = `播放下一集 ${seconds}s`;
           }, 1000);
@@ -2683,10 +2716,14 @@
         apiLookup = task;
         if (cached?.chapters === undefined) {
           const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]);
-          void audioApi.lookupSkipTimes(video, signal).catch(() => null).then(res => {
+          void audioApi.lookupSkipTimes(video, signal, partial => {
+            if (apiLookup !== task || signal.aborted || !video.isConnected) return;
+            task.result = partial;
+            syncEnding(video);
+          }).catch(() => null).then(res => {
             if (apiLookup !== task || !video.isConnected) return;
             controller.abort();
-            task.result = res;
+            task.result = res?.op || res?.ed ? res : task.result || res;
             nextPlusCheck = 0;
             syncEnding(video);
           });
@@ -2755,7 +2792,9 @@
         const task = {video, duration, controller, interval: null};
         analysis = task;
         endingSourceDeadline ||= performance.now() + 30000;
-        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]);
+        // Busy players can take over 45s to decode the tail in small batches.
+        // Give the first pass room to finish instead of downloading it twice.
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]);
         const runAnalyze = hasSplitApi ? audioApi.analyzeAudio : audioApi.analyze;
         void runAnalyze(video, signal, sourceSince).catch(error => {
           task.error = /^(?:playlist|key|segment): (?:network|HTTP \d{3})$|^Audio analysis byte limit$|^Unsupported audio stream$|^Audio timing mismatch$/.test(error?.message || '')
@@ -2779,14 +2818,17 @@
           syncEnding(video);
         });
       }
-      const hasFollowingScene = ending?.hasFollowingScene ?? (ending && ending.endTime < duration - 0.1);
+      // Quiet footage can fool the audio classifier (including persisted estimates).
+      const manualOnly = ending && (ending === analysis?.interval || ending === apiLookup?.audioCache) &&
+        duration - ending.endTime >= 25;
+      const hasFollowingScene = manualOnly || (ending?.hasFollowingScene ?? (ending && ending.endTime < duration - 0.1));
       const canAutoSkip = skipEnabled && !video.paused && !video.seeking;
       const jumpTo = chapter => {
         if (!Number.isFinite(chapter.endTime) || chapter.endTime - video.currentTime < 0.05) return false;
         video.currentTime = Math.min(chapter.endTime, duration);
         return true;
       };
-      if (ending && settings.autoSkipEnding && canAutoSkip && jumpTo(ending)) {
+      if (ending && !manualOnly && settings.autoSkipEnding && canAutoSkip && jumpTo(ending)) {
         clear();
         return;
       }
@@ -2795,7 +2837,8 @@
       }
 
       const intro = activeIntroChapter(video, apiOp);
-      const externalIntroPill = findExternalIntroSkip(player);
+      const externalIntroPill = skipEnabled && !overlay && (intro || settings.autoSkipIntro)
+        ? findExternalIntroSkip(player) : null;
       if (!externalIntroPill) autoClickedIntro = null;
       if (settings.autoSkipIntro && canAutoSkip && !overlay) {
         if (intro && jumpTo(intro)) {
@@ -2858,7 +2901,8 @@
         skip = null;
       });
       button.className = 'ani-ending-action';
-      if (hasFollowingScene) button.setAttribute('aria-description', '跳到彩蛋前');
+      if (manualOnly) button.title = '片尾結束時間為估算，後方可能還有劇情，僅供手動跳過';
+      else if (hasFollowingScene) button.setAttribute('aria-description', '跳到彩蛋前');
       const close = action(pill, '×', () => {
         dismissedCue = ending;
         skip?.remove();
@@ -2903,6 +2947,10 @@
         clear();
         return;
       }
+      // Keep the player's seamless ended handler from replacing the episode
+      // before the recommendation panel is ready. Leave ads and finales alone.
+      if (video.ended && video.duration >= 300 && autoplayEnabled() && nextEpisodeUrl() &&
+          (dismissedVideo !== video || continuingEnding === video)) event.stopPropagation();
       // The native mask can also start its countdown after an asynchronous callback.
       const stopNativeCountdown = () => {
         const mask = player.querySelector('.stop:not(.vjs-hidden):has(#countDownTitle > span)');
@@ -4896,8 +4944,8 @@
         }
         const views = card.querySelector('.show-view-number');
         const marqueeTitle = card.querySelector('.theme-name');
-        if(marqueeTitle&&!marqueeTitle.querySelector('.ani-title-marquee')){const text=marqueeTitle.textContent;const span=document.createElement('span');span.className='ani-title-marquee';span.textContent=text;marqueeTitle.replaceChildren(span);}
-        if(marqueeTitle&&!marqueeTitle.dataset.aniMarquee){
+        if(!isRelated&&marqueeTitle&&!marqueeTitle.querySelector('.ani-title-marquee')){const text=marqueeTitle.textContent;const span=document.createElement('span');span.className='ani-title-marquee';span.textContent=text;marqueeTitle.replaceChildren(span);}
+        if(!isRelated&&marqueeTitle&&!marqueeTitle.dataset.aniMarquee){
           marqueeTitle.dataset.aniMarquee='true';
           const read = () => {
             if (!card.isConnected) return;
@@ -4908,8 +4956,7 @@
             const style = getComputedStyle(parent);
             const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
             const distance = Math.max(0, track.scrollWidth - (parent.clientWidth - padding));
-            // The related title mask extends into the gutters, leaving both endpoints fully visible.
-            const travel = distance + (isRelated ? 0 : 16);
+            const travel = distance + 16;
             const offset = `${-Math.ceil(travel)}px`;
             const duration = `${Math.max(5.5, travel / 14).toFixed(2)}s`;
             return () => {
@@ -5155,7 +5202,7 @@
       let isLast = /\b(?:saw|last|last-?watch(?:ed)?)\b/i.test(epLi.className || '');
       for (const el of [epLi, ...epLi.querySelectorAll('*')]) {
         if (el.classList.contains('saw')) isLast = true;
-        const markerClass = /watch|last|saw/i.test(el.getAttribute('class') || '');
+        const markerClass = [...el.classList].some(name => !name.startsWith('ani-') && /watch|last|saw/i.test(name));
         const text = el.textContent || '';
         if (el !== epLi && ((!el.children.length && text.includes('上次觀看')) ||
             (markerClass && /上次/.test(el.getAttribute('title') || el.getAttribute('aria-label') || text)))) {
@@ -5377,12 +5424,13 @@
     const baseSpeed = Math.max(120, (warpW + 260) / 10.5);
     const minGap = 24;
 
-    for (const el of nodes) {
-      if (!el?.isConnected || el.nodeType !== 1 || !el.classList.contains('danmu') || el.classList.contains('useless')) continue;
-      if (el.dataset.aniDanmuLaid === '1') continue;
+    // Measure the entire burst before writing positions to avoid a layout per comment.
+    const sizes = [...newSet].filter(el => el?.isConnected && el.nodeType === 1 &&
+      el.classList.contains('danmu') && !el.classList.contains('useless') &&
+      el.dataset.aniDanmuLaid !== '1')
+      .map(el => ({ el, h: el.offsetHeight || 24, w: el.offsetWidth || 0 }));
+    for (const { el, h, w } of sizes) {
       el.dataset.aniDanmuLaid = '1';
-      const h = el.offsetHeight || 24;
-      const w = el.offsetWidth || 0;
       const step = Math.max(22, Math.round(h + 4));
 
       if (el.classList.contains('danmu-mode-top')) {
@@ -5461,6 +5509,8 @@
       if (!warp || warp === observedDanmuWarp) return;
       danmuWarpObserver?.disconnect();
       observedDanmuWarp = warp;
+      const pending = new Set();
+      warp.style.contain = 'layout style';
       danmuWarpObserver = new MutationObserver((records) => {
         if (!settings.themeEnabled || !settings.danmuAntiOverlap) return;
         const added = [];
@@ -5469,7 +5519,13 @@
             if (node.nodeType === 1 && node.classList?.contains('danmu')) added.push(node);
           }
         }
-        if (added.length) layoutDanmuNodes(warp, added);
+        if (!added.length) return;
+        if (!pending.size) requestAnimationFrame(() => {
+          if (warp.isConnected && settings.themeEnabled && settings.danmuAntiOverlap)
+            layoutDanmuNodes(warp, pending);
+          pending.clear();
+        });
+        for (const node of added) pending.add(node);
       });
       danmuWarpObserver.observe(warp, { childList: true });
     };
@@ -5537,6 +5593,58 @@
   const getShortcutToolbarHost = () =>
     document.querySelector('#BH_background .plus_imagetool_box') ||
     document.querySelector('#BH_background .ani-player-settings-drawer:not(.has-toolbar-host) > .ani-drawer-toggles');
+  function mountTheaterScrollbar() {
+    const existing = document.querySelector('.ani-theater-scrollbar');
+    if (existing) {
+      existing.dispatchEvent(new Event('ani-scrollbar-sync'));
+      return;
+    }
+    const scrollbar = document.createElement('input');
+    scrollbar.className = 'ani-theater-scrollbar';
+    scrollbar.type = 'range';
+    scrollbar.min = '0';
+    scrollbar.setAttribute('aria-label', '頁面捲軸');
+    scrollbar.setAttribute('aria-orientation', 'vertical');
+    const active = () => document.body.matches('.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen)');
+    let idleTimer;
+    const sync = () => {
+      if (!active()) return;
+      const { clientHeight, scrollHeight, scrollTop } = document.scrollingElement || document.documentElement;
+      const limit = Math.max(0, scrollHeight - clientHeight);
+      scrollbar.disabled = limit < 1;
+      if (scrollbar.max !== String(limit)) scrollbar.max = String(limit);
+      scrollbar.value = String(scrollTop);
+      const thumb = `${Math.max(28, Math.round(clientHeight ** 2 / Math.max(1, scrollHeight)))}px`;
+      if (scrollbar.style.getPropertyValue('--ani-scroll-thumb') !== thumb) {
+        scrollbar.style.setProperty('--ani-scroll-thumb', thumb);
+      }
+    };
+    scrollbar.addEventListener('ani-scrollbar-sync', sync);
+    scrollbar.addEventListener('input', () => window.scrollTo({ top: scrollbar.valueAsNumber, behavior: 'instant' }));
+    window.addEventListener('scroll', () => {
+      if (!active()) return;
+      sync();
+      scrollbar.classList.add('is-scrolling');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => scrollbar.classList.remove('is-scrolling'), 900);
+    }, { passive: true });
+    window.addEventListener('resize', sync);
+    const body = document.body;
+    window.addEventListener('mousemove', event => {
+      if (!active()) return;
+      const open = body.classList.contains('ani-theater-menu-open');
+      const overMenu = open && event.target instanceof Element && event.target.closest('.top_sky .mainmenu');
+      body.classList.toggle('ani-theater-menu-open', event.clientX < 10 || Boolean(overMenu));
+      const overTop = body.classList.contains('ani-theater-top-open') &&
+        event.target instanceof Element && event.target.closest('.top_sky > .sky');
+      body.classList.toggle('ani-theater-top-open', (event.clientY < 10 && event.clientX >= 10) || Boolean(overTop));
+    }, { passive: true, capture: true });
+    document.documentElement.addEventListener('pointerleave', () => body.classList.remove('ani-theater-menu-open', 'ani-theater-top-open'));
+    if (typeof ResizeObserver === 'function') new ResizeObserver(sync).observe(document.body);
+    document.body.append(scrollbar);
+    sync();
+  }
+
   function enhancePlayerControls() {
     syncDanmuHeat();
     syncDanmuAntiOverlap();
@@ -6586,15 +6694,59 @@
     const aniPlayer=document.querySelector('#ani_video');
     if (aniPlayer && !aniPlayer.dataset.aniFsSyncBound) {
       aniPlayer.dataset.aniFsSyncBound = 'true';
+      const theaterAnimations = new Set();
+      let prevFullWindow = null;
       const syncFullscreen = () => {
         const fullWindow = Boolean(document.querySelector('.vjs-fullwindow, .fullwindow'));
         const fullScreen = Boolean(document.fullscreenElement ||
           document.webkitFullscreenElement || document.querySelector('.vjs-fullscreen'));
         const changed = document.body.classList.contains('ani-is-fullscreen') !== fullScreen
           || document.body.classList.contains('ani-is-fullwindow') !== fullWindow;
+        const theaterToggled = prevFullWindow !== null && prevFullWindow !== fullWindow && !fullScreen;
+        prevFullWindow = fullWindow;
+        if (!changed) return;
+        const theaterFrame = aniPlayer.closest('.videoframe');
+        const theaterStage = theaterFrame?.closest('section.player');
+        const animateTheater = theaterToggled && theaterStage && theaterFrame.animate &&
+          document.body.classList.contains('ani-ambientlight-ui') &&
+          !document.body.classList.contains('ani-reduced-motion') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const before = new Map();
+        if (animateTheater) {
+          const sidebar = theaterStage.querySelector(':scope > .subtitle');
+          for (const node of [theaterFrame, sidebar, ...theaterStage.parentElement.children]) {
+            if (node && node !== theaterStage) before.set(node, node.getBoundingClientRect());
+          }
+        }
+        for (const animation of theaterAnimations) animation.cancel();
+        theaterAnimations.clear();
         document.body.classList.toggle('ani-is-fullscreen', fullScreen);
         document.body.classList.toggle('ani-is-fullwindow', fullWindow);
-        if (changed) setTimeout(enhancePlayerControls, 0);
+        syncScrollMiniPlayer?.();
+        if (fullWindow && !fullScreen) mountTheaterScrollbar();
+        else document.body.classList.remove('ani-theater-menu-open', 'ani-theater-top-open');
+        const after = [...before].map(([node, start]) => [node, start, node.getBoundingClientRect()]);
+        const ratio = videoEl?.videoWidth && videoEl?.videoHeight ? videoEl.videoWidth / videoEl.videoHeight : 16 / 9;
+        for (const [node, start, end] of after) {
+          if (!start.width || !end.width || !start.height || !end.height) continue;
+          if ((start.bottom <= 0 || start.top >= innerHeight) && (end.bottom <= 0 || end.top >= innerHeight)) continue;
+          const playerFrame = node === theaterFrame;
+          // Match the visible video at both ends while preserving its aspect ratio.
+          const scale = playerFrame ? Math.min(start.width, start.height * ratio) / Math.min(end.width, end.height * ratio) : 1;
+          const x = start.left - end.left + (playerFrame ? (start.width - end.width) / 2 : 0);
+          const y = start.top - end.top + (playerFrame ? (start.height - end.height) / 2 : 0);
+          if (Math.abs(x) < 1 && Math.abs(y) < 1 && Math.abs(scale - 1) < 0.01) continue;
+          const animation = node.animate([
+            { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+            { transform: 'translate(0px, 0px) scale(1)' },
+          ], { duration: fullWindow ? 360 : 320, easing: 'cubic-bezier(.22, .72, .22, 1)' });
+          animation.id = 'ani-theater-motion';
+          theaterAnimations.add(animation);
+          const releaseAnimation = () => theaterAnimations.delete(animation);
+          animation.finished.then(releaseAnimation, releaseAnimation);
+        }
+        if (theaterToggled) theaterFrame?.dispatchEvent(new Event('ani-theater-layout-change'));
+        setTimeout(enhancePlayerControls, 0);
       };
       fullscreenObserver?.disconnect();
       fullscreenObserver = new MutationObserver(syncFullscreen);
@@ -6610,6 +6762,35 @@
     }
     if(aniPlayer&&!aniPlayer.dataset.aniStartedBound){
       aniPlayer.dataset.aniStartedBound='true';
+      // A failed pre-roll can leave every video paused with native controls hidden.
+      let retryTimer, retryButton;
+      const stalledPreroll = () => aniPlayer.isConnected && aniPlayer.matches(AD_PLAYER_SELECTOR) &&
+        !aniPlayer.matches('.ani-age-screen-ready, .ani-has-consent') &&
+        [...aniPlayer.querySelectorAll('video')].every(v => v.paused && !v.currentTime);
+      const checkPreroll = () => {
+        if (!stalledPreroll()) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+          retryButton?.remove();
+          retryButton = null;
+        } else if (!retryTimer && !retryButton) {
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            if (!stalledPreroll()) return;
+            retryButton = document.createElement('button');
+            retryButton.type = 'button';
+            retryButton.textContent = '廣告尚未開始 · 重新載入播放頁';
+            retryButton.style.cssText = 'position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:10001;background:#172536ed;color:white;border:1px solid #ffffff38;border-radius:24px;padding:10px 16px;font-size:14px;cursor:pointer';
+            retryButton.onclick = () => location.reload();
+            aniPlayer.append(retryButton);
+          }, 15000);
+        }
+      };
+      aniPlayer.addEventListener('loadstart', checkPreroll, true);
+      aniPlayer.addEventListener('loadedmetadata', checkPreroll, true);
+      aniPlayer.addEventListener('play', checkPreroll, true);
+      aniPlayer.addEventListener('pause', checkPreroll, true);
+      checkPreroll();
       const syncStarted=()=>{
         const started=aniPlayer.classList.contains('vjs-has-started')||(videoEl&&(!videoEl.paused||videoEl.currentTime>0));
         aniPlayer.classList.toggle('ani-video-unstarted',!started);
@@ -6764,8 +6945,9 @@
           }
           const animate = typeof aniPlayer.animate === 'function' &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (!settings.scrollMiniPlayer || document.fullscreenElement || dismissed) {
-            restorePlayer();
+          const theaterMode = document.body.classList.contains('ani-is-fullwindow');
+          if (!settings.scrollMiniPlayer || theaterMode || document.fullscreenElement || dismissed) {
+            if (slotStyle) restorePlayer();
             return;
           }
           if (outAbove === Boolean(slotStyle)) return;
@@ -9513,10 +9695,7 @@
         mHead.prepend(ic);
       }
       const mList = merchSec.querySelector('.store_wrapper');
-      let mItems = [...merchSec.querySelectorAll('.store_item, .store_wrapper li')];
-      if (!mItems.length) {
-        mItems = [...merchSec.querySelectorAll('.store_wrapper > *')].filter((el) => el.querySelector('img'));
-      }
+      const mItems = watchMerchCards(mList);
       for (const card of mItems) {
         card.classList.add('ani-merch-card');
         if (card.dataset.aniMerchEnhanced === 'true') continue;
@@ -9531,8 +9710,8 @@
           card.querySelector(':is(.store_buy, .store_btn, a.btn, button)');
         if (buyBtn) {
           buyBtn.classList.add('ani-merch-buy-btn');
-          const buyText = buyBtn.textContent.includes('預購') ? '立即預購' : '立即購買';
-          buyBtn.setAttribute('aria-label', buyText);
+          const buyText = buyBtn.textContent.includes('預購') ? '預購' : '購買';
+          buyBtn.setAttribute('aria-label', '立即' + buyText);
           buyBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
           buyBtn.append(document.createTextNode(buyText));
         }
@@ -9566,7 +9745,9 @@
           else card.append(metaRow);
         }
         const productLink = card.querySelector(':scope > a:has(> .products-card-img)');
-        if (productLink?.querySelector(':scope > .products-name') && productLink.querySelector(':scope > .ani-merch-meta-row')) {
+        const productName = productLink?.querySelector(':scope > .products-name');
+        if (productName && !productLink.title) productLink.title = productName.textContent.trim();
+        if (productName && productLink.querySelector('.ani-merch-meta-row')) {
           const copy = document.createElement('div');
           copy.className = 'ani-merch-copy';
           const content = productLink.querySelectorAll(':scope > :is(.products-name, .products-info, .products-price-area, .ani-merch-meta-row)');
@@ -9574,6 +9755,12 @@
           copy.append(...content);
           const priceArea = copy.querySelector(':scope > .products-price-area');
           if (priceArea && !priceArea.firstElementChild && !priceArea.textContent.trim()) priceArea.hidden = true;
+        }
+        if (productLink && art?.parentElement === productLink) {
+          const media = document.createElement('div');
+          media.className = 'ani-merch-image';
+          art.before(media);
+          media.append(art);
         }
       }
       if (mItems.length && mList && !mList.parentElement.classList.contains('ani-poster-rail')) {
@@ -11238,6 +11425,16 @@
         const officialThemes = /^野生的大魔王出現了[！!]$/.test(workTitle) && episode >= 13
           ? [['OP', 'Melodic Impact', 'Suspended 4th', 'i7XLEFdGMYU'], ['ED', '揺れてスカート', 'ちゃくら', 'mNmqZkTV3Nk']]
           : null;
+        const appraisalThemes = /^轉生貴族憑鑑定技能扭轉人生\s*第三季$/.test(workTitle) ? [
+          ['OP', 'Still Water', '佐々木李子', '-LQfgkvHY8k'],
+          ['ED', '日々を越えて', '明くる夜の羊', 'dm5j2SRc-h0'],
+        ] : null;
+        const bleachFinalThemes = /^BLEACH\s*死神\s*千年血戰篇\s*[-－–—]?\s*禍進譚\s*[-－–—]?$/i.test(workTitle) ? [
+          ['OP', 'I-BULL', 'jo0ji', '9idm6v9jNbg'],
+          ['ED', '螺旋', '9Lana', 'E2c3V6nxjCw'],
+          ['插曲／ED · 第 45 集', '螺旋 - Acoustic Ver. -', '9Lana', 'tMUTO_gtdkc'],
+          ['特別 ED · 第 50 集', '最終回特別片尾', '', '4gr85YSci5o'],
+        ] : [];
         // TOHO animation's creditless themes and the official episode 12 ending from NexTone.
         const mushokuThemes = /^無職轉生[\s~～〜]*到了異世界就拿出真本事[\s~～〜]*第二季$/.test(workTitle) ? [
           ['OP 1', 'spiral', 'LONGMAN', '_NIp8wvNXmM'],
@@ -11430,12 +11627,16 @@
               ])
               : fields.map(({ title, val }) => [title, val]))
               .map(([label, value, href]) => {
-                const role = label.match(/^(?:片頭(?:曲)?|開場(?:曲)?|オープニング(?:テーマ)?|OP\d*|片尾(?:曲)?|結尾(?:曲)?|エンディング(?:テーマ)?|ED\d*)/i)?.[0] || '';
-                const kind = /^(?:片頭|開場|オープニング|OP)/i.test(role) ? 'OP' : /^(?:片尾|結尾|エンディング|ED)/i.test(role) ? 'ED' : '主題曲';
+                const role = label.match(/^(?:片頭(?:曲)?|開場(?:曲)?|オープニング(?:テーマ)?|OP\d*|片尾(?:曲)?|結尾(?:曲)?|エンディング(?:テーマ)?|ED\d*|插[曲歌]|挿入[曲歌])(?:\s*主題[曲歌])?/i)?.[0] || '';
+                const kind = /^(?:片頭|開場|オープニング|OP)/i.test(role) ? 'OP'
+                  : /^(?:片尾|結尾|エンディング|ED)/i.test(role) ? 'ED'
+                  : /^(?:插|挿入)/.test(role) ? '插曲' : '主題曲';
                 const raw = label.slice(role.length).trim() || value;
                 const quoted = raw.match(/[「『](.*?)[」』]/);
                 const title = quoted?.[1] || raw;
-                const artist = songGrid?.children.length ? value : (quoted ? raw.replace(quoted[0], '').trim() : '');
+                const artist = songGrid?.children.length ? value : quoted
+                  ? (raw.slice(0, quoted.index).replace(/[\s－–—-]+$/, '').trim() ||
+                     raw.slice(quoted.index + quoted[0].length).trim()) : '';
                 let videoId;
                 if (href && URL.canParse(href)) {
                   const url = new URL(href);
@@ -11447,12 +11648,13 @@
                   }
                 }
                 return [kind, title, artist === '-' ? '' : artist, videoId];
-              }).filter(([, title]) => title);
+              }).filter(([, title]) => title && !/^(?:主題[曲歌]|片[頭尾]曲?|開場曲?|結尾曲?|(?:オープニング|エンディング)(?:テーマ)?|opening|ending|op|ed)$/i.test(title.normalize('NFKC').trim()));
             const normalizeSong = title => title.normalize('NFKC').replace(/[\s\p{P}]/gu, '').toLowerCase();
             const mushokuSongAliases = ['Musubime', 'Musubime (ムスビメ)', 'Hanaemi', 'Hanaemi (花咲み)'];
-            const knownTitles = new Set(mushokuThemes.length
-              ? [...mushokuThemes.map(([, title]) => title), ...mushokuSongAliases].map(normalizeSong)
-              : []);
+            const knownTitles = new Set([
+              ...bleachFinalThemes.map(([, title]) => title),
+              ...(mushokuThemes.length ? [...mushokuThemes.map(([, title]) => title), ...mushokuSongAliases] : []),
+            ].map(normalizeSong));
             const sakurasouSongs = sakurasou ? [
               ['OP 1', '君が夢を連れてきた', 'ペットな彼女たち', 'VcwzDxqzpo0', 'op'],
               ['ED 1', 'DAYS of DASH', '鈴木このみ', 'asSqfb7YP4Y', 'ed'],
@@ -11468,7 +11670,8 @@
               if (song) song[3] ||= id;
               else sourceSongs.push([kind, title, artist, id]);
             }
-            const songs = spaceMercenaryThemes || chiifuyoThemes || sakurasouSongs || officialThemes || [
+            const songs = spaceMercenaryThemes || chiifuyoThemes || sakurasouSongs || officialThemes || appraisalThemes || [
+              ...bleachFinalThemes,
               ...mushokuThemes,
               ...sourceSongs.filter(([, title]) => !knownTitles.has(normalizeSong(title))),
             ];
@@ -11577,6 +11780,7 @@
                 ['內山夕實', '內山夕實'], ['會澤紗彌', '會澤紗彌'], ['田中理惠', '田中理惠 (配音員)'],
                 ['鶴岡聰', '鶴岡聰'], ['諸星堇', '諸星堇'], ['菲魯茲藍', '菲魯茲·藍'],
                 ['豐口惠', '豐口惠'], ['山崎遙', '山崎遙'], ['山崎はるか', '山崎遙'],
+                ['伊藤健太郎', '伊藤健太郎 (配音員)'], ['桑島法子', '桑島法子'],
               ]);
               for (const [character, actor, url, originalActor = actor] of rows) {
                 const isMao = /^M\s*[.・·‧．]\s*A\s*[.・·‧．]\s*O$/i.test(actor.normalize('NFKC'));
@@ -11844,33 +12048,44 @@
         if (!fanpageId) return Promise.resolve({ myReview: null, reviews: [] });
         if (reviewCache.has(fanpageId)) return reviewCache.get(fanpageId);
         const p = (async () => {
-          try {
-            if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
-              const res = await new Promise((resolve) => {
-                try {
-                  chrome.runtime.sendMessage({ type: 'ani-fetch-reviews', fanpageId, mediaType, reviewMessageId }, (resp) => resolve(resp || {}));
-                } catch (_) {
-                  resolve({});
-                }
-              });
-              if (res?.myReview || res?.myRating || (Array.isArray(res?.reviews) && res.reviews.length)) {
-                return { myReview: res.myReview || null, myRating: Number(res.myRating || res.myReview?.rating || 0) || 0, reviews: res.reviews || [] };
+          let workerResult;
+          if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+            workerResult = await new Promise((resolve) => {
+              try {
+                chrome.runtime.sendMessage({ type: 'ani-fetch-reviews', fanpageId, mediaType, reviewMessageId }, (resp) => {
+                  resolve(chrome.runtime.lastError ? null : resp);
+                });
+              } catch {
+                resolve(null);
               }
+            });
+            if (workerResult?.reviews?.length) {
+              return { ...workerResult, loaded: true };
             }
-          } catch (_) {}
+          }
+          const url = `https://api.gamer.com.tw/acg/v1/reviews_list.php?sn=${encodeURIComponent(fanpageId)}&t=${encodeURIComponent(mediaType)}&sort=1&page=1`;
           try {
+            let json;
             if (typeof GM_xmlhttpRequest === 'function') {
-              const json = await new Promise((resolve) => {
+              json = await new Promise((resolve) => {
                 GM_xmlhttpRequest({
                   method: 'GET',
-                  url: `https://api.gamer.com.tw/acg/v1/reviews_list.php?sn=${encodeURIComponent(fanpageId)}&t=${encodeURIComponent(mediaType)}&sort=1&page=1`,
+                  url,
                   nocache: true,
+                  timeout: 9000,
                   onload: (r) => {
-                    try { resolve(JSON.parse(r.responseText)); } catch (_) { resolve(null); }
+                    try { resolve(JSON.parse(r.responseText)); } catch { resolve(null); }
                   },
                   onerror: () => resolve(null),
+                  ontimeout: () => resolve(null),
                 });
               });
+            } else if (typeof fetch === 'function') {
+              const response = await fetch(url, { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(9000) });
+              if (response.ok) json = await response.json();
+            }
+            const list = json?.data?.list ?? json?.list;
+            if (Array.isArray(list)) {
               const mapRev = (it) => ({
                 id: String(it.id || it.sn || ''),
                 author: it.publisher?.name || it.nickname || it.userid || '匿名',
@@ -11885,18 +12100,20 @@
               const myAnyRaw = rawRev.find(Boolean);
               const myRating = Number(myAnyRaw?.reviews?.rating ?? myAnyRaw?.rating ?? myAnyRaw?.star ?? myAnyRaw?.score ?? 0) || 0;
               const myRaw = rawRev.find((it) => it && (it.content || '').trim());
-              const myReview = myRaw ? mapRev(myRaw) : null;
-              const rawList = Array.isArray(json?.data?.list) ? json.data.list.flat(2) : Array.isArray(json?.list) ? json.list.flat(2) : [];
-              const reviews = rawList
+              const myReview = workerResult?.myReview || (myRaw ? mapRev(myRaw) : null);
+              const reviews = list.flat(2)
                 .filter((it) => it && (it.content || '').trim() && (!myReview || String(it.id || it.sn || '') !== myReview.id))
                 .sort((a, b) => Number(b?.likeCount || 0) - Number(a?.likeCount || 0))
                 .slice(0, 10)
                 .map(mapRev);
-              if (myReview || myRating || reviews.length) return { myReview, myRating, reviews };
+              return { myReview, myRating: workerResult?.myRating || myRating, reviews, loaded: true };
             }
-          } catch (_) {}
-          return { myReview: null, myRating: 0, reviews: [] };
-        })();
+          } catch {}
+          return { myReview: workerResult?.myReview || null, myRating: workerResult?.myRating || 0, reviews: [], loaded: false };
+        })().then(result => {
+          if (!result.loaded && reviewCache.get(fanpageId) === p) reviewCache.delete(fanpageId);
+          return result;
+        });
         reviewCache.set(fanpageId, p);
         return p;
       };
@@ -12761,7 +12978,18 @@
     let failed = false;
     let frameHandle = null;
     let lastDraw = 0;
-    let effectiveFps = 60;
+    let effectiveFps = 60, glowFrames = 0, maxFrameDelay = 0;
+    if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes('long-animation-frame')) {
+      const stalls = new PerformanceObserver(batch => {
+        if (stopped) return stalls.disconnect();
+        const frame = batch.getEntries().at(-1);
+        const script = [...frame.scripts].sort((a,b) => b.duration - a.duration)[0];
+        if (script && frame.duration > 80)
+          pageGlow.dataset.stall = [Math.round(frame.duration),script.sourceFunctionName,
+            script.invokerType,script.duration,script.forcedStyleAndLayoutDuration].join('/');
+      });
+      stalls.observe({type:'long-animation-frame'});
+    }
     let renderScale = 1;
     let lastMetrics = 0;
     let meanCost = 0;
@@ -12773,9 +13001,8 @@
     let lastColorSample = 0;
     let sampleHandle = null;
     let samplingFailed = false;
-    let lastVideoFrame = 0;
     let geometryHandle = null;
-    let glowVideoWasVisible = false;
+    let glowWasVisible = false;
     let crop = { left: 0, top: 0, right: 0, bottom: 0 };
     let pendingCrop = null;
     let cropVotes = 0;
@@ -12797,6 +13024,10 @@
     }
 
     function needsSceneColor() {
+      // The theater hides the chrome. Don't invalidate the entire page's
+      // inherited tint variables while the live canvas is drawing.
+      if (document.body.classList.contains('ani-is-fullwindow')) return false;
+      if (settings.adaptiveQuality && document.getElementById('sub_list')?.childElementCount > 500) return false;
       return settings.uiEffectsEnabled && (settings.headerTint > 0 || settings.panelTint > 0);
     }
 
@@ -12856,9 +13087,10 @@
         'ani-hide-sidebar-ads',
         Boolean(settings.hideSidebarAds),
       );
-      pageGlow.style.opacity =
-        shouldShow() && Number(settings.intensity) > 0 ? '1' : '0';
-      if (!shouldShow() || !settings.coverBars) {
+      const show = shouldShow();
+      const showGlow = show && Number(settings.intensity) > 0;
+      pageGlow.style.opacity = showGlow ? '1' : '0';
+      if (!show || !settings.coverBars) {
         video.style.clipPath = originalClip;
         host.classList.remove('ani-bar-coverage');
       }
@@ -12880,8 +13112,8 @@
         '--ani-glow-saturation',
         String(clamp(Number(settings.saturation) || 100, 100, 220) / 100),
       );
-      host.classList.toggle('ani-ambientlight-hidden', !shouldShow());
-      pageGlow.classList.toggle('ani-ambientlight-hidden', !shouldShow());
+      host.classList.toggle('ani-ambientlight-hidden', !show);
+      pageGlow.classList.toggle('ani-ambientlight-hidden', !showGlow);
       document.body.classList.toggle(
         'ani-ambientlight-page',
         Boolean(settings.themeEnabled),
@@ -12964,10 +13196,22 @@
       );
     }
 
-    function videoIsVisible() {
-      const rect = video.getBoundingClientRect();
+    let glowRect, measuredAt = -Infinity;
+    function videoBounds() {
+      const now = performance.now();
+      if (!glowRect || now - measuredAt >= 250) {
+        glowRect = video.getBoundingClientRect();
+        measuredAt = now;
+      }
+      return glowRect;
+    }
+    function glowAreaIsVisible() {
+      const rect = videoBounds();
+      const theater = settings.themeEnabled && document.body.classList.contains('ani-is-fullwindow');
+      // Retain the light below a theater stage as the details scroll into view.
+      const below = theater ? innerHeight : 0;
       return (
-        rect.bottom > 0 &&
+        rect.bottom + below > 0 &&
         rect.top < innerHeight &&
         rect.right > 0 &&
         rect.left < innerWidth
@@ -12976,14 +13220,15 @@
 
     // ── 六、畫面同步：依實際影片矩形對齊光暈 ──
     function paintPageFrame() {
-      const r = video.getBoundingClientRect();
+      const r = videoBounds();
       if (r.width < 160 || r.height < 90) return;
       if (!settings.adaptiveQuality) {
         renderScale = 1;
         effectiveFps = 60;
       }
+      const dense = settings.adaptiveQuality && document.getElementById('sub_list')?.childElementCount > 500;
       const width = Math.round(
-        Math.min(innerWidth, settings.renderWidth) * renderScale,
+        Math.min(innerWidth, settings.renderWidth, dense ? 480 : Infinity) * renderScale,
       );
       const height = Math.round((width * innerHeight) / innerWidth);
       if (pageGlow.width !== width || pageGlow.height !== height) {
@@ -13064,13 +13309,17 @@
         now - lastDraw < 1000 / fps - 2
       )
         return;
-      lastDraw = now;
+      // Carry fractional frame time forward (e.g. 36fps playback capped at
+      // 30fps would otherwise draw only every second video frame).
+      const period = 1000 / fps;
+      lastDraw = geometryChanged || !lastDraw || now - lastDraw >= period * 2
+        ? now : Math.min(now, lastDraw + period);
 
       try {
         const started = performance.now();
         // Submit the current video texture before the occasional CPU readback.
+        glowWasVisible = glowAreaIsVisible();
         if (Number(settings.intensity) > 0 || settings.coverBars) paintPageFrame();
-        glowVideoWasVisible = videoIsVisible();
         if (geometryChanged) return;
         const renderCost = performance.now() - started;
         // Native theme colors need no video readback when scene tints are off.
@@ -13142,7 +13391,14 @@
           else renderScale = Math.min(1, renderScale + 0.1);
           lastRecovery = now;
         }
+        glowFrames++;
         if (now - lastMetrics > 1000) {
+          const quality = video.getVideoPlaybackQuality?.();
+          pageGlow.dataset.playbackStats = JSON.stringify({
+            frames:quality?.totalVideoFrames, dropped:quality?.droppedVideoFrames,
+            draws:glowFrames, at:Math.round(now), delayMs:Math.round(maxFrameDelay)
+          });
+          maxFrameDelay = 0;
           lastMetrics = now;
           pageGlow.dataset.drawCost = meanCost.toFixed(1);
           pageGlow.dataset.fpsLimit = String(fps);
@@ -13184,9 +13440,10 @@
       } else fallbackWithoutFrameCount = false;
       schedule();
       if (metadata?.presentedFrames) {
-        if (lastVideoFrame && metadata.presentedFrames - lastVideoFrame > 1)
-          slowFrames += 2;
-        lastVideoFrame = metadata.presentedFrames;
+        // Missed callbacks can reflect unrelated main-thread work. Scale only
+        // on measured render cost, not gaps in the decoder frame counter.
+        if (Number.isFinite(metadata.expectedDisplayTime))
+          maxFrameDelay = Math.max(maxFrameDelay, performance.now() - metadata.expectedDisplayTime);
       }
       draw(now);
     }
@@ -13195,7 +13452,7 @@
       if (
         stopped ||
         !shouldShow() ||
-        !videoIsVisible() ||
+        !glowAreaIsVisible() ||
         video.paused ||
         frameHandle !== null
       )
@@ -13208,7 +13465,8 @@
     }
 
     function sampleOnce() {
-      if (shouldShow() && videoIsVisible()) {
+      glowRect = null;
+      if (shouldShow() && glowAreaIsVisible()) {
         hasFrame = false;
         lastDraw = 0;
         draw(performance.now());
@@ -13220,20 +13478,30 @@
     }
 
     function onGeometryChange() {
+      glowRect = null;
       if (geometryHandle !== null) return;
       geometryHandle = requestAnimationFrame(() => {
         geometryHandle = null;
+        glowRect = null;
+        if (host.getAnimations?.().some(animation => animation.id === 'ani-theater-motion' && animation.playState === 'running')) {
+          draw(performance.now(), true);
+          onGeometryChange();
+          return;
+        }
         sampleOnce();
       });
     }
 
     function onScroll() {
+      glowRect = null;
       if (geometryHandle !== null || !shouldShow()) return;
       geometryHandle = requestAnimationFrame(() => {
         geometryHandle = null;
-        // Render once after leaving the viewport too, so the transparent video
-        // rectangle cannot stay at its previous on-screen position.
-        if (glowVideoWasVisible || videoIsVisible()) draw(performance.now(), true);
+        if (glowAreaIsVisible()) draw(performance.now(), true);
+        else if (glowWasVisible) {
+          renderer?.clear();
+          glowWasVisible = false;
+        }
         schedule();
       });
     }
@@ -13289,6 +13557,7 @@
     video.addEventListener('loadstart', onLoadStart);
     video.addEventListener('seeked', sampleOnce);
     video.addEventListener('loadeddata', sampleOnce);
+    host.addEventListener('ani-theater-layout-change', onGeometryChange);
     window.addEventListener('resize', onGeometryChange);
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', applySettings);
@@ -13396,6 +13665,7 @@
         video.removeEventListener('loadeddata', sampleOnce);
         if (geometryHandle !== null) cancelAnimationFrame(geometryHandle);
         window.removeEventListener('resize', onGeometryChange);
+        host.removeEventListener('ani-theater-layout-change', onGeometryChange);
         window.removeEventListener('scroll', onScroll);
         document.removeEventListener('visibilitychange', applySettings);
         document.removeEventListener('fullscreenchange', applySettings);
@@ -13448,7 +13718,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.8.4') return;
+    if (version !== '3.8.5') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -13464,12 +13734,12 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.4 更新日誌</h2>' +
-          '<ul><li>調整播放與動畫瘋·Plus 設定版面，統一間距與對齊。</li>' +
-          '<li>改善彈幕字體切換、關鍵字清單及匯入匯出。</li>' +
-          '<li>改善片頭片尾偵測、快取與油猴版載入。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.5 更新日誌</h2>' +
+          '<ul><li>調整相關動畫、商品與新聞卡片，改善劇院模式版面。</li>' +
+          '<li>改善播放、環境光與自動連播的銜接。</li>' +
+          '<li>改善片頭片尾分析、快取及彩蛋處理。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.4" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.5" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -13957,14 +14227,73 @@
   preloadNoticeObserver.observe(document.documentElement, {
     subtree: true, childList: true, characterData: true,
   });
+  const checkinSelector = '.popup-dailybox';
+  function styleDailyCheckin(popup) {
+    const summary = popup.querySelector('.popup-dailybox__subtitle')?.textContent || '';
+    const streak = Number(summary.match(/連續簽到\s*(\d+)\s*天/)?.[1] || 0);
+    const cycleDay = streak > 0 ? (streak - 1) % 7 + 1 : 0;
+    const cycleOffset = streak - cycleDay;
+    for (const heading of popup.querySelectorAll('.dailybox-day--header')) {
+      const column = heading.dataset.aniCheckinColumn || heading.textContent.trim();
+      if (!/^[1-7]$/.test(column)) continue;
+      heading.dataset.aniCheckinColumn = column;
+      const current = Number(column) === cycleDay;
+      const label = String(cycleOffset + Number(column));
+      if (heading.textContent !== label) heading.textContent = label;
+      if (current) heading.setAttribute('aria-current', 'step');
+      else heading.removeAttribute('aria-current');
+    }
+    for (const link of popup.querySelectorAll('.popup-dailybox__fulilink a')) {
+      if (link.closest('.ani-checkin-link-row')) continue;
+      const previous = link.previousSibling;
+      if (!previous || !/前往\s*$/.test(previous.textContent)) continue;
+      const label = document.createElement('span');
+      label.className = 'ani-checkin-link-label';
+      label.textContent = previous.textContent.replace(/\s*前往\s*$/, '').trim();
+      const row = document.createElement('span');
+      row.className = 'ani-checkin-link-row';
+      previous.replaceWith(row);
+      row.append(label, link);
+    }
+  }
+  document.querySelectorAll(checkinSelector).forEach(styleDailyCheckin);
+  const noticeBoundary = 'body, #BH_background, section.player, .videoframe, #video-container, #ani_video, .video-js, .vjs-control-bar';
+  function hideNextNotice(node) {
+    let el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el || el.matches(noticeBoundary) || el.closest('.ani-postplay, .danmu-warp, #sub_list, .subtitle, .ani-native-next-notice')) return;
+    const matches = e => !e.matches(noticeBoundary) &&
+      /^即將播放.{1,240}$/u.test(e.textContent.replace(/\s+/g, ' ').trim()) &&
+      !e.querySelector('video, .ani-postplay, .vjs-control-bar');
+    if (!matches(el)) return;
+    while (el.parentElement && matches(el.parentElement)) el = el.parentElement;
+    el.classList.add('ani-native-next-notice');
+  }
+  for (const el of document.querySelectorAll('.videoframe *, #ani_video *')) {
+    if (el.firstChild?.nodeType === 3 && el.firstChild.textContent.trimStart().startsWith('即將播放'))
+      hideNextNotice(el);
+  }
   const observer = new MutationObserver((records) => {
+    // These high-frequency updates already have dedicated player/list handlers.
+    records = records.filter(({ target }) => !target.closest?.(
+      '.danmu-warp, #sub_list, .vjs-current-time-display, .vjs-remaining-time-display'
+    ));
+    if (!records.length) return;
+    const checkins = new Set();
     for (const record of records) {
       if (!record.addedNodes.length && !record.removedNodes.length) continue;
       const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
       if (!target) continue;
       if (target.closest('#ani_video, .videoframe')) playerOverlayDirty = true;
       if (target.closest('.season')) seasonWatchDirty = true;
+      const checkin = target.closest(checkinSelector);
+      if (checkin) checkins.add(checkin);
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        const addedCheckin = node.matches(checkinSelector) ? node : node.querySelector(checkinSelector);
+        if (addedCheckin) checkins.add(addedCheckin);
+      }
     }
+    checkins.forEach(styleDailyCheckin);
     if (!document.documentElement.dataset.aniRatingIntegrated && settingsPanel &&
         records.some(record => [...record.addedNodes].some(node => node.nodeType === 1 &&
           (node.matches('.top_btn_rating_setting') || node.querySelector('.top_btn_rating_setting'))))) {
@@ -13984,19 +14313,10 @@
     }));
     if (consentChanged) stylePlayerConsent();
     for (const record of records) {
-      const target = record.target.parentElement;
-      if (!target?.closest('#ani_video') && record.target.id !== 'ani_video') continue;
-      for (const node of record.addedNodes) {
-        const noticeText = /^\s*即將播放\s*[^\n]{1,180}(?:[×✕✖]\s*)?$/u;
-        if (!noticeText.test(node.textContent || '')) continue;
-        let notice = node.nodeType === 1 ? node : node.parentElement;
-        if (!notice || notice.matches('#ani_video, .video-js') || notice.closest('.ani-postplay')) continue;
-        while (notice.parentElement && !notice.parentElement.matches('#ani_video, .video-js, .vjs-control-bar') &&
-            !notice.parentElement.querySelector('video, .vjs-control-bar') && noticeText.test(notice.parentElement.textContent)) {
-          notice = notice.parentElement;
-        }
-        notice.classList.add('ani-native-next-notice');
-      }
+      const target = record.target;
+      if (target !== document.body && !target.closest?.('#ani_video, .videoframe, #video-container, section.player')) continue;
+      for (const node of record.addedNodes) hideNextNotice(node);
+      if (record.addedNodes.length && !target.matches(noticeBoundary)) hideNextNotice(target);
     }
     // Native progress labels and in-video comments change constantly. They do
     // not require scanning the entire page or rebuilding site controls.

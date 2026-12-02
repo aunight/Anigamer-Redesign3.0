@@ -3264,6 +3264,23 @@
   };
 
   let dmBusy = false;
+  const parkedRows = new WeakMap();
+  function parkDanmuRows(list, park) {
+    for (const row of list.children) {
+      if (!row.matches('.sub-list-li')) continue;
+      const saved = parkedRows.get(row);
+      if (park && !saved && row.firstChild) {
+        parkedRows.set(row, Array.from(row.childNodes));
+        row.replaceChildren();
+      } else if (!park && saved) {
+        if (!row.firstChild) row.append(...saved);
+        parkedRows.delete(row);
+      }
+    }
+  }
+  const shouldPark = list => list.childElementCount > 500 &&
+    document.body.classList.contains('ani-is-fullwindow') &&
+    list.parentElement?.classList.contains('ani-dm-offscreen');
   let dmObserver = null;
   let dmOverlayObserver = null;
 
@@ -3403,6 +3420,7 @@
     const applyDanmuListState = () => {
       if (dmBusy) return;
       dmBusy = true;
+      parkDanmuRows(subList, false);
       try {
         const rows = [...subList.querySelectorAll('.sub-list-li')];
         subList.classList.toggle('ani-dm-loading', rows.length === 0);
@@ -3443,10 +3461,14 @@
         }
 
         const q = searchQuery.trim().toLocaleLowerCase();
+        const sortValues = new Map();
         let shown = 0;
         for (const row of rows) {
           const sender = row.dataset.aniSender || '';
-          const txt = getDanmuRowText(row);
+          const txt = q || sortKey === 'length' ? getDanmuRowText(row) : '';
+          sortValues.set(row, sortKey === 'length' ? txt.length :
+            sortKey === 'sn' ? Number(row.dataset.danmuSn || row.dataset.aniOrigIdx || 0) :
+            parseDanmuSeconds(row));
           const isMuted = Boolean(sender && mutedMap[sender]);
           const matchesQuery =
             !q || txt.toLocaleLowerCase().includes(q) || sender.toLocaleLowerCase().includes(q);
@@ -3460,16 +3482,7 @@
         syncLiveOverlayMute();
 
         const sorted = [...rows].sort((a, b) => {
-          let cmp = 0;
-          if (sortKey === 'length') {
-            cmp = getDanmuRowText(a).length - getDanmuRowText(b).length;
-          } else if (sortKey === 'sn') {
-            const sa = Number(a.dataset.danmuSn || a.getAttribute('data-danmu-sn') || a.dataset.aniOrigIdx || 0);
-            const sb = Number(b.dataset.danmuSn || b.getAttribute('data-danmu-sn') || b.dataset.aniOrigIdx || 0);
-            cmp = sa - sb;
-          } else {
-            cmp = parseDanmuSeconds(a) - parseDanmuSeconds(b);
-          }
+          const cmp = sortValues.get(a) - sortValues.get(b);
           if (cmp !== 0) return sortDir === 'asc' ? cmp : -cmp;
           return Number(a.dataset.aniOrigIdx) - Number(b.dataset.aniOrigIdx);
         });
@@ -3482,6 +3495,7 @@
         }
       } finally {
         dmObserver?.takeRecords();
+        if (shouldPark(subList)) parkDanmuRows(subList, true);
         dmBusy = false;
       }
     };
@@ -3555,6 +3569,22 @@
 
     // Critical contract: observe #sub_list with childList: true ONLY + debounced guard
     if (!subList.dataset.aniDmObs) {
+      const viewport = subList.closest('.danmu-scroll');
+      if (viewport && typeof IntersectionObserver === 'function') {
+        let parked = false;
+        const sync = () => {
+          const next = shouldPark(subList);
+          if (next !== parked || !next && parkedRows.has(subList.querySelector('.sub-list-li'))) {
+            parkDanmuRows(subList, next);
+            parked = next;
+          }
+        };
+        new MutationObserver(sync).observe(document.body, {attributes:true, attributeFilter:['class']});
+        new IntersectionObserver(([entry]) => {
+          viewport.classList.toggle('ani-dm-offscreen', !entry.isIntersecting);
+          sync();
+        }).observe(viewport);
+      }
       subList.dataset.aniDmObs = '1';
       let obsTimer = 0;
       dmObserver = new MutationObserver(() => {
@@ -3863,10 +3893,10 @@
                 const details = cached.description?.querySelector('.ani-episode-card-details');
                 if (details) details.dataset.title = epTitle;
               }
-              if (cached.description && link.dataset.aniEpDescription) {
-                cached.description.dataset.text = link.dataset.aniEpDescription;
+              if (cached.description) {
+                cached.description.dataset.text = link.dataset.aniEpDescription || '本集暫無簡介';
                 const syn = cached.description.querySelector('.ani-episode-card-synopsis');
-                if (syn) syn.dataset.text = link.dataset.aniEpDescription;
+                if (syn) syn.dataset.text = cached.description.dataset.text;
               }
               if (cached.surfaceHeight) link.style.setProperty('--ani-episode-surface-height', cached.surfaceHeight);
               if (cached.titleLift) link.style.setProperty('--ani-episode-title-lift', cached.titleLift);
@@ -3938,7 +3968,7 @@
             metadata.append(heading);
             const description = document.createElement('span');
             description.className = 'ani-episode-card-description';
-            description.dataset.text = link.dataset.aniEpDescription || '';
+            description.dataset.text = link.dataset.aniEpDescription || '本集暫無簡介';
             const synopsis = document.createElement('span');
             synopsis.className = 'ani-episode-card-synopsis';
             synopsis.dataset.text = description.dataset.text;
@@ -5158,22 +5188,10 @@
       }
       delete a.dataset.aniEpDescription;
       if (description) {
-        description.dataset.text = '';
+        description.dataset.text = '本集暫無簡介';
         description.classList.remove('ani-episode-description-reveal');
       }
-      if (synopsis) synopsis.dataset.text = '';
-    }
-    if (mainEpisodes && epMap) {
-      const hasAnySynopsis = Boolean(mainEpisodes.querySelector('a[data-ani-ep-description]'));
-      if (hasAnySynopsis) {
-        for (const link of mainEpisodes.querySelectorAll(':scope > li > a')) {
-          if (link.dataset.aniEpDescription || synopsisJobs.has(link)) continue;
-          const desc = link.querySelector('.ani-episode-card-description');
-          const syn = desc?.querySelector('.ani-episode-card-synopsis');
-          if (desc && !desc.dataset.text) desc.dataset.text = '本集簡介待公布';
-          if (syn && !syn.dataset.text) syn.dataset.text = '本集簡介待公布';
-        }
-      }
+      if (synopsis) synopsis.dataset.text = '本集暫無簡介';
     }
     if (mainEpisodes && !movieWork) {
       const latest = [...mainEpisodes.querySelectorAll(':scope > li > a')]

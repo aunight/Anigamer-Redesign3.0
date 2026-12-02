@@ -10,10 +10,7 @@ function parseBahamutWorkOrigin(html) {
 
 function extractYoutubeThemeVideoId(html, songTitle) {
   const match = String(html || '').match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
-  if (!match) {
-    const fallback = String(html || '').match(/"videoId":"([A-Za-z0-9_-]{11})"/);
-    return fallback ? fallback[1] : '';
-  }
+  if (!match) return '';
   try {
     const data = JSON.parse(match[1]);
     const candidates = [];
@@ -21,7 +18,7 @@ function extractYoutubeThemeVideoId(html, songTitle) {
       if (!node || typeof node !== 'object' || candidates.length >= 8) return;
       const vr = node.videoRenderer;
       if (vr && /^[A-Za-z0-9_-]{11}$/.test(vr.videoId || '')) {
-        const videoTitle = (vr.title?.runs || []).map((r) => r.text || '').join('');
+        const videoTitle = vr.title?.simpleText || (vr.title?.runs || []).map((r) => r.text || '').join('');
         const lengthText = vr.lengthText?.simpleText || '';
         const parts = lengthText.split(':');
         const isShort =
@@ -48,10 +45,11 @@ function extractYoutubeThemeVideoId(html, songTitle) {
       return [...new Set([...ordered.filter(hasJp), ...ordered])];
     };
     const keys = splitTerms(songTitle).map(norm).filter(Boolean);
-    const ranked = [...candidates].sort((a, b) => {
-      const aMatch = keys.some((k) => norm(a.title).includes(k)) ? 1 : 0;
-      const bMatch = keys.some((k) => norm(b.title).includes(k)) ? 1 : 0;
-      if (aMatch !== bMatch) return bMatch - aMatch;
+    const matching = candidates.filter(({ title }) => {
+      const normalized = norm(title);
+      return keys.some(key => normalized.includes(key));
+    });
+    matching.sort((a, b) => {
       if (a.isShort !== b.isShort) return a.isShort ? 1 : -1;
       const aCover = /piano|ピアノ|cover|female\s*vocal|male\s*vocal|歌ってみた|弾いてみた|譜面|楽譜|karaoke|カラオケ|nightcore/i.test(a.title) ? 1 : 0;
       const bCover = /piano|ピアノ|cover|female\s*vocal|male\s*vocal|歌ってみた|弾いてみた|譜面|楽譜|karaoke|カラオケ|nightcore/i.test(b.title) ? 1 : 0;
@@ -60,7 +58,7 @@ function extractYoutubeThemeVideoId(html, songTitle) {
       const bOfficial = /official|music\s*video|\bmv\b|ノンクレジット|opening|ending|主題歌/i.test(b.title) ? 1 : 0;
       return bOfficial - aOfficial;
     });
-    return ranked[0]?.id || '';
+    return matching[0]?.id || '';
   } catch {
     return '';
   }

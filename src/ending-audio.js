@@ -406,6 +406,47 @@
     return {startTime, endTime, hasFollowingScene};
   }
 
+  async function detectEnding(samples, duration, signal) {
+    signal.throwIfAborted();
+    if (typeof Worker !== 'function') return findEnding(samples, duration);
+    let worker, url, abort, timer;
+    try {
+      // Share the same detector in the extension and userscript. Only the
+      // compact peak/stereo samples cross threads, never the decoded audio.
+      const source = `const step = ${step};
+        ${findEndingInterval}
+        ${findEnding}
+        self.onmessage = ({data}) => self.postMessage(findEnding(data.samples, data.duration));`;
+      url = URL.createObjectURL(new Blob([source], {type: 'text/javascript'}));
+      worker = new Worker(url);
+      return await new Promise((resolve, reject) => {
+        abort = () => reject(signal.reason);
+        signal.addEventListener('abort', abort, {once: true});
+        worker.onmessage = event => resolve(event.data);
+        worker.onerror = worker.onmessageerror = reject;
+        timer = setTimeout(reject, 5000);
+        worker.postMessage({samples, duration});
+      });
+    } catch {
+      signal.throwIfAborted();
+      // Some page policies block blob workers.
+    } finally {
+      if (abort) signal.removeEventListener('abort', abort);
+      clearTimeout(timer);
+      worker?.terminate();
+      if (url) URL.revokeObjectURL(url);
+    }
+    return findEnding(samples, duration);
+  }
+
+  function decodeMedia(base64) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(base64).buffer;
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+  }
+
   async function readThroughExtension(url, format, signal) {
     const source = new URL(url);
     if (source.origin !== 'https://' + mediaHost || !/\.(?:m3u8|m3u8key|ts)$/i.test(source.pathname)) return null;
@@ -427,8 +468,9 @@
         signal.addEventListener('abort', abort, {once:true});
       } else if (globalThis.chrome?.runtime?.sendMessage) {
         chrome.runtime.sendMessage({type:'ani-read-ending-media', url}, response => {
-          if (chrome.runtime.lastError || !response?.base64) return resolve(null);
-          resolve(Uint8Array.from(atob(response.base64), char => char.charCodeAt(0)).buffer);
+          if (chrome.runtime.lastError || signal.aborted || !response?.base64) return resolve(null);
+          try { resolve(decodeMedia(response.base64)); }
+          catch { resolve(null); }
         });
       } else resolve(null);
     });
@@ -688,7 +730,7 @@
     return { ...parseAnimeSkipEpisode(match, duration), completed: true };
   }
 
-  async function lookupSkipTimes(video, signal) {
+  async function lookupSkipTimes(video, signal, onPartial) {
     try {
       signal?.throwIfAborted?.();
       const duration = video?.duration;
@@ -758,6 +800,7 @@
         } else completed = false;
       }
       if ((!parsed.op || !parsed.ed) && meta?.altTitles?.length) {
+        if (parsed.op || parsed.ed) onPartial?.(parsed);
         const fallback = await lookupAnimeSkip(meta.altTitles, lookupEpisode, duration, signal);
         completed &&= fallback.completed;
         parsed = { op: parsed.op || fallback.op, ed: parsed.ed || fallback.ed };
@@ -848,9 +891,11 @@
         else new DataView(iv.buffer).setBigUint64(8, BigInt(segment.sequence));
         buffer = await crypto.subtle.decrypt({name:'AES-CBC', iv}, await keys.get(url), buffer);
       }
+      signal.throwIfAborted();
       const audio = extractAac(new Uint8Array(buffer));
       if (!audio) throw new Error('Unsupported audio stream');
       const decoded = await context.decodeAudioData(audio.buffer);
+      signal.throwIfAborted();
       if (Math.abs(decoded.duration - segment.length) > 0.5) throw new Error('Audio timing mismatch');
       return sampleAudio(decoded, segment.start).filter(sample => sample.time < segment.start + segment.length);
     };
@@ -878,7 +923,7 @@
     }
     if (!samples && failedRead) throw failedRead;
     if (!samples) return undefined;
-    const detected = findEnding(samples, video.duration);
+    const detected = await detectEnding(samples, video.duration, signal);
     signal.throwIfAborted();
     if (samples.length) cacheEpisodeResult(cacheKey, detected, detected ? 7 * day : day);
     if (!detected && samples.length) {

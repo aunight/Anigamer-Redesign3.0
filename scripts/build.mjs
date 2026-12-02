@@ -9,7 +9,7 @@ const out = path.join(root, 'dist');
 const release = path.join(root, 'release');
 // Pin non-executable userscript resources to the exact committed source.
 // Push this commit before distributing the resulting userscript.
-const resourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+const resourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true }).trim();
 const externalResources = {
   ani_catalog: 'studio-catalog.json',
   ani_profiles: 'studio-profiles.json',
@@ -27,7 +27,7 @@ const normalizeResource = (content) => content.replaceAll('\r\n', '\n');
 const resourceChanges = {};
 for (const [name, file] of Object.entries(externalResources)) {
   const gitPath = 'src/' + file;
-  const gitOptions = { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 };
+  const gitOptions = { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024, windowsHide: true };
   const base = normalizeResource(execFileSync('git', ['show', resourceRevision + ':' + gitPath], gitOptions));
   const current = normalizeResource(fs.readFileSync(path.join(source, file), 'utf8'));
   if (base === current) continue;
@@ -198,7 +198,7 @@ const formattedUserscript = await format(bundled, {
     parser: 'babel',
     singleQuote: true,
     // Keep the generated file readable while reducing line-wrap overhead.
-    printWidth: 112,
+    printWidth: 160,
   });
 if (Buffer.byteLength(formattedUserscript, 'utf8') > 2_000_000) {
   throw new Error('Userscript exceeds Greasy Fork’s 2 MB limit.');

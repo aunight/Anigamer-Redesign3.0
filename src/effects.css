@@ -593,6 +593,14 @@ body.ani-ambientlight-ui
 body.ani-ambientlight-ui .subtitle .ani-tabs-link.is-active {
   color: var(--ani-accent) !important;
 }
+/* Keep live edge-color updates out of thousands of individually styled rows. */
+body.ani-ambientlight-ui :is(#sub_list, .danmu-warp) {
+  --ani-scene-rgb: initial;
+  --ani-scene-top-rgb: initial;
+  --ani-scene-bottom-rgb: initial;
+  --ani-scene-left-rgb: initial;
+  --ani-scene-right-rgb: var(--ani-accent-rgb, 110, 125, 145);
+}
 body.ani-ambientlight-ui .subtitle #sub_list li:hover {
   background: rgba(var(--ani-scene-right-rgb, 110, 125, 145), 0.2) !important;
   color: var(--ani-text) !important;
