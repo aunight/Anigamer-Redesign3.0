@@ -169,7 +169,7 @@
 | --- | --- |
 | ![全螢幕抬頭與快轉控制列](docs/screenshots/04-fullscreen-hud-1.jpg) | ![快速選集抽屜](docs/screenshots/05-fullscreen-hud-2.jpg) |
 
-![全螢幕暫停畫面](docs/screenshots/PixPin_2026-12-02_11-51-40.jpg)
+![全螢幕暫停畫面](docs/screenshots/33-fullscreen-paused.jpg)
 
 | 懸浮子母畫面（Mini Player） | 長篇集數折疊 |
 | --- | --- |
