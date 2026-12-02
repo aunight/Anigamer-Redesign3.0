@@ -9,7 +9,6 @@
 | 檔案 | 圖片替代文字 |
 | --- | --- |
 | [27-plus-playback-settings.png](27-plus-playback-settings.png) | 時間跳躍按鈕的右緣對齊上方開關，下緣對齊左側儲存按鈕 |
-| [31-plus-danmu-keywords.png](31-plus-danmu-keywords.png) | 新增和搜尋關鍵字並排，匯入匯出沿用設定頁的圖示，下方露出三排標籤與右側滑條 |
 
 ## 3.8 畫面
 

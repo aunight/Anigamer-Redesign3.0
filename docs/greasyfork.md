@@ -84,7 +84,8 @@
   ![單集大卡片](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/03-episode-cards.jpg)
 - **全螢幕抬頭、快速選集抽屜與控制列快轉按鈕**  
   ![全螢幕抬頭與選集](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/04-fullscreen-hud-1.jpg)  
-  ![全螢幕控制列與快轉按鈕](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/05-fullscreen-hud-2.jpg)
+  ![全螢幕控制列與快轉按鈕](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/05-fullscreen-hud-2.jpg)  
+  ![全螢幕暫停畫面](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/PixPin_2026-12-02_11-51-40.jpg)
 - **懸浮子母畫面（Mini Player）**  
   ![懸浮子母畫面](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/06-floating-pip.jpg)
 - **片尾無縫接續（Endscreen）**  
