@@ -4830,6 +4830,19 @@
     // Only use artwork associated with this work. A fuzzy AniList search can
     // return a trailer from a different series, and is not episode artwork.
     const loadWorkCover = async () => {
+      const cover = document.querySelector('#BH_background img.data-img');
+      const nativeCover = cover?.dataset.src || cover?.getAttribute('src');
+      if (/^https:\/\//i.test(nativeCover || '')) {
+        if (isCurrentCover()) setCover(nativeCover, loaded => {
+          if (loaded) return false;
+          void loadSeasonalCover();
+          return true;
+        });
+        return;
+      }
+      await loadSeasonalCover();
+    };
+    const loadSeasonalCover = async () => {
       let source = '';
       try {
         const request = globalThis.AniAmbientFetch || fetch;

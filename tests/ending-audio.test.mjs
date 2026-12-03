@@ -18,7 +18,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const w = dom.window;
     w.matchMedia = () => ({ matches: false, addEventListener() {} });
     w.fetch = async () => ({ ok: false });
-    w.GM_info = { script: { version: '3.8.5' } };
+    w.GM_info = { script: { version: '3.8.6' } };
     if (existing) w.localStorage.setItem('aniSettingsBootCacheV1', '{}');
     if (seen) w.localStorage.setItem('aniUpdateNoticeSeenVersion', seen);
     w.eval(readFileSync('src/settings.js', 'utf8'));
@@ -30,7 +30,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
   const fresh = await open();
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
-    assert.match(notice?.textContent || '', /3\.8\.5 更新日誌/);
+    assert.match(notice?.textContent || '', /3\.8\.6 更新日誌/);
     assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
     assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
     const done = notice.querySelector('button');
@@ -40,7 +40,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
     const reopened = await open({ existing: true, seen });
     try {
-      assert.equal(seen, '3.8.5');
+      assert.equal(seen, '3.8.6');
       assert.equal(reopened.window.document.querySelector('.ani-update-notice'), null);
       assert.equal(fresh.window.document.querySelector('.ani-update-notice'), null);
     } finally { reopened.window.close(); }
@@ -93,6 +93,36 @@ test('a paused player reads chapter and audio cache before the ending window', a
   video.currentTime = 1330;
   video.dispatchEvent(new w.Event('timeupdate'));
   assert.equal(w.document.querySelector('.ani-ending-action')?.textContent, '跳過片尾');
+});
+
+test('the verified episode 9 credits play with a cached audio miss', t => {
+  const dom = new JSDOM('<div id="BH_background"><div class="videoframe"><div id="ani_video"><video></video></div></div>', {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=52932',
+    runScripts: 'outside-only',
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.fetch = async () => ({ ok: false });
+  const expiresAt = Date.now() + 10000;
+  w.localStorage.setItem('aniSkipResultsV1', JSON.stringify({
+    'chapters:52932:1445': { expiresAt, result: null },
+    'audio:52932:1445': { expiresAt, result: null },
+  }));
+  w.eval(readFileSync('src/settings.js', 'utf8'));
+  w.eval(source);
+  w.eval(readFileSync('src/content.js', 'utf8'));
+  const video = w.document.querySelector('video');
+  Object.defineProperties(video, {
+    duration: { value: 1444.986 }, readyState: { value: 2 }, paused: { value: false },
+  });
+  video.currentTime = 1344;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  assert.equal(w.document.querySelector('.ani-postplay'), null);
+  video.currentTime = 1346;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  assert.ok(w.document.querySelector('.ani-postplay'));
+  assert.equal(w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片尾曲');
 });
 
 function sampleTail(peakAt) {

@@ -1442,6 +1442,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-more-capsule:
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .theme-extend-block { display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px !important;height:auto !important;max-height:none !important;overflow:visible !important; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .extend-card,
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .extend-card:first-child { display:grid !important;grid-template-columns:160px minmax(0,1fr) !important;grid-column:auto !important;align-items:stretch;width:auto !important;height:auto !important;min-height:180px;max-height:none !important;overflow:visible !important;margin:0 !important;border:1px solid #d7eaff24 !important;border-radius:18px !important;background:#b4d8ef09 !important; }
+body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen)
+  #BH_background .animate-theme-list .extend-card {
+  background: rgba(var(--ani-surface-rgb, 16, 24, 36), var(--ani-news-opacity, 0.85)) !important;
+}
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .extend-card .extend-pic-block { position:relative !important;inset:auto !important;width:100% !important;height:auto !important;min-height:180px;aspect-ratio:auto !important;overflow:hidden;border-radius:17px 0 0 17px; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .extend-pic-block img { position:absolute !important;inset:0;width:100% !important;height:100% !important;object-fit:cover; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .extend-card .extend-content-block { position:static !important;display:flex !important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:12px;padding:20px !important;width:auto !important;min-width:0;height:auto !important;max-height:none !important;overflow:visible !important;box-sizing:border-box; }
@@ -7904,6 +7908,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-ful
     margin:0 !important;
   }
   @supports (bottom: anchor(--ani-theater-related-edge bottom, 8px)) {
+    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
+      > .container-player:has(> section.player) > .animate-theme-list:has(.theme-extend-block) {
+      grid-column: 2 / 4 !important;
+    }
     body.ani-is-fullwindow:not(.ani-is-fullscreen) .ani-watch-col-related .theme-list-main:not([hidden]),
     body.ani-is-fullwindow:not(.ani-is-fullscreen) .ani-watch-col-merch .ani-merch-card:not([hidden]) {
       anchor-name: --ani-theater-related-edge;
@@ -7915,13 +7923,20 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-ful
       bottom: 8px !important;
     }
     body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
-      > .container-player:has(> section.player) :is(.container-player > .animate-theme-list:has(.theme-extend-block), .ani-watch-related-row .ani-watch-col-news) {
+      > .container-player:has(> section.player) :is(.container-player > .animate-theme-list, .ani-watch-related-row .ani-watch-col-news):has(.theme-extend-block) {
       anchor-name: --ani-theater-news-row;
-      &.animate-theme-list { grid-column: 2 / 4 !important; }
+    }
+    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen, .ani-hide-news) #BH_background
+      > .container-player:has(> .animate-theme-list:not([hidden]) .theme-extend-block > .extend-card:not([hidden]), > .ani-watch-related-row .ani-watch-col-news .theme-extend-block > .extend-card:not([hidden])) > section.player > .subtitle {
+      bottom: max(8px, calc(anchor(--ani-theater-news-row top, 0px) + 8px)) !important;
+    }
+    body.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
+      .ani-episode-shelf .season:not([hidden]) .ani-episode-cards:not([hidden], .ani-episode-track-hidden) {
+      anchor-name: --ani-theater-episode-grid;
     }
     body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
-      > .container-player:has(> section.player):has(> .animate-theme-list:not([hidden]) .theme-extend-block:not([hidden]) > .extend-card:not([hidden]), > .ani-watch-related-row .ani-watch-col-news .theme-extend-block:not([hidden]) > .extend-card:not([hidden])) > section.player > .subtitle {
-      bottom: max(anchor(--ani-theater-news-row top, 8px), min(anchor(--ani-theater-related-edge bottom, 100%), max(8px, calc(100% - 370px)))) !important;
+      > .container-player:has(> .ani-episode-shelf .season:not([hidden]) .ani-episode-cards:not([hidden], .ani-episode-track-hidden)) > section.player > .subtitle {
+      bottom: anchor(--ani-theater-episode-grid bottom, 8px) !important;
     }
   }
   body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background > .container-player:has(> section.player) > :not(section.player) { grid-column:2 !important; width:100% !important; max-width:none !important; min-width:0 !important; margin-inline:0 !important; box-sizing:border-box !important; }
@@ -7937,6 +7952,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow #BH_background 
 /* Let the existing glow show through the space around the contained video. */
 body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #ani_video video.vjs-tech {
   object-fit: contain !important;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen)
+  #ani_video.ani-postplay-active video.vjs-tech {
+  object-fit: cover !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen):has(> .ani-ambientlight-page-glow:not(.ani-ambientlight-hidden)) #BH_background,
 body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen):has(> .ani-ambientlight-page-glow:not(.ani-ambientlight-hidden)) #BH_background section.player :is(.videoframe, .video, #video-container, #ani_video, video.vjs-tech) {

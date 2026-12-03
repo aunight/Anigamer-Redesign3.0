@@ -2150,9 +2150,10 @@
     return [...cards.entries()];
   }
 
-  // Use a point visibly within the credits of the verified Bahamut cut.
+  // Use points verified against the credits of the matching Bahamut cut.
   const verifiedEndingChapters = new Map([
     ['52004', { startTime: 1336, duration: 1419.968, hasFollowingScene: false }],
+    ['52932', { startTime: 1345.5, endTime: 1432.135, duration: 1444.986, hasFollowingScene: false }],
   ]);
 
   function activeIntroChapter(video, fallback) {
@@ -2697,7 +2698,7 @@
       const now = performance.now();
       const verified = verifiedEndingChapters.get(new URLSearchParams(episodeSearch).get('sn'));
       const verifiedInterval = verified && Math.abs(verified.duration - duration) < 1
-        ? { ...verified, endTime: duration }
+        ? { ...verified, endTime: verified.endTime ?? duration }
         : null;
       const audioApi = globalThis.AniEndingAudio;
       const hasSplitApi = Boolean(audioApi?.lookupSkipTimes && audioApi?.analyzeAudio);
@@ -2749,7 +2750,7 @@
           const pausedAtFullProgress = video.paused && /^正在載入音訊中.*100\s*%/.test(progress);
           if (apiLookup?.hasCachedInfo) {
             syncAudioStatus(player, '已偵測到片頭片尾資訊快取', 'done');
-          } else if (apiEd) {
+          } else if (verifiedInterval || apiEd) {
             syncAudioStatus(player, '已偵測到片尾曲', 'done');
           } else if (!staleProgress && (initializing || (plusWorking && !pausedAtFullProgress))) {
             syncAudioStatus(player, initializing ? '片頭片尾分析正在初始化' : progress, 'loading');
@@ -13718,7 +13719,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.8.5') return;
+    if (version !== '3.8.6') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -13734,12 +13735,12 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.5 更新日誌</h2>' +
-          '<ul><li>調整相關動畫、商品與新聞卡片，改善劇院模式版面。</li>' +
-          '<li>改善播放、環境光與自動連播的銜接。</li>' +
-          '<li>改善片頭片尾分析、快取及彩蛋處理。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.6 更新日誌</h2>' +
+          '<ul><li>修正劇院模式新聞底色與彈幕面板對齊。</li>' +
+          '<li>補上即將更新集數的封面，修正片尾預覽留邊。</li>' +
+          '<li>改善《亂世千金倪亞》第 9 集的片尾偵測。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/releases/tag/v3.8.5" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v386-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
