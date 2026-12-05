@@ -30,7 +30,7 @@
 
 | 區塊 | 截圖 |
 | --- | --- |
-| 首頁與播放器 | [首頁主視覺](01-home-hero.jpg) · [環境光](02-ambilight-player.jpg) · [集數卡片](03-episode-cards.jpg) |
+| 首頁與播放器 | [首頁主視覺](main.jpg) · [新番時間軸](new.jpg) · [環境光](02-ambilight-player.jpg) · [集數卡片](03-episode-cards.jpg) |
 | 全螢幕與浮動播放器 | [全螢幕操作一](04-fullscreen-hud-1.jpg) · [全螢幕操作二](05-fullscreen-hud-2.jpg) · [子母畫面](06-floating-pip.jpg) |
 | 集數分組 | [分組一](07-episode-grouping-1.jpg) · [分組二](08-episode-grouping-2.jpg) |
 | 側邊欄 | [側欄一](09-sidebar-1.jpg) · [側欄二](10-sidebar-2.jpg) · [側欄三](11-sidebar-3.jpg) · [側欄四](12-sidebar-4.jpg) · [側欄五](13-sidebar-5.jpg) |

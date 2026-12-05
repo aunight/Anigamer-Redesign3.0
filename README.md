@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
 [![Attribution](https://img.shields.io/badge/Attribution-MIT%20Credits-7c3aed?style=flat-square)](#授權聲明license)
 
-![動畫瘋重製版 3.0 首頁預覽](docs/preview-home-20261120.jpg)
+![動畫瘋重製版 3.0 首頁預覽](docs/screenshots/main.jpg)
 
 由 [秋夜](https://www.aunight.pw) 主導的 **動畫瘋重製版 3.0** —— 以現代化磨砂玻璃（Frosted Glass）、高對比電影級排版與全頁視覺一致性為核心，重製動畫瘋首頁（含開場液態波紋、主視覺橫幅、動畫瘋足跡熱力圖＆點陣天氣實況）、播放頁、播放器控制列、片庫目錄與第三方輔助腳本整合體驗。
 
@@ -172,7 +172,8 @@
 ## 實機畫面預覽
 
 ### 首頁足跡、天氣與新番時間軸
-![首頁主視覺與新版版面](docs/screenshots/01-home-hero.jpg)
+![首頁主視覺與新版版面](docs/screenshots/main.jpg)
+![新番時間軸與週期表](docs/screenshots/new.jpg)
 ![首頁足跡熱力圖與點陣天氣](docs/screenshots/18-membership-redeem.jpg)
 
 ### 播放器與追番體驗

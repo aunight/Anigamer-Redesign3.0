@@ -4,7 +4,7 @@
 
 > ⚠️ **測試版本說明**：本版本仍在測試與調整中，有任何問題歡迎[提 Issue](https://github.com/aunight/Anigamer-Redesign3.0/issues)。
 
-![動畫瘋重製版 3.0 首頁預覽](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/preview-home-20261120.jpg)
+![動畫瘋重製版 3.0 首頁預覽](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/main.jpg)
 
 ## 3.8.0
 
@@ -75,7 +75,8 @@
 ## 🖼️ 實機畫面預覽
 
 ### 首頁足跡、天氣與新番時間軸
-![首頁主視覺與新版版面](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/01-home-hero.jpg)
+![首頁主視覺與新版版面](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/main.jpg)
+![新番時間軸與週期表](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/new.jpg)
 ![首頁足跡熱力圖與點陣天氣](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/screenshots/18-membership-redeem.jpg)
 
 ### 播放器與追番體驗
