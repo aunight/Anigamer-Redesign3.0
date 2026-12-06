@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/11c9191a66fc1d32f1edebdea6175c7699009dd0/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -1512,7 +1512,112 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
   })();
 
   // 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）
-  const resourceChanges = {};
+  const resourceChanges = {
+    ani_settings_css: [[82, 1, ['  padding-top: 12px;', '}', "[data-settings-page='general'] > .ani-settings-actions {", '  margin-block: 6px 4px;']]],
+    ani_repairs_css: [
+      [
+        14772,
+        0,
+        [
+          '',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background',
+          '  .ani-player-settings-toggle:is(:hover, :focus-visible) :is(.ani-ps-text, .ani-ps-icon, .ani-ps-chevron, svg, svg *) {',
+          '  color: var(--ani-accent, #14939c) !important;',
+          '  -webkit-text-fill-color: currentColor !important;',
+          '}',
+          "body:is(.ani-light-mode, .ani-theme-light) #ani-view-settings-panel .ani-credit-actions [data-action='check-update'] {",
+          '  background: rgb(54 101 135 / 11%) !important;',
+          '  color: #142232 !important;',
+          '}',
+          "body:is(.ani-light-mode, .ani-theme-light) #ani-view-settings-panel .ani-credit-actions [data-action='check-update']:is(:hover, :focus-visible) {",
+          '  background: rgb(20 147 156 / 19%) !important;',
+          '  color: #087681 !important;',
+          '}',
+          "body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list > button[data-ani-region='news'] {",
+          '  position: relative;',
+          '  box-sizing: border-box;',
+          '  align-items: center;',
+          '  display: flex !important;',
+          '  width: 100% !important;',
+          '  justify-content: space-between !important;',
+          '  padding-inline: 0 !important;',
+          '  margin-inline: 0 !important;',
+          '}',
+          '@media (min-width: 1024px) {',
+          '  body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen, .ani-hide-news) #BH_background',
+          '    > .container-player:has(> section.player) > :is(',
+          '      .animate-theme-list:not([hidden]):has(> .theme-extend-block),',
+          '      .ani-watch-related-row:has(.ani-watch-col-news > .animate-theme-list:not([hidden]))',
+          '    ) {',
+          '    grid-column: 2 / 4 !important;',
+          '  }',
+          '  body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen, .ani-hide-news) #BH_background',
+          '    > .container-player:has(',
+          '      > .animate-theme-list:not([hidden]) > .theme-extend-block,',
+          '      > .ani-watch-related-row .ani-watch-col-news > .animate-theme-list:not([hidden])',
+          '    ) > section.player > .subtitle {',
+          '    bottom: 8px !important;',
+          '    box-sizing: border-box !important;',
+          '    max-height: var(--ani-theater-news-limit, 0px) !important;',
+          '  }',
+          '}',
+          '',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel',
+          '  :is(.ani-theme-presets, .ani-background-picker, .ani-effect-choices) > button {',
+          '  background: #f4f8fc !important;',
+          '  border-color: var(--ani-editor-line) !important;',
+          '}',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel',
+          "  :is(.ani-theme-presets, .ani-background-picker, .ani-effect-choices) > button:is(:hover, :focus-visible, [aria-pressed='true']),",
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel',
+          '  .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) {',
+          '  background: #d4e9ee !important;',
+          '  border-color: #519aa6 !important;',
+          '  color: #075d66 !important;',
+          '}',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel',
+          '  .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) > span {',
+          '  color: inherit !important;',
+          '}',
+        ],
+      ],
+      [14745, 8, []],
+      [
+        10141,
+        0,
+        [
+          '/* Match the native report form and its popup to the page theme. */',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea) {',
+          '  color-scheme: light !important;',
+          '  background: rgba(248, 251, 254, 0.97) !important;',
+          '  border-color: #afc2d3 !important;',
+          '  color: #142232 !important;',
+          '}',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)',
+          '  :is(.dialogify_title, .ani-dlg-inline-row, .ani-dlg-title-icon, select, option, textarea) {',
+          '  color: #142232 !important;',
+          '  -webkit-text-fill-color: currentColor !important;',
+          '}',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)',
+          '  :is(.dialogify__body, .dialogify__body *):not(:is(select, option, textarea, button, .btn, button *, .btn *)) {',
+          '  color: #40576d !important;',
+          '  -webkit-text-fill-color: currentColor !important;',
+          '}',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)',
+          '  :is(select, option, textarea) {',
+          '  color-scheme: light !important;',
+          '  background-color: #fff !important;',
+          '}',
+          'body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)',
+          '  :is(.btn-box, .dialogify__footer) :is(button, .btn):first-child:not(:last-child) {',
+          '  background: #e7eff6 !important;',
+          '  color: #142232 !important;',
+          '  border-color: #afc2d3 !important;',
+          '}',
+        ],
+      ],
+    ],
+  };
   const readResource = (name) => {
     const text = GM_getResourceText(name) || '';
     const changes = resourceChanges[name];
@@ -3089,6 +3194,9 @@ html body.ani-theater-layout #BH_background section.player .subtitle #ani-tab-co
   box-sizing: border-box !important;
   mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.18) 3px, rgb(0 0 0 / 0.78) 9px, #000 14px, #000 calc(100% - 24px), transparent);
 }
+#ani-tab-content-1.ani-has-dm-tools > .danmu-scroll:has(#sub_list > .sub-list-li:nth-last-child(1 of .sub-list-li:not([hidden])):is(:hover, :focus-within)) {
+  mask-image: linear-gradient(to bottom, transparent, #000 14px);
+}
 .ani-sidebar-filter-defs {
   position: absolute;
   width: 0;
@@ -3968,6 +4076,13 @@ body.ani-light-mode.ani-ambientlight-ui .ani-dm-muted-item,
 body.ani-light-mode.ani-ambientlight-ui .ani-col-status-menu button {
   color: #142232;
 }
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background
+  .ani-col-status-bar.is-watch-chip .ani-col-status-menu button,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background
+  .ani-col-status-bar.is-watch-chip .ani-col-status-menu button :is(span, svg) {
+  color: #142232 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
 body.ani-light-mode.ani-ambientlight-ui .ani-offshelf-banner {
   background: rgba(18, 38, 60, 0.07);
   border-color: rgba(18, 38, 60, 0.14);
@@ -4053,7 +4168,7 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
 .season .ani-episode-cards > li > a[data-ani-video-sn] * {
   pointer-events: none;
 }
-.ani-episode-cards a:is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > a:hover) *)) > .ani-episode-card-glow {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > :is(a, .ani-upcoming-episode):hover) *)) .ani-episode-card-glow {
   height: max(calc(100% + 2px), var(--ani-episode-surface-height, 0px));
   backdrop-filter: blur(14px);
 }
@@ -4082,7 +4197,7 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
     scale: 1;
     transition: scale 140ms ease-out;
   }
-  .ani-episode-cards a:is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > a:hover) *)) .ani-episode-frame img:not(.ani-episode-image-contain) {
+  .ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > :is(a, .ani-upcoming-episode):hover) *)) .ani-episode-frame img:not(.ani-episode-image-contain) {
     scale: 1.06;
   }
 }
@@ -4174,20 +4289,20 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
 .ani-episode-card-description:is(:not([data-text]), [data-text=""]):not(:has(.ani-episode-card-date[data-label])) {
   display: none;
 }
-.ani-episode-cards a:has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-description {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-description {
   display: block;
 }
-.ani-episode-cards a:is(:hover, :focus-visible):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-heading {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover, :focus-visible):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-heading {
   opacity: 0;
 }
-.ani-episode-cards a:has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-synopsis-reveal {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-synopsis-reveal {
   top: calc(-1 * var(--ani-episode-title-lift, 25px));
   padding-top: 0;
 }
-.ani-episode-cards a:has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-description[data-text=""] > .ani-episode-card-synopsis-reveal {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-description[data-text=""] > .ani-episode-card-synopsis-reveal {
   padding-bottom: 8px;
 }
-.ani-episode-cards a:has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-details[data-title]:not([data-title=""])::before {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-details[data-title]:not([data-title=""])::before {
   content: attr(data-title);
   color: #fff;
   font-size: clamp(15px, 1.05vw, 18px);
@@ -4198,7 +4313,7 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
   line-break: strict;
   overflow-wrap: anywhere;
 }
-.ani-episode-cards a:has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-synopsis[data-text]:not([data-text=""]) {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-synopsis[data-text]:not([data-text=""]) {
   margin-top: 7px;
 }
 body:not(.ani-hide-episode-description) .ani-episode-card-description[data-text]:not([data-text=""])::before {
@@ -4221,24 +4336,6 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
 }
 .ani-upcoming-episode-card > .ani-episode-card-metadata {
   justify-content: flex-start;
-}
-body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible) .ani-episode-card-description::before {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 3;
-  display: block;
-  block-size: auto;
-  max-block-size: 10lh;
-  overflow: auto;
-  margin: 0;
-  padding: 8px;
-  border-radius: 8px;
-  background: var(--ani-card-bg);
-  -webkit-line-clamp: unset;
-  overflow-wrap: anywhere;
-}
-body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible) .ani-episode-card-description {
-  min-block-size: calc(2lh + 7px);
 }
 .ani-episode-cards li:has(> .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible)) {
   z-index: 2;
@@ -4287,7 +4384,7 @@ body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode
   line-height: 1.3;
   white-space: nowrap;
 }
-.ani-episode-cards a:is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > a:hover) *)) .ani-episode-card-description::before {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > :is(a, .ani-upcoming-episode):hover) *)) .ani-episode-card-description::before {
   visibility: hidden;
 }
 .ani-episode-card-synopsis-reveal {
@@ -4301,17 +4398,17 @@ body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode
 .ani-episode-card-details {
   display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0;
 }
-.ani-episode-cards a:is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > a:hover) *)) .ani-episode-card-synopsis-reveal:has(.ani-episode-card-date[data-label], .ani-episode-card-synopsis[data-text]:not([data-text=""])),
-.ani-episode-cards a:is(:hover, :focus-visible):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-synopsis-reveal {
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > :is(a, .ani-upcoming-episode):hover) *)) .ani-episode-card-synopsis-reveal:has(.ani-episode-card-date[data-label], .ani-episode-card-synopsis[data-text]:not([data-text=""])),
+.ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover, :focus-visible):has(.ani-episode-card-heading[data-ani-marquee='true']) .ani-episode-card-synopsis-reveal {
   visibility: visible; opacity: 1; pointer-events: auto;
 }
 .ani-hide-episode-description .ani-episode-card-synopsis { display: none; }
 .ani-hide-episode-description .ani-episode-cards a:not(:has(.ani-episode-card-heading[data-ani-marquee='true'])) .ani-episode-card-synopsis-reveal:not(:has(.ani-episode-card-date[data-label])) { display: none; }
 .ani-episode-card-synopsis[data-text=""] { display: none; }
 .ani-episode-card-synopsis[data-text]:not([data-text=""])::before {
-  content: attr(data-text); display: -webkit-box;
-  -webkit-box-orient: vertical; -webkit-line-clamp: 4;
-  overflow: hidden; overflow-wrap: anywhere;
+  content: attr(data-text);
+  display: block;
+  overflow-wrap: anywhere;
 }
 .ani-episode-card-date { display: none; }
 .ani-episode-card-date[data-label] {
@@ -4349,7 +4446,8 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background 
   --ani-episode-glass: rgba(232, 248, 249, 0.96);
   --ani-episode-border: #14939c;
 }
-body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li > a:is(:hover, :focus-visible) {
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li > a:is(:hover, :focus-visible),
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .ani-upcoming-episode:is(:hover, :focus-visible) > .ani-upcoming-episode-card {
   --ani-episode-border: #14939c;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards .ani-episode-frame {
@@ -12005,6 +12103,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       let settingsPanel;
       let watchLayout;
       let watchRelatedPlacement = null;
+      let theaterNewsBoundary;
       const observedCommentLists = new WeakSet();
       let infoLinkPlacement = null;
       const regionFolds = new Map();
@@ -12715,6 +12814,38 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       }
       applyPageTheme();
 
+      function syncTheaterNewsBoundary(container, news) {
+        if (theaterNewsBoundary?.container !== container || theaterNewsBoundary?.news !== news) {
+          theaterNewsBoundary?.observer.disconnect();
+          theaterNewsBoundary?.container.style.removeProperty('--ani-theater-news-limit');
+          theaterNewsBoundary = null;
+        }
+        const sidebar = container?.querySelector(':scope > section.player > .subtitle');
+        if (!news || !sidebar || typeof ResizeObserver !== 'function') return;
+        if (!theaterNewsBoundary) {
+          const measure = () => {
+            const row = news.closest('.ani-watch-related-row') || news;
+            const height =
+              news.getClientRects().length && row.getClientRects().length
+                ? Math.max(0, Math.floor(row.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - 8))
+                : 0;
+            const limit = height > 0 ? `${height}px` : '0px';
+            if (container.style.getPropertyValue('--ani-theater-news-limit') !== limit) {
+              container.style.setProperty('--ani-theater-news-limit', limit);
+            }
+          };
+          theaterNewsBoundary = { container, news, measure, observer: new ResizeObserver(measure) };
+        }
+        const { observer, measure } = theaterNewsBoundary;
+        observer.observe(container);
+        observer.observe(news);
+        observer.observe(sidebar);
+        for (const child of container.children) observer.observe(child);
+        const row = news.closest('.ani-watch-related-row');
+        if (row) observer.observe(row);
+        measure();
+      }
+
       function arrangeWatchPage() {
         const enabled = settings.themeEnabled && settings.watchLayout && settings.episodesLayout;
         if (watchLayout && (!watchLayout.root.isConnected || !enabled)) {
@@ -13072,6 +13203,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             if (state.row.style.getPropertyValue(property) !== value) state.row.style.setProperty(property, value);
           }
         }
+        syncTheaterNewsBoundary(watchContainer, settings.showNews ? newsEl : null);
         const hasSidebarTabs = Boolean(document.querySelector('.subtitle .ani-tabs'));
         const regions = {
           ...(hasSidebarTabs ? {} : { info: ['section.data', '作品資訊', 'foldInfo', 'showInfo', 3] }),
@@ -23286,9 +23418,11 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           sync();
           new MutationObserver(sync).observe(native, { childList: true, subtree: true, characterData: true });
         }
-        for (const row of document.querySelectorAll('#sub_list .sub-list-li:not([data-ani-keyboard-row])')) {
-          row.dataset.aniKeyboardRow = 'true';
-          row.tabIndex = 0;
+        for (const row of document.querySelectorAll('#sub_list .sub-list-li:is(:not([data-ani-keyboard-row]), :has(.edit:not([data-ani-iconified])))')) {
+          if (!row.dataset.aniKeyboardRow) {
+            row.dataset.aniKeyboardRow = 'true';
+            row.tabIndex = 0;
+          }
           for (const btn of row.querySelectorAll('.edit:not([data-ani-iconified])')) {
             btn.dataset.aniIconified = 'true';
             const label = btn.textContent.trim();
@@ -27502,7 +27636,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
               '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.5 更新日誌</h2>' +
-              '<ul><li>即將更新的簡介向上展開，卡片列高度維持原樣。</li><li>淺色模式修正集數、播放時間、觀看狀態及彈幕的對比，統一鍵盤快捷鍵、Plus 工具列與收藏等功能膠囊的配色和滑鼠移入效果。</li><li>劇場模式將獨立新聞列延伸至右側，側欄停在新聞上方，保留相關動畫與新聞可並排的配置。</li><li>修正動畫瘋 Plus 圖像融合與映像重構的提示配色，恢復淺色播放設定圖示。</li><li>一般設定移除重複還原圖示，廣告開關靠右並增加間距。加強上緣遮罩，調整自訂字體說明排版，縮短並置中評分數字框，補上清除快取圖示。</li></ul>' +
+              '<ul><li>即將更新卡片共用一般集數的展開樣式，簡介依全文長度展開，並保留預計上架時間。修正淺色檢舉表單的原因選單、字數與說明文字對比。</li><li>修正相關新聞標題及展開箭頭的位置，並統一播放設定圖示和檢測更新按鈕的移入配色。</li><li>淺色模式修正集數、播放時間、觀看狀態及彈幕的對比，統一鍵盤快捷鍵、Plus 工具列與收藏等功能膠囊的配色和滑鼠移入效果。</li><li>劇場模式的新聞延伸至右側，相關動畫同排時也使用整列寬度，新聞展開或收合時，彈幕側欄依實際位置停在該列上方。淺色追番選單的文字與圖示改用深色。</li><li>修正動畫瘋 Plus 圖像融合與映像重構的提示配色，恢復淺色播放設定圖示。</li><li>一般設定移除重複還原圖示，廣告開關靠右並增加間距。加強上緣遮罩，調整自訂字體說明排版，縮短並置中評分數字框，補上清除快取圖示。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
               '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v395-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
               '<button type="button">好</button></div>';
@@ -32086,7 +32220,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       const episodeSurfaceObserver =
         typeof ResizeObserver === 'function'
           ? new ResizeObserver((entries) => {
-              const cards = new Set(entries.map(({ target }) => target.closest('a')).filter(Boolean));
+              const cards = new Set(entries.map(({ target }) => target.closest('a, .ani-upcoming-episode-card')).filter(Boolean));
               const measurements = [];
               for (const card of cards) {
                 const description = card.querySelector('.ani-episode-card-description');
@@ -33150,7 +33284,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           preview = document.createElement('div');
           preview.className = 'ani-upcoming-episode';
           preview.innerHTML =
-            '<div class="ani-upcoming-episode-card"><span class="ani-episode-card-glow" aria-hidden="true"></span><div class="ani-episode-frame"><img alt="" hidden><span class="ani-upcoming-episode-status ani-episode-card-watch">即將更新</span><span class="ani-upcoming-episode-number" aria-hidden="true"></span><time><span></span></time></div><div class="ani-episode-card-metadata"><strong class="ani-episode-card-heading"><span class="ani-marquee-track"></span></strong></div><div class="ani-episode-card-description"></div></div>';
+            '<div class="ani-upcoming-episode-card"><span class="ani-episode-card-glow" aria-hidden="true"></span><div class="ani-episode-frame"><img alt="" hidden><span class="ani-upcoming-episode-status ani-episode-card-watch">即將更新</span><span class="ani-upcoming-episode-number" aria-hidden="true"></span><time><span></span></time></div><div class="ani-episode-card-metadata"><strong class="ani-episode-card-heading"><span class="ani-marquee-track"></span></strong></div><div class="ani-episode-card-description"><div class="ani-episode-card-synopsis-reveal"><div class="ani-episode-card-details"><span class="ani-episode-card-synopsis" data-text=""></span></div></div></div></div>';
         }
         placeUpcomingEpisode(latest, preview);
         const localizedTitle = typeof metadata.name === 'string' ? metadata.name.trim() : '';
@@ -33170,6 +33304,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         const cachedForeign = foreignStory ? cachedEpisodeSynopsis(foreignStory) : '';
         const description = preview.querySelector('.ani-episode-card-description');
         const initialSynopsis = synopsis || cachedForeign;
+        const reveal = description.querySelector('.ani-episode-card-synopsis-reveal');
+        const fullSynopsis = reveal.querySelector('.ani-episode-card-synopsis');
+        reveal.querySelector('.ani-episode-card-details').dataset.title = headingText;
+        episodeSurfaceObserver?.observe(reveal.closest('.ani-upcoming-episode-card'));
+        fullSynopsis.dataset.text = initialSynopsis ? traditionalTitle(initialSynopsis).replace(/\s+/g, ' ') : '';
+        episodeSurfaceObserver?.observe(reveal);
         preview.tabIndex = initialSynopsis ? 0 : -1;
         description.dataset.text = initialSynopsis ? traditionalTitle(initialSynopsis).replace(/\s+/g, ' ') : '本集暫無簡介';
         if (!initialSynopsis && foreignStory && preview.dataset.aniUpcomingTranslated !== foreignStory) {
@@ -33177,6 +33317,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           void requestEpisodeTranslation(foreignStory).then((translation) => {
             if (!translation || !preview.isConnected || preview.dataset.aniUpcomingTranslated !== foreignStory) return;
             description.dataset.text = traditionalTitle(translation).replace(/\s+/g, ' ');
+            fullSynopsis.dataset.text = description.dataset.text;
             preview.tabIndex = 0;
           });
         }
