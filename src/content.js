@@ -14135,7 +14135,7 @@
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
           '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.5 更新日誌</h2>' +
-          '<ul><li>修正淺色模式動畫瘋 Plus 工具提示文字與背景對比。</li><li>調整即將更新描述展開、劇場模式新聞與側欄位置，以及設定面板排版。</li></ul>' +
+          '<ul><li>即將更新的簡介向上展開，卡片列高度維持原樣。</li><li>淺色模式修正集數、播放時間、觀看狀態及彈幕的對比，統一鍵盤快捷鍵、Plus 工具列與收藏等功能膠囊的配色和滑鼠移入效果。</li><li>劇場模式將獨立新聞列延伸至右側，側欄停在新聞上方，保留相關動畫與新聞可並排的配置。</li><li>修正動畫瘋 Plus 圖像融合與映像重構的提示配色，恢復淺色播放設定圖示。</li><li>一般設定移除重複還原圖示，廣告開關靠右並增加間距。加強上緣遮罩，調整自訂字體說明排版，縮短並置中評分數字框，補上清除快取圖示。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
           '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v395-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';

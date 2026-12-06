@@ -14742,3 +14742,31 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientligh
     }
   }
 }
+
+/* Standalone theater news uses both columns below the sidebar. */
+@media (min-width: 1024px) {
+  body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
+    > .container-player:has(> section.player) > .animate-theme-list:has(.theme-extend-block) {
+    grid-column: 2 / 4 !important;
+  }
+}
+
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards .ani-episode-frame::before,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards .ani-episode-frame::after,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-watch, .ani-upcoming-episode-number) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .ani-title-actions > :is(button, a, #bgmtv, .ani-col-status-bar > button),
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .ani-title-actions .ani-col-status-chip {
+  background: rgb(54 101 135 / 11%) !important;
+  border-color: rgb(28 46 66 / 18%) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.plus_imagetool_box, .ani-drawer-toggles) :is(.shortcut-button, .ani-player-settings-toggle, .ani-tools-toggle-btn, .plus_button_box):is(:hover, :focus-visible, .is-open),
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .ani-title-actions :is(button, a, .ani-col-status-chip):is(:hover, :focus-visible) {
+  background: rgb(20 147 156 / 19%) !important;
+  border-color: rgb(20 147 156 / 43%) !important;
+  color: #123d49 !important;
+  -webkit-text-fill-color: #123d49 !important;
+}

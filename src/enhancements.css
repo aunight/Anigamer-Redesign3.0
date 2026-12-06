@@ -2697,11 +2697,22 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
   justify-content: flex-start;
 }
 body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible) .ani-episode-card-description::before {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
   display: block;
   block-size: auto;
-  overflow: visible;
+  max-block-size: 10lh;
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--ani-card-bg);
   -webkit-line-clamp: unset;
   overflow-wrap: anywhere;
+}
+body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible) .ani-episode-card-description {
+  min-block-size: calc(2lh + 7px);
 }
 .ani-episode-cards li:has(> .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible)) {
   z-index: 2;
