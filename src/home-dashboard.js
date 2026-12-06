@@ -693,7 +693,6 @@
 
   function createWeatherCard() {
     const el = h('section', { class: 'ani-wx-card', 'aria-label': '天氣實況' });
-    el.append(h('div', { class: 'ani-wx-sky sk' }), h('div', { class: 'ani-wx-side' }));
     let wx = null, tick = 0, visible = false, animTimer = null, clockTimer = null;
     const listeners = new AbortController();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -755,6 +754,15 @@
     };
 
     let closePicker = null;
+    let pendingWeather = 0;
+    const replaceForecast = (...nodes) => {
+      const picker = el.querySelector(':scope > .ani-wx-city-picker');
+      for (const child of [...el.children]) {
+        if (child !== picker) child.remove();
+      }
+      el.prepend(...nodes);
+    };
+    const choose = h('button', { type: 'button', class: 'ani-wx-retry', onclick: () => openPicker(choose) }, '選擇城市');
     const openPicker = (anchorBtn) => {
       closePicker?.();
       const input = h('input', { type: 'search', class: 'ani-wx-city-input', placeholder: '輸入城市名，例如 台北 / 高雄 / 東京' });
@@ -796,7 +804,7 @@
           } catch {}
         }, 260);
       });
-      picker.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePicker?.(); anchorBtn.focus(); } });
+      picker.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePicker?.(); (anchorBtn.isConnected ? anchorBtn : el.querySelector('.ani-wx-city, .ani-wx-retry'))?.focus(); } });
       el.append(picker);
       input.focus();
     };
@@ -840,17 +848,18 @@
           h('div', { class: 'ani-wx-live' }, h('i', { class: 'ani-wx-led' }), h('span', {}, Date.now() - w.at >= WX_TTL ? '本機快取' : 'Open-Meteo'), clockEl)),
         hours, week
       );
-      el.replaceChildren(skyBox, side);
+      replaceForecast(skyBox, side);
       paintSky();
       startTimers();
     };
 
     const loadWeather = async (customLoc = null, force = false) => {
+      const request = ++pendingWeather;
       try {
         const loc = customLoc || (await resolveWeatherLoc());
         if (listeners.signal.aborted) return;
         const next = await fetchWeather(loc, force);
-        if (el.isConnected) {
+        if (request === pendingWeather && el.isConnected) {
           delete el.dataset.aniWxErr;
           if (wx?.at === next.at && wx.loc.lat === next.loc.lat && wx.loc.lon === next.loc.lon) return;
           wx = next;
@@ -858,24 +867,24 @@
           renderWeather();
         }
       } catch (err) {
-        if (listeners.signal.aborted) return;
+        if (listeners.signal.aborted || request !== pendingWeather) return;
         el.dataset.aniWxErr = String(err?.message || err || 'unknown');
         console.warn('[Anigamer-Redesign] weather failed:', err);
         if (!el.isConnected) return;
         if (wx && !customLoc) return;
-        const choose = h('button', { type: 'button', class: 'ani-wx-retry', onclick: () => openPicker(choose) }, '選擇城市');
         const retry = h('button', { type: 'button', class: 'ani-wx-retry', onclick: () => loadWeather(customLoc, true) }, '重試');
-        el.replaceChildren(h('div', { class: 'ani-wx-empty' }, h('p', {}, '天氣資料暫時無法取得'), h('div', { class: 'ani-wx-recovery' }, choose, retry)));
+        replaceForecast(h('div', { class: 'ani-wx-empty' }, h('p', {}, '天氣資料暫時無法取得'), h('div', { class: 'ani-wx-recovery' }, choose, retry)));
       }
     };
 
+    replaceForecast(h('div', { class: 'ani-wx-sky sk' }), h('div', { class: 'ani-wx-side' }, choose));
     const io = typeof IntersectionObserver === 'function'
       ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) startTimers(); else stopTimers(); })
       : null;
     if (io) io.observe(el);
     else visible = true;
     document.addEventListener('visibilitychange', startTimers, { signal: listeners.signal });
-    el._aniDispose = () => { listeners.abort(); stopTimers(); io?.disconnect(); };
+    el._aniDispose = () => { listeners.abort(); closePicker?.(); stopTimers(); io?.disconnect(); };
     // A recent forecast can paint without waiting on extension storage or IP lookup.
     try {
       const cached = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null');

@@ -14153,7 +14153,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.9.5') return;
+    if (version !== '3.9.6') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14169,10 +14169,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.5 更新日誌</h2>' +
-          '<ul><li>即將更新卡片共用一般集數的展開樣式，簡介依全文長度展開，並保留預計上架時間。修正淺色檢舉表單的原因選單、字數與說明文字對比。</li><li>修正相關新聞標題及展開箭頭的位置，並統一播放設定圖示和檢測更新按鈕的移入配色。</li><li>淺色模式修正集數、播放時間、觀看狀態及彈幕的對比，統一鍵盤快捷鍵、Plus 工具列與收藏等功能膠囊的配色和滑鼠移入效果。</li><li>劇場模式的新聞延伸至右側，相關動畫同排時也使用整列寬度，新聞展開或收合時，彈幕側欄依實際位置停在該列上方。淺色追番選單的文字與圖示改用深色。</li><li>修正動畫瘋 Plus 圖像融合與映像重構的提示配色，恢復淺色播放設定圖示。</li><li>一般設定移除重複還原圖示，廣告開關靠右並增加間距。加強上緣遮罩，調整自訂字體說明排版，縮短並置中評分數字框，補上清除快取圖示。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.6 更新日誌</h2>' +
+          '<ul><li>修正跨頁載入時短暫顯示原站版面的問題。文件解析較慢時會保留開場遮罩，原站對話框也會一起遮住。</li><li>播放頁等集數版面就緒再顯示，觀看紀錄提前建立新版分頁。</li><li>修正首頁只開啟天氣時的位置設定。預報載入前即可選擇城市，更新預報時保留選單與輸入焦點。</li><li>恢復集數卡展開時底框的玻璃模糊，調整底框與下方新聞標題的層級。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v395-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v396-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

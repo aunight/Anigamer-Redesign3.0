@@ -2466,6 +2466,14 @@ html body.ani-ambientlight-page #BH_background .ani-episode-shelf {
   overflow-anchor: none;
   contain: layout style;
 }
+/* Expanded cards extend past the shelf's normal bounds. Keep their glass
+   above the following section while leaving the collapsed layout in place. */
+html body.ani-ambientlight-page #BH_background .ani-episode-shelf:has(
+  .ani-episode-cards > li > :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover, :focus-visible)
+) {
+  position: relative;
+  z-index: 2;
+}
 html body.ani-ambientlight-page #BH_background .ani-episode-shelf,
 html body.ani-ambientlight-page #BH_background .ani-episode-shelf .season,
 html body.ani-ambientlight-page #BH_background .ani-episode-shelf .season ul,
@@ -2539,7 +2547,8 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
 }
 .ani-episode-cards :is(a, .ani-upcoming-episode[tabindex="0"]):is(:hover,:focus-visible:not(.season:has(.ani-episode-cards > li > :is(a, .ani-upcoming-episode):hover) *)) .ani-episode-card-glow {
   height: max(calc(100% + 2px), var(--ani-episode-surface-height, 0px));
-  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--ani-episode-glass) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(125%);
 }
 .ani-episode-card-glow > img {
   position: absolute; inset: -12px;

@@ -1,5 +1,11 @@
 html[data-ani-booting='true'] { background:#111c2b !important;overflow:hidden !important; }
 html[data-ani-booting='true'] > body { opacity: 0 !important; visibility: hidden !important; }
+/* Native dialogs and popovers can render above the document cover. */
+html[data-ani-booting='true'] :is(dialog, [popover]),
+html[data-ani-booting='true'] :is(dialog, [popover])::backdrop {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
 html.ani-light-mode[data-ani-booting='true'] { background:#eaf1f8 !important; }
 html:is([data-ani-home-below='pending'], [data-ani-home-below='hidden']) #BH_background #blockVideoInSeason ~ :not(#blockContinueWatch, .ani-home-below-trigger) {
   display: none !important;

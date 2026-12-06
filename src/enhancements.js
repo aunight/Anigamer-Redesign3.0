@@ -1632,7 +1632,6 @@
 
   const initPermanentHistoryPage = async () => {
     if (location.pathname !== '/viewList.php') return;
-    await snapshotNativeHistoryCards();
 
     const hostParent =
       document.querySelector('.history-wrapper') ||
@@ -2220,6 +2219,8 @@
       renderGrid();
     });
 
+    syncTabState({});
+    await snapshotNativeHistoryCards();
     await renderGrid();
 
     const histWrap = document.querySelector('.history');
@@ -5489,6 +5490,9 @@
     await initCollectionStatusTagger();
     initCatalogEnhancements();
     if (location.pathname === '/animeVideo.php') document.documentElement.dataset.aniEpisodePreview = 'true';
+    // Build the history shell before the first reveal; storage hydration can
+    // finish after the page is visible without flashing the native heading.
+    void initPermanentHistoryPage().catch(() => {});
     document.documentElement.dataset.aniEnhancementsUiReady = 'true';
     window.dispatchEvent(new Event('ani-enhancements-ui-ready'));
     // Track playback before optional metadata or plugin integrations finish.
@@ -5507,7 +5511,6 @@
     await initDanmuListTools();
     initCommentSendButton();
     if (!hasOffshelfDetails) initOffshelfAlerts();
-    await initPermanentHistoryPage();
   };
 
   if (location.pathname === '/' || location.pathname === '/index.php') {

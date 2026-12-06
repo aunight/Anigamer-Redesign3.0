@@ -117,13 +117,9 @@
     let finished = false;
     let scheduled = false;
     let minimumElapsed = reduced || !fullOpening || watchPage || homePage;
-    let enhancementGrace = null;
     const ready = () => {
       if (finished || scheduled || !minimumElapsed || !root.dataset.aniUiReady) return;
       if (homePage || root.dataset.aniEnhancementsUiReady) scheduleReveal();
-      else if (watchPage && enhancementGrace === null) {
-        enhancementGrace = setTimeout(scheduleReveal, 250);
-      }
     };
     const scheduleReveal = () => {
       if (finished || scheduled) return;
@@ -137,15 +133,17 @@
       minimumElapsed = true;
       ready();
     }, 750);
-    let onDomReady = null;
     let deadline = null;
+    const startUiDeadline = () => {
+      clearTimeout(deadline);
+      deadline = setTimeout(reveal, 5000);
+    };
     function reveal(immediate = false) {
       if (finished) return;
       finished = true;
       if (minimum !== null) clearTimeout(minimum);
-      if (enhancementGrace !== null) clearTimeout(enhancementGrace);
       clearTimeout(deadline);
-      if (onDomReady) document.removeEventListener('DOMContentLoaded', onDomReady);
+      document.removeEventListener('DOMContentLoaded', startUiDeadline);
       window.removeEventListener('ani-ui-ready', ready);
       window.removeEventListener('ani-enhancements-ui-ready', ready);
       window.removeEventListener('pageshow', pageshow);
@@ -165,16 +163,13 @@
       });
       setTimeout(() => cover.remove(), fullOpening ? 220 : 280);
     }
-    if (homePage && document.readyState === 'loading') {
-      deadline = setTimeout(() => reveal(), 5000);
-      onDomReady = () => {
-        if (finished) return;
-        clearTimeout(deadline);
-        deadline = setTimeout(() => reveal(), 250);
-      };
-      document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
+    // Let the parser finish before starting the fallback for UI initialization.
+    // A slow native script can delay document_end on any route.
+    if (document.readyState === 'loading') {
+      deadline = setTimeout(reveal, 15000);
+      document.addEventListener('DOMContentLoaded', startUiDeadline, { once: true });
     } else {
-      deadline = setTimeout(() => reveal(), homePage ? 250 : 5000);
+      startUiDeadline();
     }
     window.addEventListener('ani-ui-ready', ready);
     window.addEventListener('ani-enhancements-ui-ready', ready);

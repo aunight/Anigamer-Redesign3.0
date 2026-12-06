@@ -34,6 +34,16 @@ body.ani-ambientlight-ui #BH_background .ani-home-dash:has(> section:only-child)
   }
 }
 
+/* Keep the short weather rail above neighboring homepage sections while
+   its location search extends beyond the card. */
+body.ani-ambientlight-ui #BH_background .ani-home-dash:has(.ani-wx-city-picker) {
+  position: relative;
+  z-index: 3;
+}
+body.ani-ambientlight-ui #BH_background .ani-wx-card:has(.ani-wx-city-picker) {
+  overflow: visible !important;
+}
+
 /* Shared Frosted Bento Surface */
 body.ani-ambientlight-ui #BH_background :is(.ani-fp-card, .ani-wx-card) {
   position: relative !important;

@@ -400,3 +400,41 @@ test('home rating notice reflects pending work and weekly scores use compact epi
   assert.equal(requested.length, 1, 'a score in JSON avoids downloading the playback page');
   assert.equal(d.querySelector('.ani-home-rating-notice'), null);
 });
+
+test('weather-only homepage can choose a city before its first forecast arrives', async t => {
+  const dom = new JSDOM('<div id="BH_background"></div>', {
+    url: 'https://ani.gamer.com.tw/',
+    runScripts: 'outside-only',
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.matchMedia = () => ({ matches: true });
+  const requests = [];
+  w.chrome = { runtime: {
+    id: 'test',
+    sendMessage: message => new Promise(resolve => requests.push({ message, resolve })),
+  } };
+  w.localStorage.setItem('aniWeatherLocV1', JSON.stringify({ name: '台北市', lat: 25.03, lon: 121.56, manual: true }));
+  w.eval(fs.readFileSync('src/home-dashboard.js', 'utf8'));
+  w.AniHomeDashboard.mount({ showFootprint: false, showWeather: true });
+  const card = w.document.querySelector('.ani-wx-card');
+  assert.equal(w.document.querySelector('.ani-fp-card'), null);
+  card.querySelector('.ani-wx-retry').click();
+  const input = card.querySelector('.ani-wx-city-input');
+  assert.equal(w.document.activeElement, input);
+  await new Promise(resolve => setImmediate(resolve));
+  const request = requests.find(({ message }) => message.type === 'ani-fetch-weather');
+  request.resolve({ ok: true, data: {
+    current: { temperature_2m: 25 },
+    hourly: { time: [] },
+    daily: { time: [] },
+  } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert(card.querySelector('.ani-wx-city'));
+  assert.equal(card.querySelector('.ani-wx-city-input'), input);
+  assert.equal(w.document.activeElement, input);
+  input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(card.querySelector('.ani-wx-city-picker'), null);
+  assert.equal(w.document.activeElement, card.querySelector('.ani-wx-city'));
+  card._aniDispose();
+});

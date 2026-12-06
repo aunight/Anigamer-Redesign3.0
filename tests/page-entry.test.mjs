@@ -175,7 +175,7 @@ test('a missing readiness event cannot keep the opening overlay indefinitely', t
   const { w, fire } = createPage(t);
   w.eval(entry);
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
-  fire(250);
+  fire(5000);
   assert(!w.document.documentElement.dataset.aniBooting);
   assert(w.document.querySelector('.ani-intro-reveal'));
 });
@@ -196,17 +196,20 @@ test('playback reload reveals after the themed layout paints without a fixed int
   assert(curtain.classList.contains('ani-intro-reveal'));
 });
 
-test('playback reload can reveal an already themed page when enhancements are delayed', t => {
-  const { w, paint, fire } = createPage(t, { path: '/animeVideo.php?sn=33122' });
+test('playback reload holds the opening while episode layout is delayed', t => {
+  const { w, paint, timers } = createPage(t, { path: '/animeVideo.php?sn=33122' });
   w.performance.getEntriesByType = () => [{ type: 'reload' }];
   w.eval(entry);
   markReady(w);
-  fire(250);
+  paint();
+  paint();
+  assert.equal(w.document.documentElement.dataset.aniBooting, 'true');
+  assert.equal([...timers.values()].some(timer => timer.delay === 250), false);
+  markReady(w, true);
   paint();
   paint();
   assert(w.document.querySelector('.ani-intro-reveal'));
   assert(!w.document.documentElement.dataset.aniBooting);
-  assert(!w.document.documentElement.dataset.aniEpisodePreview);
 });
 
 test('navigation to the homepage plays the opening again after a cached return', t => {
@@ -244,18 +247,20 @@ test('light mode hint applies ani-light-mode at document_start and refreshes on 
   assert.equal(w.document.documentElement.classList.contains('ani-light-mode'), false);
 });
 
-test('homepage loading waits for DOMContentLoaded before starting its fallback reveal timer', t => {
-  const { w, timers, fire } = createPage(t);
+test('catalog stays covered during delayed parsing and theme initialization', t => {
+  const { w, timers, fire } = createPage(t, { path: '/animeList.php', referrer: 'https://ani.gamer.com.tw/' });
   let state = 'loading';
   Object.defineProperty(w.document, 'readyState', { configurable: true, get: () => state });
   w.eval(entry);
   assert.equal(w.document.documentElement.dataset.aniBooting, 'true');
   assert.equal([...timers.values()].some(timer => timer.delay === 250), false);
-  assert.equal([...timers.values()].some(timer => timer.delay === 5000), true);
+  assert.equal([...timers.values()].some(timer => timer.delay === 15000), true);
+  assert.equal([...timers.values()].some(timer => timer.delay === 5000), false);
   state = 'interactive';
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
-  assert.equal([...timers.values()].some(timer => timer.delay === 250), true);
-  fire(250);
+  assert.equal(w.document.documentElement.dataset.aniBooting, 'true');
+  assert.equal([...timers.values()].some(timer => timer.delay === 250), false);
+  fire(5000);
   assert(!w.document.documentElement.dataset.aniBooting);
-  assert(w.document.querySelector('.ani-intro-reveal'));
+  assert(w.document.querySelector('.ani-route-visible'));
 });
