@@ -2834,6 +2834,35 @@ body:is(.ani-light-mode, .ani-theme-light) #BH_background .ani-ep-layout-switch:
 body:is(.ani-light-mode, .ani-theme-light) #BH_background .ani-ep-layout-switch[aria-checked="true"]::after {
   background: radial-gradient(circle at 20px center, #ffffff 4px, transparent 4.5px), #14939c;
 }
+/* Keep text and action surfaces legible on the pale episode and danmu panels. */
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-heading, .ani-episode-card-heading *, .ani-episode-card-details)::before,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-heading, .ani-episode-card-heading *, .ani-episode-card-details) {
+  color: #142232 !important;
+  -webkit-text-fill-color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-description, .ani-episode-card-synopsis, .ani-episode-card-date, .ani-episode-card-description::before, .ani-episode-card-synopsis::before) {
+  color: #344c62 !important;
+  -webkit-text-fill-color: #344c62 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-ep-order, .ani-ep-layout-switch, .ani-ep-order span, .ani-ep-order svg, .ani-ep-layout-switch span) {
+  color: #142232 !important;
+  -webkit-text-fill-color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li:nth-child(even of .sub-list-li:not([hidden])) {
+  background: rgb(40 83 112 / 8%) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li:is(:hover, :focus-within) {
+  background: rgb(20 147 156 / 18%) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li .edit.ani-danmu-action-icon {
+  --ani-round-action-bg: rgb(255 255 255 / 65%);
+  --ani-round-action-border: rgb(28 60 82 / 22%);
+  color: #1c2e42 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li .edit.ani-danmu-action-icon:is(:hover, :focus-visible) {
+  --ani-round-action-bg: rgb(20 147 156 / 22%);
+  --ani-round-action-border: rgb(20 147 156 / 55%);
+}
 html.ani-theme-vt::view-transition-old(root),
 html.ani-theme-vt::view-transition-new(root) {
   animation-duration: 240ms;

@@ -7897,15 +7897,21 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-ful
       .ani-episode-shelf .season:not([hidden]) .ani-episode-cards:not([hidden], .ani-episode-track-hidden) {
       anchor-name: --ani-theater-episode-grid;
     }
-    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
-      > .container-player:has(> .ani-episode-shelf .season:not([hidden]) .ani-episode-cards:not([hidden], .ani-episode-track-hidden)) > section.player > .subtitle {
+    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen, .ani-hide-related) #BH_background
+      > .container-player:has(.ani-watch-col-related > .old_list:not([hidden])):has(> .ani-episode-shelf .season:not([hidden]) .ani-episode-cards:not([hidden], .ani-episode-track-hidden)) > section.player > .subtitle,
+    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen, .ani-hide-news) #BH_background
+      > .container-player:has(.ani-watch-col-news .theme-extend-block:not([hidden]) > .extend-card:not([hidden])):has(> .ani-episode-shelf .season:not([hidden]) .ani-episode-cards:not([hidden], .ani-episode-track-hidden)) > section.player > .subtitle {
       bottom: anchor(--ani-theater-episode-grid bottom, 8px) !important;
+    }
+    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen):is(.ani-hide-related, :not(:has(.ani-watch-col-related > .old_list:not([hidden])))):is(.ani-hide-news, :not(:has(.ani-watch-col-news .theme-extend-block:not([hidden]) > .extend-card:not([hidden])))) #BH_background
+      > .container-player:has(> section.player) > section.player > .subtitle {
+      bottom: 8px !important;
     }
   }
   body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background > .container-player:has(> section.player) > :not(section.player) { grid-column:2 !important; width:100% !important; max-width:none !important; min-width:0 !important; margin-inline:0 !important; box-sizing:border-box !important; }
   body.ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
     > .container-player:has(> section.player) > .ani-watch-related-row .ani-watch-related-grid > .ani-watch-col-news {
-    flex-basis: calc(100% + var(--ani-watch-sidebar-width) + var(--ani-theater-column-gap));
+    flex-basis: min(100%, var(--ani-news-min));
     max-width: none;
   }
 }
@@ -8613,7 +8619,7 @@ body.ani-layout-watch.ani-ambientlight-page #BH_background .ani-watch-related-ro
     flex: 0 1 calc(var(--ani-related-merch-count, 1) * (var(--ani-related-merch-width) + var(--ani-related-card-gap)) - var(--ani-related-card-gap));
   }
   > .ani-watch-col-news {
-    flex: 1 0 100%;
+    flex: 1 1 min(100%, var(--ani-news-min));
   }
 }
 body.ani-layout-watch.ani-ambientlight-page #BH_background > .container-player:has(> section.player) > .commend-title {
@@ -13538,6 +13544,7 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
   max-width: 100%;
   min-height: 34px;
   font-variant-numeric: tabular-nums;
+  text-align: center !important;
 }
 #ani-rating-overlay[data-ani-starmap-embedded] :is(.arm-list-desc, .arm-section p) {
   max-width: 60ch;
@@ -13549,8 +13556,16 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
   min-height: 58px;
 }
 #ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-maintenance button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-width: 98px;
   justify-content: center;
+}
+#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-action-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 #ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-save-status {
   margin: 0 0 12px;

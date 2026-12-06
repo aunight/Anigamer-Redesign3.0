@@ -345,6 +345,7 @@ assert.equal(ratingTabs[3].getAttribute('aria-selected'), 'true');
 assert.equal(embedded.querySelector('#arm-fs').closest('[role="tabpanel"]').hidden, true);
 assert.equal(embedded.querySelector('#arm-export-history').closest('[role="tabpanel"]').hidden, false);
 assert.equal(embedded.querySelectorAll('.ani-rating-maintenance .arm-list-item').length, 3);
+assert([...embedded.querySelectorAll('.ani-rating-maintenance button')].every(button => button.querySelector('svg.ani-rating-action-icon')));
 embedded.querySelector('#arm-export-history').click();
 assert.equal(ratingExports, 1);
 assert.equal(embedded.querySelector('#arm-save, #arm-cancel'), null);

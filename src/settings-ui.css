@@ -70,11 +70,13 @@ body .ani-view-settings-panel .ani-settings-heading {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  padding: 4px 12px 24px 0;
+  padding: 18px 12px 28px 0;
   overflow: hidden auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
   scroll-padding-top: 80px;
+  mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 20px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 20px), transparent);
 }
 .ani-settings-scroll::-webkit-scrollbar {
   display: none;

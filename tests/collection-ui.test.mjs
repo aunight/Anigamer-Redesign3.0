@@ -202,6 +202,23 @@ test('catalog and collection keep bilingual and age labels and show the member l
 });
 test('weekly expansion exposes remaining native tiles and closes reversibly',()=>{const tiles=Array.from({length:6},(_,i)=>`<a class="text-anime-info" href="animeVideo.php?sn=${i}"><span class="text-anime-name">作品${i}</span></a>`).join('');const dom=boot(`<div id="BH_background"><section id="blockVideoInSeason"><div class="textpage-switch-page nav-choose-segment"></div><div class="programlist-wrap_block"><div class="programlist-block"><div class="day-list today-list"><h3 class="day-title">週二</h3>${tiles}</div></div></div></section></div>`,'/');const d=dom.window.document;assert.equal(d.querySelectorAll('.ani-week-extra').length,1);const button=d.querySelector('.ani-week-expand');button.click();assert(d.querySelector('#blockVideoInSeason').classList.contains('ani-week-expanded'));assert.equal(button.getAttribute('aria-expanded'),'true');button.click();assert.equal(button.getAttribute('aria-expanded'),'false');assert(d.documentElement.dataset.aniUiReady);dom.window.close();});
 
+test('new season expands without a clipped animation and paid statistics take a full row', async t => {
+ const tiles=Array.from({length:24},()=>'<div class="newanime-date-area"></div>').join('');
+ const dom=boot(`<div id="BH_background"><div class="container"><section id="blockVideoInSeason"><div class="newanime-wrap"><div class="newanime-block">${tiles}<div class="premium-block newanime-date-area"><div class="premium-info"><span class="number">30.67</span></div></div><div class="anime-btn-show-more"></div></div></div></section></div></div>`,'/');
+ t.after(()=>dom.window.close());
+ const d=dom.window.document, viewport=d.querySelector('.ani-season-viewport'), button=d.querySelector('.anime-btn-show-more');
+ assert(viewport);
+ viewport.getBoundingClientRect=()=>({height:100});
+ viewport.animate=()=>assert.fail('new season should not hold a clipped animated viewport');
+ button.click();
+ assert(d.querySelector('.newanime-wrap').classList.contains('ani-expanded'));
+ assert(!viewport.classList.contains('ani-season-moving'));
+ await new Promise(resolve=>dom.window.requestAnimationFrame(resolve));
+ assert.equal(d.querySelector('.premium-block').style.gridColumn,'1 / -1');
+ button.click();
+ assert(!d.querySelector('.newanime-wrap').classList.contains('ani-expanded'));
+});
+
 test('weekly disclosure reverses and animates the panel again after closing',async()=>{
  const tiles=Array.from({length:7},(_,i)=>`<a class="text-anime-info"><span class="text-anime-name">作品${i}</span></a>`).join('');
  const dom=boot(`<div id="BH_background"><section id="blockVideoInSeason"><div class="programlist-wrap_block"><div class="programlist-block"><div class="day-list"><h3>週一</h3>${tiles}</div></div></div></section></div>`,'/');

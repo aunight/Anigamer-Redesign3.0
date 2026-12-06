@@ -977,7 +977,7 @@
       categories
         .map(
           (c) =>
-            `<section data-settings-page="${c.id}" hidden><div class="ani-settings-fields">${c.id === 'themes' ? themes : ''}${c.id === 'performance' ? performancePreset : ''}${c.id === 'light' ? preset : ''}${c.keys.map((k) => (sectionHeadings[c.id]?.[k] ? `<h4 class="ani-settings-subheading">${sectionHeadings[c.id][k]}</h4>` : '') + fieldHTML(fields.get(k))).join('')}</div>${c.id === 'appearance' ? '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p><p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p><p data-font-status class="ani-settings-help" role="status"></p>' : ''}${c.id === 'light' ? '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' : ''}${c.id === 'performance' ? '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' : ''}${c.id === 'bars' ? '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' : ''}${c.id === 'general' ? backup : ''}${c.id === 'credit' ? creditCard : ''}</section>`,
+            `<section data-settings-page="${c.id}" hidden>${c.id === 'general' ? backup : ''}<div class="ani-settings-fields">${c.id === 'themes' ? themes : ''}${c.id === 'performance' ? performancePreset : ''}${c.id === 'light' ? preset : ''}${c.keys.map((k) => (sectionHeadings[c.id]?.[k] ? `<h4 class="ani-settings-subheading">${sectionHeadings[c.id][k]}</h4>` : '') + fieldHTML(fields.get(k))).join('')}</div>${c.id === 'appearance' ? '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p><p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p><p data-font-status class="ani-settings-help" role="status"></p>' : ''}${c.id === 'light' ? '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' : ''}${c.id === 'performance' ? '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' : ''}${c.id === 'bars' ? '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' : ''}${c.id === 'credit' ? creditCard : ''}</section>`,
         )
         .join('') +
       '</div><p class="ani-settings-status" role="status" aria-live="polite"></p>'
@@ -1021,6 +1021,15 @@
         input.closest('.ani-setting-row').hidden = Boolean(
           values.quickCollapse,
         );
+    }
+    for (const heading of root.querySelectorAll('.ani-settings-fields > .ani-settings-subheading')) {
+      let sibling = heading.nextElementSibling;
+      let hasVisibleOption = false;
+      while (sibling && !sibling.classList.contains('ani-settings-subheading')) {
+        if (sibling.classList.contains('ani-setting-row') && !sibling.hidden) hasVisibleOption = true;
+        sibling = sibling.nextElementSibling;
+      }
+      if (heading.hidden === hasVisibleOption) heading.hidden = !hasVisibleOption;
     }
     const perf = root.querySelector('[data-performance-preset]');
     if (perf)

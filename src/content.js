@@ -2532,12 +2532,24 @@
       async function openRating() {
         autoplayCancelled = true;
         cancelCountdown?.();
-        if (document.fullscreenElement?.contains(player) &&
-            !document.fullscreenElement.contains(ratingTab)) {
-          await document.exitFullscreen().catch(() => {});
+        const wasTheater = document.body.classList.contains('ani-is-fullwindow') ||
+          Boolean(document.querySelector('.vjs-fullwindow, .fullwindow'));
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) {
+            try { await exit.call(document); } catch { /* The browser can reject fullscreen changes. */ }
+          }
         }
-        ratingTab.click();
-        ratingTab.focus({ preventScroll: true });
+        dismiss(video, () => {
+          ratingTab.click();
+          ratingTab.focus({ preventScroll: true });
+          if (wasTheater) requestAnimationFrame(() => {
+            ratingTab.scrollIntoView({
+              block: 'start',
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            });
+          });
+        });
       }
       if (rating && ratingTab) {
         previewCard.append(previewDetails);
@@ -3403,8 +3415,13 @@
           if (item && Date.now() - item.updatedAt < RECOMMENDATION_METADATA_TTL) metaCache.set(href, item);
         }
       } catch {}
+      const formatRecommendationScore = value => {
+        if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
+        return Number(value).toFixed(1);
+      };
       const renderMetadata = (link, meta) => {
-        if (meta.score) link.querySelector('.ani-history-score').textContent = '★ ' + meta.score;
+        const formattedScore = formatRecommendationScore(meta.score);
+        if (formattedScore) link.querySelector('.ani-history-score').textContent = '★ ' + formattedScore;
         if (meta.season) {
           const release = link.querySelector('.ani-rec-release');
           release.querySelector('span').textContent = meta.season;
@@ -3474,7 +3491,7 @@
           if (item.videoSn) {
             link.dataset.videoSn = item.videoSn;
             const cachedScore = readScoreCache()[item.videoSn]?.s;
-            if (cachedScore) score.textContent = '★ ' + cachedScore;
+            if (cachedScore) score.textContent = '★ ' + formatRecommendationScore(cachedScore);
           }
           metadata?.observe(link);
         }
@@ -4252,7 +4269,7 @@
   }
 
   function fitPremiumCard() {
-    const dates=[...document.querySelectorAll('#blockVideoInSeason .newanime-block > .newanime-date-area')];
+    const dates=[...document.querySelectorAll('#blockVideoInSeason .newanime-block > .newanime-date-area:not(.premium-block)')];
     const dateKey = date => date?.querySelector('.anime-date-info')?.textContent.match(/\d{1,2}\/\d{1,2}/)?.[0];
     const latestDate = dateKey(dates[0]);
     const geometry = dates.map(date => {
@@ -4293,7 +4310,6 @@
   }
 
   function updatePremiumMeter(premium) {
-    const grid = premium.parentElement;
     const info = premium.querySelector('.premium-info');
     const ratio = Number.parseFloat(info?.querySelector('.number')?.textContent || '');
     if (info && Number.isFinite(ratio)) {
@@ -4347,15 +4363,7 @@
         reveal.observe(meter);
       }
     }
-    const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
-    if (!columns || getComputedStyle(grid).display !== 'grid') return;
-    let count = 0;
-    for (const child of grid.children) {
-      if (child === premium) break;
-      if (child.matches('.newanime-date-area') && getComputedStyle(child).display !== 'none') count++;
-    }
-    const span = columns - (count % columns);
-    const value = `span ${span}`;
+    const value = '1 / -1';
     if (premium.style.gridColumn !== value) premium.style.setProperty('grid-column', value, 'important');
   }
   let premiumGridObserver;
@@ -9261,7 +9269,7 @@
         motion = null;
         if (open) afterOpen?.();
       };
-      if (!height || !viewport.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (stateClass === 'ani-expanded' || !height || !viewport.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         finish();
         return;
       }
@@ -14110,7 +14118,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.9.3') return;
+    if (version !== '3.9.4') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14126,11 +14134,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.3 更新日誌</h2>' +
-          '<ul><li>首頁的繼續觀看、足跡、天氣、近期熱播、新上架、動畫類型、動畫頻道、到期節目、新聞和熱門話題可個別開關。關閉足跡時天氣卡片會填滿整列。</li><li>新番下方依捲動位置逐區載入。到期節目合為一列，保留原有順序和到期批次提示。修正從首頁下方重新整理後往上捲動出現的空白。</li><li>首頁 Banner 每 4.5 秒自動切換，透過「立即觀看」開啟作品。美食、千金與親情系列新增圖示。</li><li>觀看紀錄移除多餘標題，分類切換移到左側並放大。長標題跑馬燈加上左右淡出遮罩，卡片上的收藏愛心恢復背景模糊。收藏頁也加強收藏按鈕的背景模糊。</li><li>設定短選項在寬版左右並排，窄版回到單欄，改善快速切換時的設定儲存。隱藏首頁與設定面板的捲軸外觀，保留捲動。</li><li>付費方案調整標題尺寸，會員狀態改用會員證圖示。保留斜向海報背景，恢復卡片毛玻璃並改善進場與懸停動畫。</li><li>改善擴充功能和油猴版在切換「我的動畫」與「所有動畫」時的進場遮罩，減少上一頁閃現。</li></ul>' +
-          '<ul><li>淺色模式修正導覽列及搜尋框多餘的底色，搜尋圖示改為深色。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.4 更新日誌</h2>' +
+          '<ul><li>修正新番展開後捲動卡住，以及付費比例沒有獨立換行。</li><li>修正淺色選集文字、彈幕斑馬紋和操作圖示底色。</li><li>劇場模式收合相關動畫及新聞後恢復側欄高度，空間足夠時新聞與相關動畫並排。</li><li>片尾作品評分支援退出全螢幕，劇場模式會捲動至評分區；推薦作品分數統一顯示一位小數。</li><li>恢復設定面板上下淡出遮罩，隱藏空標題，調整評分設定輸入框及按鈕圖示，並將一般設定備份按鈕移至上方。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v393-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v394-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -14332,10 +14339,10 @@
     ];
     const maintenance = document.createElement('section');
     maintenance.className = 'arm-section ani-rating-maintenance';
-    for (const [selector, title, description, action] of [
-      ['#arm-export-history', '觀看紀錄', '下載觀看紀錄備份。', '匯出 JSON'],
-      ['#arm-restart-tour', '操作引導', '重新播放首次使用的功能導覽。', '重新導覽'],
-      ['#arm-reset', '恢復預設設定', '清除自訂的評分設定。', '恢復預設'],
+    for (const [selector, title, description, action, icon] of [
+      ['#arm-export-history', '觀看紀錄', '下載觀看紀錄備份。', '匯出 JSON', '<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>'],
+      ['#arm-restart-tour', '操作引導', '重新播放首次使用的功能導覽。', '重新導覽', '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>'],
+      ['#arm-reset', '恢復預設設定', '清除自訂的評分設定。', '恢復預設', '<path d="M4 10a8 8 0 1 1 2 9M4 4v6h6"/>'],
     ]) {
       const button = body.querySelector(selector);
       const container = button?.closest('.arm-section > div');
@@ -14344,6 +14351,7 @@
       row.className = 'arm-list-item';
       row.innerHTML = `<div class="arm-list-left"><div class="arm-list-title">${title}</div><div class="arm-list-desc">${description}</div></div>`;
       button.textContent = action;
+      button.insertAdjacentHTML('afterbegin', `<svg class="ani-rating-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`);
       row.append(button);
       maintenance.append(row);
       container.remove();
