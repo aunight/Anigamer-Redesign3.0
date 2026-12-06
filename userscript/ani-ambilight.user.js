@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3e362d0a8a2773ef36c01290a4484bfdcb1862a6/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -4223,11 +4223,22 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
   justify-content: flex-start;
 }
 body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible) .ani-episode-card-description::before {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
   display: block;
   block-size: auto;
-  overflow: visible;
+  max-block-size: 10lh;
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--ani-card-bg);
   -webkit-line-clamp: unset;
   overflow-wrap: anywhere;
+}
+body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible) .ani-episode-card-description {
+  min-block-size: calc(2lh + 7px);
 }
 .ani-episode-cards li:has(> .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible)) {
   z-index: 2;
@@ -27491,7 +27502,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
               '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.5 更新日誌</h2>' +
-              '<ul><li>修正淺色模式動畫瘋 Plus 工具提示文字與背景對比。</li><li>調整即將更新描述展開、劇場模式新聞與側欄位置，以及設定面板排版。</li></ul>' +
+              '<ul><li>即將更新的簡介向上展開，卡片列高度維持原樣。</li><li>淺色模式修正集數、播放時間、觀看狀態及彈幕的對比，統一鍵盤快捷鍵、Plus 工具列與收藏等功能膠囊的配色和滑鼠移入效果。</li><li>劇場模式將獨立新聞列延伸至右側，側欄停在新聞上方，保留相關動畫與新聞可並排的配置。</li><li>修正動畫瘋 Plus 圖像融合與映像重構的提示配色，恢復淺色播放設定圖示。</li><li>一般設定移除重複還原圖示，廣告開關靠右並增加間距。加強上緣遮罩，調整自訂字體說明排版，縮短並置中評分數字框，補上清除快取圖示。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
               '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v395-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
               '<button type="button">好</button></div>';
