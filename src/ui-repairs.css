@@ -10139,6 +10139,34 @@ body.ani-light-mode.ani-ambientlight-ui :is(.filter-items, .dialogify__content, 
   color: #142232 !important;
   box-shadow: 0 10px 26px rgba(22, 42, 66, 0.08) !important;
 }
+/* Match the native report form and its popup to the page theme. */
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea) {
+  color-scheme: light !important;
+  background: rgba(248, 251, 254, 0.97) !important;
+  border-color: #afc2d3 !important;
+  color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)
+  :is(.dialogify_title, .ani-dlg-inline-row, .ani-dlg-title-icon, select, option, textarea) {
+  color: #142232 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)
+  :is(.dialogify__body, .dialogify__body *):not(:is(select, option, textarea, button, .btn, button *, .btn *)) {
+  color: #40576d !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)
+  :is(select, option, textarea) {
+  color-scheme: light !important;
+  background-color: #fff !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content:has(select):has(textarea)
+  :is(.btn-box, .dialogify__footer) :is(button, .btn):first-child:not(:last-child) {
+  background: #e7eff6 !important;
+  color: #142232 !important;
+  border-color: #afc2d3 !important;
+}
 body.ani-light-mode.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-date-area .anime-date-info {
   background: rgba(255, 246, 229, 0.96) !important;
   border-color: rgba(212, 145, 52, 0.45) !important;
@@ -14743,14 +14771,6 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientligh
   }
 }
 
-/* Standalone theater news uses both columns below the sidebar. */
-@media (min-width: 1024px) {
-  body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
-    > .container-player:has(> section.player) > .animate-theme-list:has(.theme-extend-block) {
-    grid-column: 2 / 4 !important;
-  }
-}
-
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards .ani-episode-frame::before,
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards .ani-episode-frame::after,
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-watch, .ani-upcoming-episode-number) {
@@ -14769,4 +14789,64 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientligh
   border-color: rgb(20 147 156 / 43%) !important;
   color: #123d49 !important;
   -webkit-text-fill-color: #123d49 !important;
+}
+
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background
+  .ani-player-settings-toggle:is(:hover, :focus-visible) :is(.ani-ps-text, .ani-ps-icon, .ani-ps-chevron, svg, svg *) {
+  color: var(--ani-accent, #14939c) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body:is(.ani-light-mode, .ani-theme-light) #ani-view-settings-panel .ani-credit-actions [data-action='check-update'] {
+  background: rgb(54 101 135 / 11%) !important;
+  color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light) #ani-view-settings-panel .ani-credit-actions [data-action='check-update']:is(:hover, :focus-visible) {
+  background: rgb(20 147 156 / 19%) !important;
+  color: #087681 !important;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list > button[data-ani-region='news'] {
+  position: relative;
+  box-sizing: border-box;
+  align-items: center;
+  display: flex !important;
+  width: 100% !important;
+  justify-content: space-between !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+}
+@media (min-width: 1024px) {
+  body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen, .ani-hide-news) #BH_background
+    > .container-player:has(> section.player) > :is(
+      .animate-theme-list:not([hidden]):has(> .theme-extend-block),
+      .ani-watch-related-row:has(.ani-watch-col-news > .animate-theme-list:not([hidden]))
+    ) {
+    grid-column: 2 / 4 !important;
+  }
+  body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen, .ani-hide-news) #BH_background
+    > .container-player:has(
+      > .animate-theme-list:not([hidden]) > .theme-extend-block,
+      > .ani-watch-related-row .ani-watch-col-news > .animate-theme-list:not([hidden])
+    ) > section.player > .subtitle {
+    bottom: 8px !important;
+    box-sizing: border-box !important;
+    max-height: var(--ani-theater-news-limit, 0px) !important;
+  }
+}
+
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel
+  :is(.ani-theme-presets, .ani-background-picker, .ani-effect-choices) > button {
+  background: #f4f8fc !important;
+  border-color: var(--ani-editor-line) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel
+  :is(.ani-theme-presets, .ani-background-picker, .ani-effect-choices) > button:is(:hover, :focus-visible, [aria-pressed='true']),
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel
+  .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) {
+  background: #d4e9ee !important;
+  border-color: #519aa6 !important;
+  color: #075d66 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-settings-panel
+  .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) > span {
+  color: inherit !important;
 }

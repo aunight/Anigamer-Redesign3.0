@@ -3731,7 +3731,7 @@
   }) : null;
 
   const episodeSurfaceObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
-    const cards = new Set(entries.map(({target}) => target.closest('a')).filter(Boolean));
+    const cards = new Set(entries.map(({target}) => target.closest('a, .ani-upcoming-episode-card')).filter(Boolean));
     const measurements = [];
     for (const card of cards) {
       const description = card.querySelector('.ani-episode-card-description');
@@ -4743,7 +4743,7 @@
     if (!preview) {
       preview = document.createElement('div');
       preview.className = 'ani-upcoming-episode';
-      preview.innerHTML = '<div class="ani-upcoming-episode-card"><span class="ani-episode-card-glow" aria-hidden="true"></span><div class="ani-episode-frame"><img alt="" hidden><span class="ani-upcoming-episode-status ani-episode-card-watch">即將更新</span><span class="ani-upcoming-episode-number" aria-hidden="true"></span><time><span></span></time></div><div class="ani-episode-card-metadata"><strong class="ani-episode-card-heading"><span class="ani-marquee-track"></span></strong></div><div class="ani-episode-card-description"></div></div>';
+      preview.innerHTML = '<div class="ani-upcoming-episode-card"><span class="ani-episode-card-glow" aria-hidden="true"></span><div class="ani-episode-frame"><img alt="" hidden><span class="ani-upcoming-episode-status ani-episode-card-watch">即將更新</span><span class="ani-upcoming-episode-number" aria-hidden="true"></span><time><span></span></time></div><div class="ani-episode-card-metadata"><strong class="ani-episode-card-heading"><span class="ani-marquee-track"></span></strong></div><div class="ani-episode-card-description"><div class="ani-episode-card-synopsis-reveal"><div class="ani-episode-card-details"><span class="ani-episode-card-synopsis" data-text=""></span></div></div></div></div>';
     }
     placeUpcomingEpisode(latest, preview);
     const localizedTitle = typeof metadata.name === 'string' ? metadata.name.trim() : '';
@@ -4763,6 +4763,12 @@
     const cachedForeign = foreignStory ? cachedEpisodeSynopsis(foreignStory) : '';
     const description = preview.querySelector('.ani-episode-card-description');
     const initialSynopsis = synopsis || cachedForeign;
+    const reveal = description.querySelector('.ani-episode-card-synopsis-reveal');
+    const fullSynopsis = reveal.querySelector('.ani-episode-card-synopsis');
+    reveal.querySelector('.ani-episode-card-details').dataset.title = headingText;
+    episodeSurfaceObserver?.observe(reveal.closest('.ani-upcoming-episode-card'));
+    fullSynopsis.dataset.text = initialSynopsis ? traditionalTitle(initialSynopsis).replace(/\s+/g, ' ') : '';
+    episodeSurfaceObserver?.observe(reveal);
     preview.tabIndex = initialSynopsis ? 0 : -1;
     description.dataset.text = initialSynopsis
       ? traditionalTitle(initialSynopsis).replace(/\s+/g, ' ')
@@ -4772,6 +4778,7 @@
       void requestEpisodeTranslation(foreignStory).then((translation) => {
         if (!translation || !preview.isConnected || preview.dataset.aniUpcomingTranslated !== foreignStory) return;
         description.dataset.text = traditionalTitle(translation).replace(/\s+/g, ' ');
+        fullSynopsis.dataset.text = description.dataset.text;
         preview.tabIndex = 0;
       });
     }

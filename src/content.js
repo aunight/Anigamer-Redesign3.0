@@ -695,6 +695,7 @@
   let settingsPanel;
   let watchLayout;
   let watchRelatedPlacement = null;
+  let theaterNewsBoundary;
   const observedCommentLists = new WeakSet();
   let infoLinkPlacement = null;
   const regionFolds = new Map();
@@ -1445,6 +1446,37 @@
   }
   applyPageTheme();
 
+  function syncTheaterNewsBoundary(container, news) {
+    if (theaterNewsBoundary?.container !== container || theaterNewsBoundary?.news !== news) {
+      theaterNewsBoundary?.observer.disconnect();
+      theaterNewsBoundary?.container.style.removeProperty('--ani-theater-news-limit');
+      theaterNewsBoundary = null;
+    }
+    const sidebar = container?.querySelector(':scope > section.player > .subtitle');
+    if (!news || !sidebar || typeof ResizeObserver !== 'function') return;
+    if (!theaterNewsBoundary) {
+      const measure = () => {
+        const row = news.closest('.ani-watch-related-row') || news;
+        const height = news.getClientRects().length && row.getClientRects().length
+          ? Math.max(0, Math.floor(row.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - 8))
+          : 0;
+        const limit = height > 0 ? `${height}px` : '0px';
+        if (container.style.getPropertyValue('--ani-theater-news-limit') !== limit) {
+          container.style.setProperty('--ani-theater-news-limit', limit);
+        }
+      };
+      theaterNewsBoundary = { container, news, measure, observer: new ResizeObserver(measure) };
+    }
+    const { observer, measure } = theaterNewsBoundary;
+    observer.observe(container);
+    observer.observe(news);
+    observer.observe(sidebar);
+    for (const child of container.children) observer.observe(child);
+    const row = news.closest('.ani-watch-related-row');
+    if (row) observer.observe(row);
+    measure();
+  }
+
   function arrangeWatchPage() {
     const enabled =
       settings.themeEnabled && settings.watchLayout && settings.episodesLayout;
@@ -1795,6 +1827,7 @@
         if (state.row.style.getPropertyValue(property) !== value) state.row.style.setProperty(property, value);
       }
     }
+    syncTheaterNewsBoundary(watchContainer, settings.showNews ? newsEl : null);
     const hasSidebarTabs = Boolean(document.querySelector('.subtitle .ani-tabs'));
     const regions = {
       ...(hasSidebarTabs ? {} : { info: ['section.data', '作品資訊', 'foldInfo', 'showInfo', 3] }),
@@ -10302,10 +10335,12 @@
       new MutationObserver(sync).observe(native, { childList: true, subtree: true, characterData: true });
     }
     for (const row of document.querySelectorAll(
-      '#sub_list .sub-list-li:not([data-ani-keyboard-row])',
+      '#sub_list .sub-list-li:is(:not([data-ani-keyboard-row]), :has(.edit:not([data-ani-iconified])))',
     )) {
-      row.dataset.aniKeyboardRow = 'true';
-      row.tabIndex = 0;
+      if (!row.dataset.aniKeyboardRow) {
+        row.dataset.aniKeyboardRow = 'true';
+        row.tabIndex = 0;
+      }
       for (const btn of row.querySelectorAll('.edit:not([data-ani-iconified])')) {
         btn.dataset.aniIconified = 'true';
         const label = btn.textContent.trim();
@@ -14135,7 +14170,7 @@
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
           '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.5 更新日誌</h2>' +
-          '<ul><li>即將更新的簡介向上展開，卡片列高度維持原樣。</li><li>淺色模式修正集數、播放時間、觀看狀態及彈幕的對比，統一鍵盤快捷鍵、Plus 工具列與收藏等功能膠囊的配色和滑鼠移入效果。</li><li>劇場模式將獨立新聞列延伸至右側，側欄停在新聞上方，保留相關動畫與新聞可並排的配置。</li><li>修正動畫瘋 Plus 圖像融合與映像重構的提示配色，恢復淺色播放設定圖示。</li><li>一般設定移除重複還原圖示，廣告開關靠右並增加間距。加強上緣遮罩，調整自訂字體說明排版，縮短並置中評分數字框，補上清除快取圖示。</li></ul>' +
+          '<ul><li>即將更新卡片共用一般集數的展開樣式，簡介依全文長度展開，並保留預計上架時間。修正淺色檢舉表單的原因選單、字數與說明文字對比。</li><li>修正相關新聞標題及展開箭頭的位置，並統一播放設定圖示和檢測更新按鈕的移入配色。</li><li>淺色模式修正集數、播放時間、觀看狀態及彈幕的對比，統一鍵盤快捷鍵、Plus 工具列與收藏等功能膠囊的配色和滑鼠移入效果。</li><li>劇場模式的新聞延伸至右側，相關動畫同排時也使用整列寬度，新聞展開或收合時，彈幕側欄依實際位置停在該列上方。淺色追番選單的文字與圖示改用深色。</li><li>修正動畫瘋 Plus 圖像融合與映像重構的提示配色，恢復淺色播放設定圖示。</li><li>一般設定移除重複還原圖示，廣告開關靠右並增加間距。加強上緣遮罩，調整自訂字體說明排版，縮短並置中評分數字框，補上清除快取圖示。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
           '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v395-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
