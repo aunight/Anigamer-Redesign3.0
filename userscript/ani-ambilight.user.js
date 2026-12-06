@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.9.4
+// @version      3.9.5
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/419a43d6f6f17b881582d1fef88650707b709355/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -4222,6 +4222,16 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
 .ani-upcoming-episode-card > .ani-episode-card-metadata {
   justify-content: flex-start;
 }
+body:not(.ani-hide-episode-description) .ani-episode-cards .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible) .ani-episode-card-description::before {
+  display: block;
+  block-size: auto;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  overflow-wrap: anywhere;
+}
+.ani-episode-cards li:has(> .ani-upcoming-episode[tabindex="0"]:is(:hover, :focus-visible)) {
+  z-index: 2;
+}
 .ani-episode-cards .ani-episode-original-label {
   display: none !important;
 }
@@ -5669,7 +5679,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             else item.removeAttribute('aria-current');
           }
           root.querySelector('[data-category-title]').textContent = category?.name || page?.getAttribute('aria-label') || '';
-          root.querySelector('[data-reset-category]').hidden = !category?.keys.length;
+          root.querySelector('[data-reset-category]').hidden = !category?.keys.length || id === 'general';
           (root.nodeType === 9 ? root.scrollingElement || root.documentElement : root.querySelector('.ani-settings-scroll') || root).scrollTop = 0;
           status.textContent = '';
           root.dispatchEvent(new CustomEvent('ani-settings-navigate', { detail: id }));
@@ -27462,7 +27472,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       function scheduleUpdateNotice() {
         if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
         const version = options.getAppVersion();
-        if (version !== '3.9.4') return;
+        if (version !== '3.9.5') return;
         const seenKey = 'aniUpdateNoticeSeenVersion';
         function show() {
           if (document.hidden) return;
@@ -27480,10 +27490,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             notice.className = 'ani-update-notice';
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
-              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.4 更新日誌</h2>' +
-              '<ul><li>修正新番展開後捲動卡住，以及付費比例沒有獨立換行。</li><li>修正淺色選集文字、彈幕斑馬紋和操作圖示底色。</li><li>劇場模式收合相關動畫及新聞後恢復側欄高度，空間足夠時新聞與相關動畫並排。</li><li>片尾作品評分支援退出全螢幕，劇場模式會捲動至評分區；推薦作品分數統一顯示一位小數。</li><li>恢復設定面板上下淡出遮罩，隱藏空標題，調整評分設定輸入框及按鈕圖示，並將一般設定備份按鈕移至上方。</li></ul>' +
+              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.5 更新日誌</h2>' +
+              '<ul><li>修正淺色模式動畫瘋 Plus 工具提示文字與背景對比。</li><li>調整即將更新描述展開、劇場模式新聞與側欄位置，以及設定面板排版。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
-              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v394-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v395-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
               '<button type="button">好</button></div>';
             notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
             notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -27679,6 +27689,13 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       function organizeStarMapSettings(modal) {
         const body = modal.querySelector('.arm-body');
         if (!body) return;
+        for (const button of body.querySelectorAll('.arm-cache-clear')) {
+          if (!button.querySelector('.ani-rating-action-icon'))
+            button.insertAdjacentHTML(
+              'afterbegin',
+              '<svg class="ani-rating-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg>',
+            );
+        }
         const sections = [...body.querySelectorAll(':scope > .arm-section')];
         const labels = ['顯示與篩選', '徽章外觀', '效能與快取'];
         const icons = [
@@ -33142,12 +33159,14 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         const cachedForeign = foreignStory ? cachedEpisodeSynopsis(foreignStory) : '';
         const description = preview.querySelector('.ani-episode-card-description');
         const initialSynopsis = synopsis || cachedForeign;
+        preview.tabIndex = initialSynopsis ? 0 : -1;
         description.dataset.text = initialSynopsis ? traditionalTitle(initialSynopsis).replace(/\s+/g, ' ') : '本集暫無簡介';
         if (!initialSynopsis && foreignStory && preview.dataset.aniUpcomingTranslated !== foreignStory) {
           preview.dataset.aniUpcomingTranslated = foreignStory;
           void requestEpisodeTranslation(foreignStory).then((translation) => {
             if (!translation || !preview.isConnected || preview.dataset.aniUpcomingTranslated !== foreignStory) return;
             description.dataset.text = traditionalTitle(translation).replace(/\s+/g, ' ');
+            preview.tabIndex = 0;
           });
         }
         const currentNumber = Number(
