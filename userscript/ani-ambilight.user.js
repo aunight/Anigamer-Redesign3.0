@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.9.3
+// @version      3.9.4
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8f60a624c84404ded27593ed809f89966e7a26ca/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/568ef9a1c4b3ea0b24d96d46b86c9bcb8124e230/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -4360,6 +4360,35 @@ body:is(.ani-light-mode, .ani-theme-light) #BH_background .ani-ep-layout-switch:
 body:is(.ani-light-mode, .ani-theme-light) #BH_background .ani-ep-layout-switch[aria-checked="true"]::after {
   background: radial-gradient(circle at 20px center, #ffffff 4px, transparent 4.5px), #14939c;
 }
+/* Keep text and action surfaces legible on the pale episode and danmu panels. */
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-heading, .ani-episode-card-heading *, .ani-episode-card-details)::before,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-heading, .ani-episode-card-heading *, .ani-episode-card-details) {
+  color: #142232 !important;
+  -webkit-text-fill-color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-description, .ani-episode-card-synopsis, .ani-episode-card-date, .ani-episode-card-description::before, .ani-episode-card-synopsis::before) {
+  color: #344c62 !important;
+  -webkit-text-fill-color: #344c62 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-ep-order, .ani-ep-layout-switch, .ani-ep-order span, .ani-ep-order svg, .ani-ep-layout-switch span) {
+  color: #142232 !important;
+  -webkit-text-fill-color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li:nth-child(even of .sub-list-li:not([hidden])) {
+  background: rgb(40 83 112 / 8%) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li:is(:hover, :focus-within) {
+  background: rgb(20 147 156 / 18%) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li .edit.ani-danmu-action-icon {
+  --ani-round-action-bg: rgb(255 255 255 / 65%);
+  --ani-round-action-border: rgb(28 60 82 / 22%);
+  color: #1c2e42 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li .edit.ani-danmu-action-icon:is(:hover, :focus-visible) {
+  --ani-round-action-bg: rgb(20 147 156 / 22%);
+  --ani-round-action-border: rgb(20 147 156 / 55%);
+}
 html.ani-theme-vt::view-transition-old(root),
 html.ani-theme-vt::view-transition-new(root) {
   animation-duration: 240ms;
@@ -5490,7 +5519,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           categories
             .map(
               (c) =>
-                `<section data-settings-page="${c.id}" hidden><div class="ani-settings-fields">${c.id === 'themes' ? themes : ''}${c.id === 'performance' ? performancePreset : ''}${c.id === 'light' ? preset : ''}${c.keys.map((k) => (sectionHeadings[c.id]?.[k] ? `<h4 class="ani-settings-subheading">${sectionHeadings[c.id][k]}</h4>` : '') + fieldHTML(fields.get(k))).join('')}</div>${c.id === 'appearance' ? '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p><p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p><p data-font-status class="ani-settings-help" role="status"></p>' : ''}${c.id === 'light' ? '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' : ''}${c.id === 'performance' ? '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' : ''}${c.id === 'bars' ? '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' : ''}${c.id === 'general' ? backup : ''}${c.id === 'credit' ? creditCard : ''}</section>`,
+                `<section data-settings-page="${c.id}" hidden>${c.id === 'general' ? backup : ''}<div class="ani-settings-fields">${c.id === 'themes' ? themes : ''}${c.id === 'performance' ? performancePreset : ''}${c.id === 'light' ? preset : ''}${c.keys.map((k) => (sectionHeadings[c.id]?.[k] ? `<h4 class="ani-settings-subheading">${sectionHeadings[c.id][k]}</h4>` : '') + fieldHTML(fields.get(k))).join('')}</div>${c.id === 'appearance' ? '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p><p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p><p data-font-status class="ani-settings-help" role="status"></p>' : ''}${c.id === 'light' ? '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' : ''}${c.id === 'performance' ? '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' : ''}${c.id === 'bars' ? '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' : ''}${c.id === 'credit' ? creditCard : ''}</section>`,
             )
             .join('') +
           '</div><p class="ani-settings-status" role="status" aria-live="polite"></p>'
@@ -5526,6 +5555,15 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         for (const key of ['foldRelated', 'foldNews']) {
           const input = root.querySelector(`[data-setting="${key}"]`);
           if (input) input.closest('.ani-setting-row').hidden = Boolean(values.quickCollapse);
+        }
+        for (const heading of root.querySelectorAll('.ani-settings-fields > .ani-settings-subheading')) {
+          let sibling = heading.nextElementSibling;
+          let hasVisibleOption = false;
+          while (sibling && !sibling.classList.contains('ani-settings-subheading')) {
+            if (sibling.classList.contains('ani-setting-row') && !sibling.hidden) hasVisibleOption = true;
+            sibling = sibling.nextElementSibling;
+          }
+          if (heading.hidden === hasVisibleOption) heading.hidden = !hasVisibleOption;
         }
         const perf = root.querySelector('[data-performance-preset]');
         if (perf)
@@ -13746,11 +13784,28 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           async function openRating() {
             autoplayCancelled = true;
             cancelCountdown?.();
-            if (document.fullscreenElement?.contains(player) && !document.fullscreenElement.contains(ratingTab)) {
-              await document.exitFullscreen().catch(() => {});
+            const wasTheater = document.body.classList.contains('ani-is-fullwindow') || Boolean(document.querySelector('.vjs-fullwindow, .fullwindow'));
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+              const exit = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exit) {
+                try {
+                  await exit.call(document);
+                } catch {
+                  /* The browser can reject fullscreen changes. */
+                }
+              }
             }
-            ratingTab.click();
-            ratingTab.focus({ preventScroll: true });
+            dismiss(video, () => {
+              ratingTab.click();
+              ratingTab.focus({ preventScroll: true });
+              if (wasTheater)
+                requestAnimationFrame(() => {
+                  ratingTab.scrollIntoView({
+                    block: 'start',
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                  });
+                });
+            });
           }
           if (rating && ratingTab) {
             previewCard.append(previewDetails);
@@ -14718,8 +14773,13 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               if (item && Date.now() - item.updatedAt < RECOMMENDATION_METADATA_TTL) metaCache.set(href, item);
             }
           } catch {}
+          const formatRecommendationScore = (value) => {
+            if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
+            return Number(value).toFixed(1);
+          };
           const renderMetadata = (link, meta) => {
-            if (meta.score) link.querySelector('.ani-history-score').textContent = '★ ' + meta.score;
+            const formattedScore = formatRecommendationScore(meta.score);
+            if (formattedScore) link.querySelector('.ani-history-score').textContent = '★ ' + formattedScore;
             if (meta.season) {
               const release = link.querySelector('.ani-rec-release');
               release.querySelector('span').textContent = meta.season;
@@ -14802,7 +14862,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               if (item.videoSn) {
                 link.dataset.videoSn = item.videoSn;
                 const cachedScore = readScoreCache()[item.videoSn]?.s;
-                if (cachedScore) score.textContent = '★ ' + cachedScore;
+                if (cachedScore) score.textContent = '★ ' + formatRecommendationScore(cachedScore);
               }
               metadata?.observe(link);
             }
@@ -15628,7 +15688,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       }
 
       function fitPremiumCard() {
-        const dates = [...document.querySelectorAll('#blockVideoInSeason .newanime-block > .newanime-date-area')];
+        const dates = [...document.querySelectorAll('#blockVideoInSeason .newanime-block > .newanime-date-area:not(.premium-block)')];
         const dateKey = (date) => date?.querySelector('.anime-date-info')?.textContent.match(/\d{1,2}\/\d{1,2}/)?.[0];
         const latestDate = dateKey(dates[0]);
         const geometry = dates.map((date) => {
@@ -15709,7 +15769,6 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       }
 
       function updatePremiumMeter(premium) {
-        const grid = premium.parentElement;
         const info = premium.querySelector('.premium-info');
         const ratio = Number.parseFloat(info?.querySelector('.number')?.textContent || '');
         if (info && Number.isFinite(ratio)) {
@@ -15780,15 +15839,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             reveal.observe(meter);
           }
         }
-        const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
-        if (!columns || getComputedStyle(grid).display !== 'grid') return;
-        let count = 0;
-        for (const child of grid.children) {
-          if (child === premium) break;
-          if (child.matches('.newanime-date-area') && getComputedStyle(child).display !== 'none') count++;
-        }
-        const span = columns - (count % columns);
-        const value = `span ${span}`;
+        const value = '1 / -1';
         if (premium.style.gridColumn !== value) premium.style.setProperty('grid-column', value, 'important');
       }
       let premiumGridObserver;
@@ -22027,7 +22078,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             motion = null;
             if (open) afterOpen?.();
           };
-          if (!height || !viewport.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (stateClass === 'ani-expanded' || !height || !viewport.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
             finish();
             return;
           }
@@ -27411,7 +27462,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       function scheduleUpdateNotice() {
         if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
         const version = options.getAppVersion();
-        if (version !== '3.9.3') return;
+        if (version !== '3.9.4') return;
         const seenKey = 'aniUpdateNoticeSeenVersion';
         function show() {
           if (document.hidden) return;
@@ -27429,11 +27480,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             notice.className = 'ani-update-notice';
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
-              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.3 更新日誌</h2>' +
-              '<ul><li>首頁的繼續觀看、足跡、天氣、近期熱播、新上架、動畫類型、動畫頻道、到期節目、新聞和熱門話題可個別開關。關閉足跡時天氣卡片會填滿整列。</li><li>新番下方依捲動位置逐區載入。到期節目合為一列，保留原有順序和到期批次提示。修正從首頁下方重新整理後往上捲動出現的空白。</li><li>首頁 Banner 每 4.5 秒自動切換，透過「立即觀看」開啟作品。美食、千金與親情系列新增圖示。</li><li>觀看紀錄移除多餘標題，分類切換移到左側並放大。長標題跑馬燈加上左右淡出遮罩，卡片上的收藏愛心恢復背景模糊。收藏頁也加強收藏按鈕的背景模糊。</li><li>設定短選項在寬版左右並排，窄版回到單欄，改善快速切換時的設定儲存。隱藏首頁與設定面板的捲軸外觀，保留捲動。</li><li>付費方案調整標題尺寸，會員狀態改用會員證圖示。保留斜向海報背景，恢復卡片毛玻璃並改善進場與懸停動畫。</li><li>改善擴充功能和油猴版在切換「我的動畫」與「所有動畫」時的進場遮罩，減少上一頁閃現。</li></ul>' +
-              '<ul><li>淺色模式修正導覽列及搜尋框多餘的底色，搜尋圖示改為深色。</li></ul>' +
+              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.4 更新日誌</h2>' +
+              '<ul><li>修正新番展開後捲動卡住，以及付費比例沒有獨立換行。</li><li>修正淺色選集文字、彈幕斑馬紋和操作圖示底色。</li><li>劇場模式收合相關動畫及新聞後恢復側欄高度，空間足夠時新聞與相關動畫並排。</li><li>片尾作品評分支援退出全螢幕，劇場模式會捲動至評分區；推薦作品分數統一顯示一位小數。</li><li>恢復設定面板上下淡出遮罩，隱藏空標題，調整評分設定輸入框及按鈕圖示，並將一般設定備份按鈕移至上方。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
-              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v393-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v394-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
               '<button type="button">好</button></div>';
             notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
             notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -27639,10 +27689,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         ];
         const maintenance = document.createElement('section');
         maintenance.className = 'arm-section ani-rating-maintenance';
-        for (const [selector, title, description, action] of [
-          ['#arm-export-history', '觀看紀錄', '下載觀看紀錄備份。', '匯出 JSON'],
-          ['#arm-restart-tour', '操作引導', '重新播放首次使用的功能導覽。', '重新導覽'],
-          ['#arm-reset', '恢復預設設定', '清除自訂的評分設定。', '恢復預設'],
+        for (const [selector, title, description, action, icon] of [
+          ['#arm-export-history', '觀看紀錄', '下載觀看紀錄備份。', '匯出 JSON', '<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>'],
+          ['#arm-restart-tour', '操作引導', '重新播放首次使用的功能導覽。', '重新導覽', '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>'],
+          ['#arm-reset', '恢復預設設定', '清除自訂的評分設定。', '恢復預設', '<path d="M4 10a8 8 0 1 1 2 9M4 4v6h6"/>'],
         ]) {
           const button = body.querySelector(selector);
           const container = button?.closest('.arm-section > div');
@@ -27651,6 +27701,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           row.className = 'arm-list-item';
           row.innerHTML = `<div class="arm-list-left"><div class="arm-list-title">${title}</div><div class="arm-list-desc">${description}</div></div>`;
           button.textContent = action;
+          button.insertAdjacentHTML(
+            'afterbegin',
+            `<svg class="ani-rating-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`,
+          );
           row.append(button);
           maintenance.append(row);
           container.remove();
