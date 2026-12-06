@@ -14118,7 +14118,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.9.4') return;
+    if (version !== '3.9.5') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14134,10 +14134,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.4 更新日誌</h2>' +
-          '<ul><li>修正新番展開後捲動卡住，以及付費比例沒有獨立換行。</li><li>修正淺色選集文字、彈幕斑馬紋和操作圖示底色。</li><li>劇場模式收合相關動畫及新聞後恢復側欄高度，空間足夠時新聞與相關動畫並排。</li><li>片尾作品評分支援退出全螢幕，劇場模式會捲動至評分區；推薦作品分數統一顯示一位小數。</li><li>恢復設定面板上下淡出遮罩，隱藏空標題，調整評分設定輸入框及按鈕圖示，並將一般設定備份按鈕移至上方。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.5 更新日誌</h2>' +
+          '<ul><li>修正淺色模式動畫瘋 Plus 工具提示文字與背景對比。</li><li>調整即將更新描述展開、劇場模式新聞與側欄位置，以及設定面板排版。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v394-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v395-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -14329,6 +14329,9 @@
   function organizeStarMapSettings(modal) {
     const body = modal.querySelector('.arm-body');
     if (!body) return;
+    for (const button of body.querySelectorAll('.arm-cache-clear')) {
+      if (!button.querySelector('.ani-rating-action-icon')) button.insertAdjacentHTML('afterbegin', '<svg class="ani-rating-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg>');
+    }
     const sections = [...body.querySelectorAll(':scope > .arm-section')];
     const labels = ['顯示與篩選', '徽章外觀', '效能與快取'];
     const icons = [

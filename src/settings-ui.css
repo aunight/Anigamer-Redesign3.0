@@ -70,13 +70,17 @@ body .ani-view-settings-panel .ani-settings-heading {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  padding: 18px 12px 28px 0;
+  padding: 36px 12px 28px 0;
   overflow: hidden auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
   scroll-padding-top: 80px;
-  mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 20px), transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 20px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 20px), transparent);
+}
+.ani-settings-fields > .ani-setting-row:has([data-setting='hideSidebarAds']) {
+  grid-column: 1 / -1;
+  padding-top: 24px;
 }
 .ani-settings-scroll::-webkit-scrollbar {
   display: none;
@@ -290,6 +294,10 @@ body .ani-view-settings-panel section[data-settings-page] {
 }
 .ani-settings-fields > .ani-setting-compact {
   grid-template-columns: minmax(0, 1fr);
+}
+.ani-settings-fields > .ani-setting-row:has(.ani-field-help) {
+  grid-column: 1 / -1;
+  align-items: start;
 }
 @container ani-settings-page (min-width: 440px) {
   .ani-settings-detail .ani-settings-fields {

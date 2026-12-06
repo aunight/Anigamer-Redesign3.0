@@ -4763,6 +4763,7 @@
     const cachedForeign = foreignStory ? cachedEpisodeSynopsis(foreignStory) : '';
     const description = preview.querySelector('.ani-episode-card-description');
     const initialSynopsis = synopsis || cachedForeign;
+    preview.tabIndex = initialSynopsis ? 0 : -1;
     description.dataset.text = initialSynopsis
       ? traditionalTitle(initialSynopsis).replace(/\s+/g, ' ')
       : '本集暫無簡介';
@@ -4771,6 +4772,7 @@
       void requestEpisodeTranslation(foreignStory).then((translation) => {
         if (!translation || !preview.isConnected || preview.dataset.aniUpcomingTranslated !== foreignStory) return;
         description.dataset.text = traditionalTitle(translation).replace(/\s+/g, ' ');
+        preview.tabIndex = 0;
       });
     }
     const currentNumber = Number(document.querySelector('.season li.playing a')?.textContent.trim() ||

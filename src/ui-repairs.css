@@ -7873,7 +7873,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-ful
   @supports (bottom: anchor(--ani-theater-related-edge bottom, 8px)) {
     body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen) #BH_background
       > .container-player:has(> section.player) > .animate-theme-list:has(.theme-extend-block) {
-      grid-column: 2 / 4 !important;
+      grid-column: 2 !important;
     }
     body.ani-is-fullwindow:not(.ani-is-fullscreen) .ani-watch-col-related .theme-list-main:not([hidden]),
     body.ani-is-fullwindow:not(.ani-is-fullscreen) .ani-watch-col-merch .ani-merch-card:not([hidden]) {
@@ -7903,7 +7903,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-ful
       > .container-player:has(.ani-watch-col-news .theme-extend-block:not([hidden]) > .extend-card:not([hidden])):has(> .ani-episode-shelf .season:not([hidden]) .ani-episode-cards:not([hidden], .ani-episode-track-hidden)) > section.player > .subtitle {
       bottom: anchor(--ani-theater-episode-grid bottom, 8px) !important;
     }
-    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen):is(.ani-hide-related, :not(:has(.ani-watch-col-related > .old_list:not([hidden])))):is(.ani-hide-news, :not(:has(.ani-watch-col-news .theme-extend-block:not([hidden]) > .extend-card:not([hidden])))) #BH_background
+    body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-fullscreen):is(.ani-hide-related, :not(:has(.ani-watch-col-related > .old_list:not([hidden])))):is(.ani-hide-news, :not(:has(.ani-watch-col-news .theme-extend-block:not([hidden]) > .extend-card:not([hidden]), .container-player > .animate-theme-list:not([hidden]) .theme-extend-block:not([hidden]) > .extend-card:not([hidden])))) #BH_background
       > .container-player:has(> section.player) > section.player > .subtitle {
       bottom: 8px !important;
     }
@@ -10250,6 +10250,12 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-player-settings-body
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background .plus_imagetool_box :is(.ani-tools-toggle-btn, .shortcut-button, .plus_button_box, .ani-player-settings-toggle),
 body.ani-light-mode.ani-ambientlight-ui #BH_background .plus_imagetool_box :is(.ani-tools-toggle-btn, .shortcut-button, .plus_button_box, .ani-player-settings-toggle) :is(.plus_button, svg, span, label) {
+  color: #142232 !important;
+  -webkit-text-fill-color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .plus_imagetool_box .plus_button_box > .ani-plus-tool-tip {
+  background: #f4f8fc !important;
+  border-color: rgb(28 46 66 / 22%) !important;
   color: #142232 !important;
   -webkit-text-fill-color: #142232 !important;
 }
@@ -13546,6 +13552,24 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
   font-variant-numeric: tabular-nums;
   text-align: center !important;
 }
+#ani-rating-overlay[data-ani-starmap-embedded] #ani-rating-modal input[type='number'] {
+  width: 58px !important;
+  padding-inline: 4px !important;
+  text-align: center !important;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#ani-rating-overlay[data-ani-starmap-embedded] #ani-rating-modal input[type='number']::-webkit-inner-spin-button,
+#ani-rating-overlay[data-ani-starmap-embedded] #ani-rating-modal input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#ani-rating-overlay[data-ani-starmap-embedded] .arm-cache-clear {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
 #ani-rating-overlay[data-ani-starmap-embedded] :is(.arm-list-desc, .arm-section p) {
   max-width: 60ch;
 }
@@ -14415,6 +14439,11 @@ body.ani-layout-comments #w-post-box .webview_commendlist > [id^="CBX"] > .ani-o
   order: -1;
 }
 
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-body :is(#plusbox, #ani-tab-content-2) :is(svg.ani-settings-heading-icon, [data-ani-setting-icon], .ani-sec-icon, .ani-row-icon, .ani-mono-icon) {
+  color: #1c2e42 !important;
+  -webkit-text-fill-color: #1c2e42 !important;
+  filter: none !important;
+}
 /* Keep the document viewport stable while the schedule below the pointer changes size. */
 body.ani-home-page { overflow-anchor: none; }
 .ani-season-viewport { display: flow-root; min-width: 0; }

@@ -1166,7 +1166,7 @@
         else item.removeAttribute('aria-current');
       }
       root.querySelector('[data-category-title]').textContent = category?.name || page?.getAttribute('aria-label') || '';
-      root.querySelector('[data-reset-category]').hidden = !category?.keys.length;
+      root.querySelector('[data-reset-category]').hidden = !category?.keys.length || id === 'general';
       (root.nodeType === 9
         ? root.scrollingElement || root.documentElement
         : root.querySelector('.ani-settings-scroll') || root
