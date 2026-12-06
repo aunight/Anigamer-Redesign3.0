@@ -2214,6 +2214,11 @@
     let continuingEnding;
     let dismissedCue, dismissedIntroCue;
     let autoClickedIntro;
+    const observedExternalIntroPills = new WeakSet();
+    let pendingExternalIntro = null;
+    let externalIntroWindow = null;
+    let lastPlaybackSpot = null;
+    let savedPlusCompletionKey = '';
     let endingRetryTimer = 0;
     let endingSourceDeadline = 0;
     let endingReadAttempts = 0;
@@ -2708,14 +2713,15 @@
       if (hasSplitApi && !apiLookup && skipEnabled && Number.isFinite(duration) && duration >= 300 && video.readyState >= 1) {
         const controller = new AbortController();
         const cached = audioApi.readCachedSkipInfo?.(video);
+        const hasSkipCache = (ch, au) => Boolean(ch?.op || ch?.ed || au || ch?.plusAnalyzed);
         const task = {
           video, duration, controller,
           result: cached?.chapters ?? null,
           audioCache: cached?.audio,
-          hasCachedInfo: Boolean(cached?.chapters?.op || cached?.chapters?.ed || cached?.audio),
+          hasCachedInfo: hasSkipCache(cached?.chapters, cached?.audio),
         };
         apiLookup = task;
-        if (cached?.chapters === undefined) {
+        const startLookup = () => {
           const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]);
           void audioApi.lookupSkipTimes(video, signal, partial => {
             if (apiLookup !== task || signal.aborted || !video.isConnected) return;
@@ -2724,11 +2730,25 @@
           }).catch(() => null).then(res => {
             if (apiLookup !== task || !video.isConnected) return;
             controller.abort();
-            task.result = res?.op || res?.ed ? res : task.result || res;
+            task.result = res?.op || res?.ed || res?.plusAnalyzed ? res : task.result || res;
+            task.hasCachedInfo = hasSkipCache(task.result, task.audioCache);
             nextPlusCheck = 0;
             syncEnding(video);
           });
-        }
+        };
+        if (audioApi.hasPersistentSkipStorage?.() && (cached?.chapters === undefined || cached?.audio === undefined)) {
+          task.cachePending = true;
+          void audioApi.restoreCachedSkipInfo(video).then(saved => {
+            if (apiLookup !== task || !video.isConnected) return;
+            task.cachePending = false;
+            task.result = saved.chapters ?? task.result;
+            task.audioCache = saved.audio;
+            task.hasCachedInfo = hasSkipCache(task.result, task.audioCache);
+            if (saved.chapters === undefined) startLookup();
+            nextPlusCheck = 0;
+            syncEnding(video);
+          });
+        } else if (cached?.chapters === undefined) startLookup();
       }
       const apiOp = apiLookup?.result?.op;
       const apiEd = apiLookup?.result?.ed || apiLookup?.audioCache;
@@ -2747,15 +2767,25 @@
 
           const initializing = waiting && !(apiOp && apiEd) && now - plusReadyAt <= 25000;
           const plusWorking = progress && !waiting && !/完成|未找到|失敗|錯誤|停止|無法/.test(progress);
+          const plusCompleted = /(?:相關段落分析完成|未找到或偵測不到相關段落)/.test(progress || '');
           const pausedAtFullProgress = video.paused && /^正在載入音訊中.*100\s*%/.test(progress);
-          if (apiLookup?.hasCachedInfo) {
+          const completionCacheKey = `${episodeSearch}:${Math.round(duration)}`;
+          if (plusCompleted && hasSplitApi && savedPlusCompletionKey !== completionCacheKey) {
+            savedPlusCompletionKey = completionCacheKey;
+            if (apiLookup?.video === video) {
+              apiLookup.result = { ...(apiLookup.result || { op: null, ed: null, idMal: null }), plusAnalyzed: true };
+              apiLookup.hasCachedInfo = true;
+            }
+            void audioApi?.saveSkipMetadata?.(video, { plusAnalyzed: true });
+          }
+          if (endingRetryTimer || (analysis && !analysis.controller.signal.aborted)) {
+            syncAudioStatus(player, '正在分析片尾音訊…', 'loading');
+          } else if (apiLookup?.hasCachedInfo) {
             syncAudioStatus(player, '已偵測到片頭片尾資訊快取', 'done');
           } else if (verifiedInterval || apiEd) {
             syncAudioStatus(player, '已偵測到片尾曲', 'done');
           } else if (!staleProgress && (initializing || (plusWorking && !pausedAtFullProgress))) {
             syncAudioStatus(player, initializing ? '片頭片尾分析正在初始化' : progress, 'loading');
-          } else if (endingRetryTimer || (analysis && !analysis.controller.signal.aborted)) {
-            syncAudioStatus(player, '正在分析片尾音訊…', 'loading');
           } else if (analysis?.interval) {
             syncAudioStatus(player, '已偵測到片尾曲', 'done');
           } else if (analysis?.error) {
@@ -2786,7 +2816,7 @@
       const ending = getEnding();
       // Keep tail downloads off the startup path, while allowing a direct seek
       // into the ending to start analysis immediately.
-      if (allowAudioEstimate && apiLookup?.audioCache === undefined && inTailWindow && !analysis && !endingRetryTimer &&
+      if (allowAudioEstimate && !apiLookup?.cachePending && apiLookup?.audioCache === undefined && inTailWindow && !analysis && !endingRetryTimer &&
           skipEnabled && Number.isFinite(duration) && duration >= 300 &&
           video.readyState >= 2 && video.currentTime > 0 && audioApi) {
         const controller = new AbortController();
@@ -2838,8 +2868,69 @@
       }
 
       const intro = activeIntroChapter(video, apiOp);
-      const externalIntroPill = skipEnabled && !overlay && (intro || settings.autoSkipIntro)
-        ? findExternalIntroSkip(player) : null;
+      const visibleExternalIntroPill = skipEnabled && !overlay ? findExternalIntroSkip(player) : null;
+      const persistExternalIntro = (startTime, endTime) => {
+        const opLength = endTime - startTime;
+        if (!Number.isFinite(opLength) || opLength < 15 || opLength > 180 || endTime > duration - 10) return false;
+        const savedOp = {
+          startTime: Math.max(0, startTime - 1.5),
+          endTime,
+          skipType: 'op',
+          source: 'plus-cache',
+        };
+        if (apiLookup?.video === video) {
+          apiLookup.result = { ...(apiLookup.result || { op: null, ed: null, idMal: null }), op: savedOp, found: true };
+          apiLookup.hasCachedInfo = true;
+        }
+        void audioApi?.saveSkipChapter?.(video, 'op', savedOp);
+        return true;
+      };
+      if (visibleExternalIntroPill) {
+        const currentPos = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+        if (!externalIntroWindow || externalIntroWindow.video !== video) {
+          externalIntroWindow = { video, firstSeenTime: currentPos, lastSeenTime: currentPos, seenAt: now };
+        } else {
+          externalIntroWindow.lastSeenTime = Math.min(externalIntroWindow.lastSeenTime, currentPos);
+          externalIntroWindow.seenAt = now;
+        }
+        if (!observedExternalIntroPills.has(visibleExternalIntroPill)) {
+          observedExternalIntroPills.add(visibleExternalIntroPill);
+          const firstSeenTime = currentPos;
+          visibleExternalIntroPill.addEventListener('click', () => {
+            const fromTime = Number.isFinite(video.currentTime) ? video.currentTime : firstSeenTime;
+            pendingExternalIntro = {
+              video,
+              startTime: Math.min(firstSeenTime, fromTime),
+              at: performance.now(),
+            };
+          }, true);
+        }
+      }
+      if (pendingExternalIntro && pendingExternalIntro.video === video &&
+          now - pendingExternalIntro.at <= 4000) {
+        if (persistExternalIntro(pendingExternalIntro.startTime, video.currentTime)) {
+          pendingExternalIntro = null;
+          externalIntroWindow = null;
+        }
+      } else if (pendingExternalIntro && now - pendingExternalIntro.at > 4000) {
+        pendingExternalIntro = null;
+      }
+      if (!apiOp && externalIntroWindow?.video === video && now - externalIntroWindow.seenAt <= 3500 &&
+          lastPlaybackSpot?.video === video && now - lastPlaybackSpot.at <= 3500) {
+        const jumpDelta = video.currentTime - lastPlaybackSpot.time;
+        if (jumpDelta >= 20 && jumpDelta <= 150 && lastPlaybackSpot.time < duration * 0.4 && !video.paused) {
+          if (persistExternalIntro(externalIntroWindow.firstSeenTime, video.currentTime)) {
+            externalIntroWindow = null;
+          }
+        }
+      }
+      if (Number.isFinite(video.currentTime)) {
+        if (!lastPlaybackSpot || lastPlaybackSpot.video !== video ||
+            Math.abs(video.currentTime - lastPlaybackSpot.time) < 12) {
+          lastPlaybackSpot = { video, time: video.currentTime, at: now };
+        }
+      }
+      const externalIntroPill = (intro || settings.autoSkipIntro) ? visibleExternalIntroPill : null;
       if (!externalIntroPill) autoClickedIntro = null;
       if (settings.autoSkipIntro && canAutoSkip && !overlay) {
         if (intro && jumpTo(intro)) {
@@ -7042,18 +7133,101 @@
         else rightGrp.prepend(epBtn);
 
         let epDrawer = playerEl.querySelector('.ani-player-episodes-drawer');
+        let episodeDrawerHover = false;
+        let episodeDrawerCloseTimer;
+        let episodeDrawerEntrance;
+        let episodeDrawerExit;
+        let episodeDrawerEnterRaf = 0;
         const onEpisodeDrawerOutsideClick = (ev) => {
           if (epDrawer.isConnected && epBtn.isConnected &&
               (epBtn.contains(ev.target) || epDrawer.contains(ev.target))) return;
           setEpisodeDrawerOpen(false);
         };
         const setEpisodeDrawerOpen = (open) => {
+          clearTimeout(episodeDrawerCloseTimer);
+          cancelAnimationFrame(episodeDrawerEnterRaf);
+          episodeDrawerEnterRaf = 0;
+          const panel = epDrawer.querySelector('.ani-ep-drawer-panel');
+          const wasOpen = epDrawer.classList.contains('is-open');
+          const wasClosing = epDrawer.classList.contains('is-closing');
+          const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const offscreenTransform = reducedMotion ? 'translate3d(24px, 0, 0)' : 'translate3d(calc(100% + 16px), 0, 0)';
+          const readPanelVisual = () => {
+            if (!panel) return { transform: 'translate3d(0, 0, 0)', opacity: '1' };
+            const style = getComputedStyle(panel);
+            return {
+              transform: style.transform && style.transform !== 'none' ? style.transform : 'translate3d(0, 0, 0)',
+              opacity: style.opacity || '1',
+            };
+          };
+          if (!open) episodeDrawerHover = false;
           if (open) document.addEventListener('click', onEpisodeDrawerOutsideClick, true);
           else document.removeEventListener('click', onEpisodeDrawerOutsideClick, true);
-          epDrawer.classList.toggle('is-open', open);
-          epDrawer.inert = !open;
-          epDrawer.setAttribute('aria-hidden', String(!open));
-          epBtn.setAttribute('aria-expanded', String(open));
+
+          if (open) {
+            if (wasOpen) return;
+            const interruptedExit = wasClosing ? readPanelVisual() : null;
+            episodeDrawerEntrance?.cancel();
+            episodeDrawerExit?.cancel();
+            epDrawer.classList.remove('is-closing');
+            epDrawer.classList.add('is-open');
+            epDrawer.inert = false;
+            epDrawer.setAttribute('aria-hidden', 'false');
+            epBtn.setAttribute('aria-expanded', 'true');
+            const startEnter = (fromFrame) => {
+              epDrawer.classList.remove('is-preparing');
+              if (!epDrawer.classList.contains('is-open') || typeof panel?.animate !== 'function') return;
+              const anim = panel.animate(
+                [fromFrame, { transform: 'translate3d(0, 0, 0)', opacity: 1 }],
+                { duration: reducedMotion ? 180 : 320, easing: 'cubic-bezier(.25,.65,.3,1)' },
+              );
+              episodeDrawerEntrance = anim;
+              anim.onfinish = () => {
+                if (episodeDrawerEntrance === anim) episodeDrawerEntrance = null;
+              };
+              anim.oncancel = () => {
+                if (episodeDrawerEntrance === anim) episodeDrawerEntrance = null;
+              };
+            };
+            if (interruptedExit) {
+              startEnter(interruptedExit);
+            } else if (typeof panel?.animate === 'function' && typeof requestAnimationFrame === 'function') {
+              epDrawer.classList.add('is-preparing');
+              episodeDrawerEnterRaf = requestAnimationFrame(() => {
+                episodeDrawerEnterRaf = requestAnimationFrame(() => {
+                  episodeDrawerEnterRaf = 0;
+                  startEnter({ transform: offscreenTransform, opacity: 0 });
+                });
+              });
+            }
+          } else {
+            const wasPreparing = epDrawer.classList.contains('is-preparing');
+            const activeVisual = wasOpen && !wasPreparing ? readPanelVisual() : null;
+            episodeDrawerEntrance?.cancel();
+            episodeDrawerExit?.cancel();
+            epDrawer.classList.remove('is-open', 'is-preparing', 'is-closing');
+            epDrawer.inert = true;
+            epDrawer.setAttribute('aria-hidden', 'true');
+            epBtn.setAttribute('aria-expanded', 'false');
+            if (activeVisual && typeof panel?.animate === 'function') {
+              epDrawer.classList.add('is-closing');
+              const exitAnim = panel.animate(
+                [
+                  activeVisual,
+                  { transform: offscreenTransform, opacity: 0 },
+                ],
+                { duration: reducedMotion ? 180 : 320, easing: 'cubic-bezier(.25,.65,.3,1)', fill: 'forwards' },
+              );
+              episodeDrawerExit = exitAnim;
+              const finishExit = () => {
+                if (episodeDrawerExit === exitAnim) episodeDrawerExit = null;
+                exitAnim.cancel();
+                epDrawer.classList.remove('is-closing');
+              };
+              exitAnim.onfinish = finishExit;
+              exitAnim.oncancel = finishExit;
+            }
+          }
         };
         const closeEpisodeDrawer = () => {
           setEpisodeDrawerOpen(false);
@@ -7164,9 +7338,19 @@
         };
         bodyEl.addEventListener('scroll', updateScrollEdges, { passive: true });
         const scrollObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(updateScrollEdges) : null;
+        let renderedEpisodeLinks = [];
+        let renderedPlayingEpisode;
         const renderEpDrawer = () => {
           const tabsEl = epDrawer.querySelector('.ani-ep-drawer-tabs');
           if (!tabsEl) return;
+          const links = [...seasonRoot.querySelectorAll('ul li a')];
+          const playingEpisode = seasonRoot.querySelector('li.playing a');
+          if (playingEpisode === renderedPlayingEpisode && links.length === renderedEpisodeLinks.length &&
+              links.every((link, index) => link === renderedEpisodeLinks[index])) {
+            const active = bodyEl.querySelector('.ani-ep-row.is-playing');
+            if (active) updateActiveEpisode?.(active);
+            return;
+          }
           const sections = [];
           let pendingTitle = '';
           for (const child of seasonRoot.children) {
@@ -7371,6 +7555,8 @@
             updateScrollEdges();
           };
 
+          renderedEpisodeLinks = links;
+          renderedPlayingEpisode = playingEpisode;
           tabsEl.innerHTML = '';
           sections.forEach((sec, idx) => {
             const tabBtn = document.createElement('button');
@@ -7387,7 +7573,6 @@
           showSection(activeIdx);
         };
         seasonRoot.addEventListener('ani-episode-titles-ready', () => {
-          if (!epDrawer.classList.contains('is-open')) return;
           const rows = new Map([...epDrawer.querySelectorAll('[data-video-sn]')].map(row => [row.dataset.videoSn, row]));
           for (const link of seasonRoot.querySelectorAll('li a')) {
             const sn = link.dataset.aniVideoSn || new URL(link.href, location.href).searchParams.get('sn');
@@ -7402,7 +7587,22 @@
             }
           }
         });
+        window.requestIdleCallback?.(() => {
+          if (epBtn.isConnected && !epDrawer.classList.contains('is-open')) renderEpDrawer();
+        });
         epBtn.setAttribute('aria-expanded', 'false');
+        const scheduleEpisodeDrawerClose = (ev) => {
+          if (ev.pointerType !== 'mouse' || !episodeDrawerHover) return;
+          clearTimeout(episodeDrawerCloseTimer);
+          episodeDrawerCloseTimer = setTimeout(() => setEpisodeDrawerOpen(false), 200);
+        };
+        const episodePanel = epDrawer.querySelector('.ani-ep-drawer-panel');
+        for (const region of [epBtn, episodePanel]) {
+          region.addEventListener('pointerleave', scheduleEpisodeDrawerClose);
+          region.addEventListener('pointerenter', (ev) => {
+            if (ev.pointerType === 'mouse') clearTimeout(episodeDrawerCloseTimer);
+          });
+        }
         epBtn.addEventListener('keydown', (ev) => {
           if (ev.key !== 'Escape' || !epDrawer.classList.contains('is-open')) return;
           ev.stopPropagation();
@@ -7410,6 +7610,7 @@
         });
         epBtn.addEventListener('pointerenter', (ev) => {
           if (ev.pointerType !== 'mouse' || epDrawer.classList.contains('is-open')) return;
+          episodeDrawerHover = true;
           renderEpDrawer();
           setEpisodeDrawerOpen(true);
         });
@@ -13719,7 +13920,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.8.6') return;
+    if (version !== '3.8.7') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -13735,12 +13936,12 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.6 更新日誌</h2>' +
-          '<ul><li>修正劇院模式新聞底色與彈幕面板對齊。</li>' +
-          '<li>補上即將更新集數的封面，修正片尾預覽留邊。</li>' +
-          '<li>改善《亂世千金倪亞》第 9 集的片尾偵測。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.7 更新日誌</h2>' +
+          '<ul><li>優化選集抽屜進出動畫防閃現與流暢滑動曲線。</li>' +
+          '<li>統一選集與播放器控制選單的深色毛玻璃底色，提升白畫面下的文字可讀性。</li>' +
+          '<li>強化 CRX 片頭片尾快取保存（含外部跳過與半途分析完成狀態）。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v386-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v387-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

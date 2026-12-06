@@ -2609,13 +2609,14 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .vjs-pl
   min-width: 104px !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video :is(.danmusetting_area, .vjs-menu-content, #danmuToggle .vjs-menu-content) {
-  background: rgba(16, 26, 38, 0.46) !important;
-  backdrop-filter: blur(32px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(165%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: linear-gradient(155deg, rgba(16, 24, 34, 0.78) 0%, rgba(11, 17, 26, 0.86) 100%) !important;
+  backdrop-filter: blur(26px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 18px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 18px 44px rgba(0, 0, 0, 0.38) !important;
-  color: #edf4f8 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 18px 44px rgba(0, 0, 0, 0.44) !important;
+  color: #f3f7fb !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 /* Resolution & Playback Rate menus */
@@ -8009,19 +8010,27 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-pl
   inset: 0 0 70px 0 !important;
   z-index: 65 !important;
   pointer-events: none !important;
-  opacity: 0 !important;
+  opacity: 1 !important;
   visibility: hidden !important;
-  transition: opacity 0.22s ease, visibility 0.22s ease !important;
+  transition: none !important;
 }
 @media (max-width: 720px) {
   body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer {
     bottom: 84px !important;
   }
 }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer.is-closing,
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer.is-preparing {
+  pointer-events: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer.is-open {
   pointer-events: auto !important;
   opacity: 1 !important;
   visibility: visible !important;
+  transition: none !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-ep-drawer-backdrop {
   position: absolute !important;
@@ -8042,17 +8051,29 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-ep
   flex-direction: column !important;
   overflow: hidden;
   border-radius: 18px !important;
-  background: linear-gradient(155deg, rgba(16, 24, 34, 0.78) 0%, rgba(11, 17, 26, 0.88) 100%) !important;
-  backdrop-filter: blur(28px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+  background: linear-gradient(155deg, rgba(16, 24, 34, 0.78) 0%, rgba(11, 17, 26, 0.86) 100%) !important;
+  backdrop-filter: blur(26px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
   font-family: var(--ani-font, "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif);
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: -12px 0 38px rgba(0, 0, 0, 0.48) !important;
-  transform: translateX(calc(100% + 16px)) !important;
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), -12px 0 38px rgba(0, 0, 0, 0.48) !important;
+  color: #f3f7fb;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transform: translate3d(calc(100% + 16px), 0, 0);
+  opacity: 0;
+  transition: none;
+  will-change: transform, opacity;
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer.is-open .ani-ep-drawer-panel {
-  transform: translateX(0) !important;
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer.is-open .ani-ep-drawer-panel,
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer.is-closing .ani-ep-drawer-panel {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition: none;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-player-episodes-drawer.is-open.is-preparing .ani-ep-drawer-panel {
+  transform: translate3d(calc(100% + 16px), 0, 0);
+  opacity: 0;
+  transition: none;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .ani-ep-drawer-tabs {
   display: flex !important;

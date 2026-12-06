@@ -482,6 +482,74 @@
   const episodeCacheStorageKey = 'aniSkipResultsV1';
   const day = 24 * 60 * 60 * 1000;
 
+  function hasPersistentSkipStorage() {
+    return typeof GM_getValue === 'function' || Boolean(globalThis.chrome?.storage?.local);
+  }
+
+  async function readPersistentResult(key) {
+    if (!key || !hasPersistentSkipStorage()) return undefined;
+    const storageKey = `${episodeCacheStorageKey}:${key}`;
+    try {
+      const entry = typeof GM_getValue === 'function'
+        ? await GM_getValue(storageKey)
+        : (await chrome.storage.local.get(storageKey))?.[storageKey];
+      return entry?.expiresAt > Date.now() ? entry.result : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async function restoreCachedSkipInfo(video) {
+    const [chapters, audio] = await Promise.all([
+      restoreEpisodeResult(episodeCacheKey('chapters', video?.duration)),
+      restoreEpisodeResult(episodeCacheKey('audio', video?.duration)),
+    ]);
+    return { chapters, audio };
+  }
+
+  async function restoreEpisodeResult(key) {
+    const result = await readPersistentResult(key);
+    if (result !== undefined) {
+      const local = readEpisodeCache();
+      if (!(local[key]?.expiresAt > Date.now())) {
+        const now = Date.now();
+        const entries = Object.entries(local)
+          .filter(([entryKey, entry]) => entryKey !== key && entry?.expiresAt > now)
+          .slice(-199);
+        entries.push([key, { result, expiresAt: now + 7 * day }]);
+        try {
+          localStorage.setItem(episodeCacheStorageKey, JSON.stringify(Object.fromEntries(entries)));
+        } catch {}
+      }
+      return result;
+    }
+    return cachedEpisodeResult(key);
+  }
+
+  async function saveSkipMetadata(video, patch) {
+    if (!patch || typeof patch !== 'object') return null;
+    const cacheKey = episodeCacheKey('chapters', video?.duration);
+    if (!cacheKey) return null;
+    const existing = (await restoreEpisodeResult(cacheKey)) || {};
+    const merged = {
+      op: existing.op ?? null,
+      ed: existing.ed ?? null,
+      idMal: existing.idMal ?? null,
+      ...existing,
+      ...patch,
+    };
+    merged.found = Boolean(merged.op || merged.ed);
+    await cacheEpisodeResult(cacheKey, merged, 7 * day);
+    return merged;
+  }
+
+  async function saveSkipChapter(video, kind, chapter) {
+    if ((kind !== 'op' && kind !== 'ed') || !chapter || !Number.isFinite(chapter.startTime) || !Number.isFinite(chapter.endTime)) {
+      return null;
+    }
+    return saveSkipMetadata(video, { [kind]: chapter });
+  }
+
   function episodeCacheKey(kind, duration) {
     const sn = new URLSearchParams(location.search).get('sn');
     if (!/^\d+$/.test(sn || '') || !Number.isFinite(duration) || duration <= 0) return null;
@@ -511,15 +579,21 @@
     };
   }
 
-  function cacheEpisodeResult(key, result, lifetime) {
+  async function cacheEpisodeResult(key, result, lifetime) {
     if (!key) return;
     const now = Date.now();
     const entries = Object.entries(readEpisodeCache())
       .filter(([entryKey, entry]) => entryKey !== key && entry?.expiresAt > now)
       .slice(-199);
-    entries.push([key, { result, expiresAt: now + lifetime }]);
+    const entry = { result, expiresAt: now + lifetime };
+    entries.push([key, entry]);
     try {
       localStorage.setItem(episodeCacheStorageKey, JSON.stringify(Object.fromEntries(entries)));
+    } catch {}
+    const storageKey = `${episodeCacheStorageKey}:${key}`;
+    try {
+      if (typeof GM_setValue === 'function') await GM_setValue(storageKey, entry);
+      else await globalThis.chrome?.storage?.local?.set({ [storageKey]: entry });
     } catch {}
   }
 
@@ -735,7 +809,7 @@
       signal?.throwIfAborted?.();
       const duration = video?.duration;
       const cacheKey = episodeCacheKey('chapters', duration);
-      const cached = cachedEpisodeResult(cacheKey);
+      const cached = await restoreEpisodeResult(cacheKey);
       if (cached !== undefined) return cached;
       const { title, episode, cumulative } = readEpisodeAndTitle();
       if (!title || !episode) return { op: null, ed: null, idMal: null, found: false };
@@ -806,8 +880,19 @@
         parsed = { op: parsed.op || fallback.op, ed: parsed.ed || fallback.ed };
       }
       signal?.throwIfAborted?.();
-      const result = { ...parsed, idMal, found: Boolean(parsed.op || parsed.ed) };
-      if (completed || (parsed.op && parsed.ed)) cacheEpisodeResult(cacheKey, result, parsed.op && parsed.ed ? 7 * day : day);
+      const latest = await restoreEpisodeResult(cacheKey);
+      const mergedOp = parsed.op || latest?.op || null;
+      const mergedEd = parsed.ed || latest?.ed || null;
+      const result = {
+        ...(latest && typeof latest === 'object' ? latest : {}),
+        op: mergedOp,
+        ed: mergedEd,
+        idMal,
+        found: Boolean(mergedOp || mergedEd),
+      };
+      if (completed || (result.op && result.ed) || result.plusAnalyzed) {
+        await cacheEpisodeResult(cacheKey, result, (result.op && result.ed) || result.plusAnalyzed ? 7 * day : day);
+      }
       return result;
     } catch (error) {
       if (signal?.aborted) throw error;
@@ -823,7 +908,7 @@
   async function analyzeAudio(video, signal, since) {
     signal?.throwIfAborted();
     const cacheKey = episodeCacheKey('audio', video.duration);
-    const cached = cachedEpisodeResult(cacheKey);
+    const cached = await restoreEpisodeResult(cacheKey);
     if (cached !== undefined) return cached;
     const contextType = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     if (!contextType || !crypto.subtle) return null;
@@ -925,7 +1010,7 @@
     if (!samples) return undefined;
     const detected = await detectEnding(samples, video.duration, signal);
     signal.throwIfAborted();
-    if (samples.length) cacheEpisodeResult(cacheKey, detected, detected ? 7 * day : day);
+    if (samples.length) await cacheEpisodeResult(cacheKey, detected, detected ? 7 * day : day);
     if (!detected && samples.length) {
       const stereoCount = samples.filter(s => s.stereo > 0.045).length;
       const peakCount = samples.filter(s => s.peak >= 0.045).length;
@@ -955,5 +1040,5 @@
     return analyzeAudio(video, signal, since);
   }
 
-  globalThis.AniEndingAudio = {analyze, analyzeAudio, lookupSkipTimes, readCachedSkipInfo, streamUrls};
+  globalThis.AniEndingAudio = {analyze, analyzeAudio, lookupSkipTimes, readCachedSkipInfo, restoreCachedSkipInfo, saveSkipChapter, saveSkipMetadata, hasPersistentSkipStorage, streamUrls};
 })();

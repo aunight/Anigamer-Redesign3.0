@@ -18,7 +18,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const w = dom.window;
     w.matchMedia = () => ({ matches: false, addEventListener() {} });
     w.fetch = async () => ({ ok: false });
-    w.GM_info = { script: { version: '3.8.6' } };
+    w.GM_info = { script: { version: '3.8.7' } };
     if (existing) w.localStorage.setItem('aniSettingsBootCacheV1', '{}');
     if (seen) w.localStorage.setItem('aniUpdateNoticeSeenVersion', seen);
     w.eval(readFileSync('src/settings.js', 'utf8'));
@@ -30,7 +30,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
   const fresh = await open();
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
-    assert.match(notice?.textContent || '', /3\.8\.6 更新日誌/);
+    assert.match(notice?.textContent || '', /3\.8\.7 更新日誌/);
     assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
     assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
     const done = notice.querySelector('button');
@@ -40,7 +40,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
     const reopened = await open({ existing: true, seen });
     try {
-      assert.equal(seen, '3.8.6');
+      assert.equal(seen, '3.8.7');
       assert.equal(reopened.window.document.querySelector('.ani-update-notice'), null);
       assert.equal(fresh.window.document.querySelector('.ani-update-notice'), null);
     } finally { reopened.window.close(); }
@@ -523,8 +523,10 @@ test('cumulative episode numbers use the linked season episode and replace stale
   assert.equal(requests.some(url => url.includes('/skip-times/60601/33?')), false);
 });
 
-test('completed audio analysis caches an empty result but a missing stream stays retryable', async () => {
+for (const storageType of ['page', 'Chromium / Firefox', 'userscript']) {
+test(`completed audio analysis survives reopening with ${storageType} storage`, async () => {
   const data = new Map();
+  const persistent = new Map();
   const localStorage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   const video = { duration: 240 };
   const signal = new AbortController().signal;
@@ -533,7 +535,7 @@ test('completed audio analysis caches an empty result but a missing stream stays
     const context = {
       location: { pathname: '/animeVideo.php', search: '?sn=1234' },
       window: { addEventListener() {} },
-      URL, URLSearchParams, localStorage,
+      URL, URLSearchParams, localStorage, document: { querySelector: () => null },
       performance: { getEntriesByType: () => playlistReady ? [{
         startTime: 1, name: 'https://bahamut.akamaized.net/test/chunklist-audio.m3u8',
       }, {
@@ -559,15 +561,29 @@ test('completed audio analysis caches an empty result but a missing stream stays
         return { ok: true, arrayBuffer: async () => packet.buffer };
       },
     };
+    if (storageType !== 'page') {
+      context.localStorage = { getItem() { throw Error(); }, setItem() { throw Error(); } };
+      if (storageType === 'userscript') {
+        context.GM_getValue = key => persistent.get(key);
+        context.GM_setValue = (key, value) => persistent.set(key, value);
+      } else {
+        context.chrome = { storage: { local: {
+          async get(key) { return { [key]: persistent.get(key) }; },
+          async set(values) { for (const [key, value] of Object.entries(values)) persistent.set(key, value); },
+        } } };
+      }
+    }
     runInNewContext(source, context);
     return context.AniEndingAudio;
   };
   assert.equal(await load(false).analyzeAudio(video, signal), undefined);
   assert.equal(await load(true).analyzeAudio(video, signal), null);
   assert.equal(requests, 3);
+  assert.equal((await load(false).restoreCachedSkipInfo(video)).audio, null);
   assert.equal(await load(false).analyzeAudio(video, signal), null);
   assert.equal(requests, 3);
 });
+}
 
 test('an unavailable tail segment falls back to the next rendition before writing the cache', async () => {
   const retries = [];
@@ -853,4 +869,146 @@ test('audio-detected endings shrink the player and leave post-credits scenes ava
   skip().click();
   assert.equal(video.currentTime, interval.endTime);
   assert.equal(skip(), null);
+});
+
+
+test('CRX saves external intro skip intervals into chrome.storage.local and restores them on reload', async t => {
+  const storageMap = new Map();
+  const makePage = () => {
+    const dom = new JSDOM(
+      '<div id="BH_background"><div class="videoframe"><div id="ani_video"><video></video></div></div></div>',
+      { url: 'https://ani.gamer.com.tw/animeVideo.php?sn=53048', runScripts: 'outside-only' },
+    );
+    const w = dom.window;
+    w.matchMedia = () => ({ matches: false, addEventListener() {} });
+    w.fetch = async () => ({ ok: false });
+    w.chrome = {
+      storage: {
+        local: {
+          async get(key) {
+            return { [key]: storageMap.get(key) };
+          },
+          async set(entries) {
+            for (const [k, v] of Object.entries(entries)) storageMap.set(k, v);
+          },
+        },
+      },
+    };
+    const video = w.document.querySelector('video');
+    Object.defineProperties(video, {
+      duration: { value: 1440 },
+      readyState: { value: 2 },
+      paused: { value: false },
+    });
+    w.eval(readFileSync('src/settings.js', 'utf8'));
+    w.eval(source);
+    return { dom, w, video };
+  };
+
+  const first = makePage();
+  t.after(() => first.dom.window.close());
+  first.w.eval(readFileSync('src/content.js', 'utf8'));
+  first.video.currentTime = 42;
+  first.video.dispatchEvent(new first.w.Event('loadedmetadata'));
+  await new Promise(resolve => setImmediate(resolve));
+
+  const external = first.w.document.createElement('button');
+  external.className = 'ani-skip-intro-pill';
+  external.textContent = '跳過片頭';
+  external.getClientRects = () => [{ width: 90, height: 22 }];
+  external.addEventListener('click', () => {
+    first.video.currentTime = 132;
+    first.video.dispatchEvent(new first.w.Event('seeked'));
+  });
+  first.video.parentElement.after(external);
+  first.video.dispatchEvent(new first.w.Event('timeupdate'));
+  external.click();
+  await new Promise(resolve => setImmediate(resolve));
+
+  const stored = storageMap.get('aniSkipResultsV1:chapters:53048:1440');
+  assert.ok(stored?.result?.op, 'external OP jump should be persisted to chrome.storage.local');
+  assert.equal(stored.result.op.endTime, 132);
+
+  // Simulate CRX reload where localStorage was cleared or fresh, restoring from chrome.storage.local.
+  const second = makePage();
+  t.after(() => second.dom.window.close());
+  second.w.localStorage.clear();
+  second.w.AniEndingAudio.lookupSkipTimes = () => assert.fail('restored CRX chapter cache should skip lookup');
+  second.w.eval(readFileSync('src/content.js', 'utf8'));
+  second.video.currentTime = 50;
+  second.video.dispatchEvent(new second.w.Event('loadedmetadata'));
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.equal(second.w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片頭片尾資訊快取');
+  assert.equal(second.w.document.querySelector('.ani-intro-action')?.textContent, '跳過片頭');
+});
+
+test('episode drawer entrance prepares offscreen before animating and exit matches curve', () => {
+  const contentSource = readFileSync('src/content.js', 'utf8');
+  const cssSource = readFileSync('src/ui-repairs.css', 'utf8');
+  assert.match(contentSource, /epDrawer\.classList\.add\('is-preparing'\)/);
+  assert.match(contentSource, /epDrawer\.classList\.add\('is-closing'\)/);
+  assert.match(contentSource, /duration:\s*reducedMotion\s*\?\s*180\s*:\s*320,\s*easing:\s*'cubic-bezier\(\.25,\.65,\.3,1\)'/);
+  assert.match(cssSource, /\.ani-player-episodes-drawer\.is-open\.is-preparing\s+\.ani-ep-drawer-panel\s*\{/);
+  assert.match(cssSource, /\.ani-player-episodes-drawer\.is-closing,/);
+  assert.match(cssSource, /\.ani-player-episodes-drawer\.is-closing\s+\.ani-ep-drawer-panel\s*\{/);
+});
+
+test('CRX saves Plus completion halfway through episode and suppresses re-conversion status on reload', async t => {
+  const storageMap = new Map();
+  const buildWatchDom = (progressText) => {
+    const dom = new JSDOM(
+      `<div id="BH_background"><div class="videoframe"><div id="ani_video"><video></video></div></div><div id="plusbox"><div class="progress_box"><div class="progress"><div>${progressText}</div></div></div></div></div>`,
+      { url: 'https://ani.gamer.com.tw/animeVideo.php?sn=53048', runScripts: 'outside-only' },
+    );
+    const w = dom.window;
+    w.matchMedia = () => ({ matches: false, addEventListener() {} });
+    w.fetch = async () => ({ ok: false });
+    w.chrome = {
+      storage: {
+        local: {
+          async get(key) {
+            return { [key]: storageMap.get(key) };
+          },
+          async set(entries) {
+            for (const [k, v] of Object.entries(entries)) storageMap.set(k, v);
+          },
+        },
+      },
+    };
+    const video = w.document.querySelector('video');
+    Object.defineProperties(video, {
+      duration: { value: 1440 },
+      readyState: { value: 2 },
+      paused: { value: false },
+    });
+    w.eval(readFileSync('src/settings.js', 'utf8'));
+    w.eval(source);
+    return { dom, w, video };
+  };
+
+  const first = buildWatchDom('相關段落分析完成');
+  t.after(() => first.dom.window.close());
+  first.w.eval(readFileSync('src/content.js', 'utf8'));
+  first.video.currentTime = 300;
+  first.video.dispatchEvent(new first.w.Event('loadedmetadata'));
+  await new Promise(resolve => setImmediate(resolve));
+  first.video.dispatchEvent(new first.w.Event('timeupdate'));
+  await new Promise(resolve => setImmediate(resolve));
+
+  const stored = storageMap.get('aniSkipResultsV1:chapters:53048:1440');
+  assert.equal(stored?.result?.plusAnalyzed, true, 'Plus completion should persist even without reaching ending');
+
+  const second = buildWatchDom('轉換中 15%');
+  t.after(() => second.dom.window.close());
+  second.w.localStorage.clear();
+  second.w.AniEndingAudio.lookupSkipTimes = () => assert.fail('saved plusAnalyzed state should prevent duplicate lookup');
+  second.w.eval(readFileSync('src/content.js', 'utf8'));
+  second.video.currentTime = 310;
+  second.video.dispatchEvent(new second.w.Event('loadedmetadata'));
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.equal(second.w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片頭片尾資訊快取');
 });
