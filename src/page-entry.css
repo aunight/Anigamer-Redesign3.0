@@ -1,6 +1,25 @@
 html[data-ani-booting='true'] { background:#111c2b !important;overflow:hidden !important; }
-html[data-ani-booting='true'] > body { opacity: 0 !important; }
+html[data-ani-booting='true'] > body { opacity: 0 !important; visibility: hidden !important; }
 html.ani-light-mode[data-ani-booting='true'] { background:#eaf1f8 !important; }
+html:is([data-ani-home-below='pending'], [data-ani-home-below='hidden']) #BH_background #blockVideoInSeason ~ :not(#blockContinueWatch, .ani-home-below-trigger) {
+  display: none !important;
+}
+.ani-home-below-trigger { block-size: 1px; }
+html[data-ani-hide-continue-watch] #BH_background #blockContinueWatch { display: none !important; }
+html[data-ani-rating-home="true"],
+html[data-ani-rating-home="true"] > body {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+}
+html[data-ani-rating-home="true"]::-webkit-scrollbar,
+html[data-ani-rating-home="true"] > body::-webkit-scrollbar {
+  display: none !important;
+}
+html[data-ani-home-below] #BH_background #blockVideoInSeason ~ [data-ani-home-section='hidden']:not(#blockContinueWatch) { display: none !important; }
+html[data-ani-home-below='visible'] #BH_background #blockVideoInSeason ~ [data-ani-home-section='waiting']:not(#blockContinueWatch) {
+  content-visibility: hidden;
+  contain-intrinsic-block-size: auto 300px;
+}
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-ani-booting]) > body.ani-home-page.ani-ambientlight-page #BH_background
     :is(.big_banner.ani-hero-enabled > .ani-hero, .ani-fp-card, .ani-wx-card, #continueWatch[data-ani-continue-sized], #blockVideoInSeason .newanime-wrap, .animate-theme-list) {

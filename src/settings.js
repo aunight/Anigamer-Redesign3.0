@@ -2,6 +2,14 @@
   'use strict';
 
   // ── 一、設定預設值與欄位規格 ──
+  const homeSectionFields = [
+    ['showHomeHot', '顯示近期熱播', 'boolean'],
+    ['showHomeNew', '顯示新上架', 'boolean'],
+    ['showHomeGenres', '顯示動畫類型', 'boolean'],
+    ['showHomeChannels', '顯示動畫頻道', 'boolean'],
+    ['showHomeExpiring', '顯示到期節目', 'boolean'],
+    ['showHomeTopics', '顯示熱門話題', 'boolean'],
+  ];
   const defaults = Object.freeze({
     enabled: true,
     uiEffectsEnabled: true,
@@ -114,6 +122,9 @@
     hideSidebarAds: true,
     showFootprint: true,
     showWeather: true,
+    showContinueWatch: true,
+    showHomeBelowSeason: true,
+    ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
     continuePreviewSound: false,
     spoilerBlurEnabled: false,
     spoilerBlurTags: '',
@@ -360,6 +371,8 @@
         ['hideSidebarAds', '隱藏右側頁面廣告', 'boolean'],
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
         ['showWeather', '顯示天氣實況', 'boolean'],
+        ['showContinueWatch', '顯示繼續觀看', 'boolean'],
+        ...homeSectionFields,
         ['showHomeNews', '顯示首頁新聞', 'boolean'],
         ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
         ['showInfo', '顯示作品簡介', 'boolean'],
@@ -695,6 +708,11 @@
     const result = { ...base };
     if (!values || typeof values !== 'object' || Array.isArray(values))
       return result;
+    if (base === defaults && values.showHomeBelowSeason === false) {
+      for (const [key] of [...homeSectionFields, ['showHomeNews']]) {
+        if (typeof values[key] !== 'boolean') result[key] = false;
+      }
+    }
     if (base === defaults && typeof values.showRelated === 'boolean' && !Object.hasOwn(values, 'showMerch'))
       result.showMerch = values.showRelated;
     for (const key of Object.keys(defaults)) {
@@ -846,7 +864,8 @@
       const resetHtml = field[2] === 'boolean'
         ? ''
         : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
-      return `<div class="ani-setting-row">${fieldControlHTML(field)}${resetHtml}${field[0] === 'customFontGoogle' ? '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>' : ''}</div>`;
+      const compact = field[2] === 'boolean';
+      return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}${resetHtml}${field[0] === 'customFontGoogle' ? '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>' : ''}</div>`;
     };
     const chevron =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1381,6 +1400,11 @@
   }
   globalThis.AniAmbientSettings = {
     defaults,
+    storageDefaults: {
+      ...defaults,
+      ...Object.fromEntries(homeSectionFields.map(([key]) => [key, null])),
+      showHomeNews: null,
+    },
     normalize,
     controlsHTML,
     sync,

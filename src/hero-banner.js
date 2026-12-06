@@ -127,8 +127,7 @@
     const host = document.querySelector('.big_banner');
     if (!host) return;
     enabledPreview = Boolean(enabled);
-    host.classList.toggle('ani-hero-enabled', enabledPreview && Boolean(instance?.querySelector('.ani-hero-images img')));
-    if (!enabledPreview) host.classList.remove('ani-hero-pending');
+    host.classList.toggle('ani-hero-enabled', enabledPreview && Boolean(instance));
     syncState?.();
     if (!enabled || instance) return;
     let saved = {};
@@ -143,7 +142,7 @@
     root.className = 'ani-hero';
     root.setAttribute('aria-label', '精選動畫輪播');
     root.setAttribute('aria-roledescription', '輪播');
-    root.innerHTML = '<a class="ani-hero-open" aria-label="開啟精選動畫"><div class="ani-hero-images" aria-hidden="true"></div></a><div class="ani-hero-shade"></div><div class="ani-hero-panel"><div class="ani-hero-heading"><h2></h2><div class="ani-hero-stats"></div></div><p class="ani-hero-description"></p></div><a class="ani-hero-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8Z"/></svg>立即觀看</a><div class="ani-hero-dots" role="group" aria-label="選擇精選動畫"></div>';
+    root.innerHTML = '<div class="ani-hero-images" aria-hidden="true"></div><div class="ani-hero-shade"></div><div class="ani-hero-panel"><div class="ani-hero-heading"><h2></h2><div class="ani-hero-stats"></div></div><p class="ani-hero-description"></p></div><a class="ani-hero-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8Z"/></svg>立即觀看</a><div class="ani-hero-dots" role="group" aria-label="選擇精選動畫"></div>';
     const buttons = [];
     for (const dir of [-1, 1]) {
       const button = document.createElement('button'); button.type = 'button';
@@ -152,8 +151,8 @@
       button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir < 0 ? 'm14 6-6 6 6 6' : 'm10 6 6 6-6 6'}"/></svg>`;
       button.addEventListener('click', () => show(index + dir)); root.append(button); buttons.push(button);
     }
-    host.classList.add('ani-hero-pending');
     host.append(root); instance = root;
+    host.classList.add('ani-hero-enabled');
     const images = root.querySelector('.ani-hero-images'), dots = root.querySelector('.ani-hero-dots');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let index = -1, timer, paused = reduced, hover = false, focused = false, renderVersion = 0;
@@ -205,7 +204,7 @@
     function schedule() {
       clearTimeout(timer);
       if (!paused && !hover && !focused && !document.hidden && host.classList.contains('ani-hero-enabled') && entries.length > 1)
-        timer = setTimeout(() => show(index + 1), 7000);
+        timer = setTimeout(() => show(index + 1), 4500);
     }
     syncState = schedule;
     const titleHeading = root.querySelector('h2');
@@ -281,8 +280,6 @@
         pill.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">${icons[kind]}</svg>`;
         pill.append(document.createTextNode(text)); stats.append(pill);
       }
-      root.querySelector('.ani-hero-open').href = entry.href;
-      root.querySelector('.ani-hero-open').setAttribute('aria-label', `觀看 ${info?.title || '精選動畫'}`);
       root.querySelector('.ani-hero-favorite')?.remove();
       if (info?.favorite && /^\d+$/.test(info.favorite.acgSn) && /^\d+$/.test(info.favorite.animeSn)) {
         const favorite = document.createElement('button'); favorite.type = 'button'; favorite.className = 'ani-hero-favorite';
@@ -319,8 +316,6 @@
       const previous = [...images.children];
       const ambient = img.cloneNode(); ambient.className = 'ani-hero-ambient';
       images.append(ambient, img);
-      host.classList.remove('ani-hero-pending');
-      host.classList.toggle('ani-hero-enabled', enabledPreview);
       const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
       if (!reduced) {
         if (!panelAnimated) {
@@ -380,10 +375,7 @@
         }
         decodedImages.set(entry.image, img.cloneNode());
       } catch {
-        if (version === renderVersion) {
-          host.classList.remove('ani-hero-pending');
-          schedule();
-        }
+        if (version === renderVersion) schedule();
         return;
       }
       if (version !== renderVersion) return;

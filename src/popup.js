@@ -11,7 +11,7 @@ function update(next) {
 }
 options.wire(document, () => values, update);
 options.sync(document, values);
-chrome.storage.sync.get(options.defaults, (saved) => {
+chrome.storage.sync.get(options.storageDefaults, (saved) => {
   values = options.normalize(saved);
   options.sync(document, values);
 });

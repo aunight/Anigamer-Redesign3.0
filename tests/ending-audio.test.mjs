@@ -11,6 +11,7 @@ const { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist } 
 );
 
 test('update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
+  const { version } = JSON.parse(readFileSync('src/manifest.json', 'utf8'));
   const open = async ({ existing = false, seen } = {}) => {
     const dom = new JSDOM('<main id="BH_background"></main>', {
       url: 'https://ani.gamer.com.tw/index.php', runScripts: 'outside-only', pretendToBeVisual: true,
@@ -18,7 +19,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const w = dom.window;
     w.matchMedia = () => ({ matches: false, addEventListener() {} });
     w.fetch = async () => ({ ok: false });
-    w.GM_info = { script: { version: '3.8.7' } };
+    w.GM_info = { script: { version } };
     if (existing) w.localStorage.setItem('aniSettingsBootCacheV1', '{}');
     if (seen) w.localStorage.setItem('aniUpdateNoticeSeenVersion', seen);
     w.eval(readFileSync('src/settings.js', 'utf8'));
@@ -30,7 +31,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
   const fresh = await open();
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
-    assert.match(notice?.textContent || '', /3\.8\.7 更新日誌/);
+    assert.ok(notice?.textContent.includes(version + ' 更新日誌'));
     assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
     assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
     const done = notice.querySelector('button');
@@ -40,7 +41,7 @@ test('update notes appear once on an existing installation and stay hidden on a 
     const seen = updated.window.localStorage.getItem('aniUpdateNoticeSeenVersion');
     const reopened = await open({ existing: true, seen });
     try {
-      assert.equal(seen, '3.8.7');
+      assert.equal(seen, version);
       assert.equal(reopened.window.document.querySelector('.ani-update-notice'), null);
       assert.equal(fresh.window.document.querySelector('.ani-update-notice'), null);
     } finally { reopened.window.close(); }

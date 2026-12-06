@@ -3,7 +3,7 @@
 [下載安裝包 (Releases)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest) · [Userscript 直接安裝](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/userscript/ani-ambilight.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
 [![Release](https://img.shields.io/github/v/release/aunight/Anigamer-Redesign3.0?style=flat-square&label=Release&color=3b82f6)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest)
-![Version](https://img.shields.io/badge/Version-3.8.7-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.9.3-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -22,6 +22,49 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.9.3 更新日誌
+
+- 修正淺色模式導覽列與搜尋框多餘的背景，並讓搜尋圖示切換為深色。
+- 放大更新日誌視窗，調整字級、分行及項目間距。
+- 隱藏首頁卡片列的原生捲軸，減少滑動時的版面量測。
+
+## v3.9.2 更新日誌
+
+- 首頁的繼續觀看、足跡、天氣、近期熱播、新上架、動畫類型、動畫頻道、到期節目、新聞和熱門話題可個別開關。關閉足跡時天氣卡片會填滿整列。
+- 新番下方依捲動位置逐區載入。到期節目合為一列，保留原有順序和到期批次提示。修正從首頁下方重新整理後往上捲動出現的空白。
+- 首頁 Banner 每 4.5 秒自動切換，透過「立即觀看」開啟作品。美食、千金與親情系列新增圖示。
+- 觀看紀錄移除多餘標題，分類切換移到左側並放大。長標題跑馬燈加上左右淡出遮罩，卡片上的收藏愛心恢復背景模糊。收藏頁也加強收藏按鈕的背景模糊。
+- 設定短選項在寬版左右並排，窄版回到單欄，改善快速切換時的設定儲存。隱藏首頁與設定面板的捲軸外觀，保留捲動。
+- 付費方案調整標題尺寸，會員狀態改用會員證圖示。保留斜向海報背景，恢復卡片毛玻璃並改善進場與懸停動畫。
+- 改善擴充功能和油猴版在切換「我的動畫」與「所有動畫」時的進場遮罩，減少上一頁閃現。
+
+## v3.9.1 更新日誌
+
+- 首頁 Banner 自動輪播間隔縮短為 4.5 秒。
+- 隱藏設定面板的原生捲軸外觀，保留捲動。
+
+- 修正觀看紀錄分類切換靠右與尺寸偏小、長標題跑馬燈遮罩，以及收藏圖示背景模糊。
+
+## v3.9.0 更新日誌
+
+- 首頁新增繼續觀看、足跡、天氣、近期熱播、新上架、動畫類型、動畫頻道、到期節目與熱門話題的獨立開關。關閉足跡後天氣卡片會自動填滿整列。
+- 新番下方內容依捲動位置逐區載入，減少首屏工作量。合併到期節目清單，保留原有作品順序與到期批次提示，並修正首頁下方重新整理後往上捲動產生的空白。
+- 首頁 Banner 改為透過「立即觀看」前往作品，並為美食、千金與親情系列補上圖示。
+- 觀看紀錄頁移除多餘標題，將分類切換移到左側，修正長標題跑馬燈及漸層遮罩。改善收藏卡片的收藏圖示模糊效果。
+- 設定面板的短選項在寬版左右並排，窄版自動改為單欄，移除多餘的捲動裝飾線，並改善快速切換時的設定儲存。
+- 調整付費方案頁標題、會員狀態圖示與方案卡片毛玻璃，改善方案進場與懸停動畫，保留原有海報背景。
+- 改善切換「我的動畫」和「所有動畫」時的進場遮罩，減少舊頁面閃現。
+## v3.8.9 更新日誌
+
+- 優化油猴與擴充功能版本在切換「我的動畫」與「所有動畫」時的進場遮罩，消除舊頁面閃現。
+- 統一付費方案頁面各區塊標題文字與圖示大小並加粗。
+- 為付費方案的方案階層補上依序進場與懸停互動動畫。
+
+## v3.8.8 更新日誌
+
+- 首頁的近期熱播、新上架、動畫類型、動畫頻道、到期節目和熱門話題可獨立開關。
+- 新番下方的區塊接近畫面時才逐一套用版面，美食與千金特輯新增圖示。
 
 ## v3.8.7 更新日誌
 

@@ -71,9 +71,13 @@ body .ani-view-settings-panel .ani-settings-heading {
   min-height: 0;
   min-width: 0;
   padding: 4px 12px 24px 0;
-  overflow: auto;
+  overflow: hidden auto;
+  scrollbar-width: none;
   overscroll-behavior: contain;
   scroll-padding-top: 80px;
+}
+.ani-settings-scroll::-webkit-scrollbar {
+  display: none;
 }
 .ani-settings-header-actions {
   display: flex;
@@ -278,6 +282,29 @@ body .ani-view-settings-panel section[data-settings-page] {
   grid-auto-rows: min-content;
   padding: 0;
   gap: 16px;
+}
+.ani-settings-detail section[data-settings-page] {
+  container: ani-settings-page / inline-size;
+}
+.ani-settings-fields > .ani-setting-compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container ani-settings-page (min-width: 440px) {
+  .ani-settings-detail .ani-settings-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+  }
+  .ani-settings-fields > :not(.ani-setting-compact) {
+    grid-column: 1 / -1;
+  }
+  .ani-settings-fields .ani-setting-compact .ani-settings-option {
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+  .ani-settings-fields .ani-setting-compact input {
+    flex: none;
+  }
 }
 .ani-setting-row {
   display: grid;
@@ -1140,87 +1167,13 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 .ani-view-settings-panel [data-settings-detail]:has([data-settings-page="credit"]:not([hidden])) [data-category-title] {
   font-size:clamp(25px,3vw,32px) !important;
 }
-@property --settings-top-fade {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-body .ani-view-settings-panel .ani-settings-heading { position: relative; z-index: 1; }
-.ani-view-settings-panel.ani-settings-scrolled .ani-settings-scroll {
-  --settings-top-fade: 22px;
-}
-.ani-view-settings-panel .ani-settings-scroll {
-  --settings-edge-mask: linear-gradient(to bottom, transparent, #000 var(--settings-top-fade, 0px), #000 calc(100% - 6px), transparent);
-  mask-image: var(--settings-edge-mask);
-  transition: --settings-top-fade 160ms ease-out;
-}
-.ani-view-settings-panel::after,
-.ani-view-settings-panel .ani-settings-heading::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
-}
-.ani-view-settings-panel::after {
-  --settings-bottom-fade: linear-gradient(to top, #000, rgb(0 0 0 / 38%) 38%, rgb(0 0 0 / 12%) 65%, transparent);
-  inset: auto 0 0;
-  height: 22px;
-  background: linear-gradient(to top, rgb(0 0 0 / 34%), rgb(0 0 0 / 24%) 38%);
-  backdrop-filter: blur(5px);
-  mask-image: var(--settings-bottom-fade);
-}
-.ani-view-settings-panel .ani-settings-heading::after {
-  inset: calc(100% + 12px) 0 auto;
-  height: 22px;
-  opacity: 0;
-  transition: opacity 160ms ease-out;
-  mask-image: linear-gradient(to right, transparent, #000 5px, #000 calc(100% - 16px), transparent);
-  background: linear-gradient(to bottom, rgb(0 0 0 / 10%), rgb(0 0 0 / 3%) 50%, transparent);
-}
-.ani-view-settings-panel.ani-settings-scrolled .ani-settings-heading::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .ani-view-settings-panel .ani-settings-scroll,
-  .ani-view-settings-panel .ani-settings-heading::after {
-    transition: none;
-  }
-}
-@media (min-width: 1024px) {
-  .ani-view-settings-panel:has([data-settings-detail]:not([hidden])) {
-    --settings-rail-width: 190px;
-    --settings-divider: calc(var(--settings-rail-width) - 1px);
-    --settings-content-start: calc(var(--settings-rail-width) + 28px);
-  }
-  .ani-view-settings-panel:has([data-settings-detail]:not([hidden])) .ani-settings-scroll-frame::before {
-    content: '';
-    position: absolute;
-    inset: 12px auto 0 var(--settings-divider);
-    width: 1px;
-    z-index: 1;
-    background: linear-gradient(to bottom, transparent, var(--ani-editor-line) 5%, var(--ani-editor-line) 95%, transparent);
-    pointer-events: none;
-  }
-  .ani-view-settings-panel:has([data-settings-detail]:not([hidden])) .ani-settings-scroll {
-    mask-image: linear-gradient(#000, #000), var(--settings-edge-mask);
-    mask-size: var(--settings-rail-width) 100%, calc(100% - var(--settings-rail-width)) 100%;
-    mask-position: left, right;
-    mask-repeat: no-repeat;
-  }
-  .ani-view-settings-panel:has([data-settings-detail]:not([hidden])) .ani-settings-heading::after {
-    inset-inline: var(--settings-divider) 12px;
-  }
-  .ani-view-settings-panel:has([data-settings-detail]:not([hidden]))::after {
-    inset-inline: calc(28px + var(--settings-content-start)) 0;
-    mask-image: var(--settings-bottom-fade), linear-gradient(to right, transparent, #000 16px);
-    mask-composite: intersect;
-  }
-}
 .ani-update-notice {
   position: fixed;
   inset: 0;
   margin: auto;
   z-index: 10000;
   box-sizing: border-box;
-  inline-size: min(480px, calc(100vw - 32px));
+  inline-size: min(760px, calc(100vw - 32px));
   max-block-size: calc(100dvh - 32px);
   padding: clamp(20px, 4vw, 28px);
   border: 1px solid var(--ani-line, #506477);
@@ -1238,7 +1191,7 @@ body .ani-view-settings-panel .ani-settings-heading { position: relative; z-inde
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 19px;
+  font-size: 24px;
   line-height: 1.3;
 }
 .ani-update-notice h2 svg {
@@ -1248,9 +1201,21 @@ body .ani-view-settings-panel .ani-settings-heading { position: relative; z-inde
   color: #fff;
 }
 .ani-update-notice ul {
-  margin: 12px 0 18px;
-  padding-inline-start: 20px;
-  line-height: 1.6;
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 24px;
+  padding-inline-start: 24px;
+  font-size: 16px;
+  line-height: 1.75;
+  list-style: disc outside;
+}
+.ani-update-notice li {
+  display: list-item;
+  padding-inline-start: 3px;
+  overflow-wrap: anywhere;
+}
+.ani-update-notice li::marker {
+  color: var(--ani-accent, #5dc9cf);
 }
 .ani-update-notice-actions {
   display: flex;

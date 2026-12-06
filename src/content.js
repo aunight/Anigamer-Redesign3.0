@@ -57,6 +57,15 @@
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const copyActionPath = 'M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z';
   const settings = { ...DEFAULTS };
+  const isHomePage = location.pathname === '/' || location.pathname === '/index.php';
+  const homeBelowSections = '#blockVideoInSeason ~ :not(#blockContinueWatch, .ani-home-below-trigger)';
+  let homeBelowTrigger, homeBelowObserver;
+  let homeBelowRevealed = false;
+  const readyHomeSections = new WeakSet();
+  const renderedHomeRails = new WeakSet();
+  const watchedHomeSections = new WeakSet();
+  const pendingHomeSections = new Set();
+  let homeSectionFrame = 0;
   // Font Awesome Free 6.7.2, CC BY 4.0. See FONT-AWESOME-NOTICE.txt.
   const playerSettingsIcons = {
     "filter": ["0 0 512 512", "M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"],
@@ -745,6 +754,7 @@
   } catch {}
   const storage =
     globalThis.AniAmbientStorage || globalThis.chrome?.storage?.sync;
+  const pendingSettingWrites = new Map();
   let resolveSharedSettings;
   globalThis.__aniSettingsPromise = new Promise((resolve) => {
     resolveSharedSettings = resolve;
@@ -777,15 +787,21 @@
     resolveSharedSettings?.(snapshot);
   };
 
-  let fontSettingsKnown = !storage;
+  let initialSettingsKnown = !storage;
   let initialUiBound = false;
   if (storage) {
-    storage.get(DEFAULTS, (saved) => {
-      fontSettingsKnown = true;
-      if (!globalThis.chrome?.runtime?.lastError) Object.assign(settings, options.normalize(saved));
+    storage.get(options.storageDefaults, (saved) => {
+      initialSettingsKnown = true;
+      if (!globalThis.chrome?.runtime?.lastError) {
+        for (const [key, value] of Object.entries(options.normalize(saved))) {
+          if (!pendingSettingWrites.has(key)) settings[key] = value;
+        }
+      }
       const resolvedSnapshot = JSON.stringify(settings);
       cacheResolvedSettings();
       if (hydratedFromBootCache && resolvedSnapshot === bootSnapshot) {
+        syncHomeBelowSeason();
+        globalThis.AniHomeDashboard?.mount(settings);
         applySelectedFont();
         syncSettingsPanel();
         markInitialUiReady();
@@ -815,7 +831,7 @@
       let anyChanged = false;
       let needsContentSync = false;
       for (const key of Object.keys(DEFAULTS)) {
-        if (!changes[key]) continue;
+        if (!changes[key] || pendingSettingWrites.has(key)) continue;
         updated[key] = changes[key].newValue;
         if (changes[key].newValue !== settings[key]) {
           anyChanged = true;
@@ -1026,6 +1042,131 @@
     });
   }
 
+  function homeSectionSetting(section) {
+    if (section.dataset.aniExpiryGroup) return 'showHomeExpiring';
+    switch (section.id) {
+      case 'blockHotAnime': return 'showHomeHot';
+      case 'blockAnimeNewArrive': return 'showHomeNew';
+      case 'blockAnimePublisherChannel': return 'showHomeChannels';
+      case 'blockGNN': return 'showHomeNews';
+      case 'blockHotTopic': return 'showHomeTopics';
+    }
+    if (section.id.startsWith('blockAnimeNewArrive-')) {
+      return /到期|下架/.test(section.querySelector('.theme-title')?.textContent || '') ? 'showHomeExpiring' : 'showHomeGenres';
+    }
+  }
+
+  function mergeHomeExpiringSections(sections) {
+    const groups = sections.filter(section => section.dataset.aniExpiryGroup !== 'source' &&
+      homeSectionSetting(section) === 'showHomeExpiring' && section.querySelector('.theme-list-block'));
+    if (groups.length < 2) return;
+    const [primary, ...sources] = groups;
+    const list = primary.querySelector('.theme-list-block');
+    for (const section of groups) {
+      const heading = section.querySelector('.theme-title');
+      const period = heading?.textContent.trim();
+      const cards = [...section.querySelector('.theme-list-block').children].filter(card => card.matches('.theme-list-main'));
+      if (section !== primary && !cards.length) continue;
+      for (const card of cards) {
+        if (period && !card.hasAttribute('title')) card.title = period;
+      }
+      if (section === primary) {
+        if (heading && !primary.dataset.aniExpiryGroup) heading.textContent = '到期節目';
+        primary.dataset.aniExpiryGroup = 'primary';
+      } else {
+        list.append(...cards);
+        section.dataset.aniExpiryGroup = 'source';
+        renderedHomeRails.delete(primary);
+      }
+    }
+  }
+
+  function prepareNextHomeSection() {
+    homeSectionFrame = 0;
+    const section = pendingHomeSections.values().next().value;
+    if (!section) return;
+    pendingHomeSections.delete(section);
+    if (section.isConnected && section.matches(homeBelowSections) && section.dataset.aniHomeSection === 'waiting') {
+      readyHomeSections.add(section);
+      section.dataset.aniHomeSection = 'ready';
+      enhanceSiteControls();
+      document.dispatchEvent(new Event('ani-home-below-ready'));
+    }
+    if (pendingHomeSections.size) homeSectionFrame = requestAnimationFrame(prepareNextHomeSection);
+  }
+
+  const homeSectionObserver = isHomePage && typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting && target.dataset.aniHomeSection === 'waiting') pendingHomeSections.add(target);
+          else pendingHomeSections.delete(target);
+        }
+        if (pendingHomeSections.size && !homeSectionFrame) homeSectionFrame = requestAnimationFrame(prepareNextHomeSection);
+      }, { rootMargin: '220px 0px' })
+    : null;
+
+  function syncHomeBelowSeason() {
+    if (!isHomePage) return;
+    const root = document.documentElement;
+    const season = document.getElementById('blockVideoInSeason');
+    if (!season) return;
+    const sections = [...season.parentElement.querySelectorAll(':scope > ' + homeBelowSections)];
+    if (initialSettingsKnown && settings.themeEnabled && settings.showHomeExpiring) mergeHomeExpiringSections(sections);
+    let hasEnabledSection = false;
+    for (const section of sections) {
+      const key = homeSectionSetting(section);
+      const allowed = section.dataset.aniExpiryGroup !== 'source' && (!key || settings[key]);
+      hasEnabledSection ||= allowed;
+      const state = !allowed ? 'hidden' : !homeSectionObserver || !settings.themeEnabled || readyHomeSections.has(section) ? 'ready' : 'waiting';
+      if (section.dataset.aniHomeSection !== state) section.dataset.aniHomeSection = state;
+      if (state === 'waiting' && homeBelowRevealed && initialSettingsKnown && !watchedHomeSections.has(section)) {
+        watchedHomeSections.add(section);
+        homeSectionObserver.observe(section);
+      } else if (state !== 'waiting' && watchedHomeSections.has(section)) {
+        watchedHomeSections.delete(section);
+        homeSectionObserver.unobserve(section);
+      }
+    }
+    let next = 'pending';
+    if (initialSettingsKnown && !hasEnabledSection) next = 'hidden';
+    else if (initialSettingsKnown && (homeBelowRevealed || !settings.themeEnabled || !homeSectionObserver)) next = 'visible';
+
+    if (root.dataset.aniHomeBelow !== next) {
+      root.dataset.aniHomeBelow = next;
+      if (next === 'visible') requestAnimationFrame(() => {
+        if (root.dataset.aniHomeBelow !== 'visible') return;
+        bindPlayer();
+        document.dispatchEvent(new Event('ani-home-below-ready'));
+      });
+    }
+    if (next !== 'pending') {
+      homeBelowObserver?.disconnect();
+      homeBelowObserver = undefined;
+      homeBelowTrigger?.remove();
+      return;
+    }
+    if (!initialSettingsKnown || homeBelowTrigger?.isConnected) return;
+    homeBelowObserver?.disconnect();
+    const trigger = document.createElement('div');
+    trigger.className = 'ani-home-below-trigger';
+    trigger.setAttribute('aria-hidden', 'true');
+    season.after(trigger);
+    const observer = new IntersectionObserver(entries => {
+      if (homeBelowObserver !== observer || !trigger.isConnected || !entries.some(entry => entry.isIntersecting)) return;
+      homeBelowRevealed = true;
+      syncHomeBelowSeason();
+    }, { rootMargin: '180px 0px' });
+    homeBelowTrigger = trigger;
+    homeBelowObserver = observer;
+    observer.observe(trigger);
+  }
+
+  function canEnhanceHomeSection(element) {
+    if (!isHomePage) return true;
+    const section = element.closest(homeBelowSections);
+    return !section || document.documentElement.dataset.aniHomeBelow === 'visible' && section.dataset.aniHomeSection === 'ready';
+  }
+
   function applyPageTheme() {
     // This theme owns both light and dark palettes. A second automatic
     // recoloring pass turns translucent white rims into dark opaque fills.
@@ -1034,9 +1175,10 @@
       themeLock=document.createElement('meta');themeLock.name='darkreader-lock';themeLock.dataset.aniThemeLock='true';document.head.append(themeLock);
     } else if(!settings.themeEnabled) themeLock?.remove();
     if (document.body) {
-      document.body.classList.toggle('ani-home-page',location.pathname === '/' || location.pathname === '/index.php');
+      document.body.classList.toggle('ani-home-page', isHomePage);
       document.body.classList.toggle('ani-party-page',location.pathname === '/party_entrance.php');
       document.body.classList.toggle('ani-collection-page',location.pathname === '/mygather.php');
+      document.body.classList.toggle('ani-catalog-page',location.pathname === '/animeList.php');
       document.body.classList.toggle('ani-history-page',location.pathname === '/viewList.php');
       document.body.classList.toggle('ani-redeem-page',location.pathname === '/redeem.php');
       const choices = ['silk','mist','firefly','sand','rays','diffuse','aurora','cloud','mesh','grain','ice','flow','dots'];
@@ -1094,7 +1236,19 @@
       'ani-hidden-danmu-scrollbar',
       settings.hideDanmuScrollbar,
     );
-    globalThis.AniHomeDashboard?.mount(settings);
+    syncHomeBelowSeason();
+    if (isHomePage) {
+      const root = document.documentElement;
+      const hide = !settings.showContinueWatch;
+      if (root.hasAttribute('data-ani-hide-continue-watch') !== hide) {
+        root.toggleAttribute('data-ani-hide-continue-watch', hide);
+        requestAnimationFrame(() => {
+          if (settings.showContinueWatch) enhanceContinueWatch();
+          else stopContinuePreview();
+        });
+      }
+    }
+    if (initialSettingsKnown) globalThis.AniHomeDashboard?.mount(settings);
     document.body?.style.setProperty(
       '--ani-button-opacity',
       String(settings.buttonOpacity / 100),
@@ -1108,7 +1262,7 @@
       focusButton.textContent = settings.focusMode ? '結束專注' : '專注觀看';
       focusButton.setAttribute('aria-pressed', String(settings.focusMode));
     }
-    if (fontSettingsKnown) applySelectedFont();
+    if (initialSettingsKnown) applySelectedFont();
     document.body?.classList.toggle(
       'ani-ambientlight-page',
       Boolean(settings.themeEnabled),
@@ -3603,7 +3757,7 @@
       const card = event.target.closest?.('.continue-watch-card');
       if (!card || event.pointerType !== 'mouse' ||
           (card.contains(event.relatedTarget) && !event.relatedTarget?.closest?.('.btn-next')) ||
-          !settings.themeEnabled) return;
+          !settings.themeEnabled || isHomePage && !settings.showContinueWatch) return;
       const picture = card.querySelector('.img-block');
       const link = card.closest('a[href*="animeVideo.php"]') ||
         card.querySelector('a[href*="animeVideo.php"]:not(.btn-next)');
@@ -3866,6 +4020,7 @@
     : null;
 
   function enhanceContinueWatch() {
+    if (isHomePage && !settings.showContinueWatch) return;
     const section = document.querySelector('#blockContinueWatch');
     if (continuePreview && (!continuePreview.card.isConnected || !settings.themeEnabled)) stopContinuePreview();
     if (!section) return;
@@ -4572,7 +4727,7 @@
   }
   const preparedHomeRails = new WeakSet();
   const homeRailObserver = typeof IntersectionObserver === 'function' && new IntersectionObserver(entries => {
-    const sections = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
+    const sections = entries.filter(entry => entry.isIntersecting && canEnhanceHomeSection(entry.target)).map(entry => entry.target);
     if (!sections.length) return;
     for (const section of sections) {
       homeRailObserver.unobserve(section);
@@ -4740,7 +4895,19 @@
       };
     };
     const sync = () => scheduleRailMeasurement(measure);
-    list.addEventListener('scroll', sync, { passive: true });
+    let scrollFrame = 0;
+    list.addEventListener('scroll', () => {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const left = list.scrollLeft > 2;
+        const right = list.scrollLeft + list.clientWidth < list.scrollWidth - 2;
+        rail.classList.toggle('ani-can-prev', left);
+        rail.classList.toggle('ani-can-next', right);
+        arrows[0].disabled = !left;
+        arrows[1].disabled = !right;
+      });
+    }, { passive: true });
     if (typeof ResizeObserver === 'function') new ResizeObserver(sync).observe(list);
     new MutationObserver(sync).observe(list, { childList: true, subtree: true });
     sync();
@@ -4751,7 +4918,7 @@
   const relatedMovieSeriesIds = new Set(['113603', '113435', '101403']);
   const fallbackScoreObserver = typeof IntersectionObserver === 'function' && new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
+      if (!isIntersecting || !canEnhanceHomeSection(target)) continue;
       fallbackScoreObserver.unobserve(target);
       fetchFallbackPosterScore(target);
     }
@@ -4805,11 +4972,13 @@
       new URLSearchParams(location.search).get('category') === '電影';
     let needsWatchHistory = false;
     for (const section of sections || document.querySelectorAll('#BH_background .animate-theme-list, #BH_background .old_list:not(:has(.search_result))')) {
-      if (homeRailObserver && document.body.classList.contains('ani-home-page') && !preparedHomeRails.has(section)) {
+      if (!canEnhanceHomeSection(section)) continue;
+      if (homeRailObserver && document.body.classList.contains('ani-home-page') && !section.dataset.aniHomeSection && !preparedHomeRails.has(section)) {
         homeRailObserver.observe(section);
         continue;
       }
       needsWatchHistory = true;
+      if (section.dataset.aniHomeSection === 'ready') renderedHomeRails.add(section);
       if (section.matches('.old_list')) section.classList.add('ani-related-list');
       const isRelated = section.matches('.old_list:not(:has(.search_result))');
       const isWish = section.matches('.animate-wish');
@@ -4903,7 +5072,7 @@
           if (!starMapScoreObserver && typeof IntersectionObserver === 'function') {
             starMapScoreObserver = new IntersectionObserver(entries => {
               for (const { isIntersecting, target } of entries) {
-                if (!isIntersecting) continue;
+                if (!isIntersecting || !canEnhanceHomeSection(target)) continue;
                 starMapScoreObserver.unobserve(target);
                 fetchStarMapScore(target);
               }
@@ -5434,7 +5603,7 @@
     const duration = player?.querySelector('video')?.duration;
     const sn = new URLSearchParams(location.search).get('sn') || '';
     const plusHeat = document.querySelector('input[data-ani-plus-danmu-heat]');
-    if (!fontSettingsKnown || !settings.themeEnabled || !settings.showDanmuHeat ||
+    if (!initialSettingsKnown || !settings.themeEnabled || !settings.showDanmuHeat ||
         plusHeat?.checked === false ||
         player?.matches(NON_EPISODE_PLAYER_SELECTOR) || !progress ||
         !Number.isFinite(duration) || duration <= 0 || !/^\d+$/.test(sn)) {
@@ -5572,7 +5741,7 @@
   }
 
   function syncDanmuAntiOverlap() {
-    const enabled = Boolean(fontSettingsKnown && settings.themeEnabled && settings.danmuAntiOverlap);
+    const enabled = Boolean(initialSettingsKnown && settings.themeEnabled && settings.danmuAntiOverlap);
     const player = document.getElementById('ani_video');
     if (!enabled || !player) {
       danmuWarpObserver?.disconnect();
@@ -8217,7 +8386,7 @@
       action.insertAdjacentHTML('afterbegin',accountIcon('<path d="M20 10a8 8 0 0 0-13-5L4 8m0-5v5h5M4 14a8 8 0 0 0 13 5l3-3m0 5v-5h-5M3 3l18 18"/>').replace('ani-account-icon','ani-account-icon ani-cancel-renew-icon'));
     }
     for(const heading of document.querySelectorAll('.payarea-title,.theme-title,h1,h2,h3')){
-      if(heading.textContent.trim()==='會員狀態'&&!heading.querySelector('.ani-account-icon')){heading.classList.add('ani-membership-heading');heading.insertAdjacentHTML('afterbegin',accountIcon('<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'));}
+      if(heading.textContent.trim()==='會員狀態'&&!heading.querySelector('.ani-account-icon')){heading.classList.add('ani-membership-heading');heading.insertAdjacentHTML('afterbegin',accountIcon('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 15c.4-1.8 4.6-1.8 5 0m3-5h4m-4 4h3"/>'));}
     }
     const membership=document.querySelector('.pay-state');
     if(location.pathname==='/animePayed.php'&&membership&&!membership.dataset.aniPlans){
@@ -9263,8 +9432,9 @@
 
   function enhanceSiteControls() {
     const path = location.pathname;
-    const isHome = path === '/' || path === '/index.php';
+    const isHome = isHomePage;
     const isWatch = path === '/animeVideo.php';
+    if (isHome) syncHomeBelowSeason();
     if (isWatch || document.querySelector('#ani_video')) stylePlayerConsent();
     if (isWatch) {
       const playerSection = document.querySelector('#BH_background section.player, #ani_video');
@@ -9280,11 +9450,23 @@
       }
     }
     const sectionIcons={"忍者": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path d=\"M224 256c-57.2 0-105.6-37.5-122-89.3c-1.1 1.3-2.2 2.6-3.5 3.8c-15.8 15.8-38.8 20.7-53.6 22.1c-8.1 .8-14.6-5.7-13.8-13.8c1.4-14.7 6.3-37.8 22.1-53.6c5.8-5.8 12.6-10.1 19.6-13.4c-7-3.2-13.8-7.6-19.6-13.4C37.4 82.7 32.6 59.7 31.1 44.9c-.8-8.1 5.7-14.6 13.8-13.8c14.7 1.4 37.8 6.3 53.6 22.1c4.8 4.8 8.7 10.4 11.7 16.1C131.4 28.2 174.4 0 224 0c70.7 0 128 57.3 128 128s-57.3 128-128 128zM0 482.3C0 399.5 56.4 330 132.8 309.9c6-1.6 12.2 .9 15.9 5.8l62.5 83.3c6.4 8.5 19.2 8.5 25.6 0l62.5-83.3c3.7-4.9 9.9-7.4 15.9-5.8C391.6 330 448 399.5 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3zM160 96c-8.8 0-16 7.2-16 16s7.2 16 16 16l128 0c8.8 0 16-7.2 16-16s-7.2-16-16-16L160 96z\"/></svg>", "競速": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path d=\"M32 0C49.7 0 64 14.3 64 32l0 16 69-17.2c38.1-9.5 78.3-5.1 113.5 12.5c46.3 23.2 100.8 23.2 147.1 0l9.6-4.8C423.8 28.1 448 43.1 448 66.1l0 279.7c0 13.3-8.3 25.3-20.8 30l-34.7 13c-46.2 17.3-97.6 14.6-141.7-7.4c-37.9-19-81.3-23.7-122.5-13.4L64 384l0 96c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-80 0-66L0 64 0 32C0 14.3 14.3 0 32 0zM64 187.1l64-13.9 0 65.5L64 252.6 64 318l48.8-12.2c5.1-1.3 10.1-2.4 15.2-3.3l0-63.9 38.9-8.4c8.3-1.8 16.7-2.5 25.1-2.1l0-64c13.6 .4 27.2 2.6 40.4 6.4l23.6 6.9 0 66.7-41.7-12.3c-7.3-2.1-14.8-3.4-22.3-3.8l0 71.4c21.8 1.9 43.3 6.7 64 14.4l0-69.8 22.7 6.7c13.5 4 27.3 6.4 41.3 7.4l0-64.2c-7.8-.8-15.6-2.3-23.2-4.5l-40.8-12 0-62c-13-3.8-25.8-8.8-38.2-15c-8.2-4.1-16.9-7-25.8-8.8l0 72.4c-13-.4-26 .8-38.7 3.6L128 173.2 128 98 64 114l0 73.1zM320 335.7c16.8 1.5 33.9-.7 50-6.8l14-5.2 0-71.7-7.9 1.8c-18.4 4.3-37.3 5.7-56.1 4.5l0 77.4zm64-149.4l0-70.8c-20.9 6.1-42.4 9.1-64 9.1l0 69.4c13.9 1.4 28 .5 41.7-2.6l22.3-5.2z\"/></svg>", "音樂": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M499.1 6.3c8.1 6 12.9 15.6 12.9 25.7l0 72 0 264c0 44.2-43 80-96 80s-96-35.8-96-80s43-80 96-80c11.2 0 22 1.6 32 4.6L448 147 192 223.8 192 432c0 44.2-43 80-96 80s-96-35.8-96-80s43-80 96-80c11.2 0 22 1.6 32 4.6L128 200l0-72c0-14.1 9.3-26.6 22.8-30.7l320-96c9.7-2.9 20.2-1.1 28.3 5z\"/></svg>", "職業": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M184 48l144 0c4.4 0 8 3.6 8 8l0 40L176 96l0-40c0-4.4 3.6-8 8-8zm-56 8l0 40L64 96C28.7 96 0 124.7 0 160l0 96 192 0 128 0 192 0 0-96c0-35.3-28.7-64-64-64l-64 0 0-40c0-30.9-25.1-56-56-56L184 0c-30.9 0-56 25.1-56 56zM512 288l-192 0 0 32c0 17.7-14.3 32-32 32l-64 0c-17.7 0-32-14.3-32-32l0-32L0 288 0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-128z\"/></svg>", "經典": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M0 96C0 60.7 28.7 32 64 32l384 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zM48 368l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM48 240l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM48 112l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16L64 96c-8.8 0-16 7.2-16 16zM416 96c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM160 128l0 64c0 17.7 14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32L192 96c-17.7 0-32 14.3-32 32zm32 160c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-128 0z\"/></svg>", "到期": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\"><path d=\"M32 0C14.3 0 0 14.3 0 32S14.3 64 32 64l0 11c0 42.4 16.9 83.1 46.9 113.1L146.7 256 78.9 323.9C48.9 353.9 32 394.6 32 437l0 11c-17.7 0-32 14.3-32 32s14.3 32 32 32l32 0 256 0 32 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l0-11c0-42.4-16.9-83.1-46.9-113.1L237.3 256l67.9-67.9c30-30 46.9-70.7 46.9-113.1l0-11c17.7 0 32-14.3 32-32s-14.3-32-32-32L320 0 64 0 32 0zM96 75l0-11 192 0 0 11c0 19-5.6 37.4-16 53L112 128c-10.3-15.6-16-34-16-53zm16 309c3.5-5.3 7.6-10.3 12.1-14.9L192 301.3l67.9 67.9c4.6 4.6 8.6 9.6 12.1 14.9L112 384z\"/></svg>", "新聞": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M96 96c0-35.3 28.7-64 64-64l288 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L80 480c-44.2 0-80-35.8-80-80L0 128c0-17.7 14.3-32 32-32s32 14.3 32 32l0 272c0 8.8 7.2 16 16 16s16-7.2 16-16L96 96zm64 24l0 80c0 13.3 10.7 24 24 24l112 0c13.3 0 24-10.7 24-24l0-80c0-13.3-10.7-24-24-24L184 96c-13.3 0-24 10.7-24 24zm208-8c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-48 0c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16l48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-48 0c-8.8 0-16 7.2-16 16zM160 304c0 8.8 7.2 16 16 16l256 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-256 0c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16l256 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-256 0c-8.8 0-16 7.2-16 16z\"/></svg>", "話題": "<svg class=\"ani-section-icon\" fill=\"currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 512\"><path d=\"M208 352c114.9 0 208-78.8 208-176S322.9 0 208 0S0 78.8 0 176c0 38.6 14.7 74.3 39.6 103.4c-3.5 9.4-8.7 17.7-14.2 24.7c-4.8 6.2-9.7 11-13.3 14.3c-1.8 1.6-3.3 2.9-4.3 3.7c-.5 .4-.9 .7-1.1 .8l-.2 .2s0 0 0 0s0 0 0 0C1 327.2-1.4 334.4 .8 340.9S9.1 352 16 352c21.8 0 43.8-5.6 62.1-12.5c9.2-3.5 17.8-7.4 25.2-11.4C134.1 343.3 169.8 352 208 352zM448 176c0 112.3-99.1 196.9-216.5 207C255.8 457.4 336.4 512 432 512c38.2 0 73.9-8.7 104.7-23.9c7.5 4 16 7.9 25.2 11.4c18.3 6.9 40.3 12.5 62.1 12.5c6.9 0 13.1-4.5 15.2-11.1c2.1-6.6-.2-13.8-5.8-17.9c0 0 0 0 0 0s0 0 0 0l-.2-.2c-.2-.2-.6-.4-1.1-.8c-1-.8-2.5-2-4.3-3.7c-3.6-3.3-8.5-8.1-13.3-14.3c-5.5-7-10.7-15.4-14.2-24.7c24.9-29 39.6-64.7 39.6-103.4c0-92.8-84.9-168.9-192.6-175.5c.4 5.1 .6 10.3 .6 15.5z\"/></svg>"};
+    const homeFeatureIcons = {
+      '美食': '<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20m15-20a5 5 0 0 0-5 5v6h5m0-11v20"/>',
+      '千金': '<path d="m2 8 5 4 5-8 5 8 5-4-3 11H5L2 8Z"/>',
+      '親情': '<circle cx="8" cy="6" r="3"/><path d="M2 20v-2a6 6 0 0 1 10-4.5M18 20l-4.6-4.5a2.7 2.7 0 0 1 3.8-3.8l.8.8.8-.8a2.7 2.7 0 0 1 3.8 3.8Z"/>',
+    };
     for(const heading of document.querySelectorAll('#BH_background .theme-title')){
+      if (!canEnhanceHomeSection(heading)) continue;
+      const feature = isHome && Object.keys(homeFeatureIcons).find(label => heading.textContent.includes(label));
+      if (feature && !heading.querySelector('.ani-section-icon')) {
+        heading.classList.add('ani-section-title');
+        heading.insertAdjacentHTML('afterbegin', `<svg class="ani-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${homeFeatureIcons[feature]}</svg>`);
+      }
       const text=heading.textContent,key=text.includes('2000')||text.includes('經典')?'經典':Object.keys(sectionIcons).find(k=>text.includes(k));
       if(key&&!heading.querySelector('.ani-section-icon')){heading.classList.add('ani-section-title');heading.insertAdjacentHTML('afterbegin',sectionIcons[key]);}
     }
     for(const more of document.querySelectorAll('#BH_background .theme-show-more-list,#BH_background .btn-read-more')){
+      if (!canEnhanceHomeSection(more)) continue;
       if(more.dataset.aniMoreCapsule)continue;more.dataset.aniMoreCapsule='true';more.classList.add('ani-more-capsule');more.querySelectorAll('svg,i,.material-icons,.material-icons-round,.title-arrow').forEach(n=>n.remove());more.insertAdjacentHTML('beforeend',articleArrowIcon);
     }
 
@@ -9296,9 +9478,10 @@
     if(path==='/viewList.php'&&typeof IntersectionObserver==='function')for(const more of document.querySelectorAll('.history-wrapper .anime-btn-show-more:not([data-ani-infinite])')){more.dataset.aniInfinite='true';more.setAttribute('aria-label','載入更多觀看紀錄');more.setAttribute('role','button');more.tabIndex=0;const loader=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&more.isConnected){loader.disconnect();more.click();}},{rootMargin:'600px'});loader.observe(more);}
 
     for (const status of document.querySelectorAll('#BH_background .theme-title > span, #BH_background .theme-title-block > span, #BH_background .ani-section-actions > span')) {
+      if (!canEnhanceHomeSection(status)) continue;
       if (/^(?:讀取評分|評分(?:載入|已就緒)|載入評分)/.test(status.textContent.trim()) && !status.classList.contains('ani-legacy-rating-progress')) status.classList.add('ani-legacy-rating-progress');
     }
-    const pageTitles = { '所有動畫':'探索動畫', '我的動畫':'收藏片單', '觀看紀錄':'最近看過' };
+    const pageTitles = { '所有動畫':'探索動畫', '我的動畫':'收藏片單' };
     for (const title of document.querySelectorAll('#BH_background h1.theme-title')) {
       for (const node of title.childNodes) {
         if (node.nodeType === 3 && pageTitles[node.textContent.trim()]) node.textContent = pageTitles[node.textContent.trim()];
@@ -9501,6 +9684,7 @@
     const conanWatchPage = isWatch && settings.showNews &&
       /名偵探柯南/.test(document.querySelector('.anime_name h1')?.textContent || '');
     for (const list of document.querySelectorAll('#BH_background .theme-extend-block')) {
+      if (!canEnhanceHomeSection(list)) continue;
       const section = list.closest('.animate-theme-list');
       if (!section) continue;
       const homeArticles = document.body.classList.contains('ani-home-page');
@@ -9558,6 +9742,7 @@
       if (!conanWatchPage) enhanceArticleButton(more, list);
     }
     for (const summary of document.querySelectorAll('#BH_background .extend-card .extend-content')) {
+      if (!canEnhanceHomeSection(summary)) continue;
       const walker = document.createTreeWalker(summary, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const trimmed = node.data.trimStart();
@@ -9566,13 +9751,21 @@
       }
     }
     for (const pic of document.querySelectorAll('#BH_background .extend-card .extend-pic-block')) {
+      if (!canEnhanceHomeSection(pic)) continue;
       const img = pic.querySelector('img');
-      const url = img?.dataset.src || img?.getAttribute('src');
-      if (url && /^https?:\/\//i.test(url)) {
+      if (!img) continue;
+      const setCover = () => {
+        const url = (isHome && img.currentSrc) || img.dataset.src || img.getAttribute('src');
+        if (!/^https?:\/\//i.test(url || '')) return;
         const cover = `url("${url.replace(/["\\\n\r]/g, '')}")`;
         if (pic.style.getPropertyValue('--ani-card-cover') !== cover) {
           pic.style.setProperty('--ani-card-cover', cover);
         }
+      };
+      if (!isHome || img.complete && img.naturalWidth > 1) setCover();
+      else if (!img.dataset.aniArticleCoverObserved) {
+        img.dataset.aniArticleCoverObserved = 'true';
+        img.addEventListener('load', () => { if (img.naturalWidth > 1) setCover(); });
       }
     }
     for (const toast of document.querySelectorAll('#toast-container > .toast')) {
@@ -9580,7 +9773,7 @@
     }
     if (isHome) {
       if (!document.querySelector('.big_banner .ani-hero')) globalThis.AniHeroBanner?.mount(Boolean(settings.themeEnabled));
-      if (!document.querySelector('#BH_background .ani-home-dash')) globalThis.AniHomeDashboard?.mount(settings);
+      if (initialSettingsKnown && !document.querySelector('#BH_background .ani-home-dash')) globalThis.AniHomeDashboard?.mount(settings);
     }
     if (globalThis.AniLensSwitch) {
       const savedLight = readSavedLightMode();
@@ -9630,17 +9823,15 @@
       }
       const channelHeading = document.querySelector('#blockAnimePublisherChannel .theme-title');
       for (const logo of document.querySelectorAll('#publisherList .trademark-logo img:not([data-ani-channel-logo])')) {
+        if (!canEnhanceHomeSection(logo)) continue;
         logo.dataset.aniChannelLogo = 'loading';
         const reveal = () => {
           if (logo.naturalWidth > 0) logo.dataset.aniChannelLogo = 'ready';
         };
         logo.addEventListener('load', reveal);
-        if (logo.dataset.src && logo.getAttribute('src') !== logo.dataset.src) {
-          logo.src = logo.dataset.src;
-        }
         if (logo.complete) reveal();
       }
-      if (channelHeading && !channelHeading.querySelector('.ani-section-icon')) {
+      if (channelHeading && canEnhanceHomeSection(channelHeading) && !channelHeading.querySelector('.ani-section-icon')) {
         const icon = document.createElement('span');
         icon.className = 'ani-section-icon';
         icon.setAttribute('aria-hidden', 'true');
@@ -9648,6 +9839,7 @@
         channelHeading.prepend(icon);
       }
       for (const header of document.querySelectorAll('#BH_background > .container .theme-title-block')) {
+        if (!canEnhanceHomeSection(header)) continue;
         if (header.closest('#blockHotAnime, [id^="blockAnimeNewArrive"]') && !header.querySelector('.ani-section-actions')) {
           const actions = document.createElement('div');
           actions.className = 'ani-section-actions';
@@ -9664,7 +9856,8 @@
         }
       }
     }
-    enhancePosterRails();
+    enhancePosterRails(isHome ? [...document.querySelectorAll('#BH_background .animate-theme-list, #BH_background .old_list:not(:has(.search_result))')]
+      .filter(section => !renderedHomeRails.has(section)) : undefined);
     if (weekly) {
       requestAnimationFrame(fitPremiumCard);
       const premiumGrid = weekly.querySelector('.newanime-block:has(> .premium-block)');
@@ -12898,9 +13091,8 @@
       'spoilerBlurTags',
       'spoilerBlurKeywords',
     ]);
-    const needsContentSync = Object.entries(values).some(
-      ([key, value]) => value !== settings[key] && !enhancementOnlyKeys.has(key),
-    );
+    const changed = Object.entries(values).filter(([key, value]) => value !== settings[key]);
+    const needsContentSync = changed.some(([key]) => !enhancementOnlyKeys.has(key));
     const changingLayout =
       values.showDanmu !== settings.showDanmu ||
       values.focusMode !== settings.focusMode;
@@ -12909,6 +13101,7 @@
       : null;
     const toolsTop = tools?.getBoundingClientRect().top;
     const changeId = ++layoutChangeId;
+    for (const [key, value] of changed) pendingSettingWrites.set(key, { value });
     Object.assign(settings, values);
     cacheResolvedSettings();
     if (needsContentSync) {
@@ -12934,10 +13127,17 @@
       );
     }
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      if (storage) storage.set({ ...settings });
-      else {
-        try { localStorage.setItem('aniAmbientSettingsV1', JSON.stringify(settings)); } catch {}
+    saveTimer = setTimeout(async () => {
+      const writes = new Map(pendingSettingWrites);
+      if (!writes.size) return;
+      // Keep newer local selections when an older sync write comes back.
+      try {
+        if (storage) await storage.set(Object.fromEntries([...writes].map(([key, entry]) => [key, entry.value])));
+        else localStorage.setItem('aniAmbientSettingsV1', JSON.stringify(settings));
+      } catch {} finally {
+        for (const [key, entry] of writes) {
+          if (pendingSettingWrites.get(key) === entry) pendingSettingWrites.delete(key);
+        }
       }
     }, 350);
   }
@@ -12999,16 +13199,6 @@
       '<label class="ani-settings-switch"><span>版型重排</span><input data-setting="themeEnabled" type="checkbox" role="switch"></label></div>' +
       options.controlsHTML() +
       '<p class="ani-settings-tip" data-settings-overview>變更會自動儲存。</p></div></div>';
-    const settingsScroller = panel.querySelector('.ani-settings-scroll');
-    const syncSettingsEdges = () => {
-      panel.classList.toggle('ani-settings-scrolled', settingsScroller.scrollTop > 2);
-    };
-    settingsScroller.addEventListener('scroll', syncSettingsEdges, { passive:true });
-    if (typeof ResizeObserver === 'function') {
-      const edgeObserver = new ResizeObserver(syncSettingsEdges);
-      edgeObserver.observe(settingsScroller);
-      for (const child of settingsScroller.children) edgeObserver.observe(child);
-    }
     const close = () => {
       panel.hidden = true;
       button.setAttribute('aria-expanded', 'false');
@@ -13911,7 +14101,7 @@
 
   function markInitialUiReady() {
     const root = document.documentElement;
-    if (!initialUiBound || !fontSettingsKnown || root.dataset.aniUiReady) return;
+    if (!initialUiBound || !initialSettingsKnown || root.dataset.aniUiReady) return;
     root.dataset.aniUiReady = 'true';
     window.dispatchEvent(new Event('ani-ui-ready'));
     scheduleUpdateNotice();
@@ -13920,7 +14110,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.8.7') return;
+    if (version !== '3.9.3') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -13936,12 +14126,11 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.8.7 更新日誌</h2>' +
-          '<ul><li>優化選集抽屜進出動畫防閃現與流暢滑動曲線。</li>' +
-          '<li>統一選集與播放器控制選單的深色毛玻璃底色，提升白畫面下的文字可讀性。</li>' +
-          '<li>強化 CRX 片頭片尾快取保存（含外部跳過與半途分析完成狀態）。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.3 更新日誌</h2>' +
+          '<ul><li>首頁的繼續觀看、足跡、天氣、近期熱播、新上架、動畫類型、動畫頻道、到期節目、新聞和熱門話題可個別開關。關閉足跡時天氣卡片會填滿整列。</li><li>新番下方依捲動位置逐區載入。到期節目合為一列，保留原有順序和到期批次提示。修正從首頁下方重新整理後往上捲動出現的空白。</li><li>首頁 Banner 每 4.5 秒自動切換，透過「立即觀看」開啟作品。美食、千金與親情系列新增圖示。</li><li>觀看紀錄移除多餘標題，分類切換移到左側並放大。長標題跑馬燈加上左右淡出遮罩，卡片上的收藏愛心恢復背景模糊。收藏頁也加強收藏按鈕的背景模糊。</li><li>設定短選項在寬版左右並排，窄版回到單欄，改善快速切換時的設定儲存。隱藏首頁與設定面板的捲軸外觀，保留捲動。</li><li>付費方案調整標題尺寸，會員狀態改用會員證圖示。保留斜向海報背景，恢復卡片毛玻璃並改善進場與懸停動畫。</li><li>改善擴充功能和油猴版在切換「我的動畫」與「所有動畫」時的進場遮罩，減少上一頁閃現。</li></ul>' +
+          '<ul><li>淺色模式修正導覽列及搜尋框多餘的底色，搜尋圖示改為深色。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v387-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v393-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -14522,12 +14711,23 @@
     }
     // Native progress labels and in-video comments change constantly. They do
     // not require scanning the entire page or rebuilding site controls.
-    const structural = records.some((record) => {
+    let homeCardsAdded = false;
+    if (isHomePage) for (const { target, addedNodes } of records) {
+      const homeSection = target.closest?.(homeBelowSections);
+      if (!homeSection) continue;
+      const cardsChanged = [...addedNodes].some(node => node.nodeType === 1 &&
+        (node.matches('.theme-list-main:not(.ani-poster-card), .extend-card') ||
+         node.querySelector('.theme-list-main:not(.ani-poster-card), .extend-card')));
+      if (cardsChanged) renderedHomeRails.delete(homeSection);
+      if (cardsChanged && canEnhanceHomeSection(homeSection)) homeCardsAdded = true;
+    }
+    const structural = homeCardsAdded || records.some((record) => {
       const target =
         record.target.nodeType === 1
           ? record.target
           : record.target.parentElement;
       if (target?.closest('.ani-view-settings-panel, .ani-nav-more-menu, .ani-week-expand, .ani-date-cursor, .ani-home-dash, .ani-hero, .ani-home-intro, .ani-studio-panel, .programlist-wrap')) return false;
+      if (isHomePage && target?.closest(homeBelowSections)) return false;
       if (target?.closest('.ani-episode-shelf, .season')) {
         const isReorder =
           target.matches('.season ul') &&

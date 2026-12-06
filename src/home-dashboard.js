@@ -154,6 +154,7 @@
 
   // ── 1. Footprint Heartbeat Tracker (runs on all ani.gamer.com.tw pages when enabled) ──
   let trackTimer = null;
+  let trackListeners;
   let trackActive = false;
   let lastInputAt = Date.now();
   let lastBeatAt = 0;
@@ -162,11 +163,14 @@
     trackActive = Boolean(shouldTrack);
     if (!trackActive) {
       if (trackTimer) { clearInterval(trackTimer); trackTimer = null; }
+      trackListeners?.abort();
       return;
     }
     if (trackTimer) return;
+    trackListeners = new AbortController();
+    const { signal } = trackListeners;
     for (const evName of ['pointermove', 'keydown', 'wheel', 'pointerdown', 'scroll']) {
-      window.addEventListener(evName, () => { lastInputAt = Date.now(); }, { passive: true, capture: true });
+      window.addEventListener(evName, () => { lastInputAt = Date.now(); }, { passive: true, capture: true, signal });
     }
     const isPlaying = (requireAudio) =>
       [...document.querySelectorAll('video')].some(
@@ -225,8 +229,8 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flush();
       else { lastBeatAt = isUserActive() ? Date.now() : 0; recordOpen(); }
-    });
-    window.addEventListener('pagehide', flush);
+    }, { signal });
+    window.addEventListener('pagehide', flush, { signal });
     trackTimer = setInterval(recordBeat, BEAT_MS);
   }
 
@@ -691,6 +695,7 @@
     const el = h('section', { class: 'ani-wx-card', 'aria-label': '天氣實況' });
     el.append(h('div', { class: 'ani-wx-sky sk' }), h('div', { class: 'ani-wx-side' }));
     let wx = null, tick = 0, visible = false, animTimer = null, clockTimer = null;
+    const listeners = new AbortController();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const GRID = { cols: 30, rows: 26, horizon: 19 };
 
@@ -843,6 +848,7 @@
     const loadWeather = async (customLoc = null, force = false) => {
       try {
         const loc = customLoc || (await resolveWeatherLoc());
+        if (listeners.signal.aborted) return;
         const next = await fetchWeather(loc, force);
         if (el.isConnected) {
           delete el.dataset.aniWxErr;
@@ -852,6 +858,7 @@
           renderWeather();
         }
       } catch (err) {
+        if (listeners.signal.aborted) return;
         el.dataset.aniWxErr = String(err?.message || err || 'unknown');
         console.warn('[Anigamer-Redesign] weather failed:', err);
         if (!el.isConnected) return;
@@ -867,7 +874,8 @@
       : null;
     if (io) io.observe(el);
     else visible = true;
-    el._aniDispose = () => { stopTimers(); io?.disconnect(); };
+    document.addEventListener('visibilitychange', startTimers, { signal: listeners.signal });
+    el._aniDispose = () => { listeners.abort(); stopTimers(); io?.disconnect(); };
     // A recent forecast can paint without waiting on extension storage or IP lookup.
     try {
       const cached = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null');

@@ -119,6 +119,133 @@ test('home page skips hidden weekly schedule enhancement until switched to weekl
   assert(d.querySelector('.ani-week-marquee'));
 });
 
+test('home keeps sections after the new-season block deferred and honors the saved visibility switch', async (t) => {
+  const dom = new JSDOM(`<!doctype html><div class="top_sky"><div class="sky"><div class="container-player"></div></div></div>
+  <div id="BH_background"><div class="container">
+    <section id="blockVideoInSeason"></section>
+    <section id="blockContinueWatch"><h2 class="theme-title">繼續觀看</h2><div id="continueWatch"></div></section>
+    <section id="blockHotAnime" class="animate-theme-list"><a class="theme-show-more-list">看更多</a></section>
+    <section id="blockAnimeNewArrive" class="animate-theme-list"><h2 class="theme-title">新上架</h2></section>
+    <section id="blockAnimeNewArrive-1" class="animate-theme-list"><h2 class="theme-title">美食盛宴</h2></section>
+    <section id="blockAnimeNewArrive-2" class="animate-theme-list"><h2 class="theme-title">反派千金特輯</h2></section>
+    <section id="blockAnimeNewArrive-3" class="animate-theme-list"><h2 class="theme-title">11 月授權到期節目</h2><div class="theme-list-block"><a class="theme-list-main" href="animeRef.php?sn=3">甲</a></div></section>
+    <section id="blockAnimeNewArrive-4" class="animate-theme-list"><h2 class="theme-title">12 月授權到期節目</h2><div class="theme-list-block"><a class="theme-list-main" href="animeRef.php?sn=4">乙</a></div></section>
+    <section id="blockAnimeNewArrive-5" class="animate-theme-list"><h2 class="theme-title">親情系列</h2></section>
+    <section id="blockAnimePublisherChannel"><div id="publisherList"><a class="trademark-logo"><img data-src="https://i2.bahamut.com.tw/anime/logo.png"></a></div></section>
+    <section id="blockGNN" class="animate-theme-list"><div class="extend-card"><div class="extend-pic-block"><img data-src="https://p2.bahamut.com.tw/news.jpg"></div></div></section>
+    <section id="blockHotTopic" class="animate-theme-list"><h2 class="theme-title">熱門話題</h2></section>
+  </div></div>`, { url: 'https://ani.gamer.com.tw/', runScripts: 'outside-only', pretendToBeVisual: true });
+  t.after(() => dom.window.close());
+  const { window: w } = dom;
+  const { document: d } = w;
+  const observed = new Map();
+  w.matchMedia = () => ({ matches: true, addEventListener() {} });
+  w.fetch = async () => ({ ok: false });
+  w.IntersectionObserver = class {
+    constructor(callback) { this.callback = callback; }
+    observe(target) { observed.set(target, this); }
+    unobserve(target) { observed.delete(target); }
+    disconnect() {
+      for (const [target, observer] of observed) if (observer === this) observed.delete(target);
+    }
+  };
+  let restoreSettings, changeSettings, receiveWrite;
+  w.chrome = { storage: {
+    sync: {
+      get(_defaults, callback) { restoreSettings = callback; },
+      set(values) { return new Promise(done => receiveWrite({ values, done })); },
+    },
+    onChanged: { addListener(callback) { changeSettings = callback; } },
+  } };
+  let dashboardOptions;
+  w.AniHomeDashboard = { mount(settings) { dashboardOptions = { ...settings }; } };
+  for (const file of ['page-entry.js', 'settings.js', 'content.js']) {
+    w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  }
+  const state = () => d.documentElement.dataset.aniHomeBelow;
+  const trigger = () => d.querySelector('.ani-home-below-trigger');
+  const hot = d.getElementById('blockHotAnime');
+  const continueWatch = d.getElementById('blockContinueWatch');
+  const logo = d.querySelector('#publisherList img');
+  assert.equal(state(), 'pending');
+  assert.equal(continueWatch.dataset.aniHomeSection, undefined);
+  assert.equal(continueWatch.nextElementSibling.id, 'blockVideoInSeason');
+  assert.equal(dashboardOptions, undefined);
+  assert.equal(observed.has(hot), false);
+  assert.equal(d.querySelector('.ani-more-capsule'), null);
+
+  restoreSettings({ showHomeBelowSeason: false, showFootprint: false });
+  assert.equal(state(), 'hidden');
+  assert.equal(trigger(), null);
+  assert.equal(dashboardOptions.showFootprint, false);
+  assert.equal(dashboardOptions.showWeather, true);
+
+  changeSettings({ showHomeHot: { newValue: true } }, 'sync');
+  assert.equal(state(), 'pending');
+  const marker = trigger();
+  assert.equal(marker.previousElementSibling.id, 'blockVideoInSeason');
+  observed.get(marker).callback([{ target: marker, isIntersecting: false }]);
+  assert.equal(state(), 'pending');
+  observed.get(marker).callback([{ target: marker, isIntersecting: true }]);
+  assert.equal(state(), 'visible');
+  assert.equal(trigger(), null);
+  assert.equal(observed.has(hot), true);
+  assert.equal(hot.dataset.aniHomeSection, 'waiting');
+  assert.equal(d.getElementById('blockAnimeNewArrive').dataset.aniHomeSection, 'hidden');
+  const revealSection = async section => {
+    const ready = new Promise(resolve => d.addEventListener('ani-home-below-ready', resolve, { once: true }));
+    observed.get(section).callback([{ target: section, isIntersecting: true }]);
+    while (section.dataset.aniHomeSection !== 'ready') {
+      await ready;
+      await new Promise(resolve => w.requestAnimationFrame(resolve));
+    }
+  };
+  await revealSection(hot);
+  assert.ok(d.querySelector('.ani-more-capsule'));
+  assert.equal(logo.getAttribute('src'), null);
+  assert.equal(d.querySelector('.extend-pic-block').style.getPropertyValue('--ani-card-cover'), '');
+
+  changeSettings({ showHomeHot: { newValue: false } }, 'sync');
+  assert.equal(state(), 'hidden');
+  changeSettings({ showHomeGenres: { newValue: true }, showHomeExpiring: { newValue: true } }, 'sync');
+  assert.equal(state(), 'visible');
+  for (const id of ['blockAnimeNewArrive-1', 'blockAnimeNewArrive-2', 'blockAnimeNewArrive-5']) {
+    const section = d.getElementById(id);
+    await revealSection(section);
+    assert.ok(section.querySelector('.theme-title svg'));
+  }
+  assert.equal(d.getElementById('blockAnimeNewArrive-3').dataset.aniHomeSection, 'waiting');
+  const expiry = d.getElementById('blockAnimeNewArrive-3');
+  assert.equal(expiry.querySelector('.theme-title').textContent, '到期節目');
+  assert.deepEqual([...expiry.querySelectorAll('.theme-list-main')].map(card => card.getAttribute('href')), ['animeRef.php?sn=3', 'animeRef.php?sn=4']);
+  assert.deepEqual([...expiry.querySelectorAll('.theme-list-main')].map(card => card.title), ['11 月授權到期節目', '12 月授權到期節目']);
+  assert.equal(d.getElementById('blockAnimeNewArrive-4').dataset.aniHomeSection, 'hidden');
+  changeSettings({ showContinueWatch: { newValue: false } }, 'sync');
+  assert.equal(d.documentElement.hasAttribute('data-ani-hide-continue-watch'), true);
+  changeSettings({ showContinueWatch: { newValue: true } }, 'sync');
+  assert.equal(d.documentElement.hasAttribute('data-ani-hide-continue-watch'), false);
+  changeSettings({ showHomeGenres: { newValue: false } }, 'sync');
+  assert.equal(d.getElementById('blockAnimeNewArrive-1').dataset.aniHomeSection, 'hidden');
+  assert.equal(d.getElementById('blockAnimeNewArrive-3').dataset.aniHomeSection, 'waiting');
+
+  d.querySelector('.ani-view-settings').click();
+  const weatherSwitch = d.querySelector('[data-setting="showWeather"]');
+  const nextWrite = () => new Promise(resolve => { receiveWrite = resolve; });
+  const first = nextWrite();
+  weatherSwitch.click();
+  const older = await first;
+  assert.deepEqual(Object.entries(older.values), [['showWeather', false]]);
+  const second = nextWrite();
+  weatherSwitch.click();
+  changeSettings({ showWeather: { newValue: false } }, 'sync');
+  assert.equal(weatherSwitch.checked, true);
+  assert.equal(dashboardOptions.showWeather, true);
+  older.done();
+  const newer = await second;
+  assert.deepEqual(Object.entries(newer.values), [['showWeather', true]]);
+  newer.done();
+});
+
 test('watch page defers ambient renderer creation until video frame is ready', (t) => {
   const dom = new JSDOM(
     `<div id="BH_background">

@@ -1,9 +1,4 @@
 .ani-hero { display: none; }
-body.ani-ambientlight-page #BH_background .big_banner.ani-hero-pending {
-  box-sizing: border-box;
-  height: calc(clamp(300px, 22vw, 460px) + 24px) !important;
-  overflow: hidden !important;
-}
 body.ani-ambientlight-page #BH_background .big_banner.ani-hero-enabled {
   display: block !important;
   height: auto !important;
@@ -90,7 +85,6 @@ body.ani-ambientlight-page .big_banner .ani-hero {
   border: 0 !important;
   border-radius: 0 !important;
 }
-.ani-hero-open { position: absolute; inset: 0; display: block; }
 .ani-hero-shade { pointer-events: none; }
 .ani-hero-panel { z-index: 1; padding-right: 70px; }
 .ani-hero-panel > :not(.ani-hero-favorite) { pointer-events: none; }

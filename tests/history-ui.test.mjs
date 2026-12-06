@@ -88,6 +88,8 @@ test('history keeps native controls and keeps each episode list inside its ownin
   assert.equal(details.parentElement.id,'list-1');
   await new Promise(r=>setTimeout(r,220));
   assert.equal(d.querySelectorAll('.ani-perm-tabs [role="tab"]').length, 2);
+  assert(d.querySelector('.ani-perm-history-shell > .ani-perm-top-actions').firstElementChild.matches('.ani-perm-tabs'));
+  assert.equal(d.querySelector('.theme-title-block > .theme-title'), null);
   assert.equal(d.querySelector('.ani-rating-options'), null);
   assert.equal(d.querySelectorAll('.ani-history-score').length,1,'enhancement is idempotent');
   more.dataset.listCode='1';w.dispatchEvent(new w.Event('resize'));await new Promise(r=>setTimeout(r,40));

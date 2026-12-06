@@ -53,10 +53,14 @@ test('cached banners mount once, retain native markup, and navigate without a ne
   w.fetch = () => { throw new Error('Unexpected network request for fresh cache'); };
   w.AniHeroBanner.mount(true); w.AniHeroBanner.mount(true);
   assert.equal(w.document.querySelectorAll('.ani-hero').length, 1);
+  assert.equal(w.document.querySelector('.big_banner').classList.contains('ani-hero-enabled'), true);
+  assert.equal(w.document.querySelector('.ani-hero-images img'), null, 'the watch link is ready before the first artwork decodes');
   assert.equal(w.document.querySelector('.ani-hero h2').textContent, '動畫 1');
   assert.equal(w.document.querySelector('.ani-hero-description').textContent, '現有簡介。');
   assert.equal(w.document.querySelectorAll('.ani-hero-dots button').length, 2);
   assert.equal(w.document.querySelectorAll('.ani-hero-stat').length, 3);
+  assert.equal(w.document.querySelector('.ani-hero-images').closest('a'), null);
+  assert.deepEqual([...w.document.querySelectorAll('.ani-hero a[href]')].map(link => link.className), ['ani-hero-watch']);
   w.document.querySelector('.ani-hero-next').click();
   assert.equal(w.document.querySelector('.ani-hero h2').textContent, '動畫 2');
   assert.equal(w.document.querySelector('.ani-hero-description').textContent, '冒險就此開始。新的旅程');

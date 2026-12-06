@@ -6109,7 +6109,8 @@ body.ani-ambientlight-ui #BH_background .animate-theme-list .btn-favorite {
   border: 1px solid #ffffff52 !important;
   border-radius: 50% !important;
   background: #26394c99 !important;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
   color: #e58ca4 !important;
   z-index: 6;
 }

@@ -1641,7 +1641,7 @@
     const nativeHistory = document.querySelector('#historyList, .history');
     if (!hostParent || document.querySelector('.ani-perm-history-shell')) return;
 
-    initHistoryTitleMarquees(hostParent);
+    initHistoryTitleMarquees(document.querySelector('#BH_background') || hostParent);
 
     const shell = document.createElement('section');
     shell.className = 'ani-perm-history-shell';
@@ -1669,19 +1669,14 @@
 
     const titleBlock = document.querySelector('#BH_background .theme-title-block');
     if (titleBlock) {
-      let actions = titleBlock.querySelector('.ani-section-actions');
-      if (!actions) {
-        actions = document.createElement('div');
-        actions.className = 'ani-section-actions';
-        titleBlock.append(actions);
-      }
-      actions.prepend(tabs);
-    } else {
-      const topBar = document.createElement('div');
-      topBar.className = 'ani-perm-top-actions';
-      topBar.append(tabs);
-      shell.append(topBar);
+      const heading = titleBlock.querySelector(':scope > .theme-title');
+      if (/^(觀看紀錄|最近觀看|最近看過)$/.test(heading?.textContent.trim())) heading.remove();
+      if (!titleBlock.children.length) titleBlock.remove();
     }
+    const topBar = document.createElement('div');
+    topBar.className = 'ani-perm-top-actions';
+    topBar.append(tabs);
+    shell.append(topBar);
 
     const toolbar = document.createElement('div');
     toolbar.className = 'ani-perm-toolbar';
@@ -3019,6 +3014,11 @@
   let blurBusy = false;
   let appliedStudioBlurCards = new WeakSet();
   let blurSubscribed = false;
+  const isPendingHomeBelow = (element) => {
+    const state = document.documentElement.dataset.aniHomeBelow;
+    const section = state && element.closest('#blockVideoInSeason ~ :not(#blockContinueWatch)');
+    return Boolean(section && (state !== 'visible' || section.dataset.aniHomeSection !== 'ready'));
+  };
 
   const clearSpoilerBlurFromCover = (cover) => {
     cover.classList.remove('ani-spoiler-blurred', 'is-unblurred');
@@ -3044,13 +3044,13 @@
         renderBlurToggleInner(quickBtn, enabled);
       }
 
-      const cards = [...document.querySelectorAll('.theme-list-main, .anime-card-block, .ani-perm-card, .anime-card')];
       if (!enabled) {
         for (const cover of document.querySelectorAll('.ani-spoiler-blurred')) {
           clearSpoilerBlurFromCover(cover);
         }
         return;
       }
+      const cards = document.querySelectorAll('.theme-list-main, .anime-card-block, .ani-perm-card, .anime-card');
 
       const tags = String(currentSettings.spoilerBlurTags || '')
         .split(/[,，、\s]+/)
@@ -3071,6 +3071,7 @@
       }
 
       for (const card of cards) {
+        if (isPendingHomeBelow(card)) continue;
         const cover = card.querySelector('.theme-img-block, .anime-pic, .ani-perm-cover-wrap, .postimg');
         if (!cover) continue;
         if (card.closest('.ani-studio-panel')) appliedStudioBlurCards.add(card);
@@ -3207,7 +3208,7 @@
     await applySpoilerBlur();
 
     for (const host of document.querySelectorAll('.animate-theme-list:not(.ani-studio-row), .ani-studio-panel, .newanime-block, .history-wrapper')) {
-      if (host.dataset.aniSpoilerObs) continue;
+      if (host.dataset.aniSpoilerObs || isPendingHomeBelow(host)) continue;
       host.dataset.aniSpoilerObs = '1';
       let t = 0;
       const isStudioPanel = host.matches('.ani-studio-panel');
@@ -5499,6 +5500,10 @@
     if (!hasOffshelfDetails) initOffshelfAlerts();
     await initPermanentHistoryPage();
   };
+
+  if (location.pathname === '/' || location.pathname === '/index.php') {
+    document.addEventListener('ani-home-below-ready', () => { void initSpoilerBlur(); });
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => { boot(); }, { once: true });

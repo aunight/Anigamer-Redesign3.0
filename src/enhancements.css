@@ -1067,11 +1067,17 @@ body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .hi
   pointer-events: auto;
   user-select: text !important;
 }
+body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .history-anime-title > .ani-marquee-track {
+  display: inline-block;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+}
+body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .history-anime-title[data-ani-marquee='true'] {
+  text-overflow: clip !important;
+  mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 16px), transparent);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .ani-history-card .history-anime-title[data-ani-marquee='true'] {
-    text-overflow: clip;
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 12px), transparent);
-  }
   .ani-history-card .history-anime-title[data-ani-marquee='true'] > .ani-marquee-track {
     display: inline-block;
     animation: aniTitleMarquee var(--ani-marquee-dur) ease-in-out infinite;
@@ -1143,10 +1149,23 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ani-perm-top-actions {
-  display: flex;
-  justify-content: flex-end;
+body.ani-history-page #BH_background .ani-perm-top-actions {
+  display: flex !important;
+  justify-content: flex-start !important;
+  justify-self: stretch;
+  width: 100%;
   margin-bottom: 14px;
+}
+html body.ani-history-page #BH_background .ani-perm-top-actions > .ani-perm-tabs {
+  margin-inline: 0 auto !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-width: 100%;
+}
+html body.ani-history-page #BH_background .ani-perm-top-actions .ani-perm-tab {
+  height: 42px !important;
+  min-height: 42px !important;
+  font-size: 16px !important;
 }
 
 /* ── Feature 2: 片庫反向排除、原作分類與分頁電梯 (/animeList.php) ── */

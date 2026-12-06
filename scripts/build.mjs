@@ -112,7 +112,6 @@ const core = studioCatalog + "\n" + workOrigin + "\n" + opencc + "\n;" + episode
   fs.readFileSync(path.join(source, 'content.js'), 'utf8') +
   '\n' +
   fs.readFileSync(path.join(source, 'enhancements.js'), 'utf8');
-const membershipBackground='data:image/png;base64,'+fs.readFileSync(path.join(source,'membership-background.png')).toString('base64');
 const settingsModule = fs.readFileSync(
   path.join(source, 'settings.js'),
   'utf8',
@@ -129,7 +128,7 @@ const emit=(oldValue,newValue)=>{
 };
 globalThis.AniAmbientStorage={
   get(defaults,callback){Promise.resolve(GM_getValue('${key}',{})).then(saved=>{cached={...defaults,...saved};callback(cached);});},
-  set(values){const before=cached;cached={...cached,...values};Promise.resolve(GM_setValue('${key}',cached)).then(()=>emit(before,cached));},
+  set(values){const before=cached;cached={...cached,...values};return Promise.resolve(GM_setValue('${key}',cached)).then(()=>emit(before,cached));},
   onChanged:{addListener(listener){listeners.add(listener);}}
 };
 if(typeof GM_addValueChangeListener==='function')GM_addValueChangeListener('${key}',(_key,oldValue,newValue,remote)=>{if(remote){cached=newValue||{};emit(oldValue||{},cached);}});
@@ -193,17 +192,20 @@ const userscriptCore = core.replace(studioCatalog, userscriptStudioCatalog).repl
 const legacyGuard = `const reserve=()=>{if(!document.documentElement)return false;const marker=document.createElement('meta');marker.name='anigamer-ambilight-userscript';marker.dataset.aniPreview='installed';marker.dataset.aniV1='installed';document.documentElement.append(marker);return true;};if(!reserve()){const observer=new MutationObserver(()=>{if(reserve())observer.disconnect();});observer.observe(document,{childList:true,subtree:true});}`;
 const bundled =
   metadata +
-  `\n/* Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(entryCss)});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst resourceChanges=${JSON.stringify(resourceChanges)};\nconst readResource=(name)=>{\n  const text=GM_getResourceText(name)||'';\n  const changes=resourceChanges[name];\n  if(!changes)return text;\n  const lines=text.replaceAll('\\r\\n','\\n').split('\\n');\n  for(const [start,count,added] of changes)lines.splice(start,count,...added);\n  return lines.join('\\n');\n};\nGM_addStyle(['ani_content_css','ani_effects_css','ani_settings_css','ani_hero_css','ani_dashboard_css','ani_repairs_css'].map(readResource).join('\\n') + '\\n' + ${styleLiteral});\nconst start=()=>{\n// 二、使用者設定儲存\n${bridge}\n// 四、設定定義與表單\n${settingsModule}\n// 五、黑條辨識\n${blackBars}\n// 六、光暈渲染\n${renderer}\n// 七、頁面整合與生命週期\n${userscriptCore.replaceAll('__ANI_MEMBERSHIP_BACKGROUND__',membershipBackground)}\nGM_registerMenuCommand('設定',()=>document.querySelector('.ani-view-settings')?.click());\n};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();\n})();\n`;
+  `\n/* Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(entryCss)});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst resourceChanges=${JSON.stringify(resourceChanges)};\nconst readResource=(name)=>{\n  const text=GM_getResourceText(name)||'';\n  const changes=resourceChanges[name];\n  if(!changes)return text;\n  const lines=text.replaceAll('\\r\\n','\\n').split('\\n');\n  for(const [start,count,added] of changes)lines.splice(start,count,...added);\n  return lines.join('\\n');\n};\nGM_addStyle(['ani_content_css','ani_effects_css','ani_settings_css','ani_hero_css','ani_dashboard_css','ani_repairs_css'].map(readResource).join('\\n') + '\\n' + ${styleLiteral});\nconst start=()=>{\n// 二、使用者設定儲存\n${bridge}\n// 四、設定定義與表單\n${settingsModule}\n// 五、黑條辨識\n${blackBars}\n// 六、光暈渲染\n${renderer}\n// 七、頁面整合與生命週期\n${userscriptCore}\nGM_registerMenuCommand('設定',()=>document.querySelector('.ani-view-settings')?.click());\n};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();\n})();\n`;
+const userscriptLimit = 2_000_000;
 const formattedUserscript = await format(bundled, {
-    parser: 'babel',
-    singleQuote: true,
-    // Keep the generated file readable while reducing line-wrap overhead.
-    printWidth: 160,
-  });
-if (Buffer.byteLength(formattedUserscript, 'utf8') > 2_000_000) {
-  throw new Error('Userscript exceeds Greasy Fork’s 2 MB limit.');
+  parser: 'babel',
+  singleQuote: true,
+  printWidth: 160,
+});
+// Keep the source modules' formatting when Prettier pushes the bundle over the upload limit.
+const userscript = Buffer.byteLength(formattedUserscript, 'utf8') <= userscriptLimit ? formattedUserscript : bundled;
+const userscriptSize = Buffer.byteLength(userscript, 'utf8');
+if (userscriptSize > userscriptLimit) {
+  throw new Error(`Userscript is ${userscriptSize} bytes and exceeds Greasy Fork’s 2 MB limit.`);
 }
-fs.writeFileSync(path.join(release, 'anigamer-redesign.user.js'), formattedUserscript);
+fs.writeFileSync(path.join(release, 'anigamer-redesign.user.js'), userscript);
 fs.writeFileSync(path.join(release, 'anigamer-redesign.meta.js'), metadata);
 
 const extension = path.join(out, 'extension');

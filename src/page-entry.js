@@ -49,7 +49,14 @@
   const reload = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
   const watchPage = location.pathname === '/animeVideo.php';
   const homePage = location.pathname === '/' || location.pathname === '/index.php';
-  if (homePage) root.dataset.aniRatingHome = 'true';
+  if (homePage) {
+    root.dataset.aniRatingHome = 'true';
+    if (!restored) root.dataset.aniHomeBelow = 'pending';
+    try {
+      const saved = JSON.parse(localStorage.getItem('aniSettingsBootCacheV1') || localStorage.getItem('aniAmbientSettingsV1') || 'null');
+      root.toggleAttribute('data-ani-hide-continue-watch', saved?.showContinueWatch === false);
+    } catch {}
+  }
   const readLightHint = () => {
     try {
       const saved = localStorage.getItem('aniLightMode');
@@ -97,6 +104,15 @@
   };
   function coverUntilReady(cover, fullOpening) {
     root.dataset.aniBooting = 'true';
+    const bootBg = root.classList.contains('ani-light-mode') ? '#eaf1f8' : '#111c2b';
+    root.style.backgroundColor = bootBg;
+    let bootGuard = document.getElementById('ani-boot-guard');
+    if (!bootGuard) {
+      bootGuard = document.createElement('style');
+      bootGuard.id = 'ani-boot-guard';
+      bootGuard.textContent = "html[data-ani-booting='true']>body{opacity:0!important;visibility:hidden!important;}";
+      root.append(bootGuard);
+    }
     root.append(cover);
     let finished = false;
     let scheduled = false;
@@ -136,6 +152,8 @@
       window.removeEventListener('ani-site-maintenance', maintenance);
       delete root.dataset.aniReloading;
       delete root.dataset.aniBooting;
+      root.style.removeProperty('background-color');
+      bootGuard?.remove();
       if (!root.dataset.aniEnhancementsUiReady) delete root.dataset.aniEpisodePreview;
       if (immediate || reduced) {
         cover.remove();
@@ -189,13 +207,15 @@
     try {
       const stamped = Number(sessionStorage.getItem('aniInternalNav') || 0);
       sessionStorage.removeItem('aniInternalNav');
-      markedInternal = Number.isFinite(stamped) && stamped > 0 && Date.now() - stamped < 5000;
+      markedInternal = Number.isFinite(stamped) && stamped > 0 && Date.now() - stamped < 15000;
     } catch {}
     const internal = markedInternal || Boolean(document.referrer && new URL(document.referrer).origin === location.origin);
     if (internal && !reload && !homePage) {
       const cover = document.createElement('div');
       cover.className = 'ani-route-cover';
       cover.setAttribute('aria-hidden', 'true');
+      const coverBg = root.classList.contains('ani-light-mode') ? '#eaf1f8' : '#111c2b';
+      cover.style.cssText = `position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:${coverBg};`;
       coverUntilReady(cover, false);
       return;
     }

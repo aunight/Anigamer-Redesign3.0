@@ -82,6 +82,16 @@
 
   // Use the loading layout's slide count when Slick takes over the rail.
   if (location.pathname === '/' || location.pathname === '/index.php') {
+    const publishers = document.getElementById('publisherList');
+    if (publishers && typeof ResizeObserver === 'function') {
+      // Slick can initialize while its homepage section has no layout box.
+      let hadWidth = publishers.clientWidth > 0;
+      new ResizeObserver(([entry]) => {
+        const hasWidth = entry.contentRect.width > 0;
+        if (hasWidth && !hadWidth) publishers.slick?.setPosition?.();
+        hadWidth = hasWidth;
+      }).observe(publishers);
+    }
     const rail = document.getElementById('continueWatch');
     if (rail && typeof ResizeObserver === 'function') {
       let measuredWidth = 0;
