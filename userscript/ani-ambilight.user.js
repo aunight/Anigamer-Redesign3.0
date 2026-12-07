@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.9.6
+// @version      3.9.9
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b64cca69cf6df6076760b080d1eee7edd9eb65dc/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/64187748166f243c33a414bf62bebe1c485edcf0/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -930,11 +930,30 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
       }
     }
 
+    const MANUAL_SKIP_OVERRIDES = {
+      53036: {
+        op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
+      },
+    };
+
     async function restoreCachedSkipInfo(video) {
       const [chapters, audio] = await Promise.all([
         restoreEpisodeResult(episodeCacheKey('chapters', video?.duration)),
         restoreEpisodeResult(episodeCacheKey('audio', video?.duration)),
       ]);
+      const sn = new URLSearchParams(location.search).get('sn') || '';
+      const manualOverride = MANUAL_SKIP_OVERRIDES[sn] || null;
+      if (manualOverride) {
+        return {
+          chapters: {
+            ...(chapters && typeof chapters === 'object' ? chapters : {}),
+            ...(manualOverride.op ? { op: manualOverride.op } : {}),
+            ...(manualOverride.ed ? { ed: manualOverride.ed } : {}),
+            found: true,
+          },
+          audio,
+        };
+      }
       return { chapters, audio };
     }
 
@@ -1251,6 +1270,8 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
       try {
         signal?.throwIfAborted?.();
         const duration = video?.duration;
+        const sn = new URLSearchParams(location.search).get('sn') || '';
+        const manualOverride = MANUAL_SKIP_OVERRIDES[sn] || null;
         const cacheKey = episodeCacheKey('chapters', duration);
         const cached = await restoreEpisodeResult(cacheKey);
         if (cached !== undefined) return cached;
@@ -1326,8 +1347,8 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
         }
         signal?.throwIfAborted?.();
         const latest = await restoreEpisodeResult(cacheKey);
-        const mergedOp = parsed.op || latest?.op || null;
-        const mergedEd = parsed.ed || latest?.ed || null;
+        const mergedOp = manualOverride?.op || parsed.op || latest?.op || null;
+        const mergedEd = manualOverride?.ed || parsed.ed || latest?.ed || null;
         const result = {
           ...(latest && typeof latest === 'object' ? latest : {}),
           op: mergedOp,
@@ -1508,21 +1529,58 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
 
   // 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）
   const resourceChanges = {
-    ani_dashboard_css: [
+    ani_repairs_css: [
+      [13144, 0, ['    min-block-size: 0;']],
+      [13143, 0, ['  .theme-extend-block > .extend-card .extend-content,']],
+      [13138, 4, ['  .extend-content-block .btn-read-more {', '    flex-shrink: 0;', '    margin: auto 0 0 !important;']],
       [
-        36,
+        13136,
+        1,
+        [
+          '    /* The square thumbnail determines the shared row height. */',
+          '    contain: size;',
+          '    justify-content: flex-start;',
+          '    padding: 0 !important;',
+        ],
+      ],
+      [13130, 1, ['    object-fit: contain !important;']],
+      [13121, 2, ['    aspect-ratio: 1 / 1 !important;', '    border-radius: var(--ani-related-cover-radius, 8px) !important;']],
+      [13118, 1, ['    align-self: start;', '    width: 100% !important;']],
+      [13115, 1, ['    border-radius: var(--ani-radius, 12px) !important;']],
+      [13112, 2, ['    padding: 12px !important;', '    gap: 16px !important;']],
+      [
+        13107,
+        2,
+        [
+          '    grid-template-columns: min(50%, calc(var(--ani-related-card-height) - 26px)) minmax(0, 1fr) !important;',
+          '    grid-template-rows: auto !important;',
+          '    align-content: center;',
+          '    block-size: var(--ani-related-card-height) !important;',
+        ],
+      ],
+      [13099, 1, ['    padding: 0 0 8px !important;']],
+      [13022, 1, ['      font-size: 12px !important;']],
+      [12962, 1, ['      place-self: end center;']],
+      [12945, 1, ['      place-items: end center;']],
+      [12939, 1, ['      row-gap: 10px;']],
+      [11974, 2, ['  --ani-related-merch-width: 180px;', '  --ani-related-merch-image-size: calc(var(--ani-related-merch-width) - 16px);']],
+      [2013, 1, ['    font-size: 13px !important;']],
+      [
+        2012,
         0,
         [
-          '/* Keep the short weather rail above neighboring homepage sections while',
-          '   its location search extends beyond the card. */',
-          'body.ani-ambientlight-ui #BH_background .ani-home-dash:has(.ani-wx-city-picker) {',
-          '  position: relative;',
-          '  z-index: 3;',
-          '}',
-          'body.ani-ambientlight-ui #BH_background .ani-wx-card:has(.ani-wx-city-picker) {',
-          '  overflow: visible !important;',
-          '}',
-          '',
+          '  .extend-title {',
+          '    display: -webkit-box !important;',
+          '    -webkit-box-orient: vertical;',
+          '    -webkit-line-clamp: 3 !important;',
+          '    overflow: hidden !important;',
+          '  }',
+          '  :is(.extend-title, .extend-content) {',
+          '    align-self: stretch;',
+          '    white-space: normal !important;',
+          '    text-wrap: wrap;',
+          '    overflow-wrap: anywhere;',
+          '  }',
         ],
       ],
     ],
@@ -27545,7 +27603,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       function scheduleUpdateNotice() {
         if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
         const version = options.getAppVersion();
-        if (version !== '3.9.6') return;
+        if (version !== '3.9.9') return;
         const seenKey = 'aniUpdateNoticeSeenVersion';
         function show() {
           if (document.hidden) return;
@@ -27563,10 +27621,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             notice.className = 'ani-update-notice';
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
-              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.6 更新日誌</h2>' +
-              '<ul><li>修正跨頁載入時短暫顯示原站版面的問題。文件解析較慢時會保留開場遮罩，原站對話框也會一起遮住。</li><li>播放頁等集數版面就緒再顯示，觀看紀錄提前建立新版分頁。</li><li>修正首頁只開啟天氣時的位置設定。預報載入前即可選擇城市，更新預報時保留選單與輸入焦點。</li><li>恢復集數卡展開時底框的玻璃模糊，調整底框與下方新聞標題的層級。</li></ul>' +
+              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.9.9 更新日誌</h2>' +
+              '<ul><li>相關新聞卡片與同排的動畫、商品卡等高，縮圖使用圓角正方形並保留完整構圖，標題和閱讀按鈕分別齊圖頂與圖底，摘要字級微縮並增加到五行。</li><li>縮窄相關商品卡片，讓標題靠近圖片，拉開與價格和按鈕的距離，並縮小「購買」字級。</li><li>修正指定集數的片頭時間，讓手動指定的時間優先於快取。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
-              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v396-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v399-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
               '<button type="button">好</button></div>';
             notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
             notice.addEventListener('close', () => notice.remove(), { once: true });

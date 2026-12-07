@@ -2010,8 +2010,20 @@ body.ani-layout-watch.ani-layout-news.ani-ambientlight-ui #BH_background > .cont
     font-weight: 700 !important;
     line-height: 1.35 !important;
   }
+  .extend-title {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3 !important;
+    overflow: hidden !important;
+  }
+  :is(.extend-title, .extend-content) {
+    align-self: stretch;
+    white-space: normal !important;
+    text-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
   :is(.extend-content, .extend-content *) {
-    font-size: 14px !important;
+    font-size: 13px !important;
     line-height: 1.55 !important;
   }
   .btn-read-more {
@@ -11972,8 +11984,8 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
   --ani-related-card-width: 184px;
   --ani-related-card-gap: 16px;
   --ani-related-cover-height: 244px;
-  --ani-related-merch-width: 192px;
-  --ani-related-merch-image-size: 176px;
+  --ani-related-merch-width: 180px;
+  --ani-related-merch-image-size: calc(var(--ani-related-merch-width) - 16px);
   --ani-related-card-footer: 48px;
   --ani-related-card-inset: var(--ani-studio-poster-padding, 8px);
   --ani-related-card-height: calc(var(--ani-related-cover-height) + var(--ani-related-card-footer) + var(--ani-related-card-inset));
@@ -12937,13 +12949,13 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
       display: grid;
       min-width: 0;
       align-content: center;
-      row-gap: 4px;
+      row-gap: 10px;
     }
     .ani-merch-image {
       --ani-merch-frame-size: min(var(--ani-related-merch-image-size), 100cqw, 100cqh);
       grid-area: 1 / 1;
       display: grid;
-      place-items: center;
+      place-items: end center;
       min-width: 0;
       min-height: 0;
       container-type: size;
@@ -12960,7 +12972,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
     .products-card-img {
       grid-area: 1 / 1;
       position: relative;
-      place-self: center;
+      place-self: end center;
       width: auto !important;
       height: auto !important;
       min-height: 0;
@@ -13020,7 +13032,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
       min-height: 28px !important;
       margin: 0 0 0 auto !important;
       padding: 2px 8px !important;
-      font-size: 14px !important;
+      font-size: 12px !important;
       line-height: 1.3 !important;
       white-space: nowrap;
     }
@@ -13097,7 +13109,7 @@ body.ani-layout-watch.ani-layout-news.ani-ambientlight-ui #BH_background .ani-wa
     inline-size: 100% !important;
     min-width: 0;
     margin: 0 !important;
-    padding: 4px 0 8px !important;
+    padding: 0 0 8px !important;
     overflow: visible !important;
   }
   .theme-extend-block > .extend-card,
@@ -13105,22 +13117,25 @@ body.ani-layout-watch.ani-layout-news.ani-ambientlight-ui #BH_background .ani-wa
     grid-column: auto !important;
     min-width: 0 !important;
     max-width: none !important;
-    grid-template-columns: min(30%, 260px) minmax(0, 1fr) !important;
-    block-size: auto !important;
+    grid-template-columns: min(50%, calc(var(--ani-related-card-height) - 26px)) minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+    align-content: center;
+    block-size: var(--ani-related-card-height) !important;
     min-height: 0 !important;
     max-height: none !important;
     box-sizing: border-box;
-    padding: 0 !important;
-    gap: 0 !important;
+    padding: 12px !important;
+    gap: 16px !important;
     overflow: hidden !important;
-    border-radius: 18px !important;
+    border-radius: var(--ani-radius, 12px) !important;
   }
   .extend-card .extend-pic-block {
-    align-self: stretch;
+    align-self: start;
+    width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
-    aspect-ratio: auto !important;
-    border-radius: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: var(--ani-related-cover-radius, 8px) !important;
     overflow: hidden !important;
   }
   .extend-card .extend-pic-block img {
@@ -13128,20 +13143,24 @@ body.ani-layout-watch.ani-layout-news.ani-ambientlight-ui #BH_background .ani-wa
     inset: 0;
     width: 100% !important;
     height: 100% !important;
-    object-fit: cover !important;
+    object-fit: contain !important;
     border-radius: inherit !important;
   }
   .extend-card .extend-content-block {
     min-width: 0;
     min-height: 0;
-    padding: 16px !important;
+    /* The square thumbnail determines the shared row height. */
+    contain: size;
+    justify-content: flex-start;
+    padding: 0 !important;
   }
-  .extend-title { overflow-wrap: anywhere; }
-  .theme-extend-block > .extend-card .extend-content {
-    min-block-size: 0;
-    -webkit-line-clamp: 3 !important;
+  .extend-content-block .btn-read-more {
+    flex-shrink: 0;
+    margin: auto 0 0 !important;
   }
+  .theme-extend-block > .extend-card .extend-content,
   .theme-extend-block > .extend-card:first-child .extend-content {
+    min-block-size: 0;
     -webkit-line-clamp: 5 !important;
   }
 }
