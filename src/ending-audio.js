@@ -499,11 +499,30 @@
     }
   }
 
+  const MANUAL_SKIP_OVERRIDES = {
+    '53036': {
+      op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
+    },
+  };
+
   async function restoreCachedSkipInfo(video) {
     const [chapters, audio] = await Promise.all([
       restoreEpisodeResult(episodeCacheKey('chapters', video?.duration)),
       restoreEpisodeResult(episodeCacheKey('audio', video?.duration)),
     ]);
+    const sn = new URLSearchParams(location.search).get('sn') || '';
+    const manualOverride = MANUAL_SKIP_OVERRIDES[sn] || null;
+    if (manualOverride) {
+      return {
+        chapters: {
+          ...(chapters && typeof chapters === 'object' ? chapters : {}),
+          ...(manualOverride.op ? { op: manualOverride.op } : {}),
+          ...(manualOverride.ed ? { ed: manualOverride.ed } : {}),
+          found: true,
+        },
+        audio,
+      };
+    }
     return { chapters, audio };
   }
 
@@ -803,12 +822,6 @@
     const match = episodes?.find(item => String(item?.number || '').replace(/^0+(?=\d)/, '') === epNum);
     return { ...parseAnimeSkipEpisode(match, duration), completed: true };
   }
-
-  const MANUAL_SKIP_OVERRIDES = {
-    '53036': {
-      op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
-    },
-  };
 
   async function lookupSkipTimes(video, signal, onPartial) {
     try {
