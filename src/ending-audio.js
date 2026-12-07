@@ -804,10 +804,18 @@
     return { ...parseAnimeSkipEpisode(match, duration), completed: true };
   }
 
+  const MANUAL_SKIP_OVERRIDES = {
+    '53036': {
+      op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
+    },
+  };
+
   async function lookupSkipTimes(video, signal, onPartial) {
     try {
       signal?.throwIfAborted?.();
       const duration = video?.duration;
+      const sn = new URLSearchParams(location.search).get('sn') || '';
+      const manualOverride = MANUAL_SKIP_OVERRIDES[sn] || null;
       const cacheKey = episodeCacheKey('chapters', duration);
       const cached = await restoreEpisodeResult(cacheKey);
       if (cached !== undefined) return cached;
@@ -881,8 +889,8 @@
       }
       signal?.throwIfAborted?.();
       const latest = await restoreEpisodeResult(cacheKey);
-      const mergedOp = parsed.op || latest?.op || null;
-      const mergedEd = parsed.ed || latest?.ed || null;
+      const mergedOp = manualOverride?.op || parsed.op || latest?.op || null;
+      const mergedEd = manualOverride?.ed || parsed.ed || latest?.ed || null;
       const result = {
         ...(latest && typeof latest === 'object' ? latest : {}),
         op: mergedOp,
