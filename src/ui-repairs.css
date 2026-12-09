@@ -13505,7 +13505,7 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
   overflow: visible !important;
 }
 #ani-rating-overlay[data-ani-starmap-embedded] .arm-list-title {
-  font-size: 13px !important;
+  font-size: 16px !important;
   font-weight: 400;
   line-height: 1.6;
 }
@@ -14895,8 +14895,8 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-setting
   .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) > span {
   color: inherit !important;
 }
-/* Keep idle cards on their existing tints. Only an interacted card needs
-   backdrop surfaces for the expanded footer and poster badges. */
+/* The cover badge setting controls every visible card. The expanded
+   information panel retains its own hover treatment. */
 body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block :is(.anime-detail-block,.btn-favorite,.anime-hours-block,.anime-episode,.label-edition,.ani-score-badge-top-left) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -14907,7 +14907,7 @@ body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blo
   -webkit-backdrop-filter: blur(14px) !important;
 }
 body.ani-home-page.ani-season-hover-glass.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason
-  .newanime-block .anime-card-block:is(:hover, :focus-within) :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition, .ani-score-badge-top-left) {
+  .newanime-block .anime-card-block :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition, .ani-score-badge-top-left) {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
 }

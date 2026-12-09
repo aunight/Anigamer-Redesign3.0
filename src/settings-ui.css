@@ -470,6 +470,7 @@ body .ani-view-settings-panel section[data-settings-page] {
   font: inherit;
 }
 .ani-settings-detail .ani-settings-option {
+  font-size: 16px;
   display: flex !important;
   align-items: center;
   justify-content: space-between;
