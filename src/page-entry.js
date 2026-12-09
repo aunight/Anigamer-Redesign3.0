@@ -55,6 +55,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem('aniSettingsBootCacheV1') || localStorage.getItem('aniAmbientSettingsV1') || 'null');
       root.toggleAttribute('data-ani-hide-continue-watch', saved?.showContinueWatch === false);
+      root.toggleAttribute('data-ani-hide-home-banner', saved?.showHomeBanner === false);
     } catch {}
   }
   const readLightHint = () => {

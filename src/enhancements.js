@@ -3051,7 +3051,7 @@
         }
         return;
       }
-      const cards = document.querySelectorAll('.theme-list-main, .anime-card-block, .ani-perm-card, .anime-card');
+      const cards = document.querySelectorAll('.theme-list-main, .anime-card-block, .anime-card:not(.ani-perm-card)');
 
       const tags = String(currentSettings.spoilerBlurTags || '')
         .split(/[,，、\s]+/)
@@ -3073,7 +3073,7 @@
 
       for (const card of cards) {
         if (isPendingHomeBelow(card)) continue;
-        const cover = card.querySelector('.theme-img-block, .anime-pic, .ani-perm-cover-wrap, .postimg');
+        const cover = card.querySelector('.theme-img-block, .anime-pic, .postimg');
         if (!cover) continue;
         if (card.closest('.ani-studio-panel')) appliedStudioBlurCards.add(card);
 
@@ -3083,7 +3083,7 @@
             card.getAttribute('href') ||
             card.querySelector('a[href*="sn="]')?.getAttribute('href') ||
             '';
-          const sn = card.dataset?.permSn || getSnFromHref(href);
+          const sn = getSnFromHref(href);
           if (sn && blurredSns.has(sn)) match = true;
           if (!match && keywords.length) {
             const titleText =
@@ -3145,9 +3145,8 @@
       document.querySelector('.animate-theme-list:has(> .filter-section) > .theme-title-block .ani-section-actions') ||
       document.querySelector('.ani-collection-sort-host') ||
       document.querySelector('.filter-title-block') ||
-      document.querySelector('.animate-theme-list:has(> .filter-section) > .theme-title-block') ||
-      document.querySelector('.ani-perm-io-actions');
-    const filterSection = document.querySelector('.filter-section');
+      document.querySelector('.animate-theme-list:has(> .filter-section) > .theme-title-block');
+    const filterSection = document.querySelector('.filter-section:not(.ani-perm-filter-card)');
     const filterToggle = filterSection?.querySelector(':scope > .ani-filter-toggle');
     const collectionSort = location.pathname === '/mygather.php'
       ? document.querySelector('.ani-collection-sort-host > .ani-collection-sort-segment')

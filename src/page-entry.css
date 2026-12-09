@@ -12,6 +12,8 @@ html[data-ani-home-below='hidden'] #BH_background #blockVideoInSeason ~ :not(#bl
   display: none !important;
 }
 html[data-ani-hide-continue-watch] #BH_background #blockContinueWatch { display: none !important; }
+html[data-ani-hide-home-banner] body.ani-home-page #BH_background .big_banner,
+html[data-ani-hide-home-banner] body.ani-home-page #BH_background .big_banner.ani-hero-enabled { display: none !important; }
 html[data-ani-rating-home="true"],
 html[data-ani-rating-home="true"] > body {
   scrollbar-width: none !important;

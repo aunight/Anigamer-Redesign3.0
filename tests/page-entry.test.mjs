@@ -41,6 +41,13 @@ function markReady(w, enhancements = false) {
   w.dispatchEvent(new w.Event(enhancements ? 'ani-enhancements-ui-ready' : 'ani-ui-ready'));
 }
 
+test('homepage respects the saved banner visibility before initial paint', t => {
+  const page = createPage(t);
+  page.w.localStorage.setItem('aniSettingsBootCacheV1', JSON.stringify({ showHomeBanner: false }));
+  page.w.eval(entry);
+  assert.equal(page.w.document.documentElement.hasAttribute('data-ani-hide-home-banner'), true);
+});
+
 test('the native maintenance page dismisses the opening and skips redesign', t => {
   const { w } = createPage(t);
   w.document.body.innerHTML = '<h1>系統維修中</h1><p>請關閉頁面後稍後再試</p>';

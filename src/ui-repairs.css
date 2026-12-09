@@ -13504,8 +13504,14 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
   padding: 0;
   overflow: visible !important;
 }
+#ani-rating-overlay[data-ani-starmap-embedded] .arm-list-title {
+  font-size: 13px !important;
+  font-weight: 400;
+  line-height: 1.6;
+}
 #ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-toolbar,
-#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs {
+#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs,
+.ani-settings-subtabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -13514,7 +13520,8 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
 #ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-toolbar {
   margin-block-end: 16px;
 }
-#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs {
+#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs,
+.ani-settings-subtabs {
   max-width: 100%;
   gap: 2px;
   padding: 4px;
@@ -13523,7 +13530,8 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
   background: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 8%, var(--ani-editor-bg, #0e1014));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
 }
-#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button {
+#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button,
+.ani-settings-subtabs > button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -13537,19 +13545,47 @@ body.ani-light-mode #ani-rating-overlay[data-ani-starmap] :is(.arm-title, .arm-s
   white-space: nowrap;
   cursor: pointer;
 }
-#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button:hover {
+#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button:hover,
+.ani-settings-subtabs > button:hover {
   color: var(--ani-editor-text, #eceef2) !important;
 }
-#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button svg {
+#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button svg,
+.ani-settings-subtabs > button svg {
   width: 16px;
   height: 16px;
   flex: none;
 }
-#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button[aria-selected="true"] {
+#ani-rating-overlay[data-ani-starmap-embedded] .ani-rating-tabs button[aria-selected="true"],
+.ani-settings-subtabs > button[aria-selected="true"] {
   color: var(--ani-editor-text, #eceef2) !important;
   background: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 18%, transparent) !important;
   border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 32%, transparent) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+.ani-settings-subtabs {
+  width: fit-content;
+  box-sizing: border-box;
+  margin-block-end: 16px;
+}
+/* Match the embedded rating tabs despite the settings panel's general button rules. */
+#ani-view-settings-panel .ani-settings-subtabs > button,
+#settings-controls .ani-settings-subtabs > button {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: var(--ani-editor-muted, #a6adba) !important;
+  background: transparent !important;
+}
+#ani-view-settings-panel .ani-settings-subtabs > button:hover,
+#settings-controls .ani-settings-subtabs > button:hover {
+  color: var(--ani-editor-text, #eceef2) !important;
+}
+#ani-view-settings-panel .ani-settings-subtabs > button[aria-selected="true"],
+#settings-controls .ani-settings-subtabs > button[aria-selected="true"] {
+  color: var(--ani-editor-text, #eceef2) !important;
+  background: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 18%, transparent) !important;
+}
+.ani-settings-subpanel[hidden] {
+  display: none !important;
 }
 #ani-rating-overlay[data-ani-starmap-embedded] :is(.arm-cache-clear, #arm-export-history, #arm-restart-tour, #arm-reset) {
   flex: 0 0 auto;
@@ -14859,10 +14895,28 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-setting
   .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) > span {
   color: inherit !important;
 }
-/* These overlays sit on poster images. Their existing tints provide contrast
-   without allocating a separate backdrop surface for every label. */
+/* Keep idle cards on their existing tints. Only an interacted card needs
+   backdrop surfaces for the expanded footer and poster badges. */
 body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block :is(.anime-detail-block,.btn-favorite,.anime-hours-block,.anime-episode,.label-edition,.ani-score-badge-top-left) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason
+  .newanime-block .anime-card-block:is(:hover, :focus-within) .anime-detail-block {
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+body.ani-home-page.ani-season-hover-glass.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason
+  .newanime-block .anime-card-block:is(:hover, :focus-within) :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition, .ani-score-badge-top-left) {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason
+  :is(.nav-segment-control, .ani-sort-options, .anime-btn-show-more .btn-show-more, .ani-week-expand) {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+body.ani-ignore-early-intro :is(.videoframe, #ani_video) .ani-skip-intro-pill:not(.ani-aniskip-intro):not(.ani-ending-skip):not(:has(.ani-ending-skip-hint)) {
+  display: none !important;
 }
 

@@ -86,6 +86,7 @@
     showEpisodeDescription: true,
     scrollMiniPlayer: true,
     playbackSeekSeconds: 5,
+    normalSpeedDuringSegments: false,
     autoSkipIntro: false,
     autoSkipEnding: false,
     showEndingScreen: true,
@@ -123,6 +124,8 @@
     showFootprint: true,
     showWeather: true,
     showContinueWatch: true,
+    showHomeBanner: true,
+    seasonHoverGlass: true,
     showHomeBelowSeason: true,
     ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
     continuePreviewSound: false,
@@ -369,12 +372,15 @@
       name: '一般',
       fields: [
         ['hideSidebarAds', '隱藏右側頁面廣告', 'boolean'],
+        ['showHomeBanner', '顯示首頁 Banner', 'boolean'],
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
         ['showWeather', '顯示天氣實況', 'boolean'],
         ['showContinueWatch', '顯示繼續觀看', 'boolean'],
-        ...homeSectionFields,
-        ['showHomeNews', '顯示首頁新聞', 'boolean'],
         ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
+        ['seasonHoverGlass', '本季新番封面標籤毛玻璃', 'boolean'],
+        ...homeSectionFields.slice(0, -1),
+        ['showHomeNews', '顯示首頁新聞', 'boolean'],
+        ...homeSectionFields.slice(-1),
         ['showInfo', '顯示作品簡介', 'boolean'],
         ['showRelated', '顯示相關動畫', 'boolean'],
         ['showNews', '顯示相關新聞', 'boolean'],
@@ -383,6 +389,7 @@
         ['blurEpisodeThumbnails', '模糊分集截圖', 'boolean'],
         ['episodeThumbnailGrid', '六欄縮圖選集（100 集以內）', 'boolean'],
         ['scrollMiniPlayer', '下滑時顯示子母畫面', 'boolean'],
+        ['normalSpeedDuringSegments', '片頭／片尾以正常倍速播放', 'boolean', '須開啟「開啟偵測跳過片頭／片尾」。偵測到片頭或片尾時以 1 倍速播放，離開該段後恢復原本倍速。'],
         ['playbackSeekSeconds', '快轉／倒轉秒數', 1, 60, 1, ' 秒'],
         ['spoilerBlurEnabled', '啟用避雷薄碼遮罩（依標籤／關鍵字模糊封面）', 'boolean'],
         ['spoilerBlurTags', '避雷遮罩標籤（以逗號分隔，如 BL,GL,血腥暴力,年齡限制）', 'text'],
@@ -816,6 +823,10 @@
     const fieldControlHTML = (field) => {
       const [key, label, type] = field;
       if (key === 'pageBackgroundStyle') return `<fieldset class="ani-background-picker"><legend>${label}</legend>${field[3].map(([value,name]) => `<button type="button" data-background-choice="${value}" aria-pressed="false"><span class="ani-background-swatch" data-bg-style="${value}"></span><span>${name}</span></button>`).join('')}</fieldset>`;
+      if (key === 'colorTheme') {
+        const colors = { slate: '#273a55', neutral: '#55565c', paper: '#d9c8af', forest: '#466857', violet: '#826a99' };
+        return `<fieldset class="ani-theme-colors"><legend>${label}</legend><select hidden aria-hidden="true" tabindex="-1" data-setting="${key}">${field[3].map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}</select><div class="ani-theme-color-choices">${field[3].map(([value, name]) => `<button type="button" data-color-theme-choice="${value}" aria-pressed="false"><span class="ani-theme-color-dot" style="--ani-theme-swatch:${colors[value]}" aria-hidden="true"></span><span>${name}</span></button>`).join('')}</div></fieldset>`;
+      }
       if (key === 'pageBackgroundImage') return `<label class="ani-settings-select">${label}<input type="text" maxlength="2048" data-setting="${key}" placeholder="https://…"></label>`;
       if (type === 'color')
         return `<label class="ani-settings-color">${label}<span><input type="color" data-color-picker="${key}" aria-label="挑選${label}"><input type="text" maxlength="7" data-setting="${key}" aria-label="${label}色碼" placeholder="#112233" spellcheck="false"></span></label>`;
@@ -855,7 +866,7 @@
         );
       }
       if (type === 'boolean')
-        return `<label class="ani-settings-option"><input type="checkbox" role="switch" data-setting="${key}">${label}</label>`;
+        return `<label class="ani-settings-option"${field[3] ? ` title="${field[3]}"` : ''}><input type="checkbox" role="switch" data-setting="${key}"${field[3] ? ` aria-description="${field[3]}"` : ''}>${label}</label>`;
       if (type === 'select')
         return `<label class="ani-settings-select">${label}<select data-setting="${key}">${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
       return `<label class="ani-settings-range">${label}<output data-value="${key}"></output><input type="range" aria-label="${label}" data-setting="${key}" min="${field[2]}" max="${field[3]}" step="${field[4]}"></label>`;
@@ -865,8 +876,9 @@
         ? ''
         : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
       const compact = field[2] === 'boolean';
-      return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}${resetHtml}${field[0] === 'customFontGoogle' ? '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>' : ''}</div>`;
+      return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}${resetHtml}</div>`;
     };
+    const customFontHelp = '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>';
     const chevron =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const preset =
@@ -896,24 +908,33 @@
         .join('') +
       '</div><p class="ani-settings-help">套用主題會改變配色、文字大小與透明度。影片排列和光暈速度不會跟著改。</p>';
     const sectionHeadings = {
-      general: { showFootprint: '首頁', showInfo: '播放頁', spoilerBlurEnabled: '避雷與提醒' },
-      themes: { colorTheme: '自訂配色' },
-      light: { intensity: '亮度與色彩', blur: '畫面細節' },
       surfaces: {
         settingsOpacity: '透明度',
         footerGlow: '光暈效果',
       },
-      layout: { watchLayout: '分區重排', customWatchWidth: '寬度與間距' },
-      content: {
-        showDanmu: '顯示哪些資訊',
-        focusMode: '快速整理頁面',
-        foldRelated: '個別收合按鈕',
-        episodeStyle: '集數與留言',
-      },
-      performance: { adaptiveQuality: '自動畫質', fps: '更新與同步' },
+    };
+    const sectionTabs = {
+      general: [
+        ['hideSidebarAds', '首頁', 'layout'],
+        ['showInfo', '播放頁', 'content'],
+        ['spoilerBlurEnabled', '避雷與提醒', 'general'],
+      ],
+      themes: [[null, '主題套用', 'themes'], ['colorTheme', '自訂配色', 'appearance']],
+      light: [
+        ['method', '延伸方式', 'layout'],
+        ['intensity', '亮度與畫面細節', 'themes'],
+      ],
+      appearance: [['appearance', '背景與外觀', 'themes'], ['fontFamily', '字體與閱讀', 'appearance']],
+      layout: [['watchLayout', '分區重排', 'layout'], ['customWatchWidth', '寬度與間距', 'bars']],
+      content: [
+        ['showDanmu', '顯示資訊', 'content'],
+        ['focusMode', '快速收合', 'layout'],
+        ['episodeStyle', '集數與留言', 'general'],
+      ],
+      performance: [['adaptiveQuality', '自動畫質', 'performance'], ['fps', '更新與同步', 'light']],
     };
     const backup =
-      '<div class="ani-settings-actions">'
+      '<div class="ani-settings-actions ani-settings-backup-actions" hidden>'
       + '<button type="button" class="ani-pill-btn" data-action="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6"/></svg><span>還原預設</span></button>'
       + `<button type="button" class="ani-pill-btn" data-action="export">${backupIcons.export}<span>匯出設定</span></button>`
       + `<button type="button" class="ani-pill-btn" data-action="import">${backupIcons.import}<span>匯入設定</span></button>`
@@ -956,6 +977,48 @@
       + '<li><strong>Lens Switch</strong><span>深淺模式鏡片開關</span><a class="ani-pill-btn ani-pill-sm" href="https://uberdesigner.ai/t/lens-switch" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>uberdesigner</span></a></li>'
       + '<li><strong>動畫瘋·Plus</strong><span>Chrome 擴充版工具列整合</span><a class="ani-pill-btn ani-pill-sm" href="https://xu3u04u48.github.io/Anime_Crazy_Dot_Plus/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>官方網站</span></a></li>'
       + additionalCredits + '</ul></div>';
+    const fontPreview =
+      '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p>' +
+      '<p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p>' +
+      '<p data-font-status class="ani-settings-help" role="status"></p>';
+    const sectionContent = {
+      'themes:主題套用': { before: themes },
+      'light:延伸方式': { before: preset, after: '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' },
+      'appearance:字體與閱讀': { after: fontPreview },
+      'performance:自動畫質': { before: performancePreset },
+      'performance:更新與同步': { after: '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' },
+      bars: { after: '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' },
+      credit: { after: creditCard },
+    };
+    const renderFields = (category, keys, label) => {
+      const { before = '', after = '' } = sectionContent[label ? `${category.id}:${label}` : category.id] || {};
+      const controls = keys.map(key => {
+        const heading = sectionHeadings[category.id]?.[key];
+        return (heading ? `<h4 class="ani-settings-subheading">${heading}</h4>` : '') +
+          fieldHTML(fields.get(key)) + (key === 'danmuFontEnabled' ? customFontHelp : '');
+      }).join('');
+      return `<div class="ani-settings-fields">${before}${controls}</div>${after}`;
+    };
+    const renderCategory = category => {
+      const tabs = sectionTabs[category.id];
+      const wrapper = markup => `<section data-settings-page="${category.id}" hidden>${markup}</section>`;
+      if (!tabs) return wrapper(renderFields(category, category.keys));
+
+      const keys = tabs.map(([start], index) => {
+        if (start === null) return [];
+        const next = tabs[index + 1]?.[0];
+        return category.keys.slice(category.keys.indexOf(start), next ? category.keys.indexOf(next) : undefined);
+      });
+      const tabId = index => `ani-settings-${category.id}-tab-${index}`;
+      const panelId = index => `ani-settings-${category.id}-panel-${index}`;
+      const buttons = tabs.map(([, label, icon], index) =>
+        `<button type="button" role="tab" id="${tabId(index)}" aria-controls="${panelId(index)}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}">${categoryIcon(icon)}<span>${label}</span></button>`
+      ).join('');
+      const panels = tabs.map(([, label], index) =>
+        `<div class="ani-settings-subpanel" role="tabpanel" id="${panelId(index)}" aria-labelledby="${tabId(index)}" tabindex="0"${index === 0 ? '' : ' hidden'}>${renderFields(category, keys[index], label)}</div>`
+      ).join('');
+      return wrapper(`<div class="ani-settings-subtabs" role="tablist" aria-label="${category.name}的子分類">${buttons}</div>${panels}`);
+    };
     return (
       '<div class="ani-settings-home" data-settings-home>' +
       categories
@@ -973,13 +1036,8 @@
         .join('') +
       '</nav><div class="ani-settings-breadcrumb"><button type="button" data-settings-back aria-label="返回設定分類">' +
       chevron +
-      '<span>所有設定</span></button><h3 data-category-title></h3><button type="button" class="ani-setting-reset ani-category-reset" data-reset-category aria-label="還原此分類的設定" title="恢復此分類的預設值"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
-      categories
-        .map(
-          (c) =>
-            `<section data-settings-page="${c.id}" hidden>${c.id === 'general' ? backup : ''}<div class="ani-settings-fields">${c.id === 'themes' ? themes : ''}${c.id === 'performance' ? performancePreset : ''}${c.id === 'light' ? preset : ''}${c.keys.map((k) => (sectionHeadings[c.id]?.[k] ? `<h4 class="ani-settings-subheading">${sectionHeadings[c.id][k]}</h4>` : '') + fieldHTML(fields.get(k))).join('')}</div>${c.id === 'appearance' ? '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p><p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p><p data-font-status class="ani-settings-help" role="status"></p>' : ''}${c.id === 'light' ? '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' : ''}${c.id === 'performance' ? '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' : ''}${c.id === 'bars' ? '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' : ''}${c.id === 'credit' ? creditCard : ''}</section>`,
-        )
-        .join('') +
+      '<span>所有設定</span></button><h3 data-category-title></h3>' + backup + '<button type="button" class="ani-setting-reset ani-category-reset" data-reset-category aria-label="還原此分類的設定" title="恢復此分類的預設值"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+      categories.map(renderCategory).join('') +
       '</div><p class="ani-settings-status" role="status" aria-live="polite"></p>'
     );
   }
@@ -1031,6 +1089,25 @@
       }
       if (heading.hidden === hasVisibleOption) heading.hidden = !hasVisibleOption;
     }
+    for (const group of root.querySelectorAll('.ani-settings-fields')) {
+      const rows = [...group.children].filter(element => !element.hidden);
+      const control = row => row?.matches('.ani-setting-row')
+        ? row.querySelector('input[type="checkbox"], input[type="range"], select:not([hidden])')
+        : null;
+      const paired = new Set();
+      for (let i = 0; i + 1 < rows.length; i++) {
+        const left = control(rows[i]);
+        const right = control(rows[i + 1]);
+        if (!left || !right) continue;
+        paired.add(rows[i]);
+        paired.add(rows[++i]);
+      }
+      for (const row of group.children) {
+        const isPaired = paired.has(row);
+        if (row.classList.contains('ani-setting-paired') !== isPaired)
+          row.classList.toggle('ani-setting-paired', isPaired);
+      }
+    }
     const perf = root.querySelector('[data-performance-preset]');
     if (perf)
       perf.value =
@@ -1075,6 +1152,8 @@
           ),
         ),
       );
+    for (const button of root.querySelectorAll('[data-color-theme-choice]'))
+      button.setAttribute('aria-pressed', String(button.dataset.colorThemeChoice === values.colorTheme));
     for (const [key, disabled] of [
       ['renderFloor', !values.adaptiveQuality],
       ['watchWidth', !values.customWatchWidth],
@@ -1145,6 +1224,41 @@
     }
     const home = root.querySelector('[data-settings-home]'),
       detail = root.querySelector('[data-settings-detail]');
+    const scrollArea = root.nodeType === 9
+      ? root.scrollingElement || root.documentElement
+      : root.querySelector('.ani-settings-scroll') || root;
+    for (const tablist of root.querySelectorAll('.ani-settings-subtabs')) {
+      const buttons = [...tablist.querySelectorAll('[role="tab"]')];
+      const section = tablist.closest('[data-settings-page]');
+      const panels = [...section.querySelectorAll('.ani-settings-subpanel')];
+      const selectTab = index => {
+        if (buttons[index].getAttribute('aria-selected') === 'true') return;
+        buttons.forEach((button, i) => {
+          const active = i === index;
+          button.setAttribute('aria-selected', String(active));
+          button.tabIndex = active ? 0 : -1;
+          panels[i].hidden = !active;
+        });
+        scrollArea.scrollTop = 0;
+      };
+      tablist.addEventListener('click', event => {
+        const index = buttons.indexOf(event.target.closest('[role="tab"]'));
+        if (index >= 0) selectTab(index);
+      });
+      tablist.addEventListener('keydown', event => {
+        const index = buttons.indexOf(event.target);
+        if (index < 0) return;
+        let next;
+        if (event.key === 'ArrowRight') next = (index + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft') next = (index + buttons.length - 1) % buttons.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        selectTab(next);
+        buttons[next].focus();
+      });
+    }
     let current = '';
     const navigate = (id) => {
       current = id;
@@ -1166,11 +1280,9 @@
         else item.removeAttribute('aria-current');
       }
       root.querySelector('[data-category-title]').textContent = category?.name || page?.getAttribute('aria-label') || '';
+      root.querySelector('.ani-settings-backup-actions').hidden = id !== 'general';
       root.querySelector('[data-reset-category]').hidden = !category?.keys.length || id === 'general';
-      (root.nodeType === 9
-        ? root.scrollingElement || root.documentElement
-        : root.querySelector('.ani-settings-scroll') || root
-      ).scrollTop = 0;
+      scrollArea.scrollTop = 0;
       status.textContent = '';
       root.dispatchEvent(new CustomEvent('ani-settings-navigate', { detail: id }));
     };
@@ -1184,6 +1296,10 @@
     navigate(firstCat);
     root.addEventListener('ani-settings-open', () => navigate(firstCat));
     root.addEventListener('click', (event) => {
+      const colorTheme = event.target.closest('[data-color-theme-choice]');
+      if (colorTheme) {
+        update(normalize({ colorTheme: colorTheme.dataset.colorThemeChoice }, getValues()));
+      }
       if (event.target.closest('[data-reset-category]')) {
         const category = categories.find((c) => c.id === current);
         if (category) {

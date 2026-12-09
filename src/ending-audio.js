@@ -500,6 +500,9 @@
   }
 
   const MANUAL_SKIP_OVERRIDES = {
+    '52996': {
+      op: { startTime: 70, endTime: 160.201, skipType: 'op', source: 'manual' },
+    },
     '53036': {
       op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
     },
@@ -592,8 +595,10 @@
 
   function readCachedSkipInfo(video) {
     const entries = readEpisodeCache();
+    const cached = cachedEpisodeResult(episodeCacheKey('chapters', video?.duration), entries);
+    const manual = MANUAL_SKIP_OVERRIDES[new URLSearchParams(location.search).get('sn') || ''];
     return {
-      chapters: cachedEpisodeResult(episodeCacheKey('chapters', video?.duration), entries),
+      chapters: manual && cached !== undefined ? { ...cached, ...manual, found: true } : cached,
       audio: cachedEpisodeResult(episodeCacheKey('audio', video?.duration), entries),
     };
   }
@@ -831,7 +836,9 @@
       const manualOverride = MANUAL_SKIP_OVERRIDES[sn] || null;
       const cacheKey = episodeCacheKey('chapters', duration);
       const cached = await restoreEpisodeResult(cacheKey);
-      if (cached !== undefined) return cached;
+      if (cached !== undefined) {
+        return manualOverride ? { ...cached, ...manualOverride, found: true } : cached;
+      }
       const { title, episode, cumulative } = readEpisodeAndTitle();
       if (!title || !episode) return { op: null, ed: null, idMal: null, found: false };
 

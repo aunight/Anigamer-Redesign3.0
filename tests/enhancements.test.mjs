@@ -396,6 +396,12 @@ test('Phase 1B: permanent local history records video visits, snapshots native h
   assert.equal(d.querySelector('.history').getAttribute('data-ani-perm-hidden'), '1');
   assert.equal(d.querySelectorAll('.ani-perm-card.anime-card.ani-history-card').length, 2);
   assert.equal(filterCard.hidden, false);
+  assert.equal(d.querySelector('.ani-perm-history-shell .ani-blur-quick-toggle'), null);
+  await domH.window.AniEnhancements.writeSettings({ spoilerBlurEnabled: true });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(d.querySelector('.ani-perm-card .ani-spoiler-blurred'), null);
+  assert(d.querySelector('.history .ani-spoiler-blurred'), 'native history still respects the global spoiler setting');
+  await domH.window.AniEnhancements.writeSettings({ spoilerBlurEnabled: false });
   const frieren = d.querySelector('.ani-perm-card[data-perm-sn="555"]');
   assert.equal(frieren.querySelector('.ani-history-position').textContent.trim().replace(/\s+/g, ' '), '7:00 / 24:00');
   assert.equal(frieren.querySelector('.ani-history-position .progress-bar').getAttribute('aria-valuenow'), '29');

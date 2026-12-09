@@ -654,6 +654,20 @@
     }
   }
   const episodeFrameReady = 'ani-episode-frame-ready';
+  const segmentPlaybackRates = new WeakMap();
+
+  function syncSegmentPlaybackRate(video, normalSpeed) {
+    const savedRate = segmentPlaybackRates.get(video);
+    if (normalSpeed) {
+      if (savedRate === undefined || video.playbackRate !== 1) {
+        segmentPlaybackRates.set(video, video.playbackRate);
+        if (video.playbackRate !== 1) video.playbackRate = 1;
+      }
+    } else if (savedRate !== undefined) {
+      segmentPlaybackRates.delete(video);
+      if (video.playbackRate === 1) video.playbackRate = savedRate;
+    }
+  }
 
   if (location.pathname === '/animeVideo.php') {
     const speedKey = 'ani-player-playback-speed';
@@ -661,7 +675,7 @@
     try { preferredSpeed = Number(localStorage.getItem(speedKey)); } catch {}
     const restoreSpeed = (event) => {
       const video = event.target;
-      if (settings.themeEnabled && video.id === 'ani_video_html5_api' && preferredSpeed > 0 &&
+      if (settings.themeEnabled && video.id === 'ani_video_html5_api' && preferredSpeed > 0 && !segmentPlaybackRates.has(video) &&
           Number.isFinite(video.duration) && video.duration > 0 && !video.closest('.vjs-ad-playing, .vjs-ad-loading')) {
         video.playbackRate = preferredSpeed;
       }
@@ -679,6 +693,8 @@
       const rate = Number(item?.textContent.trim().match(/^(\d+(?:\.\d+)?)\s*[x×](?:\s*,.*)?$/i)?.[1]);
       if (!Number.isFinite(rate) || rate < 0.25 || rate > 4) return;
       preferredSpeed = rate;
+      const video = item.closest('#ani_video')?.querySelector('video');
+      if (video && segmentPlaybackRates.has(video)) segmentPlaybackRates.set(video, rate);
       try { localStorage.setItem(speedKey, String(rate)); } catch {}
     }, true);
   }
@@ -1162,6 +1178,7 @@
     } else if(!settings.themeEnabled) themeLock?.remove();
     if (document.body) {
       document.body.classList.toggle('ani-home-page', isHomePage);
+      document.body.classList.toggle('ani-season-hover-glass', isHomePage && settings.seasonHoverGlass);
       document.body.classList.toggle('ani-party-page',location.pathname === '/party_entrance.php');
       document.body.classList.toggle('ani-collection-page',location.pathname === '/mygather.php');
       document.body.classList.toggle('ani-catalog-page',location.pathname === '/animeList.php');
@@ -1225,6 +1242,7 @@
     syncHomeBelowSeason();
     if (isHomePage) {
       const root = document.documentElement;
+      root.toggleAttribute('data-ani-hide-home-banner', !settings.showHomeBanner);
       const hide = !settings.showContinueWatch;
       if (root.hasAttribute('data-ani-hide-continue-watch') !== hide) {
         root.toggleAttribute('data-ani-hide-continue-watch', hide);
@@ -2329,6 +2347,10 @@
   ]);
 
   function activeIntroChapter(video, fallback) {
+    if (new URLSearchParams(location.search).get('sn') === '52996') {
+      return fallback && video.currentTime >= fallback.startTime && video.currentTime < fallback.endTime
+        ? fallback : null;
+    }
     for (const track of Array.from(video.textTracks || [])) {
       if (track.kind !== 'chapters') continue;
       if (track.mode === 'disabled') track.mode = 'hidden';
@@ -2856,7 +2878,9 @@
     function syncEnding(video) {
       if (!video?.matches?.(VIDEO_SELECTOR)) return;
       const player = video.closest('.video-js, #ani_video');
+      document.body.classList.toggle('ani-ignore-early-intro', new URLSearchParams(location.search).get('sn') === '52996');
       if (episodeSearch !== location.search) {
+        syncSegmentPlaybackRate(video, false);
         continuingEnding = null;
         dismissedVideo = null;
         previousAudioProgress = readPlusAudioProgress();
@@ -2873,6 +2897,7 @@
         clear();
       }
       if (!player || video.ended || video.closest(NON_EPISODE_PLAYER_SELECTOR)) {
+        syncSegmentPlaybackRate(video, false);
         skip?.remove();
         skip = null;
         skipIntro?.remove();
@@ -2998,6 +3023,9 @@
       }
       const inTailWindow = Number.isFinite(duration) && video.currentTime >= Math.max(0, duration - 285);
       const ending = getEnding();
+      const intro = activeIntroChapter(video, apiOp);
+      syncSegmentPlaybackRate(video, Boolean(settings.themeEnabled && settings.normalSpeedDuringSegments &&
+        skipEnabled && (intro || ending)));
       // Keep tail downloads off the startup path, while allowing a direct seek
       // into the ending to start analysis immediately.
       if (allowAudioEstimate && !apiLookup?.cachePending && apiLookup?.audioCache === undefined && inTailWindow && !analysis && !endingRetryTimer &&
@@ -3051,8 +3079,8 @@
         show(video, player);
       }
 
-      const intro = activeIntroChapter(video, apiOp);
-      const visibleExternalIntroPill = skipEnabled && !overlay ? findExternalIntroSkip(player) : null;
+      const visibleExternalIntroPill = skipEnabled && !overlay && !document.body.classList.contains('ani-ignore-early-intro')
+        ? findExternalIntroSkip(player) : null;
       const persistExternalIntro = (startTime, endTime) => {
         const opLength = endTime - startTime;
         if (!Number.isFinite(opLength) || opLength < 15 || opLength > 180 || endTime > duration - 10) return false;
@@ -3192,6 +3220,10 @@
     for (const type of ['timeupdate', 'seeked', 'pause']) {
       document.addEventListener(type, event => syncEnding(event.target), true);
     }
+    document.addEventListener('ratechange', event => {
+      if (segmentPlaybackRates.has(event.target)) syncEnding(event.target);
+    }, true);
+    document.addEventListener('emptied', event => syncSegmentPlaybackRate(event.target, false), true);
     document.addEventListener('loadedmetadata', event => {
       nextPlusCheck = 0;
       syncEnding(event.target);
@@ -3215,6 +3247,7 @@
     }, true);
     document.addEventListener('ended', event => {
       const video = event.target;
+      syncSegmentPlaybackRate(video, false);
       if (!video.matches?.(VIDEO_SELECTOR) || video.closest(NON_EPISODE_PLAYER_SELECTOR)) return;
       const player = video.closest('.video-js, #ani_video');
       if (!player) return;
@@ -14248,7 +14281,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.10.0') return;
+    if (version !== '3.12.0') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14264,10 +14297,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.10.0 更新日誌</h2>' +
-          '<ul><li>改善首頁新番展開後的捲動與卡片繪製效能。</li><li>首頁載入速度與新番展開後首次捲動的流暢度仍待優化。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.12.0 更新日誌</h2>' +
+          '<ul><li>整理設定頁分類、兩欄排列、配色與備份按鈕。</li><li>新增首頁 Banner 與封面標籤毛玻璃開關，以及片頭片尾正常倍速播放選項。</li><li>修正《和沒有信徒的女神大人一起攻略異世界》第 9 集片頭開始時間。</li><li>首頁載入與首次捲動仍待優化。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3100-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3120-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

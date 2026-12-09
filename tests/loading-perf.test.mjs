@@ -218,6 +218,10 @@ test('home keeps sections after the new-season block deferred and honors the sav
   assert.equal(d.documentElement.hasAttribute('data-ani-hide-continue-watch'), true);
   changeSettings({ showContinueWatch: { newValue: true } }, 'sync');
   assert.equal(d.documentElement.hasAttribute('data-ani-hide-continue-watch'), false);
+  changeSettings({ showHomeBanner: { newValue: false } }, 'sync');
+  assert.equal(d.documentElement.hasAttribute('data-ani-hide-home-banner'), true);
+  changeSettings({ showHomeBanner: { newValue: true } }, 'sync');
+  assert.equal(d.documentElement.hasAttribute('data-ani-hide-home-banner'), false);
   changeSettings({ showHomeGenres: { newValue: false } }, 'sync');
   assert.equal(d.getElementById('blockAnimeNewArrive-1').dataset.aniHomeSection, 'hidden');
   assert.equal(d.getElementById('blockAnimeNewArrive-3').dataset.aniHomeSection, 'waiting');

@@ -10,8 +10,8 @@ const { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist } 
   { location: { pathname: '/' }, URL },
 );
 
-test('3.10.0 update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
-  const version = '3.10.0';
+test('3.12.0 update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
+  const version = '3.12.0';
   const open = async ({ existing = false, seen } = {}) => {
     const dom = new JSDOM('<main id="BH_background"></main>', {
       url: 'https://ani.gamer.com.tw/index.php', runScripts: 'outside-only', pretendToBeVisual: true,
@@ -124,6 +124,87 @@ test('the verified episode 9 credits play with a cached audio miss', t => {
   video.dispatchEvent(new w.Event('timeupdate'));
   assert.ok(w.document.querySelector('.ani-postplay'));
   assert.equal(w.document.querySelector('.ani-player-audio-status')?.textContent, '已偵測到片尾曲');
+});
+
+test('episode 52996 ignores an early cached intro and starts at 70 seconds', async t => {
+  const dom = new JSDOM('<div data-ani-plus-skip-segments><input type="checkbox" checked></div><div id="BH_background"><div class="videoframe"><div id="ani_video"><video></video></div></div></div>', {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=52996', runScripts: 'outside-only'
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.fetch = async () => ({ ok: false });
+  const video = w.document.querySelector('video');
+  Object.defineProperties(video, { duration: { value: 1420.016 }, readyState: { value: 1 }, paused: { value: true } });
+  w.localStorage.setItem('aniSkipResultsV1', JSON.stringify({
+    'chapters:52996:1420': { expiresAt: Date.now() + 10000, result: { op: { startTime: 20, endTime: 110 }, found: true } }
+  }));
+  w.eval(readFileSync('src/settings.js', 'utf8'));
+  w.eval(source);
+  const cached = await w.AniEndingAudio.restoreCachedSkipInfo(video);
+  assert.equal(cached.chapters.op.startTime, 70);
+  assert.equal(cached.chapters.op.endTime, 160.201);
+  const direct = await w.AniEndingAudio.lookupSkipTimes(video, new w.AbortController().signal);
+  assert.equal(direct.op.startTime, 70);
+  w.eval(readFileSync('src/content.js', 'utf8'));
+  video.currentTime = 25;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  assert.equal(w.document.querySelector('.ani-aniskip-intro'), null);
+  assert(w.document.body.classList.contains('ani-ignore-early-intro'));
+  video.currentTime = 70;
+  video.dispatchEvent(new w.Event('timeupdate'));
+  assert(w.document.querySelector('.ani-intro-action'));
+  w.document.querySelector('.ani-intro-action').click();
+  assert.equal(video.currentTime, 160.201);
+});
+
+test('normal speed applies only during detected segments and restores the selected speed', async t => {
+  const dom = new JSDOM(`
+    <div data-ani-plus-skip-segments><input type="checkbox" checked></div>
+    <div id="BH_background"><div class="videoframe"><div id="ani_video"><video></video></div></div></div>
+  `, { url: 'https://ani.gamer.com.tw/animeVideo.php?sn=99999', runScripts: 'outside-only' });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.fetch = async () => ({ ok: false });
+  const video = w.document.querySelector('video');
+  const detector = w.document.querySelector('[data-ani-plus-skip-segments] input');
+  Object.defineProperties(video, {
+    duration: { value: 1440 }, readyState: { value: 1 }, paused: { value: true },
+  });
+  const expiresAt = Date.now() + 10000;
+  w.localStorage.setItem('aniSkipResultsV1', JSON.stringify({
+    'chapters:99999:1440': { expiresAt, result: {
+      op: { startTime: 10, endTime: 90 },
+      ed: { startTime: 1320, endTime: 1410, hasFollowingScene: true },
+    } },
+  }));
+  w.eval(readFileSync('src/settings.js', 'utf8'));
+  assert.equal(w.AniAmbientSettings.defaults.normalSpeedDuringSegments, false);
+  w.localStorage.setItem('aniAmbientSettingsV1', JSON.stringify({ normalSpeedDuringSegments: true }));
+  w.eval(source);
+  w.eval(readFileSync('src/content.js', 'utf8'));
+  const seek = time => {
+    video.currentTime = time;
+    video.dispatchEvent(new w.Event('seeked'));
+  };
+  video.playbackRate = 1.75;
+  seek(0);
+  assert.equal(video.playbackRate, 1.75);
+  seek(15);
+  assert.equal(video.playbackRate, 1);
+  video.playbackRate = 1.5;
+  video.dispatchEvent(new w.Event('ratechange'));
+  assert.equal(video.playbackRate, 1);
+  seek(90);
+  assert.equal(video.playbackRate, 1.5);
+  seek(1330);
+  assert.equal(video.playbackRate, 1);
+  detector.checked = false;
+  seek(1331);
+  assert.equal(video.playbackRate, 1.5);
+  seek(15);
+  assert.equal(video.playbackRate, 1.5);
 });
 
 function sampleTail(peakAt) {

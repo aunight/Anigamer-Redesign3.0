@@ -79,8 +79,7 @@ body .ani-view-settings-panel .ani-settings-heading {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 20px), transparent);
 }
 .ani-settings-fields > .ani-setting-row:has([data-setting='hideSidebarAds']) {
-  grid-column: 1 / -1;
-  padding-top: 12px;
+  padding-top: 6px;
 }
 [data-settings-page='general'] > .ani-settings-actions {
   margin-block: 6px 4px;
@@ -247,6 +246,37 @@ body .ani-view-settings-panel section[data-settings-page] {
   line-height: 1.5;
   color: var(--ani-editor-text) !important;
 }
+.ani-settings-breadcrumb .ani-settings-backup-actions:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.ani-settings-breadcrumb .ani-settings-backup-actions[hidden] {
+  display: none !important;
+}
+.ani-settings-breadcrumb .ani-settings-backup-actions button {
+  min-height: 34px !important;
+  padding: 5px 10px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--ani-editor-text) !important;
+}
+.ani-settings-breadcrumb .ani-settings-backup-actions button:hover {
+  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;
+}
+.ani-settings-breadcrumb .ani-settings-backup-actions button svg {
+  transform: none;
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 650px) {
+  .ani-settings-breadcrumb {
+    flex-wrap: wrap;
+  }
+  .ani-settings-breadcrumb .ani-settings-backup-actions:not([hidden]) {
+    max-width: 100%;
+  }
+}
 .ani-category-reset {
   justify-content: center;
   min-width: 44px;
@@ -298,18 +328,17 @@ body .ani-view-settings-panel section[data-settings-page] {
 .ani-settings-fields > .ani-setting-compact {
   grid-template-columns: minmax(0, 1fr);
 }
-.ani-settings-fields > .ani-setting-row:has(.ani-field-help) {
-  grid-column: 1 / -1;
-  align-items: start;
-}
 @container ani-settings-page (min-width: 440px) {
   .ani-settings-detail .ani-settings-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 20px;
   }
-  .ani-settings-fields > :not(.ani-setting-compact) {
+  .ani-settings-fields > :not(.ani-setting-paired) {
     grid-column: 1 / -1;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='customBase'], [data-setting='customSurface'], [data-setting='customSoft'], [data-setting='customText'], [data-setting='customMuted'], [data-setting='customAccent']) {
+    grid-column: auto;
   }
   .ani-settings-fields .ani-setting-compact .ani-settings-option {
     gap: 8px;
@@ -340,8 +369,7 @@ body .ani-view-settings-panel section[data-settings-page] {
 .ani-setting-row.is-disabled > label {
   color: var(--ani-editor-muted);
 }
-.ani-setting-row .ani-field-help {
-  grid-column: 1 / -1;
+.ani-settings-fields > .ani-field-help {
   margin: 0;
   line-height: 1.6;
 }
@@ -387,6 +415,48 @@ body .ani-view-settings-panel section[data-settings-page] {
 }
 .ani-settings-detail .ani-settings-select {
   margin: 0 !important;
+}
+.ani-theme-colors {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ani-theme-colors legend {
+  margin-bottom: 8px;
+}
+.ani-theme-color-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ani-theme-color-choices > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px !important;
+  color: var(--ani-editor-text) !important;
+  background: var(--ani-editor-surface) !important;
+  border: 1px solid var(--ani-editor-line) !important;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ani-theme-color-choices > button[aria-pressed='true'] {
+  border-color: var(--ani-editor-accent) !important;
+  box-shadow: 0 0 0 1px var(--ani-editor-accent);
+}
+.ani-theme-color-choices > button:focus-visible {
+  outline: 2px solid var(--ani-editor-accent);
+  outline-offset: 2px;
+}
+.ani-theme-color-dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: var(--ani-theme-swatch);
 }
 .ani-settings-select input[type='text'] {
   box-sizing: border-box;
