@@ -10,8 +10,8 @@ const { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist } 
   { location: { pathname: '/' }, URL },
 );
 
-test('update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
-  const { version } = JSON.parse(readFileSync('src/manifest.json', 'utf8'));
+test('3.10.0 update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
+  const version = '3.10.0';
   const open = async ({ existing = false, seen } = {}) => {
     const dom = new JSDOM('<main id="BH_background"></main>', {
       url: 'https://ani.gamer.com.tw/index.php', runScripts: 'outside-only', pretendToBeVisual: true,

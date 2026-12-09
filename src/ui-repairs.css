@@ -134,8 +134,10 @@ body.ani-ambientlight-page .ani-hero-arrow:focus:not(:focus-visible) { outline: 
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info {
   display: grid !important; grid-template-columns: 56px 160px minmax(0,1fr); align-items: center; gap: 24px;
   height: auto !important; min-height: 112px !important; aspect-ratio: auto !important;
-  padding: 20px 28px !important; box-sizing: border-box; background: var(--ani-glass) !important;
-  border: 1px solid var(--ani-line); border-radius: 16px; backdrop-filter: blur(24px) saturate(125%);
+  padding: 20px 28px !important; box-sizing: border-box;
+  background: transparent !important;
+  border: 1px solid transparent;
+  box-shadow: none;
 }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info::after { display: none !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-premium-brand {
@@ -467,21 +469,9 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .programlist-wrap_bl
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .programlist-wrap_block::after { content: none !important; display: none !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason.ani-week-animating .programlist-wrap_block { overflow: hidden !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason { overflow-anchor: none; }
-/* Keep the two tab layouts measured. The inactive panel takes no space
-   and its controls are excluded from focus and the accessibility tree. */
-@supports (interactivity: inert) {
-  body.ani-ambientlight-ui #BH_background #blockVideoInSeason :is(.programlist-wrap, .ani-release-panel).newanime-content-hide {
-    display: block !important;
-    position: absolute !important;
-    inset-inline: 0;
-    width: 100%;
-    height: 0 !important;
-    overflow: clip !important;
-    opacity: 0;
-    interactivity: inert;
-    margin-block: 0 !important;
-    padding-block: 0 !important;
-  }
+/* The inactive tab has no rendered cards or running marquee animations. */
+body.ani-ambientlight-ui #BH_background #blockVideoInSeason :is(.programlist-wrap, .ani-release-panel).newanime-content-hide {
+  display: none !important;
 }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .text-anime-info {
   position: relative !important; isolation: isolate; contain: layout style paint; display: flex !important; align-items: center; justify-content: center;
@@ -10135,7 +10125,7 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .data_type, .theme-list-main, .theme-list-main .anime-detail-block,
   .anime-card-block, .anime-card-block .anime-detail-block,
   .continue-watch-card, .continue-watch-card .content-block,
-  .extend-card, .premium-info, .filter-section,
+  .extend-card, .filter-section,
   .ani-merch-section :is(.store_item, .store_wrapper li, .ani-merch-card),
   .ani-review-card, .ani-my-review-box, .data-file, section.data,
   .ani-ep-drawer-panel, .ani-history-card, :is(.paycard, .userpaychose):not(.ani-membership-plans *, .ani-membership-renewal *),
@@ -14869,3 +14859,10 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-setting
   .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) > span {
   color: inherit !important;
 }
+/* These overlays sit on poster images. Their existing tints provide contrast
+   without allocating a separate backdrop surface for every label. */
+body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block :is(.anime-detail-block,.btn-favorite,.anime-hours-block,.anime-episode,.label-edition,.ani-score-badge-top-left) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+

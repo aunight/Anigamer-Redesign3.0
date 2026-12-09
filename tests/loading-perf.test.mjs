@@ -163,7 +163,6 @@ test('home keeps sections after the new-season block deferred and honors the sav
     w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
   }
   const state = () => d.documentElement.dataset.aniHomeBelow;
-  const trigger = () => d.querySelector('.ani-home-below-trigger');
   const hot = d.getElementById('blockHotAnime');
   const continueWatch = d.getElementById('blockContinueWatch');
   const logo = d.querySelector('#publisherList img');
@@ -176,19 +175,14 @@ test('home keeps sections after the new-season block deferred and honors the sav
 
   restoreSettings({ showHomeBelowSeason: false, showFootprint: false });
   assert.equal(state(), 'hidden');
-  assert.equal(trigger(), null);
+  assert.equal(observed.has(hot), false);
   assert.equal(dashboardOptions.showFootprint, false);
   assert.equal(dashboardOptions.showWeather, true);
 
   changeSettings({ showHomeHot: { newValue: true } }, 'sync');
-  assert.equal(state(), 'pending');
-  const marker = trigger();
-  assert.equal(marker.previousElementSibling.id, 'blockVideoInSeason');
-  observed.get(marker).callback([{ target: marker, isIntersecting: false }]);
-  assert.equal(state(), 'pending');
-  observed.get(marker).callback([{ target: marker, isIntersecting: true }]);
+  // Reserve the lower section's space before any intersection event so the
+  // user can scroll to it and the section's own observer can activate it.
   assert.equal(state(), 'visible');
-  assert.equal(trigger(), null);
   assert.equal(observed.has(hot), true);
   assert.equal(hot.dataset.aniHomeSection, 'waiting');
   assert.equal(d.getElementById('blockAnimeNewArrive').dataset.aniHomeSection, 'hidden');

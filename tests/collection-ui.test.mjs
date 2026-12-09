@@ -208,15 +208,59 @@ test('new season expands without a clipped animation and paid statistics take a 
  t.after(()=>dom.window.close());
  const d=dom.window.document, viewport=d.querySelector('.ani-season-viewport'), button=d.querySelector('.anime-btn-show-more');
  assert(viewport);
- viewport.getBoundingClientRect=()=>({height:100});
+ const grid = viewport.querySelector('.newanime-block');
+ assert.equal(button.parentElement, grid, 'the control stays in the release grid');
+ const getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+ dom.window.getComputedStyle = element => {
+   assert.notEqual(element, viewport, 'the instant disclosure must not force a viewport measurement');
+   return getComputedStyle(element);
+ };
+ viewport.getBoundingClientRect=()=>assert.fail('the instant disclosure must not read viewport geometry');
  viewport.animate=()=>assert.fail('new season should not hold a clipped animated viewport');
  button.click();
  assert(d.querySelector('.newanime-wrap').classList.contains('ani-expanded'));
+ assert.equal(button.parentElement, grid, 'expanding keeps the control after the cards');
  assert(!viewport.classList.contains('ani-season-moving'));
  await new Promise(resolve=>dom.window.requestAnimationFrame(resolve));
  assert.equal(d.querySelector('.premium-block').style.gridColumn,'1 / -1');
  button.click();
  assert(!d.querySelector('.newanime-wrap').classList.contains('ani-expanded'));
+});
+
+test('expanded season uses static dates without swallowing wheel or card clicks', async t => {
+ const dom = boot(`<div id="BH_background"><section id="blockVideoInSeason"><div class="newanime-wrap timeline-ver"><div class="newanime-block"><div class="newanime-date-area" data-date-code="1"><span class="anime-date-info">12/8（二）</span><button class="anime-card-block" type="button">作品</button></div><button class="anime-btn-show-more" type="button">看更多</button></div></div></section></div>`, '/');
+ t.after(() => dom.window.close());
+ const { window: w } = dom;
+ const d = w.document;
+ await new Promise(resolve => w.requestAnimationFrame(resolve));
+ const wrap = d.querySelector('.newanime-wrap');
+ const card = wrap.querySelector('.anime-card-block');
+ const area = card.closest('.newanime-date-area');
+ const expand = wrap.querySelector('.anime-btn-show-more');
+ let nativeMouseovers = 0;
+ let clicks = 0;
+ area.addEventListener('mouseover', () => nativeMouseovers++);
+ card.addEventListener('click', () => clicks++);
+ const hover = () => card.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true }));
+ hover();
+ assert.equal(nativeMouseovers, 1);
+ card.dispatchEvent(new w.MouseEvent('pointermove', { bubbles: true, clientX: 10 }));
+ await new Promise(resolve => w.requestAnimationFrame(resolve));
+ assert.equal(wrap.querySelector('.ani-date-cursor').textContent, '12/8（二）');
+ assert(wrap.classList.contains('ani-date-following'));
+ expand.click();
+ hover();
+ assert.equal(nativeMouseovers, 1);
+ card.dispatchEvent(new w.MouseEvent('pointermove', { bubbles: true, clientX: 11 }));
+ const wheel = new w.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 120 });
+ assert(card.dispatchEvent(wheel));
+ await new Promise(resolve => w.requestAnimationFrame(resolve));
+ assert(!wrap.classList.contains('ani-date-following'));
+ card.click();
+ assert.equal(clicks, 1);
+ expand.click();
+ hover();
+ assert.equal(nativeMouseovers, 2);
 });
 
 test('weekly disclosure reverses and animates the panel again after closing',async()=>{

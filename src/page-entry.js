@@ -136,7 +136,8 @@
     let deadline = null;
     const startUiDeadline = () => {
       clearTimeout(deadline);
-      deadline = setTimeout(reveal, 5000);
+      // The homepage already has native content and can be used while the theme finishes.
+      deadline = setTimeout(reveal, homePage ? 250 : 5000);
     };
     function reveal(immediate = false) {
       if (finished) return;

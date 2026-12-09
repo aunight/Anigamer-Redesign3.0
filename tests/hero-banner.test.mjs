@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 
-function setup() {
+function setup(prepare) {
   const dom = new JSDOM('<body><div class="big_banner"><a href="animeVideo.php?sn=1"><img src="https://truth.bahamut.com.tw/a.jpg"></a></div></body>', { url: 'https://ani.gamer.com.tw/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   w.matchMedia = () => ({ matches: true });
   w.URL.createObjectURL = () => 'blob:test'; w.URL.revokeObjectURL = () => {};
   w.HTMLImageElement.prototype.decode = async () => {};
   w.caches = { open: async () => ({ match: async () => new Response(new Blob(['image'], { type: 'image/jpeg' })) }) };
+  prepare?.(w);
   w.eval(fs.readFileSync('src/hero-banner.js', 'utf8'));
   return dom;
 }
@@ -21,6 +22,111 @@ test('banner discovery rejects unrelated destinations and untrusted image source
   assert.equal(result.length, 1);
   assert.equal(result[0].href, 'https://ani.gamer.com.tw/animeVideo.php?sn=2');
   dom.window.close();
+});
+
+test('banner autoplay only runs while visible and resumes a full interval', t => {
+  let reportVisibility;
+  let observed;
+  let timer = -1;
+  const rotations = new Map();
+  const dom = setup(w => {
+    w.matchMedia = () => ({ matches: false });
+    w.IntersectionObserver = class {
+      constructor(callback) { reportVisibility = callback; }
+      observe(element) { observed = element; }
+    };
+    const originalSet = w.setTimeout.bind(w);
+    const originalClear = w.clearTimeout.bind(w);
+    w.setTimeout = (callback, delay, ...args) => {
+      if (delay !== 4500) return originalSet(callback, delay, ...args);
+      rotations.set(--timer, callback);
+      return timer;
+    };
+    w.clearTimeout = id => id < 0 ? rotations.delete(id) : originalClear(id);
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  const now = Date.now();
+  const images = [1, 2].map(n => ({
+    image: `https://truth.bahamut.com.tw/${n}.jpg`, href: `https://ani.gamer.com.tw/animeVideo.php?sn=${n}`,
+    meta: { title: `動畫 ${n}`, version: 3, updated: now },
+  }));
+  w.document.querySelector('.big_banner img').src = images[0].image;
+  w.localStorage.setItem('aniHeroBannerV1', JSON.stringify({ entries: images, sampled: now, sampleVersion: 2 }));
+  w.AniHeroBanner.mount(true);
+  const root = w.document.querySelector('.ani-hero');
+  assert.equal(observed, root);
+  assert.equal(rotations.size, 0);
+  reportVisibility([{ target: root, isIntersecting: true }]);
+  assert.equal(rotations.size, 1);
+  const [firstTimer] = rotations.keys();
+  reportVisibility([{ target: root, isIntersecting: false }]);
+  assert.equal(rotations.size, 0);
+  reportVisibility([{ target: root, isIntersecting: true }]);
+  assert.equal(rotations.size, 1);
+  assert(!rotations.has(firstTimer));
+  root.dispatchEvent(new w.MouseEvent('mouseenter'));
+  assert.equal(rotations.size, 0);
+  root.dispatchEvent(new w.MouseEvent('mouseleave'));
+  assert.equal(rotations.size, 1);
+  root.dispatchEvent(new w.FocusEvent('focusin'));
+  assert.equal(rotations.size, 0);
+  root.dispatchEvent(new w.FocusEvent('focusout', { relatedTarget: w.document.body }));
+  assert.equal(rotations.size, 1);
+  Object.defineProperty(w.document, 'hidden', { configurable: true, value: true });
+  w.document.dispatchEvent(new w.Event('visibilitychange'));
+  assert.equal(rotations.size, 0);
+  Object.defineProperty(w.document, 'hidden', { value: false });
+  w.document.dispatchEvent(new w.Event('visibilitychange'));
+  assert.equal(rotations.size, 1);
+});
+
+test('cold banner discovery waits until the banner is visible', async t => {
+  let visibility;
+  let sample;
+  let visits = 0;
+  const dom = setup(w => {
+    w.IntersectionObserver = class {
+      constructor(callback) { visibility = callback; }
+      observe() {}
+    };
+    const set = w.setTimeout.bind(w);
+    w.setTimeout = (fn, delay, ...args) => {
+      if (delay !== 2000) return set(fn, delay, ...args);
+      sample = fn;
+      return -1;
+    };
+    w.AniAmbientFetch = async url => {
+      assert.equal(url, '/');
+      visits++;
+      return {
+        ok: true,
+        text: async () => '<div class="big_banner"><a href="animeVideo.php?sn=2"><img src="https://truth.bahamut.com.tw/b.jpg"></a></div>',
+      };
+    };
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  const now = Date.now();
+  w.localStorage.setItem('aniHeroBannerV1', JSON.stringify({ entries: [{
+    image: 'https://truth.bahamut.com.tw/a.jpg', href: 'https://ani.gamer.com.tw/animeVideo.php?sn=1',
+    seen: now, meta: { title: '本日精選', version: 3, updated: now },
+  }] }));
+  const flush = () => new Promise(resolve => w.setTimeout(resolve, 0));
+  w.AniHeroBanner.mount(true);
+  await flush();
+  assert.equal(sample, undefined);
+  visibility([{ isIntersecting: true }]);
+  assert.equal(typeof sample, 'function');
+  visibility([{ isIntersecting: false }]);
+  sample();
+  await flush();
+  assert.equal(visits, 0);
+  visibility([{ isIntersecting: true }]);
+  sample();
+  await flush();
+  assert.equal(visits, 1);
+  assert.equal(w.document.querySelectorAll('.ani-hero-dots button').length, 2);
 });
 
 test('metadata uses source values and leaves absent statistics unknown', () => {

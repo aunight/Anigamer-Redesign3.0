@@ -156,6 +156,9 @@
     const images = root.querySelector('.ani-hero-images'), dots = root.querySelector('.ani-hero-dots');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let index = -1, timer, paused = reduced, hover = false, focused = false, renderVersion = 0;
+    let inViewport = typeof IntersectionObserver !== 'function';
+    let sampleReady = false;
+    let sampleTimer;
     const objectUrls = new Map(), decodedImages = new Map(), preloadingImages = new Map(), loadingMetadata = new Map();
     let indexInfo;
     const preloadEntry = (entry) => {
@@ -176,18 +179,19 @@
       preloadingImages.set(entry.image, task);
     };
     const preloadNeighbors = (currentIndex) => {
-      if (entries.length < 2) return;
+      if (!inViewport || document.hidden || entries.length < 2) return;
       const nextIdx = (currentIndex + 1) % entries.length;
       const prevIdx = (currentIndex - 1 + entries.length) % entries.length;
       preloadEntry(entries[nextIdx]);
       if (prevIdx !== nextIdx) preloadEntry(entries[prevIdx]);
       if (entries.length > 3) {
         const rest = () => {
+          if (!inViewport || document.hidden) return;
           for (let offset = 2; offset < entries.length - 1; offset++) {
             preloadEntry(entries[(currentIndex + offset) % entries.length]);
           }
         };
-        if (typeof requestIdleCallback === 'function') requestIdleCallback(rest, { timeout: 2500 });
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(rest);
         else setTimeout(rest, 400);
       }
     };
@@ -203,8 +207,37 @@
     const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ entries, sampled: saved.sampled || 0, sampleVersion: 2 })); } catch {} };
     function schedule() {
       clearTimeout(timer);
-      if (!paused && !hover && !focused && !document.hidden && host.classList.contains('ani-hero-enabled') && entries.length > 1)
+      if (inViewport && !paused && !hover && !focused && !document.hidden && host.classList.contains('ani-hero-enabled') && entries.length > 1)
         timer = setTimeout(() => show(index + 1), 4500);
+    }
+    function scheduleSample() {
+      if (!sampleReady || sampleTimer || !inViewport || document.hidden || !enabledPreview) return;
+      sampleTimer = setTimeout(() => {
+        sampleTimer = 0;
+        const sample = async () => {
+          if (!sampleReady || !inViewport || document.hidden || !enabledPreview) return;
+          sampleReady = false;
+          saved.sampled = Date.now();
+          persist();
+          if (entries.length >= 6) return;
+          try {
+            const response = await aniFetch('/', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
+            if (!response.ok) return;
+            // A template keeps unrelated homepage images from loading during discovery.
+            const snapshot = document.createElement('template');
+            snapshot.innerHTML = await response.text();
+            for (const entry of candidates(snapshot.content)) {
+              if (entries.some(x => x.image === entry.image)) continue;
+              entries.push(entry);
+            }
+            persist();
+            renderDots();
+            schedule();
+          } catch {}
+        };
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(() => { void sample(); });
+        else void sample();
+      }, 2000);
     }
     syncState = schedule;
     const titleHeading = root.querySelector('h2');
@@ -384,33 +417,22 @@
     root.addEventListener('mouseenter', () => { hover = true; schedule(); }); root.addEventListener('mouseleave', () => { hover = false; schedule(); });
     root.addEventListener('focusin', () => { focused = true; schedule(); }); root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { focused = false; schedule(); } });
     root.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(index + (e.key === 'ArrowLeft' ? -1 : 1)); } });
-    document.addEventListener('visibilitychange', schedule);
-    window.addEventListener('pagehide', () => { clearTimeout(timer); for (const u of objectUrls.values()) URL.revokeObjectURL(u); }, { once: true });
+    document.addEventListener('visibilitychange', () => { schedule(); scheduleSample(); });
+    if (!inViewport) new IntersectionObserver(([entry]) => {
+      inViewport = entry.isIntersecting;
+      schedule();
+      scheduleSample();
+    }).observe(root);
+    window.addEventListener('pagehide', () => { clearTimeout(timer); clearTimeout(sampleTimer); sampleTimer = 0; for (const u of objectUrls.values()) URL.revokeObjectURL(u); }, { once: true });
     // Start with today's native banner, keeping its cached metadata if present.
     const firstNativeIndex = entries.findIndex(entry => entry.image === native[0]?.image);
     const firstRender = show(Math.max(0, firstNativeIndex));
     persist();
     // A small bounded sample, at most once per six hours, never a polling loop.
     if (!(saved.sampled > Date.now() - TTL) || (entries.length < 6 && saved.sampleVersion !== 2)) {
-      const sample = async () => {
-        if (!enabledPreview || document.hidden) return;
-        saved.sampled = Date.now(); persist();
-        for (let attempt = 0; attempt < 1 && entries.length < 6; attempt++) {
-          try {
-            const r = await aniFetch('/', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
-            if (!r.ok) break;
-            for (const entry of candidates(new DOMParser().parseFromString(await r.text(), 'text/html'))) {
-              if (entries.some(x => x.image === entry.image)) continue;
-              entries.push(entry); persist(); renderDots(); schedule();
-            }
-          } catch { break; }
-        }
-      };
       firstRender.then(() => {
-        setTimeout(() => {
-          if (typeof requestIdleCallback === 'function') requestIdleCallback(() => { void sample(); }, { timeout: 3000 });
-          else void sample();
-        }, 2000);
+        sampleReady = true;
+        scheduleSample();
       });
     }
   }

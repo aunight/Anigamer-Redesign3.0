@@ -213,7 +213,7 @@ body.ani-ambientlight-ui #BH_background :is(.continue-watch-card, .anime-card-bl
   border-radius: 10px;
   background: transparent !important;
 }
-body.ani-ambientlight-ui #BH_background .continue-watch-card > .ani-hover-outline {
+body.ani-ambientlight-ui #BH_background :is(.continue-watch-card, #blockVideoInSeason .newanime-wrap .anime-card-block) > .ani-hover-outline {
   bottom: 0;
 }
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card:is(:hover, :focus-within) .content-block {

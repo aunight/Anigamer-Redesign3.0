@@ -738,10 +738,18 @@ body.ani-ambientlight-page #blockVideoInSeason .newanime-wrap {
   height: auto !important;
   overflow: visible !important;
 }
-body.ani-ambientlight-page #blockVideoInSeason .newanime-wrap:not(.ani-expanded) .newanime-block > :is(.newanime-date-area, .premium-block):nth-of-type(n + 19) {
+#blockVideoInSeason .newanime-wrap > .ani-date-cursor {
+  display: block;
+  visibility: hidden;
+  inset: 0 auto auto 0;
+}
+#blockVideoInSeason .newanime-wrap.ani-date-following > .ani-date-cursor {
+  visibility: visible;
+}
+body.ani-ambientlight-page #blockVideoInSeason .newanime-wrap:not(.ani-expanded) .newanime-block > :nth-child(n + 19 of .newanime-date-area, .premium-block) {
   display: none !important;
 }
-body.ani-ambientlight-page #blockVideoInSeason .newanime-wrap.ani-expanded .anime-btn-show-more .material-icons-round {
+body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more[aria-expanded='true'] .material-icons-round {
   transform: rotate(180deg) !important;
 }
 body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more {
@@ -5449,8 +5457,8 @@ body.ani-ambientlight-page #BH_background .anime-btn-show-more::after {
   animation: aniDividerBreath 3.6s ease-in-out infinite;
   background: var(--ani-accent, #3dafb6) !important;
 }
-body.ani-ambientlight-page #BH_background :is(#blockVideoInSeason.ani-week-expanded, .newanime-wrap.ani-expanded) .anime-btn-show-more::before,
-body.ani-ambientlight-page #BH_background :is(#blockVideoInSeason.ani-week-expanded, .newanime-wrap.ani-expanded) .anime-btn-show-more::after,
+body.ani-ambientlight-page #BH_background :is(#blockVideoInSeason.ani-week-expanded .anime-btn-show-more, .newanime-wrap .anime-btn-show-more[aria-expanded='true'])::before,
+body.ani-ambientlight-page #BH_background :is(#blockVideoInSeason.ani-week-expanded .anime-btn-show-more, .newanime-wrap .anime-btn-show-more[aria-expanded='true'])::after,
 body.ani-ambientlight-page #BH_background .anime-btn-show-more[aria-expanded='true']::before,
 body.ani-ambientlight-page #BH_background .anime-btn-show-more[aria-expanded='true']::after {
   animation: none !important;

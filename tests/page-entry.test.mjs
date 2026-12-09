@@ -171,11 +171,11 @@ test('reload shows the full opening until the themed UI is ready even on an inte
   assert.equal(root.dataset.aniBooting, undefined);
 });
 
-test('a missing readiness event cannot keep the opening overlay indefinitely', t => {
+test('the homepage opening releases shortly after the DOM is ready even if theme readiness is missing', t => {
   const { w, fire } = createPage(t);
   w.eval(entry);
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
-  fire(5000);
+  fire(250);
   assert(!w.document.documentElement.dataset.aniBooting);
   assert(w.document.querySelector('.ani-intro-reveal'));
 });
