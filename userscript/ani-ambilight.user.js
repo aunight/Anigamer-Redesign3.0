@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.10.0
+// @version      3.12.0
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/8d40c47a5fbba18a85ea2bad2568cfd702b7d1e3/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/3b113029905f3e7eddd4d00df76c88a95896dbb1/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -131,7 +131,7 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
     observer.observe(document, { childList: true, subtree: true });
   }
   GM_addStyle(
-    "/*! Animate.css 4.1.1 | https://animate.style/\nThe MIT License (MIT)\n\nCopyright (c) 2020 Daniel Eden\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n*/\n:root {\n  --animate-duration: 1s;\n  --animate-delay: 1s;\n  --animate-repeat: 1;\n}\n\n.animate__animated {\n  animation-duration: var(--animate-duration);\n  animation-fill-mode: both;\n}\n\n.animate__animated.animate__infinite {\n  animation-iteration-count: infinite;\n}\n\n.animate__animated.animate__repeat-1 {\n  animation-iteration-count: var(--animate-repeat);\n}\n\n.animate__animated.animate__repeat-2 {\n  animation-iteration-count: calc(var(--animate-repeat) * 2);\n}\n\n.animate__animated.animate__repeat-3 {\n  animation-iteration-count: calc(var(--animate-repeat) * 3);\n}\n\n.animate__animated.animate__delay-1s {\n  animation-delay: var(--animate-delay);\n}\n\n.animate__animated.animate__delay-2s {\n  animation-delay: calc(var(--animate-delay) * 2);\n}\n\n.animate__animated.animate__delay-3s {\n  animation-delay: calc(var(--animate-delay) * 3);\n}\n\n.animate__animated.animate__delay-4s {\n  animation-delay: calc(var(--animate-delay) * 4);\n}\n\n.animate__animated.animate__delay-5s {\n  animation-delay: calc(var(--animate-delay) * 5);\n}\n\n.animate__animated.animate__faster {\n  animation-duration: calc(var(--animate-duration) / 2);\n}\n\n.animate__animated.animate__fast {\n  animation-duration: calc(var(--animate-duration) * 0.8);\n}\n\n.animate__animated.animate__slow {\n  animation-duration: calc(var(--animate-duration) * 2);\n}\n\n.animate__animated.animate__slower {\n  animation-duration: calc(var(--animate-duration) * 3);\n}\n\n@media print, (prefers-reduced-motion: reduce) {\n  .animate__animated {\n    animation-duration: 1ms !important;\n    transition-duration: 1ms !important;\n    animation-iteration-count: 1 !important;\n  }\n\n  .animate__animated[class*='Out'] {\n    opacity: 0;\n  }\n}\n\n@keyframes fadeIn {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.animate__fadeIn {\n  animation-name: fadeIn;\n}\n\n@keyframes fadeOut {\n  from {\n    opacity: 1;\n  }\n\n  to {\n    opacity: 0;\n  }\n}\n\n.animate__fadeOut {\n  animation-name: fadeOut;\n}\n\nhtml[data-ani-booting='true'] { background:#111c2b !important; }\r\nhtml[data-ani-booting='true']:not([data-ani-rating-home='true']) { overflow:hidden !important; }\r\nhtml[data-ani-booting='true'] > body { opacity: 0 !important; visibility: hidden !important; }\r\n/* Native dialogs and popovers can render above the document cover. */\r\nhtml[data-ani-booting='true'] :is(dialog, [popover]),\r\nhtml[data-ani-booting='true'] :is(dialog, [popover])::backdrop {\r\n  opacity: 0 !important;\r\n  visibility: hidden !important;\r\n}\r\nhtml.ani-light-mode[data-ani-booting='true'] { background:#eaf1f8 !important; }\r\nhtml[data-ani-home-below='hidden'] #BH_background #blockVideoInSeason ~ :not(#blockContinueWatch) {\r\n  display: none !important;\r\n}\r\nhtml[data-ani-hide-continue-watch] #BH_background #blockContinueWatch { display: none !important; }\r\nhtml[data-ani-rating-home=\"true\"],\r\nhtml[data-ani-rating-home=\"true\"] > body {\r\n  scrollbar-width: none !important;\r\n  scrollbar-gutter: auto !important;\r\n}\r\nhtml[data-ani-rating-home=\"true\"]::-webkit-scrollbar,\r\nhtml[data-ani-rating-home=\"true\"] > body::-webkit-scrollbar {\r\n  display: none !important;\r\n}\r\nhtml[data-ani-home-below] #BH_background #blockVideoInSeason ~ [data-ani-home-section='hidden']:not(#blockContinueWatch) { display: none !important; }\r\nhtml[data-ani-home-below='visible'] #BH_background #blockVideoInSeason ~ [data-ani-home-section='waiting']:not(#blockContinueWatch) {\r\n  content-visibility: auto;\r\n  contain-intrinsic-block-size: auto 300px;\r\n}\r\n@media (prefers-reduced-motion: no-preference) {\r\n  html:not([data-ani-booting]) > body.ani-home-page.ani-ambientlight-page #BH_background\r\n    :is(.big_banner.ani-hero-enabled > .ani-hero, .ani-fp-card, .ani-wx-card, #continueWatch[data-ani-continue-sized], #blockVideoInSeason .newanime-wrap, .animate-theme-list) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  body.ani-home-page.ani-ambientlight-page .ani-wx-card[data-ani-wx-ready] > :is(.ani-wx-sky, .ani-wx-side) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  @keyframes aniHomeModuleIn {\r\n    from { opacity: 0; }\r\n    to { opacity: 1; }\r\n  }\r\n}\r\nhtml[data-ani-episode-preview='true'] #BH_background .season ul:not([data-ani-ep-rendered]) > li:nth-of-type(n + 7),\r\nhtml[data-ani-episode-preview='true'] #BH_background .ani-season-more-btn {\r\n  display: none !important;\r\n}\r\n/* The opaque intro covers the live page until the crossfade begins. */\r\n#ani_video .vjs-poster { filter:blur(6px); }\r\n.ani-home-intro {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 2147483000;\r\n  display: grid;\r\n  place-items: center;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  pointer-events: none;\r\n  background: radial-gradient(ellipse at center, #244351, #111c2b 72%);\r\n  transition: opacity 180ms ease-out;\r\n}\r\n.ani-home-intro.ani-intro-reveal { opacity: 0; }\r\n.ani-home-intro::before, .ani-home-intro::after {\r\n  content: '';\r\n  position: absolute;\r\n  width: min(95vw, 125vh);\r\n  aspect-ratio: 1;\r\n  border-radius: 50%;\r\n  background: radial-gradient(closest-side, transparent 32%, #4db9c323 48%, #52d2d854 58%, transparent 80%);\r\n  animation: aniIntroRipple 2.6s ease-out infinite;\r\n  will-change: transform, opacity;\r\n}\r\n.ani-home-intro::after { animation-delay: -1.3s; }\r\n@keyframes aniIntroRipple {\r\n  from { transform: scale(.55); opacity: .95; }\r\n  to { transform: scale(1.7); opacity: 0; }\r\n}\r\n.ani-intro-plate {\r\n  position: relative;\r\n  z-index: 1;\r\n  display: grid;\r\n  justify-items: center;\r\n  gap: 16px;\r\n  max-width: calc(100vw - 40px);\r\n  text-align: center;\r\n}\r\n.ani-intro-logo { position: relative; width: min(220px, 65vw); aspect-ratio: 516 / 200; }\r\n.ani-logo-layer { position: absolute; inset: 0; animation: aniIntroHop 1.4s ease-in-out infinite; will-change: transform; }\r\n.ani-logo-layer-2 { animation-delay: -1.3s; }\r\n.ani-logo-layer-3 { animation-delay: -1.2s; }\r\n.ani-logo-layer svg { width: 100%; height: 100%; overflow: visible; }\r\n@keyframes aniIntroHop {\r\n  0%, 40%, 72%, 100% { transform: translateY(0); }\r\n  20% { transform: translateY(-9px); }\r\n  55% { transform: translateY(-5px); }\r\n  84% { transform: translateY(-2px); }\r\n}\r\n.ani-intro-caption { color: #e8f4fa; font: 600 clamp(28px,4vw,44px)/1.2 var(--ani-font,system-ui,sans-serif); }\r\n.ani-intro-credit { color: #aac4d0; font: 400 13px/1.6 var(--ani-font,system-ui,sans-serif); }\r\n@media (prefers-reduced-motion: reduce) {\r\n  .ani-home-intro { transition: none; }\r\n  .ani-logo-layer, .ani-home-intro::before, .ani-home-intro::after { animation: none; }\r\n}\r\n.ani-route-cover { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: #111c2b; transition: opacity 240ms cubic-bezier(.2,.65,.3,1); }\r\n.ani-route-visible { opacity: 0; }\r\n@media (prefers-reduced-motion: reduce) { .ani-route-cover { transition: none; } }\r\nhtml.ani-light-mode .ani-home-intro { background: radial-gradient(ellipse at center, #f6fafe, #e4eef7 72%); }\r\nhtml.ani-light-mode .ani-intro-caption { color: #142232; }\r\nhtml.ani-light-mode .ani-intro-credit { color: #526478; }\r\nhtml.ani-light-mode .ani-route-cover { background: #eaf1f8; }\r\n\r\n/* Native review stars have a viewBox, but no intrinsic width or height. */\r\n#acg_review .user-star-block svg.user-star {\r\n  width: 24px;\r\n  height: 24px;\r\n  max-width: 32px;\r\n  max-height: 32px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n/* Keep StarMap's launcher available to the settings category. */\r\nhtml[data-ani-rating-integrated]:has(#ani-view-settings-panel) .top_btn_rating_setting {\r\n  display: none !important;\r\n}\r\n\r\n/* The rating helper adds its controls before the themed sorter initializes. */\r\n#BH_background .theme-title-block label[style*=\"padding-left\"]:has(> input[type=\"checkbox\"][style*=\"1.5em\"]),\r\n#BH_background .theme-title-block span[style*=\"padding-left\"]:has(+ label[style*=\"padding-left\"] > input[type=\"checkbox\"][style*=\"1.5em\"]),\r\n.ani-home-page #ani-sort-progress-bar,\r\nhtml[data-ani-rating-home=\"true\"] #ani-sort-progress-bar,\r\n.ani-legacy-rating-progress {\r\n  display: none !important;\r\n}\r\n\r\n/* The clock contains only its icon and time. Rating helpers can append an inline pill here. */\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area :is(.tm-acg-rating, .ani-custom-rating),\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area .anime-hours-block > :not(.anime-clock-img, .anime-hours) {\r\n  display: none !important;\r\n}\r\n",
+    "/*! Animate.css 4.1.1 | https://animate.style/\nThe MIT License (MIT)\n\nCopyright (c) 2020 Daniel Eden\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n*/\n:root {\n  --animate-duration: 1s;\n  --animate-delay: 1s;\n  --animate-repeat: 1;\n}\n\n.animate__animated {\n  animation-duration: var(--animate-duration);\n  animation-fill-mode: both;\n}\n\n.animate__animated.animate__infinite {\n  animation-iteration-count: infinite;\n}\n\n.animate__animated.animate__repeat-1 {\n  animation-iteration-count: var(--animate-repeat);\n}\n\n.animate__animated.animate__repeat-2 {\n  animation-iteration-count: calc(var(--animate-repeat) * 2);\n}\n\n.animate__animated.animate__repeat-3 {\n  animation-iteration-count: calc(var(--animate-repeat) * 3);\n}\n\n.animate__animated.animate__delay-1s {\n  animation-delay: var(--animate-delay);\n}\n\n.animate__animated.animate__delay-2s {\n  animation-delay: calc(var(--animate-delay) * 2);\n}\n\n.animate__animated.animate__delay-3s {\n  animation-delay: calc(var(--animate-delay) * 3);\n}\n\n.animate__animated.animate__delay-4s {\n  animation-delay: calc(var(--animate-delay) * 4);\n}\n\n.animate__animated.animate__delay-5s {\n  animation-delay: calc(var(--animate-delay) * 5);\n}\n\n.animate__animated.animate__faster {\n  animation-duration: calc(var(--animate-duration) / 2);\n}\n\n.animate__animated.animate__fast {\n  animation-duration: calc(var(--animate-duration) * 0.8);\n}\n\n.animate__animated.animate__slow {\n  animation-duration: calc(var(--animate-duration) * 2);\n}\n\n.animate__animated.animate__slower {\n  animation-duration: calc(var(--animate-duration) * 3);\n}\n\n@media print, (prefers-reduced-motion: reduce) {\n  .animate__animated {\n    animation-duration: 1ms !important;\n    transition-duration: 1ms !important;\n    animation-iteration-count: 1 !important;\n  }\n\n  .animate__animated[class*='Out'] {\n    opacity: 0;\n  }\n}\n\n@keyframes fadeIn {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.animate__fadeIn {\n  animation-name: fadeIn;\n}\n\n@keyframes fadeOut {\n  from {\n    opacity: 1;\n  }\n\n  to {\n    opacity: 0;\n  }\n}\n\n.animate__fadeOut {\n  animation-name: fadeOut;\n}\n\nhtml[data-ani-booting='true'] { background:#111c2b !important; }\r\nhtml[data-ani-booting='true']:not([data-ani-rating-home='true']) { overflow:hidden !important; }\r\nhtml[data-ani-booting='true'] > body { opacity: 0 !important; visibility: hidden !important; }\r\n/* Native dialogs and popovers can render above the document cover. */\r\nhtml[data-ani-booting='true'] :is(dialog, [popover]),\r\nhtml[data-ani-booting='true'] :is(dialog, [popover])::backdrop {\r\n  opacity: 0 !important;\r\n  visibility: hidden !important;\r\n}\r\nhtml.ani-light-mode[data-ani-booting='true'] { background:#eaf1f8 !important; }\r\nhtml[data-ani-home-below='hidden'] #BH_background #blockVideoInSeason ~ :not(#blockContinueWatch) {\r\n  display: none !important;\r\n}\r\nhtml[data-ani-hide-continue-watch] #BH_background #blockContinueWatch { display: none !important; }\r\nhtml[data-ani-hide-home-banner] body.ani-home-page #BH_background .big_banner,\r\nhtml[data-ani-hide-home-banner] body.ani-home-page #BH_background .big_banner.ani-hero-enabled { display: none !important; }\r\nhtml[data-ani-rating-home=\"true\"],\r\nhtml[data-ani-rating-home=\"true\"] > body {\r\n  scrollbar-width: none !important;\r\n  scrollbar-gutter: auto !important;\r\n}\r\nhtml[data-ani-rating-home=\"true\"]::-webkit-scrollbar,\r\nhtml[data-ani-rating-home=\"true\"] > body::-webkit-scrollbar {\r\n  display: none !important;\r\n}\r\nhtml[data-ani-home-below] #BH_background #blockVideoInSeason ~ [data-ani-home-section='hidden']:not(#blockContinueWatch) { display: none !important; }\r\nhtml[data-ani-home-below='visible'] #BH_background #blockVideoInSeason ~ [data-ani-home-section='waiting']:not(#blockContinueWatch) {\r\n  content-visibility: auto;\r\n  contain-intrinsic-block-size: auto 300px;\r\n}\r\n@media (prefers-reduced-motion: no-preference) {\r\n  html:not([data-ani-booting]) > body.ani-home-page.ani-ambientlight-page #BH_background\r\n    :is(.big_banner.ani-hero-enabled > .ani-hero, .ani-fp-card, .ani-wx-card, #continueWatch[data-ani-continue-sized], #blockVideoInSeason .newanime-wrap, .animate-theme-list) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  body.ani-home-page.ani-ambientlight-page .ani-wx-card[data-ani-wx-ready] > :is(.ani-wx-sky, .ani-wx-side) {\r\n    animation: aniHomeModuleIn 220ms ease-out;\r\n  }\r\n  @keyframes aniHomeModuleIn {\r\n    from { opacity: 0; }\r\n    to { opacity: 1; }\r\n  }\r\n}\r\nhtml[data-ani-episode-preview='true'] #BH_background .season ul:not([data-ani-ep-rendered]) > li:nth-of-type(n + 7),\r\nhtml[data-ani-episode-preview='true'] #BH_background .ani-season-more-btn {\r\n  display: none !important;\r\n}\r\n/* The opaque intro covers the live page until the crossfade begins. */\r\n#ani_video .vjs-poster { filter:blur(6px); }\r\n.ani-home-intro {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 2147483000;\r\n  display: grid;\r\n  place-items: center;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  pointer-events: none;\r\n  background: radial-gradient(ellipse at center, #244351, #111c2b 72%);\r\n  transition: opacity 180ms ease-out;\r\n}\r\n.ani-home-intro.ani-intro-reveal { opacity: 0; }\r\n.ani-home-intro::before, .ani-home-intro::after {\r\n  content: '';\r\n  position: absolute;\r\n  width: min(95vw, 125vh);\r\n  aspect-ratio: 1;\r\n  border-radius: 50%;\r\n  background: radial-gradient(closest-side, transparent 32%, #4db9c323 48%, #52d2d854 58%, transparent 80%);\r\n  animation: aniIntroRipple 2.6s ease-out infinite;\r\n  will-change: transform, opacity;\r\n}\r\n.ani-home-intro::after { animation-delay: -1.3s; }\r\n@keyframes aniIntroRipple {\r\n  from { transform: scale(.55); opacity: .95; }\r\n  to { transform: scale(1.7); opacity: 0; }\r\n}\r\n.ani-intro-plate {\r\n  position: relative;\r\n  z-index: 1;\r\n  display: grid;\r\n  justify-items: center;\r\n  gap: 16px;\r\n  max-width: calc(100vw - 40px);\r\n  text-align: center;\r\n}\r\n.ani-intro-logo { position: relative; width: min(220px, 65vw); aspect-ratio: 516 / 200; }\r\n.ani-logo-layer { position: absolute; inset: 0; animation: aniIntroHop 1.4s ease-in-out infinite; will-change: transform; }\r\n.ani-logo-layer-2 { animation-delay: -1.3s; }\r\n.ani-logo-layer-3 { animation-delay: -1.2s; }\r\n.ani-logo-layer svg { width: 100%; height: 100%; overflow: visible; }\r\n@keyframes aniIntroHop {\r\n  0%, 40%, 72%, 100% { transform: translateY(0); }\r\n  20% { transform: translateY(-9px); }\r\n  55% { transform: translateY(-5px); }\r\n  84% { transform: translateY(-2px); }\r\n}\r\n.ani-intro-caption { color: #e8f4fa; font: 600 clamp(28px,4vw,44px)/1.2 var(--ani-font,system-ui,sans-serif); }\r\n.ani-intro-credit { color: #aac4d0; font: 400 13px/1.6 var(--ani-font,system-ui,sans-serif); }\r\n@media (prefers-reduced-motion: reduce) {\r\n  .ani-home-intro { transition: none; }\r\n  .ani-logo-layer, .ani-home-intro::before, .ani-home-intro::after { animation: none; }\r\n}\r\n.ani-route-cover { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: #111c2b; transition: opacity 240ms cubic-bezier(.2,.65,.3,1); }\r\n.ani-route-visible { opacity: 0; }\r\n@media (prefers-reduced-motion: reduce) { .ani-route-cover { transition: none; } }\r\nhtml.ani-light-mode .ani-home-intro { background: radial-gradient(ellipse at center, #f6fafe, #e4eef7 72%); }\r\nhtml.ani-light-mode .ani-intro-caption { color: #142232; }\r\nhtml.ani-light-mode .ani-intro-credit { color: #526478; }\r\nhtml.ani-light-mode .ani-route-cover { background: #eaf1f8; }\r\n\r\n/* Native review stars have a viewBox, but no intrinsic width or height. */\r\n#acg_review .user-star-block svg.user-star {\r\n  width: 24px;\r\n  height: 24px;\r\n  max-width: 32px;\r\n  max-height: 32px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n/* Keep StarMap's launcher available to the settings category. */\r\nhtml[data-ani-rating-integrated]:has(#ani-view-settings-panel) .top_btn_rating_setting {\r\n  display: none !important;\r\n}\r\n\r\n/* The rating helper adds its controls before the themed sorter initializes. */\r\n#BH_background .theme-title-block label[style*=\"padding-left\"]:has(> input[type=\"checkbox\"][style*=\"1.5em\"]),\r\n#BH_background .theme-title-block span[style*=\"padding-left\"]:has(+ label[style*=\"padding-left\"] > input[type=\"checkbox\"][style*=\"1.5em\"]),\r\n.ani-home-page #ani-sort-progress-bar,\r\nhtml[data-ani-rating-home=\"true\"] #ani-sort-progress-bar,\r\n.ani-legacy-rating-progress {\r\n  display: none !important;\r\n}\r\n\r\n/* The clock contains only its icon and time. Rating helpers can append an inline pill here. */\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area :is(.tm-acg-rating, .ani-custom-rating),\r\n.ani-ambientlight-ui #blockVideoInSeason .newanime-date-area .anime-hours-block > :not(.anime-clock-img, .anime-hours) {\r\n  display: none !important;\r\n}\r\n",
   );
   (function setFavicon() {
     if (window.self !== window.top) return;
@@ -189,6 +189,7 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
       try {
         const saved = JSON.parse(localStorage.getItem('aniSettingsBootCacheV1') || localStorage.getItem('aniAmbientSettingsV1') || 'null');
         root.toggleAttribute('data-ani-hide-continue-watch', saved?.showContinueWatch === false);
+        root.toggleAttribute('data-ani-hide-home-banner', saved?.showHomeBanner === false);
       } catch {}
     }
     const readLightHint = () => {
@@ -932,6 +933,9 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
     }
 
     const MANUAL_SKIP_OVERRIDES = {
+      52996: {
+        op: { startTime: 70, endTime: 160.201, skipType: 'op', source: 'manual' },
+      },
       53036: {
         op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
       },
@@ -1024,8 +1028,10 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
 
     function readCachedSkipInfo(video) {
       const entries = readEpisodeCache();
+      const cached = cachedEpisodeResult(episodeCacheKey('chapters', video?.duration), entries);
+      const manual = MANUAL_SKIP_OVERRIDES[new URLSearchParams(location.search).get('sn') || ''];
       return {
-        chapters: cachedEpisodeResult(episodeCacheKey('chapters', video?.duration), entries),
+        chapters: manual && cached !== undefined ? { ...cached, ...manual, found: true } : cached,
         audio: cachedEpisodeResult(episodeCacheKey('audio', video?.duration), entries),
       };
     }
@@ -1275,7 +1281,9 @@ Player settings icons: sliders, camera, film, clock, filter, globe, wave-square,
         const manualOverride = MANUAL_SKIP_OVERRIDES[sn] || null;
         const cacheKey = episodeCacheKey('chapters', duration);
         const cached = await restoreEpisodeResult(cacheKey);
-        if (cached !== undefined) return cached;
+        if (cached !== undefined) {
+          return manualOverride ? { ...cached, ...manualOverride, found: true } : cached;
+        }
         const { title, episode, cumulative } = readEpisodeAndTitle();
         if (!title || !episode) return { op: null, ed: null, idMal: null, found: false };
 
@@ -4647,6 +4655,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         showEpisodeDescription: true,
         scrollMiniPlayer: true,
         playbackSeekSeconds: 5,
+        normalSpeedDuringSegments: false,
         autoSkipIntro: false,
         autoSkipEnding: false,
         showEndingScreen: true,
@@ -4684,6 +4693,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         showFootprint: true,
         showWeather: true,
         showContinueWatch: true,
+        showHomeBanner: true,
+        seasonHoverGlass: true,
         showHomeBelowSeason: true,
         ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
         continuePreviewSound: false,
@@ -4948,12 +4959,15 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           name: '一般',
           fields: [
             ['hideSidebarAds', '隱藏右側頁面廣告', 'boolean'],
+            ['showHomeBanner', '顯示首頁 Banner', 'boolean'],
             ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
             ['showWeather', '顯示天氣實況', 'boolean'],
             ['showContinueWatch', '顯示繼續觀看', 'boolean'],
-            ...homeSectionFields,
-            ['showHomeNews', '顯示首頁新聞', 'boolean'],
             ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
+            ['seasonHoverGlass', '本季新番封面標籤毛玻璃', 'boolean'],
+            ...homeSectionFields.slice(0, -1),
+            ['showHomeNews', '顯示首頁新聞', 'boolean'],
+            ...homeSectionFields.slice(-1),
             ['showInfo', '顯示作品簡介', 'boolean'],
             ['showRelated', '顯示相關動畫', 'boolean'],
             ['showNews', '顯示相關新聞', 'boolean'],
@@ -4962,6 +4976,12 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             ['blurEpisodeThumbnails', '模糊分集截圖', 'boolean'],
             ['episodeThumbnailGrid', '六欄縮圖選集（100 集以內）', 'boolean'],
             ['scrollMiniPlayer', '下滑時顯示子母畫面', 'boolean'],
+            [
+              'normalSpeedDuringSegments',
+              '片頭／片尾以正常倍速播放',
+              'boolean',
+              '須開啟「開啟偵測跳過片頭／片尾」。偵測到片頭或片尾時以 1 倍速播放，離開該段後恢復原本倍速。',
+            ],
             ['playbackSeekSeconds', '快轉／倒轉秒數', 1, 60, 1, ' 秒'],
             ['spoilerBlurEnabled', '啟用避雷薄碼遮罩（依標籤／關鍵字模糊封面）', 'boolean'],
             ['spoilerBlurTags', '避雷遮罩標籤（以逗號分隔，如 BL,GL,血腥暴力,年齡限制）', 'text'],
@@ -5378,6 +5398,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           const [key, label, type] = field;
           if (key === 'pageBackgroundStyle')
             return `<fieldset class="ani-background-picker"><legend>${label}</legend>${field[3].map(([value, name]) => `<button type="button" data-background-choice="${value}" aria-pressed="false"><span class="ani-background-swatch" data-bg-style="${value}"></span><span>${name}</span></button>`).join('')}</fieldset>`;
+          if (key === 'colorTheme') {
+            const colors = { slate: '#273a55', neutral: '#55565c', paper: '#d9c8af', forest: '#466857', violet: '#826a99' };
+            return `<fieldset class="ani-theme-colors"><legend>${label}</legend><select hidden aria-hidden="true" tabindex="-1" data-setting="${key}">${field[3].map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}</select><div class="ani-theme-color-choices">${field[3].map(([value, name]) => `<button type="button" data-color-theme-choice="${value}" aria-pressed="false"><span class="ani-theme-color-dot" style="--ani-theme-swatch:${colors[value]}" aria-hidden="true"></span><span>${name}</span></button>`).join('')}</div></fieldset>`;
+          }
           if (key === 'pageBackgroundImage')
             return `<label class="ani-settings-select">${label}<input type="text" maxlength="2048" data-setting="${key}" placeholder="https://…"></label>`;
           if (type === 'color')
@@ -5410,7 +5434,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               '</div></fieldset>'
             );
           }
-          if (type === 'boolean') return `<label class="ani-settings-option"><input type="checkbox" role="switch" data-setting="${key}">${label}</label>`;
+          if (type === 'boolean')
+            return `<label class="ani-settings-option"${field[3] ? ` title="${field[3]}"` : ''}><input type="checkbox" role="switch" data-setting="${key}"${field[3] ? ` aria-description="${field[3]}"` : ''}>${label}</label>`;
           if (type === 'select')
             return `<label class="ani-settings-select">${label}<select data-setting="${key}">${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
           return `<label class="ani-settings-range">${label}<output data-value="${key}"></output><input type="range" aria-label="${label}" data-setting="${key}" min="${field[2]}" max="${field[3]}" step="${field[4]}"></label>`;
@@ -5421,8 +5446,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
               ? ''
               : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
           const compact = field[2] === 'boolean';
-          return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}${resetHtml}${field[0] === 'customFontGoogle' ? '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>' : ''}</div>`;
+          return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}${resetHtml}</div>`;
         };
+        const customFontHelp =
+          '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>';
         const chevron =
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const preset =
@@ -5447,24 +5474,45 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             .join('') +
           '</div><p class="ani-settings-help">套用主題會改變配色、文字大小與透明度。影片排列和光暈速度不會跟著改。</p>';
         const sectionHeadings = {
-          general: { showFootprint: '首頁', showInfo: '播放頁', spoilerBlurEnabled: '避雷與提醒' },
-          themes: { colorTheme: '自訂配色' },
-          light: { intensity: '亮度與色彩', blur: '畫面細節' },
           surfaces: {
             settingsOpacity: '透明度',
             footerGlow: '光暈效果',
           },
-          layout: { watchLayout: '分區重排', customWatchWidth: '寬度與間距' },
-          content: {
-            showDanmu: '顯示哪些資訊',
-            focusMode: '快速整理頁面',
-            foldRelated: '個別收合按鈕',
-            episodeStyle: '集數與留言',
-          },
-          performance: { adaptiveQuality: '自動畫質', fps: '更新與同步' },
+        };
+        const sectionTabs = {
+          general: [
+            ['hideSidebarAds', '首頁', 'layout'],
+            ['showInfo', '播放頁', 'content'],
+            ['spoilerBlurEnabled', '避雷與提醒', 'general'],
+          ],
+          themes: [
+            [null, '主題套用', 'themes'],
+            ['colorTheme', '自訂配色', 'appearance'],
+          ],
+          light: [
+            ['method', '延伸方式', 'layout'],
+            ['intensity', '亮度與畫面細節', 'themes'],
+          ],
+          appearance: [
+            ['appearance', '背景與外觀', 'themes'],
+            ['fontFamily', '字體與閱讀', 'appearance'],
+          ],
+          layout: [
+            ['watchLayout', '分區重排', 'layout'],
+            ['customWatchWidth', '寬度與間距', 'bars'],
+          ],
+          content: [
+            ['showDanmu', '顯示資訊', 'content'],
+            ['focusMode', '快速收合', 'layout'],
+            ['episodeStyle', '集數與留言', 'general'],
+          ],
+          performance: [
+            ['adaptiveQuality', '自動畫質', 'performance'],
+            ['fps', '更新與同步', 'light'],
+          ],
         };
         const backup =
-          '<div class="ani-settings-actions">' +
+          '<div class="ani-settings-actions ani-settings-backup-actions" hidden>' +
           '<button type="button" class="ani-pill-btn" data-action="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6"/></svg><span>還原預設</span></button>' +
           `<button type="button" class="ani-pill-btn" data-action="export">${backupIcons.export}<span>匯出設定</span></button>` +
           `<button type="button" class="ani-pill-btn" data-action="import">${backupIcons.import}<span>匯入設定</span></button>` +
@@ -5543,6 +5591,59 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           '<li><strong>動畫瘋·Plus</strong><span>Chrome 擴充版工具列整合</span><a class="ani-pill-btn ani-pill-sm" href="https://xu3u04u48.github.io/Anime_Crazy_Dot_Plus/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>官方網站</span></a></li>' +
           additionalCredits +
           '</ul></div>';
+        const fontPreview =
+          '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p>' +
+          '<p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p>' +
+          '<p data-font-status class="ani-settings-help" role="status"></p>';
+        const sectionContent = {
+          'themes:主題套用': { before: themes },
+          'light:延伸方式': { before: preset, after: '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' },
+          'appearance:字體與閱讀': { after: fontPreview },
+          'performance:自動畫質': { before: performancePreset },
+          'performance:更新與同步': { after: '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' },
+          bars: { after: '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' },
+          credit: { after: creditCard },
+        };
+        const renderFields = (category, keys, label) => {
+          const { before = '', after = '' } = sectionContent[label ? `${category.id}:${label}` : category.id] || {};
+          const controls = keys
+            .map((key) => {
+              const heading = sectionHeadings[category.id]?.[key];
+              return (
+                (heading ? `<h4 class="ani-settings-subheading">${heading}</h4>` : '') +
+                fieldHTML(fields.get(key)) +
+                (key === 'danmuFontEnabled' ? customFontHelp : '')
+              );
+            })
+            .join('');
+          return `<div class="ani-settings-fields">${before}${controls}</div>${after}`;
+        };
+        const renderCategory = (category) => {
+          const tabs = sectionTabs[category.id];
+          const wrapper = (markup) => `<section data-settings-page="${category.id}" hidden>${markup}</section>`;
+          if (!tabs) return wrapper(renderFields(category, category.keys));
+
+          const keys = tabs.map(([start], index) => {
+            if (start === null) return [];
+            const next = tabs[index + 1]?.[0];
+            return category.keys.slice(category.keys.indexOf(start), next ? category.keys.indexOf(next) : undefined);
+          });
+          const tabId = (index) => `ani-settings-${category.id}-tab-${index}`;
+          const panelId = (index) => `ani-settings-${category.id}-panel-${index}`;
+          const buttons = tabs
+            .map(
+              ([, label, icon], index) =>
+                `<button type="button" role="tab" id="${tabId(index)}" aria-controls="${panelId(index)}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}">${categoryIcon(icon)}<span>${label}</span></button>`,
+            )
+            .join('');
+          const panels = tabs
+            .map(
+              ([, label], index) =>
+                `<div class="ani-settings-subpanel" role="tabpanel" id="${panelId(index)}" aria-labelledby="${tabId(index)}" tabindex="0"${index === 0 ? '' : ' hidden'}>${renderFields(category, keys[index], label)}</div>`,
+            )
+            .join('');
+          return wrapper(`<div class="ani-settings-subtabs" role="tablist" aria-label="${category.name}的子分類">${buttons}</div>${panels}`);
+        };
         return (
           '<div class="ani-settings-home" data-settings-home>' +
           categories
@@ -5555,13 +5656,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           categories.map((c) => `<button type="button" data-category-shortcut="${c.id}">${categoryIcon(c.id)}<span>${c.name}</span></button>`).join('') +
           '</nav><div class="ani-settings-breadcrumb"><button type="button" data-settings-back aria-label="返回設定分類">' +
           chevron +
-          '<span>所有設定</span></button><h3 data-category-title></h3><button type="button" class="ani-setting-reset ani-category-reset" data-reset-category aria-label="還原此分類的設定" title="恢復此分類的預設值"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
-          categories
-            .map(
-              (c) =>
-                `<section data-settings-page="${c.id}" hidden>${c.id === 'general' ? backup : ''}<div class="ani-settings-fields">${c.id === 'themes' ? themes : ''}${c.id === 'performance' ? performancePreset : ''}${c.id === 'light' ? preset : ''}${c.keys.map((k) => (sectionHeadings[c.id]?.[k] ? `<h4 class="ani-settings-subheading">${sectionHeadings[c.id][k]}</h4>` : '') + fieldHTML(fields.get(k))).join('')}</div>${c.id === 'appearance' ? '<p class="ani-font-preview" data-font-preview>動畫瘋・作品資訊與留言 Aa 123</p><p class="ani-settings-help">頁面文字會使用此字體。影片內建字幕不受影響。</p><p data-font-status class="ani-settings-help" role="status"></p>' : ''}${c.id === 'light' ? '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' : ''}${c.id === 'performance' ? '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' : ''}${c.id === 'bars' ? '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' : ''}${c.id === 'credit' ? creditCard : ''}</section>`,
-            )
-            .join('') +
+          '<span>所有設定</span></button><h3 data-category-title></h3>' +
+          backup +
+          '<button type="button" class="ani-setting-reset ani-category-reset" data-reset-category aria-label="還原此分類的設定" title="恢復此分類的預設值"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+          categories.map(renderCategory).join('') +
           '</div><p class="ani-settings-status" role="status" aria-live="polite"></p>'
         );
       }
@@ -5605,6 +5703,23 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           }
           if (heading.hidden === hasVisibleOption) heading.hidden = !hasVisibleOption;
         }
+        for (const group of root.querySelectorAll('.ani-settings-fields')) {
+          const rows = [...group.children].filter((element) => !element.hidden);
+          const control = (row) =>
+            row?.matches('.ani-setting-row') ? row.querySelector('input[type="checkbox"], input[type="range"], select:not([hidden])') : null;
+          const paired = new Set();
+          for (let i = 0; i + 1 < rows.length; i++) {
+            const left = control(rows[i]);
+            const right = control(rows[i + 1]);
+            if (!left || !right) continue;
+            paired.add(rows[i]);
+            paired.add(rows[++i]);
+          }
+          for (const row of group.children) {
+            const isPaired = paired.has(row);
+            if (row.classList.contains('ani-setting-paired') !== isPaired) row.classList.toggle('ani-setting-paired', isPaired);
+          }
+        }
         const perf = root.querySelector('[data-performance-preset]');
         if (perf)
           perf.value =
@@ -5625,6 +5740,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             'aria-pressed',
             String(Object.entries(themePresets[button.dataset.themePreset].values).every(([key, value]) => values[key] === value)),
           );
+        for (const button of root.querySelectorAll('[data-color-theme-choice]'))
+          button.setAttribute('aria-pressed', String(button.dataset.colorThemeChoice === values.colorTheme));
         for (const [key, disabled] of [
           ['renderFloor', !values.adaptiveQuality],
           ['watchWidth', !values.customWatchWidth],
@@ -5691,6 +5808,39 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         }
         const home = root.querySelector('[data-settings-home]'),
           detail = root.querySelector('[data-settings-detail]');
+        const scrollArea = root.nodeType === 9 ? root.scrollingElement || root.documentElement : root.querySelector('.ani-settings-scroll') || root;
+        for (const tablist of root.querySelectorAll('.ani-settings-subtabs')) {
+          const buttons = [...tablist.querySelectorAll('[role="tab"]')];
+          const section = tablist.closest('[data-settings-page]');
+          const panels = [...section.querySelectorAll('.ani-settings-subpanel')];
+          const selectTab = (index) => {
+            if (buttons[index].getAttribute('aria-selected') === 'true') return;
+            buttons.forEach((button, i) => {
+              const active = i === index;
+              button.setAttribute('aria-selected', String(active));
+              button.tabIndex = active ? 0 : -1;
+              panels[i].hidden = !active;
+            });
+            scrollArea.scrollTop = 0;
+          };
+          tablist.addEventListener('click', (event) => {
+            const index = buttons.indexOf(event.target.closest('[role="tab"]'));
+            if (index >= 0) selectTab(index);
+          });
+          tablist.addEventListener('keydown', (event) => {
+            const index = buttons.indexOf(event.target);
+            if (index < 0) return;
+            let next;
+            if (event.key === 'ArrowRight') next = (index + 1) % buttons.length;
+            else if (event.key === 'ArrowLeft') next = (index + buttons.length - 1) % buttons.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = buttons.length - 1;
+            else return;
+            event.preventDefault();
+            selectTab(next);
+            buttons[next].focus();
+          });
+        }
         let current = '';
         const navigate = (id) => {
           current = id;
@@ -5709,8 +5859,9 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             else item.removeAttribute('aria-current');
           }
           root.querySelector('[data-category-title]').textContent = category?.name || page?.getAttribute('aria-label') || '';
+          root.querySelector('.ani-settings-backup-actions').hidden = id !== 'general';
           root.querySelector('[data-reset-category]').hidden = !category?.keys.length || id === 'general';
-          (root.nodeType === 9 ? root.scrollingElement || root.documentElement : root.querySelector('.ani-settings-scroll') || root).scrollTop = 0;
+          scrollArea.scrollTop = 0;
           status.textContent = '';
           root.dispatchEvent(new CustomEvent('ani-settings-navigate', { detail: id }));
         };
@@ -5724,6 +5875,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         navigate(firstCat);
         root.addEventListener('ani-settings-open', () => navigate(firstCat));
         root.addEventListener('click', (event) => {
+          const colorTheme = event.target.closest('[data-color-theme-choice]');
+          if (colorTheme) {
+            update(normalize({ colorTheme: colorTheme.dataset.colorThemeChoice }, getValues()));
+          }
           if (event.target.closest('[data-reset-category]')) {
             const category = categories.find((c) => c.id === current);
             if (category) {
@@ -11994,6 +12149,20 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         }
       }
       const episodeFrameReady = 'ani-episode-frame-ready';
+      const segmentPlaybackRates = new WeakMap();
+
+      function syncSegmentPlaybackRate(video, normalSpeed) {
+        const savedRate = segmentPlaybackRates.get(video);
+        if (normalSpeed) {
+          if (savedRate === undefined || video.playbackRate !== 1) {
+            segmentPlaybackRates.set(video, video.playbackRate);
+            if (video.playbackRate !== 1) video.playbackRate = 1;
+          }
+        } else if (savedRate !== undefined) {
+          segmentPlaybackRates.delete(video);
+          if (video.playbackRate === 1) video.playbackRate = savedRate;
+        }
+      }
 
       if (location.pathname === '/animeVideo.php') {
         const speedKey = 'ani-player-playback-speed';
@@ -12007,6 +12176,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             settings.themeEnabled &&
             video.id === 'ani_video_html5_api' &&
             preferredSpeed > 0 &&
+            !segmentPlaybackRates.has(video) &&
             Number.isFinite(video.duration) &&
             video.duration > 0 &&
             !video.closest('.vjs-ad-playing, .vjs-ad-loading')
@@ -12033,6 +12203,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             const rate = Number(item?.textContent.trim().match(/^(\d+(?:\.\d+)?)\s*[x×](?:\s*,.*)?$/i)?.[1]);
             if (!Number.isFinite(rate) || rate < 0.25 || rate > 4) return;
             preferredSpeed = rate;
+            const video = item.closest('#ani_video')?.querySelector('video');
+            if (video && segmentPlaybackRates.has(video)) segmentPlaybackRates.set(video, rate);
             try {
               localStorage.setItem(speedKey, String(rate));
             } catch {}
@@ -12547,6 +12719,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         } else if (!settings.themeEnabled) themeLock?.remove();
         if (document.body) {
           document.body.classList.toggle('ani-home-page', isHomePage);
+          document.body.classList.toggle('ani-season-hover-glass', isHomePage && settings.seasonHoverGlass);
           document.body.classList.toggle('ani-party-page', location.pathname === '/party_entrance.php');
           document.body.classList.toggle('ani-collection-page', location.pathname === '/mygather.php');
           document.body.classList.toggle('ani-catalog-page', location.pathname === '/animeList.php');
@@ -12603,6 +12776,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         syncHomeBelowSeason();
         if (isHomePage) {
           const root = document.documentElement;
+          root.toggleAttribute('data-ani-hide-home-banner', !settings.showHomeBanner);
           const hide = !settings.showContinueWatch;
           if (root.hasAttribute('data-ani-hide-continue-watch') !== hide) {
             root.toggleAttribute('data-ani-hide-continue-watch', hide);
@@ -13634,6 +13808,9 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       ]);
 
       function activeIntroChapter(video, fallback) {
+        if (new URLSearchParams(location.search).get('sn') === '52996') {
+          return fallback && video.currentTime >= fallback.startTime && video.currentTime < fallback.endTime ? fallback : null;
+        }
         for (const track of Array.from(video.textTracks || [])) {
           if (track.kind !== 'chapters') continue;
           if (track.mode === 'disabled') track.mode = 'hidden';
@@ -14206,7 +14383,9 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
         function syncEnding(video) {
           if (!video?.matches?.(VIDEO_SELECTOR)) return;
           const player = video.closest('.video-js, #ani_video');
+          document.body.classList.toggle('ani-ignore-early-intro', new URLSearchParams(location.search).get('sn') === '52996');
           if (episodeSearch !== location.search) {
+            syncSegmentPlaybackRate(video, false);
             continuingEnding = null;
             dismissedVideo = null;
             previousAudioProgress = readPlusAudioProgress();
@@ -14223,6 +14402,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             clear();
           }
           if (!player || video.ended || video.closest(NON_EPISODE_PLAYER_SELECTOR)) {
+            syncSegmentPlaybackRate(video, false);
             skip?.remove();
             skip = null;
             skipIntro?.remove();
@@ -14349,6 +14529,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           }
           const inTailWindow = Number.isFinite(duration) && video.currentTime >= Math.max(0, duration - 285);
           const ending = getEnding();
+          const intro = activeIntroChapter(video, apiOp);
+          syncSegmentPlaybackRate(video, Boolean(settings.themeEnabled && settings.normalSpeedDuringSegments && skipEnabled && (intro || ending)));
           // Keep tail downloads off the startup path, while allowing a direct seek
           // into the ending to start analysis immediately.
           if (
@@ -14420,8 +14602,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             show(video, player);
           }
 
-          const intro = activeIntroChapter(video, apiOp);
-          const visibleExternalIntroPill = skipEnabled && !overlay ? findExternalIntroSkip(player) : null;
+          const visibleExternalIntroPill =
+            skipEnabled && !overlay && !document.body.classList.contains('ani-ignore-early-intro') ? findExternalIntroSkip(player) : null;
           const persistExternalIntro = (startTime, endTime) => {
             const opLength = endTime - startTime;
             if (!Number.isFinite(opLength) || opLength < 15 || opLength > 180 || endTime > duration - 10) return false;
@@ -14570,6 +14752,14 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           document.addEventListener(type, (event) => syncEnding(event.target), true);
         }
         document.addEventListener(
+          'ratechange',
+          (event) => {
+            if (segmentPlaybackRates.has(event.target)) syncEnding(event.target);
+          },
+          true,
+        );
+        document.addEventListener('emptied', (event) => syncSegmentPlaybackRate(event.target, false), true);
+        document.addEventListener(
           'loadedmetadata',
           (event) => {
             nextPlusCheck = 0;
@@ -14602,6 +14792,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           'ended',
           (event) => {
             const video = event.target;
+            syncSegmentPlaybackRate(video, false);
             if (!video.matches?.(VIDEO_SELECTOR) || video.closest(NON_EPISODE_PLAYER_SELECTOR)) return;
             const player = video.closest('.video-js, #ani_video');
             if (!player) return;
@@ -27625,7 +27816,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
       function scheduleUpdateNotice() {
         if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
         const version = options.getAppVersion();
-        if (version !== '3.10.0') return;
+        if (version !== '3.12.0') return;
         const seenKey = 'aniUpdateNoticeSeenVersion';
         function show() {
           if (document.hidden) return;
@@ -27643,10 +27834,10 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             notice.className = 'ani-update-notice';
             notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
             notice.innerHTML =
-              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.10.0 更新日誌</h2>' +
-              '<ul><li>改善首頁新番展開後的捲動與卡片繪製效能。</li><li>首頁載入速度與新番展開後首次捲動的流暢度仍待優化。</li></ul>' +
+              '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.12.0 更新日誌</h2>' +
+              '<ul><li>整理設定頁分類、兩欄排列、配色與備份按鈕。</li><li>新增首頁 Banner 與封面標籤毛玻璃開關，以及片頭片尾正常倍速播放選項。</li><li>修正《和沒有信徒的女神大人一起攻略異世界》第 9 集片頭開始時間。</li><li>首頁載入與首次捲動仍待優化。</li></ul>' +
               '<div class="ani-update-notice-actions">' +
-              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3100-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+              '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3120-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
               '<button type="button">好</button></div>';
             notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
             notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -31548,7 +31739,7 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
             }
             return;
           }
-          const cards = document.querySelectorAll('.theme-list-main, .anime-card-block, .ani-perm-card, .anime-card');
+          const cards = document.querySelectorAll('.theme-list-main, .anime-card-block, .anime-card:not(.ani-perm-card)');
 
           const tags = String(currentSettings.spoilerBlurTags || '')
             .split(/[,，、\s]+/)
@@ -31570,14 +31761,14 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
 
           for (const card of cards) {
             if (isPendingHomeBelow(card)) continue;
-            const cover = card.querySelector('.theme-img-block, .anime-pic, .ani-perm-cover-wrap, .postimg');
+            const cover = card.querySelector('.theme-img-block, .anime-pic, .postimg');
             if (!cover) continue;
             if (card.closest('.ani-studio-panel')) appliedStudioBlurCards.add(card);
 
             let match = globalMode;
             if (!match) {
               const href = card.getAttribute('href') || card.querySelector('a[href*="sn="]')?.getAttribute('href') || '';
-              const sn = card.dataset?.permSn || getSnFromHref(href);
+              const sn = getSnFromHref(href);
               if (sn && blurredSns.has(sn)) match = true;
               if (!match && keywords.length) {
                 const titleText = card.querySelector('.theme-name, .history-anime-title, .anime-name')?.textContent || '';
@@ -31638,9 +31829,8 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
           document.querySelector('.animate-theme-list:has(> .filter-section) > .theme-title-block .ani-section-actions') ||
           document.querySelector('.ani-collection-sort-host') ||
           document.querySelector('.filter-title-block') ||
-          document.querySelector('.animate-theme-list:has(> .filter-section) > .theme-title-block') ||
-          document.querySelector('.ani-perm-io-actions');
-        const filterSection = document.querySelector('.filter-section');
+          document.querySelector('.animate-theme-list:has(> .filter-section) > .theme-title-block');
+        const filterSection = document.querySelector('.filter-section:not(.ani-perm-filter-card)');
         const filterToggle = filterSection?.querySelector(':scope > .ani-filter-toggle');
         const collectionSort =
           location.pathname === '/mygather.php' ? document.querySelector('.ani-collection-sort-host > .ani-collection-sort-segment') : null;
