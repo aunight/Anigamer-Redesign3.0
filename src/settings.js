@@ -377,7 +377,7 @@
         ['showWeather', '顯示天氣實況', 'boolean'],
         ['showContinueWatch', '顯示繼續觀看', 'boolean'],
         ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
-        ['seasonHoverGlass', '本季新番封面標籤毛玻璃', 'select', [['auto', '自動（依裝置）'], ['on', '一律開啟'], ['off', '關閉']], '自動模式依裝置的記憶體、CPU 執行緒數與減少透明效果偏好調整。資訊不足時，只在滑鼠指向或鍵盤聚焦的卡片上啟用。'],
+        ['seasonHoverGlass', '新番封面毛玻璃', 'select', [['auto', '自動'], ['on', '開啟'], ['off', '關閉']], '自動模式依裝置的記憶體、CPU 執行緒數與減少透明效果偏好調整。資訊不足時，只在滑鼠指向或鍵盤聚焦的卡片上啟用。'],
         ...homeSectionFields.slice(0, -1),
         ['showHomeNews', '顯示首頁新聞', 'boolean'],
         ...homeSectionFields.slice(-1),
@@ -870,11 +870,11 @@
       if (type === 'boolean')
         return `<label class="ani-settings-option"${field[3] ? ` title="${field[3]}"` : ''}><input type="checkbox" role="switch" data-setting="${key}"${field[3] ? ` aria-description="${field[3]}"` : ''}>${label}</label>`;
       if (type === 'select')
-        return `<label class="ani-settings-select"${field[4] ? ` title="${field[4]}"` : ''}>${label}<select data-setting="${key}"${field[4] ? ` aria-description="${field[4]}"` : ''}>${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
+        return `<label class="ani-settings-select${key === 'seasonHoverGlass' ? ' ani-settings-select-inline' : ''}"${field[4] ? ` title="${field[4]}"` : ''}>${label}<select data-setting="${key}"${field[4] ? ` aria-description="${field[4]}"` : ''}>${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
       return `<label class="ani-settings-range">${label}<output data-value="${key}"></output><input type="range" aria-label="${label}" data-setting="${key}" min="${field[2]}" max="${field[3]}" step="${field[4]}"></label>`;
     };
     const fieldHTML = (field) => {
-      const resetHtml = field[2] === 'boolean'
+      const resetHtml = field[2] === 'boolean' || field[0] === 'seasonHoverGlass'
         ? ''
         : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
       const compact = field[2] === 'boolean';
