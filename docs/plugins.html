@@ -47,6 +47,34 @@
       font-size: 14px;
       line-height: 1.65;
     }
+    .main-script-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 20px;
+    }
+    .main-script-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      background: rgba(48, 71, 93, 0.42);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .main-script-links a:hover, .main-script-links a:focus-visible {
+      border-color: rgba(205, 232, 255, 0.55);
+      background: rgba(71, 102, 130, 0.52);
+    }
+    .main-script-links a.primary-link {
+      background: var(--accent);
+      color: #062530;
+    }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -163,6 +191,13 @@
       <p class="sub">
         請先確認瀏覽器已安裝 <strong>Tampermonkey</strong> 或 <strong>Violentmonkey</strong>，並允許此頁面開啟多個分頁彈窗。勾選欲安裝的相容腳本後點擊「一鍵依序開啟安裝頁」，即可自動逐一彈出 <code>.user.js</code> 安裝確認畫面。
       </p>
+
+      <nav class="main-script-links" aria-label="安裝油猴及動畫瘋重製版">
+        <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener noreferrer">安裝油猴（Chrome）</a>
+        <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener noreferrer">安裝油猴（Edge）</a>
+        <a class="primary-link" href="https://update.greasyfork.org/scripts/606071/%E5%8B%95%E7%95%AB%E7%98%8B%E6%B2%89%E6%B5%B8%E9%87%8D%E8%A3%BD%E7%89%88%2030%EF%BD%9CAnigamer-Redesign%2030.user.js">主程式一鍵安裝</a>
+        <a href="https://greasyfork.org/zh-TW/scripts/606071" target="_blank" rel="noopener noreferrer">Greasy Fork 腳本頁面</a>
+      </nav>
 
       <div class="note" style="margin-top:0;margin-bottom:16px;background:rgba(245,158,11,0.14);border-color:rgba(251,191,36,0.45);color:#fef3c7;">
         ⚠️ <strong>重要提醒：請務必先允許此頁面「彈出式視窗」</strong><br>
