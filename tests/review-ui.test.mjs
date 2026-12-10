@@ -11,7 +11,7 @@ test('confirmed native review posts and edits update the sidebar immediately', a
       <div class="ani-tab-content"><div id="ani-tab-content-1" class="ani-tab-content__item"></div></div>
     </div></section>
     <div id="acg_review">
-      <div class="score-overall-number">4.9</div>
+      <div class="score-overall-number">5</div>
       <div class="acg-score-user"><div class="user-score-block"><div class="user-star-block">${stars}</div></div></div>
       <button class="user-score-more" onclick="acgReview.navAllReviews(123, 4)">查看所有評價</button>
     </div>
@@ -42,6 +42,7 @@ test('confirmed native review posts and edits update the sidebar immediately', a
     }]] } }) };
   };
   for (const file of ['settings.js', 'content.js', 'topbar-bridge.js']) w.eval(fs.readFileSync('src/' + file, 'utf8'));
+  assert.equal(d.querySelector('.score-overall-number').textContent, '5.0', 'work-page average renders with one decimal');
   await new Promise(resolve => w.setTimeout(resolve, 0));
   const button = () => d.querySelector('.ani-my-write-review-btn');
   const displayed = () => d.querySelector('.ani-rating-own-review .ani-rev-body')?.textContent;

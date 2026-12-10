@@ -350,7 +350,7 @@ test('home page hides late legacy score pills inside hours block even when cache
 
   legacyPill.firstChild.data = '4.92';
   await Promise.resolve();
-  assert.equal(badge.querySelector('.ani-score-value').textContent, '4.92');
+  assert.equal(badge.querySelector('.ani-score-value').textContent, '4.9');
   assert.equal(d.querySelectorAll('.ani-score-badge-top-left').length, 1);
 });
 

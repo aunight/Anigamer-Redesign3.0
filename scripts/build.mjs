@@ -1,9 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { transform as esbuildTransform } from 'esbuild';
 
 const root = process.cwd();
 const { format } = await import('prettier');
+// Minify release artifacts (extension bundles and the userscript body) so the
+// 1 MB content.js, 810 KB ui-repairs.css and ~2 MB userscript ship smaller
+// without changing runtime behaviour. Source files stay readable; tests eval
+// src, not dist. Set ANI_NO_MINIFY=1 to keep the old Prettier-formatted
+// output for debugging. Cross-file communication goes through globalThis.*
+// properties and there are no inline HTML handlers, so identifier mangling
+// cannot break a reference.
+const MINIFY = !process.env.ANI_NO_MINIFY;
+const minifyJs = async code => MINIFY
+  ? (await esbuildTransform(code, { loader: 'js', minify: true, target: 'chrome121', charset: 'utf8' })).code
+  : code;
+const minifyCss = async code => MINIFY
+  ? (await esbuildTransform(code, { loader: 'css', minify: true, charset: 'utf8' })).code
+  : code;
 const source = path.join(root, 'src');
 const out = path.join(root, 'dist');
 const release = path.join(root, 'release');
@@ -184,7 +199,7 @@ const license = fs.readFileSync(path.join(source, 'LICENSE'), 'utf8') + '\n' + f
 // 保留多行 CSS，讓安裝後的完整腳本也能閱讀與修改。
 const styleLiteral =
   '`' +
-  fs.readFileSync(path.join(source, 'enhancements.css'), 'utf8').replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${') +
+  (await minifyCss(fs.readFileSync(path.join(source, 'enhancements.css'), 'utf8'))).replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${') +
   '`';
 const userscriptCore = core.replace(studioCatalog, userscriptStudioCatalog).replace(opencc, '');
 // Keep a stable DOM marker so installed scripts replace the older local
@@ -192,15 +207,26 @@ const userscriptCore = core.replace(studioCatalog, userscriptStudioCatalog).repl
 const legacyGuard = `const reserve=()=>{if(!document.documentElement)return false;const marker=document.createElement('meta');marker.name='anigamer-ambilight-userscript';marker.dataset.aniPreview='installed';marker.dataset.aniV1='installed';document.documentElement.append(marker);return true;};if(!reserve()){const observer=new MutationObserver(()=>{if(reserve())observer.disconnect();});observer.observe(document,{childList:true,subtree:true});}`;
 const bundled =
   metadata +
-  `\n/* Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(entryCss)});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst resourceChanges=${JSON.stringify(resourceChanges)};\nconst readResource=(name)=>{\n  const text=GM_getResourceText(name)||'';\n  const changes=resourceChanges[name];\n  if(!changes)return text;\n  const lines=text.replaceAll('\\r\\n','\\n').split('\\n');\n  for(const [start,count,added] of changes)lines.splice(start,count,...added);\n  return lines.join('\\n');\n};\nGM_addStyle(['ani_content_css','ani_effects_css','ani_settings_css','ani_hero_css','ani_dashboard_css','ani_repairs_css'].map(readResource).join('\\n') + '\\n' + ${styleLiteral});\nconst start=()=>{\n// 二、使用者設定儲存\n${bridge}\n// 四、設定定義與表單\n${settingsModule}\n// 五、黑條辨識\n${blackBars}\n// 六、光暈渲染\n${renderer}\n// 七、頁面整合與生命週期\n${userscriptCore}\nGM_registerMenuCommand('設定',()=>document.querySelector('.ani-view-settings')?.click());\n};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();\n})();\n`;
+  `\n/*! Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(await minifyCss(entryCss))});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst resourceChanges=${JSON.stringify(resourceChanges)};\nconst readResource=(name)=>{\n  const text=GM_getResourceText(name)||'';\n  const changes=resourceChanges[name];\n  if(!changes)return text;\n  const lines=text.replaceAll('\\r\\n','\\n').split('\\n');\n  for(const [start,count,added] of changes)lines.splice(start,count,...added);\n  return lines.join('\\n');\n};\nGM_addStyle(['ani_content_css','ani_effects_css','ani_settings_css','ani_hero_css','ani_dashboard_css','ani_repairs_css'].map(readResource).join('\\n') + '\\n' + ${styleLiteral});\nconst start=()=>{\n// 二、使用者設定儲存\n${bridge}\n// 四、設定定義與表單\n${settingsModule}\n// 五、黑條辨識\n${blackBars}\n// 六、光暈渲染\n${renderer}\n// 七、頁面整合與生命週期\n${userscriptCore}\nGM_registerMenuCommand('設定',()=>document.querySelector('.ani-view-settings')?.click());\n};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();\n})();\n`;
 const userscriptLimit = 2_000_000;
-const formattedUserscript = await format(bundled, {
-  parser: 'babel',
-  singleQuote: true,
-  printWidth: 160,
-});
-// Keep the source modules' formatting when Prettier pushes the bundle over the upload limit.
-const userscript = Buffer.byteLength(formattedUserscript, 'utf8') <= userscriptLimit ? formattedUserscript : bundled;
+let userscript;
+if (MINIFY) {
+  // Minify only the code body: the ==UserScript== metadata header and the
+  // license comment stay byte-identical, so attribution and the @resource
+  // URLs (pinned to the committed revision) are untouched.
+  const bodyMarker = '*/\n(()=>{';
+  const markerAt = bundled.indexOf(bodyMarker);
+  if (markerAt < 0) throw new Error('Userscript body marker not found; refusing to minify.');
+  userscript = bundled.slice(0, markerAt + 2) + (await minifyJs(bundled.slice(markerAt + 2)));
+} else {
+  const formattedUserscript = await format(bundled, {
+    parser: 'babel',
+    singleQuote: true,
+    printWidth: 160,
+  });
+  // Keep the source modules' formatting when Prettier pushes the bundle over the upload limit.
+  userscript = Buffer.byteLength(formattedUserscript, 'utf8') <= userscriptLimit ? formattedUserscript : bundled;
+}
 const userscriptSize = Buffer.byteLength(userscript, 'utf8');
 if (userscriptSize > userscriptLimit) {
   throw new Error(`Userscript is ${userscriptSize} bytes and exceeds Greasy Fork’s 2 MB limit.`);
@@ -257,6 +283,15 @@ fs.writeFileSync(
 );
 fs.writeFileSync(path.join(extension, 'hero-cache-worker.js'), workOrigin + '\n' + episodeData + '\n' + fs.readFileSync(path.join(source, 'hero-cache-worker.js'), 'utf8'));
 fs.cpSync(path.join(root, 'node_modules/opencc-js/LICENSES'), path.join(extension, 'opencc-licenses'), { recursive: true });
+// Minify the extension bundles in place; Firefox inherits them via cpSync below.
+if (MINIFY) {
+  for (const file of fs.readdirSync(extension, { recursive: true })) {
+    const target = path.join(extension, file);
+    if (!fs.statSync(target).isFile()) continue;
+    if (file.endsWith('.js')) fs.writeFileSync(target, await minifyJs(fs.readFileSync(target, 'utf8')));
+    else if (file.endsWith('.css')) fs.writeFileSync(target, await minifyCss(fs.readFileSync(target, 'utf8')));
+  }
+}
 // Firefox 暫時載入版共用原始碼，僅調整瀏覽器專用的 manifest 欄位。
 const firefox = path.join(out, 'extension-firefox');
 fs.cpSync(extension, firefox, { recursive: true });

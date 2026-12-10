@@ -596,7 +596,7 @@
             date: String(video.upTime || '').split(' ')[0].replaceAll('-', '/'),
             cover: video.cover,
             views: result.data.anime?.popular,
-            score: score > 0 && score <= 5 ? String(score) : '',
+            score: score > 0 && score <= 5 ? formatScoreOneDecimal(score) : '',
             duration: Number(video.duration) * 60,
             playback: elapsedSec > 0 ? { elapsedSec, watchedAt: Date.parse(taipeiTime) || 0 } : null,
           };
@@ -2114,6 +2114,24 @@
 
   const SCORE_CACHE_KEY = 'ani-ambilight-scores-v1';
   const SCORE_CACHE_TTL = 72 * 60 * 60 * 1000;
+  // Every user-facing rating renders with exactly one decimal place
+  // (5 -> "5.0", 4.95 -> "5.0", 4.5 -> "4.5"). Non-ratings (episode counts,
+  // years, quantities) must never go through this helper.
+  const formatScoreOneDecimal = value => {
+    if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
+    return Number(value).toFixed(1);
+  };
+  // The work page shows the site's own average score; normalize its text too
+  // so a bare 5 reads 5.0. The number is display-only here.
+  const normalizeWorkPageScore = () => {
+    for (const node of document.querySelectorAll('.acg-score .score-overall-number, .score-overall-number')) {
+      const formatted = formatScoreOneDecimal(node.textContent?.trim());
+      if (formatted && node.textContent.trim() !== formatted) node.textContent = formatted;
+    }
+  };
+  // One pass at load; the site may re-render the average after the user rates,
+  // in which case its own format returns until the next load.
+  if (location.pathname === '/animeVideo.php') normalizeWorkPageScore();
   const RECOMMENDATION_METADATA_TTL = 6 * 60 * 60 * 1000;
   const SCORE_STAR_SVG =
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
@@ -2227,9 +2245,10 @@
         continue;
       }
       const rawTxt = (candidate.textContent || '').replace(/\s+/g, ' ').trim();
-      const match = rawTxt.match(/^(?:★\s*)?([0-5]\.\d{1,2})$/);
+      // A bare 5 is a score too (same spot as 4.9); normalize it to 5.0.
+      const match = rawTxt.match(/^(?:★\s*)?([0-5](?:\.\d{1,2})?)$/);
       if (!match) continue;
-      if (!capturedScore) capturedScore = match[1];
+      if (!capturedScore) capturedScore = formatScoreOneDecimal(match[1]);
       if (candidate.style.display !== 'none' || candidate.style.getPropertyPriority('display') !== 'important') {
         candidate.style.setProperty('display', 'none', 'important');
       }
@@ -2289,6 +2308,9 @@
 
   function renderTopLeftScoreBadge(picBlock, scoreText) {
     if (!picBlock) return;
+    // Normalize here as well: the 72-hour cache may still hold pre-change
+    // values such as "5" or "5.00" written by older builds.
+    scoreText = formatScoreOneDecimal(scoreText);
     let badge = picBlock.querySelector(':scope > .ani-score-badge-top-left');
     if (!badge) {
       badge = document.createElement('div');
@@ -3353,7 +3375,7 @@
         const anime = data?.anime;
         if (!anime) return {};
         return {
-          score: Number(anime.score) > 0 ? String(anime.score) : '',
+          score: Number(anime.score) > 0 ? formatScoreOneDecimal(anime.score) : '',
           season: recommendationSeason(anime.seasonStart),
           genres: Array.isArray(anime.tags) ? anime.tags.join(' · ') : '',
           ...(includeCover && { cover: data.video?.cover }),
@@ -3466,10 +3488,7 @@
           if (item && Date.now() - item.updatedAt < RECOMMENDATION_METADATA_TTL) metaCache.set(href, item);
         }
       } catch {}
-      const formatRecommendationScore = value => {
-        if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
-        return Number(value).toFixed(1);
-      };
+      const formatRecommendationScore = value => formatScoreOneDecimal(value);
       const renderMetadata = (link, meta) => {
         const formattedScore = formatRecommendationScore(meta.score);
         if (formattedScore) link.querySelector('.ani-history-score').textContent = '★ ' + formattedScore;
@@ -3590,11 +3609,11 @@
         totalWeight += pct;
       }
     }
-    if (totalWeight > 0) return (weighted / totalWeight).toFixed(2);
+    if (totalWeight > 0) return (weighted / totalWeight).toFixed(1);
     const overall = html.match(
       /class=['"]score-overall-number['"][^>]*>\s*([0-5](?:\.\d{1,2})?)/i,
     );
-    return overall ? overall[1] : '';
+    return overall ? formatScoreOneDecimal(overall[1]) : '';
   }
 
   function pumpScoreFetchQueue() {
@@ -4560,7 +4579,7 @@
       .then(response => response.ok ? response.text() : '')
       .then(html => {
         const rawScore = Number(html.match(/"ratingValue"\s*:\s*"?([\d.]+)/)?.[1]);
-        const score = Number.isFinite(rawScore) ? (rawScore > 5 ? rawScore / 2 : rawScore).toFixed(2) : parseScoreFromVideoHtml(html);
+        const score = Number.isFinite(rawScore) ? (rawScore > 5 ? rawScore / 2 : rawScore).toFixed(1) : parseScoreFromVideoHtml(html);
         if (!score || !card.isConnected) return;
         card.dataset.aniRelatedScore = score;
         const count = html.match(/"ratingCount"\s*:\s*"?(\d+)/)?.[1];
@@ -5132,7 +5151,7 @@
       .then(html => {
         const parsed = parseScoreFromVideoHtml(html);
         if (!parsed) return;
-        const score = Number(parsed).toFixed(2);
+        const score = Number(parsed).toFixed(1);
         if (isRatingHome) writeScoreCache(cacheKey, score);
         render(score);
       }).catch(() => {}));
@@ -5248,7 +5267,7 @@
         const freshScore = cached && Date.now() - cached.timestamp < (starMapLive.ttlHours ?? 24) * 3600000 ? cached.score : undefined;
         const rawScore = score?.textContent.trim() || externalScore?.textContent.match(/(?:★\s*|^\s*)([0-5](?:\.\d+)?)(?=\s|\/|$)/)?.[1] ||
           card.dataset.aniRelatedScore || card.dataset.ratingScore || freshScore;
-        const scoreText = rawScore && Number.isFinite(Number(rawScore)) ? Number(rawScore).toFixed(2) : '';
+        const scoreText = rawScore && Number.isFinite(Number(rawScore)) ? Number(rawScore).toFixed(1) : '';
         if (!scoreText && image && starMapFetchMissing && starMapLive.enabled === true && !card.dataset.aniScoreRequested && card.matches('a[href]')) {
           if (!starMapScoreObserver && typeof IntersectionObserver === 'function') {
             starMapScoreObserver = new IntersectionObserver(entries => {

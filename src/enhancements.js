@@ -13,6 +13,13 @@
   const LOCAL_MUTE_KEY = 'aniLocalMutedSendersV1';
   const EP_TITLES_CACHE_KEY = 'aniEpTitlesCacheV5';
   const EP_METADATA_VERSION = 7;
+  // Every user-facing rating renders with exactly one decimal place
+  // (5 -> "5.0"). Same rule as content.js; the two files are separate
+  // content scripts, so each keeps its own copy of this helper.
+  const formatScoreOneDecimal = value => {
+    if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
+    return Number(value).toFixed(1);
+  };
   const segmentGroups = [
     '.ani-catalog-sort', '.ani-rating-options', '.ani-collection-sort-segment',
     '.ani-sort-options', '.ani-perm-tabs', '.ani-segmented-tabs', '.ani-info-tabs',
@@ -1305,7 +1312,7 @@
     );
     const cover = isLandscapeOgBanner(rawCover) ? '' : rawCover;
     const score =
-      document.querySelector('.acg-score .score-overall-number, .score-overall-number')?.textContent?.trim() || '';
+      formatScoreOneDecimal(document.querySelector('.acg-score .score-overall-number, .score-overall-number')?.textContent?.trim() || '');
     const video = document.querySelector('#ani_video video');
     const isEpisodeMedia = video && !video.closest('.vjs-ad-playing, .vjs-ad-loading, .vjs-anigamer-ad-playing, .vjs-anigamer-m3u8-ad-playing, .ani-age-screen-ready, .ani-has-consent');
     const elapsedSec = isEpisodeMedia && Number.isFinite(video.currentTime) ? Math.floor(video.currentTime) : 0;
@@ -1549,7 +1556,7 @@
           eps[episode] = { videoSn: videoSn || sn, watchedAt: 0, elapsedSec };
         }
         const scoreTxt =
-          card.querySelector('.ani-history-score, .tm-acg-rating, .ani-custom-rating')?.textContent?.match(/([0-5](?:\.\d+)?)/)?.[1] || '';
+          formatScoreOneDecimal(card.querySelector('.ani-history-score, .tm-acg-rating, .ani-custom-rating')?.textContent?.match(/([0-5](?:\.\d+)?)/)?.[1] || '');
         const latestMatch =
           nativeTxt.match(/已更新至\s*第?\s*(\d+)\s*集/)?.[1] ||
           card.querySelector('.ani-history-update')?.textContent?.match(/EP\.(\d+)/)?.[1] ||
@@ -1823,7 +1830,7 @@
             }
             if (!fetchedScore) {
               fetchedScore =
-                doc.querySelector('.acg-score .score-overall-number, .score-overall-number')?.textContent?.trim() || '';
+                formatScoreOneDecimal(doc.querySelector('.acg-score .score-overall-number, .score-overall-number')?.textContent?.trim() || '');
             }
             const epLinks = [...doc.querySelectorAll('.season li a')];
             if (epLinks.length) {
@@ -1981,7 +1988,7 @@
               <button type="button" class="delete-btn" data-perm-delete="${escapeHtml(it.sn)}" data-perm-record-ids="${escapeHtml(it.recordIds.join(' '))}" aria-label="刪除「${escapeHtml(it.title)}」的本地紀錄">×</button>
               <div class="postimg ani-perm-cover-wrap">
                 ${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(it.title)}" loading="lazy">` : ''}
-                ${it.score ? `<span class="ani-history-score">★ ${escapeHtml(it.score)}</span>` : ''}
+                ${it.score ? `<span class="ani-history-score">★ ${escapeHtml(formatScoreOneDecimal(it.score))}</span>` : ''}
               </div>
               <div class="anime-info ani-perm-info">
                 <p class="history-anime-title" title="${escapeHtml(traditionalTitle(it.title))}">${escapeHtml(traditionalTitle(it.title))}</p>

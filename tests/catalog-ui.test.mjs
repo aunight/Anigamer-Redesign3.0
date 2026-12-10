@@ -50,7 +50,7 @@ test('catalog retains native actions, sorts loaded and late scores, and folds fi
   assert.equal(d.querySelectorAll('.ani-hover-outline').length,2,'shared card outlines initialize on the first render');
   assert.equal(d.querySelectorAll('.ani-filter-toggle').length, 1);
   assert.equal(d.querySelectorAll('.ani-filter-body .class-header svg').length, 4);
-  assert.equal(d.querySelector('.ani-poster-score').textContent, '★ 5.00');
+  assert.equal(d.querySelector('.ani-poster-score').textContent, '★ 5.0');
   assert(d.querySelector('.theme-list-main').href.endsWith('sn=2'));
   const [nativeOrder, ratingOrder] = d.querySelectorAll('.ani-rating-sort');
   nativeOrder.click();
