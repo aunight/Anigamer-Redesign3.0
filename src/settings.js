@@ -125,7 +125,7 @@
     showWeather: true,
     showContinueWatch: true,
     showHomeBanner: true,
-    seasonHoverGlass: true,
+    seasonHoverGlass: 'auto',
     showHomeBelowSeason: true,
     ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
     continuePreviewSound: false,
@@ -377,7 +377,7 @@
         ['showWeather', '顯示天氣實況', 'boolean'],
         ['showContinueWatch', '顯示繼續觀看', 'boolean'],
         ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
-        ['seasonHoverGlass', '本季新番封面標籤毛玻璃', 'boolean'],
+        ['seasonHoverGlass', '本季新番封面標籤毛玻璃', 'select', [['auto', '自動（依裝置）'], ['on', '一律開啟'], ['off', '關閉']], '自動模式依裝置的記憶體、CPU 執行緒數與減少透明效果偏好調整。資訊不足時，只在滑鼠指向或鍵盤聚焦的卡片上啟用。'],
         ...homeSectionFields.slice(0, -1),
         ['showHomeNews', '顯示首頁新聞', 'boolean'],
         ...homeSectionFields.slice(-1),
@@ -726,7 +726,9 @@
       if (!Object.hasOwn(values, key)) continue;
       const field = fields.get(key),
         value = values[key];
-      if (typeof defaults[key] === 'boolean') {
+      if (key === 'seasonHoverGlass' && typeof value === 'boolean') {
+        result[key] = value ? 'auto' : 'off';
+      } else if (typeof defaults[key] === 'boolean') {
         if (typeof value === 'boolean') result[key] = value;
       } else if (field?.[2] === 'select') {
         const choice = field[3].find(([v]) => String(v) === String(value));
@@ -868,7 +870,7 @@
       if (type === 'boolean')
         return `<label class="ani-settings-option"${field[3] ? ` title="${field[3]}"` : ''}><input type="checkbox" role="switch" data-setting="${key}"${field[3] ? ` aria-description="${field[3]}"` : ''}>${label}</label>`;
       if (type === 'select')
-        return `<label class="ani-settings-select">${label}<select data-setting="${key}">${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
+        return `<label class="ani-settings-select"${field[4] ? ` title="${field[4]}"` : ''}>${label}<select data-setting="${key}"${field[4] ? ` aria-description="${field[4]}"` : ''}>${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
       return `<label class="ani-settings-range">${label}<output data-value="${key}"></output><input type="range" aria-label="${label}" data-setting="${key}" min="${field[2]}" max="${field[3]}" step="${field[4]}"></label>`;
     };
     const fieldHTML = (field) => {
@@ -1523,7 +1525,15 @@
       fileInput.value = '';
     });
   }
+  function resolveSeasonGlass(mode, { memory, threads, reducedTransparency }) {
+    if (mode === 'on' || mode === 'off') return mode;
+    if (reducedTransparency || (memory > 0 && memory <= 4) || (threads > 0 && threads <= 4)) return 'off';
+    if (memory >= 8 && threads >= 8) return 'on';
+    return 'interactive';
+  }
+
   globalThis.AniAmbientSettings = {
+    resolveSeasonGlass,
     defaults,
     storageDefaults: {
       ...defaults,

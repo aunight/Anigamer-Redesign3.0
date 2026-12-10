@@ -14942,8 +14942,9 @@ body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blo
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
 }
-body.ani-home-page.ani-season-hover-glass.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason
-  .newanime-block .anime-card-block :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition, .ani-score-badge-top-left) {
+body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block
+  :is(body[data-ani-season-glass='on'] .anime-card-block, body[data-ani-season-glass='interactive'] .anime-card-block:is(:hover, :focus-within))
+  :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition, .ani-score-badge-top-left) {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
 }

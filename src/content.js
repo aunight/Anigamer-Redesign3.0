@@ -1169,6 +1169,19 @@
     return !section || document.documentElement.dataset.aniHomeBelow === 'visible' && section.dataset.aniHomeSection === 'ready';
   }
 
+  function syncSeasonGlass() {
+    if (!isHomePage || !document.body) return;
+    document.body.dataset.aniSeasonGlass = options.resolveSeasonGlass(settings.seasonHoverGlass, {
+      memory: navigator.deviceMemory,
+      threads: navigator.hardwareConcurrency,
+      reducedTransparency: window.matchMedia?.('(prefers-reduced-transparency: reduce)')?.matches,
+    });
+  }
+
+  if (isHomePage) {
+    window.matchMedia?.('(prefers-reduced-transparency: reduce)')?.addEventListener?.('change', syncSeasonGlass);
+  }
+
   function applyPageTheme() {
     // This theme owns both light and dark palettes. A second automatic
     // recoloring pass turns translucent white rims into dark opaque fills.
@@ -1178,7 +1191,7 @@
     } else if(!settings.themeEnabled) themeLock?.remove();
     if (document.body) {
       document.body.classList.toggle('ani-home-page', isHomePage);
-      document.body.classList.toggle('ani-season-hover-glass', isHomePage && settings.seasonHoverGlass);
+      syncSeasonGlass();
       document.body.classList.toggle('ani-party-page',location.pathname === '/party_entrance.php');
       document.body.classList.toggle('ani-collection-page',location.pathname === '/mygather.php');
       document.body.classList.toggle('ani-catalog-page',location.pathname === '/animeList.php');
@@ -14353,7 +14366,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.12.1') return;
+    if (version !== '3.13.0') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14369,10 +14382,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.12.1 更新日誌</h2>' +
-          '<ul><li>統一評分設定的選項字級。</li><li>修正本季新番封面標籤毛玻璃開關。</li><li>首頁載入與首次捲動仍待優化。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.13.0 更新日誌</h2>' +
+          '<ul><li>本季新番封面標籤毛玻璃可依裝置自動調整，也可手動開關。</li><li>降低首頁閒置時的繪製負載，修正頁尾底色。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3121-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3130-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
