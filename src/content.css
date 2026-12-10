@@ -346,9 +346,7 @@ body.ani-layout-nav .anime_search-input {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 body.ani-ambientlight-ui .anime_search-input {
-  background: rgba(23, 35, 50, 0.78) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(23, 35, 50, 0.92) !important;
   box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
 }
 body.ani-ambientlight-ui .anime_search-input:focus-within {
@@ -535,7 +533,6 @@ body.ani-ambientlight-page .bottom-announcement {
 }
 body.ani-ambientlight-ui .bottom-announcement {
   background: rgba(var(--ani-surface-rgb), 0.97) !important;
-  backdrop-filter: blur(12px);
   box-shadow: 0 -4px 16px rgb(0 0 0 / 0.12);
   color: var(--ani-text) !important;
 }
@@ -3052,9 +3049,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     margin: 0 !important;
     padding: 0 14px !important;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.78) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(23, 35, 50, 0.92) !important;
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
   }
@@ -3094,9 +3089,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     inset: 0;
     z-index: -1;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(23, 35, 50, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
     pointer-events: none;
@@ -3161,9 +3154,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     margin: 0 !important;
     padding: 0 14px !important;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.78) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(23, 35, 50, 0.92) !important;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
   body.ani-layout-nav .sky .anime_search {
@@ -3198,9 +3189,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     inset: 0;
     z-index: -1;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(23, 35, 50, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
     pointer-events: none;
   }
@@ -4936,8 +4925,6 @@ body.ani-ambientlight-ui #BH_background .continue-watch-area .continue-watch-car
   padding: 0 8px !important;
   border-radius: 999px !important;
   background: linear-gradient(135deg, rgba(56, 108, 138, 0.52) 0%, rgba(38, 76, 100, 0.42) 100%) !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
   color: #ffffff !important;
@@ -5168,8 +5155,6 @@ body.ani-ambientlight-ui #blockContinueWatch .info-row > * {
   background: rgba(20, 35, 51, .7) !important;
   border: 1px solid rgba(255,255,255,.26) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 8px #0003 !important;
-  backdrop-filter: blur(14px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   color: #f1f5f9 !important;
   font-size: 11px !important;
   line-height: 1 !important;
@@ -5203,8 +5188,6 @@ body.ani-ambientlight-ui #blockContinueWatch :is(.slick-prev, .slick-next, .btn-
   color: #e4f3fc !important;
   border: 1px solid rgba(192,223,244,.35) !important;
   border-radius: 999px !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
   box-shadow: inset 0 1px 0 #ffffff38, 0 4px 14px #0004 !important;
 }
 body.ani-ambientlight-ui #blockContinueWatch :is(.slick-prev, .slick-next) {
@@ -5400,7 +5383,6 @@ body.ani-ambientlight-ui #blockContinueWatch .ani-score-badge-top-left {
   color: white;
   background: linear-gradient(135deg, #dba55dcc, #9f621fcc);
   border: 1px solid #ffffff38;
-  backdrop-filter: blur(12px);
   font-size: 12px;
   font-weight: 600;
   z-index: 3;
@@ -5420,7 +5402,6 @@ body.ani-ambientlight-ui #blockContinueWatch .ani-continue-favorite {
   border: 1px solid #ffffff45;
   border-radius: 50%;
   background: #27344499;
-  backdrop-filter: blur(12px);
   color: #e58ca4;
   cursor: pointer;
   z-index: 4;
@@ -5606,8 +5587,6 @@ body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card
   border-radius: 50% !important;
   border: 1px solid #ffffff52 !important;
   background: linear-gradient(135deg, #7891a66b, #203044b3) !important;
-  backdrop-filter: blur(14px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   box-shadow: inset 0 1px 0 #ffffff40, 0 3px 12px #0004;
   color: #f1f5f9 !important;
   font-size: 20px !important;
@@ -5686,8 +5665,6 @@ body.ani-ambientlight-page #blockContinueWatch .ani-continue-toggle {
   background: linear-gradient(135deg, #58748b55, #20304499);
   border: 1px solid #c4e1f538;
   border-radius: 999px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 #ffffff24;
   cursor: pointer;
 }
@@ -5960,7 +5937,6 @@ body.ani-ambientlight-page #BH_background .ani-section-actions label {
   background: linear-gradient(135deg, #58748b40, #20304480);
   border: 1px solid #c4e1f538;
   color: var(--ani-text, #f1f5f9);
-  backdrop-filter: blur(14px);
   cursor: pointer;
 }
 body.ani-ambientlight-page #BH_background .ani-section-actions input[type='checkbox'] {
@@ -6086,8 +6062,6 @@ body.ani-ambientlight-ui #BH_background .animate-theme-list .theme-number {
   border-radius: 999px !important;
   background: linear-gradient(135deg, #466a83b3, #20384bb3) !important;
   box-shadow: inset 0 1px 0 #ffffff38, 0 2px 8px #0003;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   color: #f1f5f9 !important;
   font-size: 11.5px !important;
   line-height: 1.2 !important;
@@ -6117,8 +6091,6 @@ body.ani-ambientlight-ui #BH_background .animate-theme-list .btn-favorite {
   border: 1px solid #ffffff52 !important;
   border-radius: 50% !important;
   background: #26394c99 !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
   color: #e58ca4 !important;
   z-index: 6;
 }
@@ -6175,7 +6147,6 @@ body.ani-ambientlight-page #BH_background .ani-rail-arrow {
   border-radius: 999px;
   border: 1px solid #c4e1f54d;
   background: linear-gradient(135deg, #54738f99, #1b2f44cc);
-  backdrop-filter: blur(16px);
   color: #eef7ff;
   z-index: 8;
   cursor: pointer;
@@ -6194,7 +6165,6 @@ body.ani-ambientlight-page #BH_background .ani-rating-sort {
   border-radius: 999px;
   border: 1px solid #c4e1f538;
   background: #23384c80;
-  backdrop-filter: blur(14px);
   color: var(--ani-muted, #9aa0ac);
   font: 500 12px/1.4 var(--ani-font, system-ui, sans-serif);
   cursor: pointer;
@@ -6271,6 +6241,8 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-premium-brand i
   opacity: .45;
 }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info::after {
+  content: '';
+  position: absolute;
   border-radius: 0;
   width: 100%;
   height: 3px;
@@ -6324,8 +6296,6 @@ body.ani-ambientlight-ui #BH_background #blockContinueWatch .ani-score-badge-top
   border-bottom: 1px solid rgba(255,255,255,.34) !important;
   border-radius: 5px 0 8px 0 !important;
   background: linear-gradient(135deg, rgba(235,157,61,.74), rgba(217,134,38,.62)) !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
   box-shadow: inset 0 1px 1px #ffffff61, 0 2px 6px #0003 !important;
   font-size: 13px !important;
   font-weight: 700 !important;
@@ -6466,9 +6436,9 @@ body.ani-layout-nav.ani-ambientlight-ui .top_sky .anime_search-input,
 body.ani-ambientlight-ui .ani-collection-search-capsule,
 body.ani-layout-nav.ani-ambientlight-ui .top_sky .ani-view-settings,
 body.ani-layout-nav.ani-ambientlight-ui .top_sky .sky .member::before {
-  background: linear-gradient(155deg, rgba(153,185,210,.24), rgba(30,48,68,.56) 48%, rgba(16,30,47,.62)) !important;
-  backdrop-filter: blur(28px) saturate(170%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+  /* Sticky header capsules no longer blur: they repaint on every scroll
+     frame, and their backgrounds are now near-opaque instead. */
+  background: linear-gradient(155deg, rgba(153,185,210,.45), rgba(30,48,68,.88) 48%, rgba(16,30,47,.92)) !important;
   border: 1px solid rgba(219,239,255,.26) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(157,198,228,.1), 0 6px 22px rgba(0,8,20,.28) !important;
 }
@@ -6541,8 +6511,6 @@ body.ani-ambientlight-ui #BH_background .animate-theme-list .label-edition:not(.
   border-radius: 999px !important;
   border: 1px solid #d4e9fc45 !important;
   background: linear-gradient(135deg, #466a83b3, #20384bb3) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   color: #f1f5f9 !important;
   font-size: 11px !important;
   line-height: 1.2 !important;

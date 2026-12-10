@@ -123,7 +123,11 @@
     root.append(cover);
     let finished = false;
     let scheduled = false;
-    let minimumElapsed = reduced || !fullOpening || watchPage || homePage;
+    // The full opening (logo hop + ripple) needs a minimum on-screen time
+    // so it is actually visible on fast reloads, when parsing finishes in
+    // well under a second and the reveal would otherwise cut it off.
+    // Reduced motion, route covers and the watch page keep the old behavior.
+    let minimumElapsed = reduced || !fullOpening || watchPage;
     const ready = () => {
       if (finished || scheduled || !minimumElapsed) return;
       // The homepage already has native content and can be used while the theme finishes,
@@ -153,6 +157,10 @@
     };
     function reveal(immediate = false) {
       if (finished) return;
+      // Do not cut the opening short: an early reveal (the homepage
+      // DOMContentLoaded fallback fires 250ms after parsing) waits for the
+      // minimum display timer, whose callback re-runs ready() and reveals.
+      if (!immediate && !reduced && !minimumElapsed) return;
       finished = true;
       if (minimum !== null) clearTimeout(minimum);
       clearTimeout(deadline);

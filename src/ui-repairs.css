@@ -135,11 +135,17 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info {
   display: grid !important; grid-template-columns: 56px 160px minmax(0,1fr); align-items: center; gap: 24px;
   height: auto !important; min-height: 112px !important; aspect-ratio: auto !important;
   padding: 20px 28px !important; box-sizing: border-box;
-  background: transparent !important;
-  border: 1px solid transparent;
-  box-shadow: none;
+  /* Restore the rounded-rectangle base plate removed in v3.10.0: an opaque
+     glass surface with a 16px radius. No backdrop-filter is restored with
+     it: the glass color is opaque, so blurring behind it was a visual no-op
+     that only cost GPU time while scrolling. overflow clips the 3px bottom
+     strip (see .premium-info::after) to the rounded corners. */
+  position: relative;
+  overflow: hidden;
+  background: var(--ani-glass) !important;
+  border: 1px solid var(--ani-line);
+  border-radius: 16px;
 }
-body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info::after { display: none !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-premium-brand {
   position: static !important; transform: none !important; width: 72px !important; height: 72px !important;
   background: transparent !important; border: 0 !important; opacity: 1 !important; box-shadow: none !important;
@@ -339,23 +345,21 @@ body.ani-theme-light.ani-ambientlight-ui {
   --ani-muted: #4d606e;
 }
 body.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list:is(#blockHotAnime,#blockAnimeNewArrive,.animate-theme-list) .theme-list-main.ani-poster-card {
+  /* No backdrop-filter: the card sits over the page background and the
+     poster image defines it; blurring behind every rail card repainted on
+     every scroll frame. The detail block below keeps its frosted look via
+     its blurred-cover ::before (plain filter blur, cached with the card). */
   background: rgba(195,220,240,.035) !important;
-  backdrop-filter: blur(16px) saturate(125%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(125%) !important;
   border: 0 !important;
   outline: none !important;
   box-shadow: none !important;
 }
 body.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list:is(#blockHotAnime,#blockAnimeNewArrive,.animate-theme-list) .theme-list-main.ani-poster-card .anime-detail-block {
   background: rgba(195,220,240,.035) !important;
-  backdrop-filter: blur(24px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(135%) !important;
   box-shadow: none !important;
 }
 body.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list:is(#blockHotAnime,#blockAnimeNewArrive,.animate-theme-list) .theme-list-main.ani-poster-card:is(:hover,:focus-within) .anime-detail-block {
   background: rgba(195,220,240,.035) !important;
-  backdrop-filter: blur(24px) saturate(125%);
-  -webkit-backdrop-filter: blur(24px) saturate(125%);
 }
 /* Extend each poster beneath its information, on every page using this card. */
 body.ani-ambientlight-ui #BH_background .ani-poster-card .anime-detail-block { isolation: isolate; overflow: hidden !important; }
@@ -367,9 +371,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(#blockContinue
   box-shadow: none !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(#blockContinueWatch,#blockVideoInSeason) :is(.continue-watch-card,.anime-card-block) :is(.content-block,.anime-detail-block) {
-  background: rgba(195,220,240,.08) !important;
-  backdrop-filter: blur(24px) saturate(125%);
-  -webkit-backdrop-filter: blur(24px) saturate(125%);
+  /* Solid panel instead of a 24px backdrop blur: these cards repaint on
+     every scroll frame, and the frosted look is preserved by the blurred
+     cover underneath where one exists. */
+  background: rgba(23, 35, 50, .72) !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .filter-section,
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani-info .data_type {
@@ -461,7 +466,7 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .today-list .day-tit
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .today-list .text-anime-info {
   border-color: rgba(239, 166, 68, 0.36) !important;
 }
-body.ani-ambientlight-ui #BH_background #blockVideoInSeason .today-list .day-title::after { content: '今天'; position: absolute !important; inset: 0 auto auto calc(100% + 5px) !important; width: max-content !important; height: auto !important; padding: 2px 7px !important; margin: 0 !important; border: 1px solid #f4bb6b66; border-radius: 999px !important; color: #ffbf70 !important; background: linear-gradient(145deg,#ffffff24,#efa64414) !important; backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #ffffff20; font: 600 10px/1.4 system-ui,sans-serif !important; }
+body.ani-ambientlight-ui #BH_background #blockVideoInSeason .today-list .day-title::after { content: '今天'; position: absolute !important; inset: 0 auto auto calc(100% + 5px) !important; width: max-content !important; height: auto !important; padding: 2px 7px !important; margin: 0 !important; border: 1px solid #f4bb6b66; border-radius: 999px !important; color: #ffbf70 !important; background: linear-gradient(145deg,#ffffff24,#efa64414) !important; box-shadow: inset 0 1px 0 #ffffff20; font: 600 10px/1.4 system-ui,sans-serif !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason :is(.programlist-wrap,.programlist-wrap_block) { max-height: none !important; height: auto; overflow-y: visible !important; box-shadow: none !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .programlist-wrap::before,
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .programlist-wrap::after { content: none !important; display: none !important; }
@@ -516,7 +521,7 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-week-tile-shell
 .day-list:has(.text-anime-info:hover) > .ani-week-hover-date,.day-list:focus-within > .ani-week-hover-date { opacity: 1; transform: translate(-50%,0); }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .day-list { position: relative; }
 .ani-week-expand { display: none; }
-body.ani-ambientlight-ui #blockVideoInSeason .programlist-wrap .ani-week-expand { display: flex; align-items: center; gap: 8px; margin: 20px auto; padding: 10px 22px; border: 1px solid var(--ani-line); border-radius: 999px; color: var(--ani-text); background: var(--ani-glass); backdrop-filter: blur(16px); cursor: pointer; }
+body.ani-ambientlight-ui #blockVideoInSeason .programlist-wrap .ani-week-expand { display: flex; align-items: center; gap: 8px; margin: 20px auto; padding: 10px 22px; border: 1px solid var(--ani-line); border-radius: 999px; color: var(--ani-text); background: var(--ani-glass); cursor: pointer; }
 .ani-week-expand svg { width: 18px; height: 18px; }
 .ani-week-expand svg path { transform-origin: center; transition: transform 150ms ease; }
 .ani-week-expand[aria-expanded='true'] svg path { transform: rotate(180deg); }
@@ -529,7 +534,7 @@ body.ani-ambientlight-ui #blockVideoInSeason .programlist-wrap .ani-week-expand,
 .ani-week-expand::before { grid-column: 1; grid-row: 1; }
 .ani-week-expand::after { grid-column: 3; grid-row: 1; }
 .ani-week-expand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ani-week-expand svg { grid-column: 2; grid-row: 1; box-sizing: border-box; width: 44px; height: 44px; padding: 12px; border: 1px solid var(--ani-line); border-radius: 8px; background: var(--ani-glass); backdrop-filter: blur(16px); }
+.ani-week-expand svg { grid-column: 2; grid-row: 1; box-sizing: border-box; width: 44px; height: 44px; padding: 12px; border: 1px solid var(--ani-line); border-radius: 8px; background: var(--ani-glass); }
 #BH_background button.ani-week-expand:is(:hover, :focus-visible) > svg {
   color: var(--ani-accent, #8cc5ed);
   border-color: currentColor;
@@ -538,8 +543,8 @@ body.ani-ambientlight-ui #blockVideoInSeason .programlist-wrap .ani-week-expand,
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .text-anime-info { box-shadow: none !important; }
 /* The footer's blur must not become the backdrop root of the image capsules. */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .content-block { z-index: 1; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .content-block::before { content: ''; display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(195,220,240,.08); backdrop-filter: blur(24px) saturate(125%); -webkit-backdrop-filter: blur(24px) saturate(125%); pointer-events: none; }
-.ani-collection-filters { padding: 20px 24px; margin: 0 0 24px; border: 1px solid var(--ani-line); border-radius: 18px; background: var(--ani-glass); backdrop-filter: blur(24px) saturate(130%); }
+body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .content-block::before { content: ''; display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(23, 35, 50, .72); pointer-events: none; }
+.ani-collection-filters { padding: 20px 24px; margin: 0 0 24px; border: 1px solid var(--ani-line); border-radius: 18px; background: var(--ani-glass); }
 .ani-collection-filters input { width: min(100%,420px); box-sizing: border-box; padding: 10px 16px; margin-bottom: 16px; border: 1px solid var(--ani-line); border-radius: 999px; color: var(--ani-text); background: #ffffff0a; font: inherit; }
 .ani-collection-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .ani-collection-filter-row > span { flex: 0 0 90px; color: var(--ani-muted); }
@@ -630,10 +635,11 @@ body.ani-ambientlight-ui #BH_background #continueWatch::before,
 body.ani-ambientlight-ui #BH_background #continueWatch::after { display: none !important; content: none !important; }
 body.ani-ambientlight-ui #BH_background #continueWatch .slick-list { mask-image: none !important; -webkit-mask-image: none !important; }
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .info-row > :is(.episode-block,.ani-continue-position),
-body.ani-ambientlight-ui #BH_background #blockVideoInSeason :is(.anime-hours-block,.anime-episode) { backdrop-filter: blur(14px) saturate(145%) !important; -webkit-backdrop-filter: blur(14px) saturate(145%) !important; background: linear-gradient(135deg,rgba(68,126,158,.72),rgba(46,92,118,.64)) !important; color: #fff !important; }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .info-row > :is(.episode-block,.ani-continue-position),
+body.ani-ambientlight-ui #BH_background #blockVideoInSeason :is(.anime-hours-block,.anime-episode) { background: linear-gradient(135deg,rgba(68,126,158,.72),rgba(46,92,118,.64)) !important; color: #fff !important; }
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .episode-block img { opacity: 1 !important; filter: brightness(0) invert(1) !important; }
 /* One glass progress track for continue-watching and viewing history. */
-body.ani-ambientlight-ui #BH_background :is(#blockContinueWatch,.history) .progress-bar { height: 6px !important; box-sizing: border-box; border: 1px solid #ffffff24 !important; border-radius: 999px !important; background: #d8eafa24 !important; backdrop-filter: blur(12px) saturate(140%) !important; -webkit-backdrop-filter: blur(12px) saturate(140%) !important; box-shadow: inset 0 1px 0 #ffffff18 !important; overflow: hidden; }
+body.ani-ambientlight-ui #BH_background :is(#blockContinueWatch,.history) .progress-bar { height: 6px !important; box-sizing: border-box; border: 1px solid #ffffff24 !important; border-radius: 999px !important; background: #d8eafa24 !important; box-shadow: inset 0 1px 0 #ffffff18 !important; overflow: hidden; }
 body.ani-ambientlight-ui #BH_background :is(#blockContinueWatch,.history) .progress-bar > .progress { height: 100% !important; border-radius: inherit; background: var(--anime-primary-color,var(--ani-accent, #3dafb6)) !important; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-date-area.first-date .anime-date-info,
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-date-area .anime-date-info { left: 8px !important; right: auto !important; transform: none !important; margin-left: 0 !important; }
@@ -807,7 +813,7 @@ body.ani-ambientlight-ui #BH_background .ani-poster-card .theme-number.ani-membe
 body.ani-ambientlight-ui #BH_background .ani-poster-card .ani-poster-score { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; z-index: 4; }
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .postimg { position: relative !important; overflow: hidden; }
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .postimg .ani-history-score,
-body.ani-layout-comments .ani-comment-columns .ani-rec-poster .ani-history-score { position: absolute; left: 7px; top: 8px; z-index: 2; margin: 0; padding: 4px 8px; border: 1px solid #ffe4a65c; border-radius: 999px; background: linear-gradient(135deg,#d6a158eb,#a97735eb); color: #fff; backdrop-filter: blur(14px); font: 700 13px/1.3 system-ui,sans-serif; }
+body.ani-layout-comments .ani-comment-columns .ani-rec-poster .ani-history-score { position: absolute; left: 7px; top: 8px; z-index: 2; margin: 0; padding: 4px 8px; border: 1px solid #ffe4a65c; border-radius: 999px; background: linear-gradient(135deg,#d6a158eb,#a97735eb); color: #fff; font: 700 13px/1.3 system-ui,sans-serif; }
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .postimg .ani-history-favorite,
 body.ani-layout-comments .ani-comment-columns .ani-rec-poster .ani-history-favorite { position: absolute !important; right: 7px !important; top: 8px !important; z-index: 3; display: grid !important; place-items: center; width: 30px !important; height: 30px !important; padding: 5px !important; border: 1px solid #e0efff55 !important; border-radius: 999px !important; background: #263f527a !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #e78aa6 !important; }
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .postimg .ani-history-favorite {
@@ -835,8 +841,6 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatc
 
 body.ani-catalog-page.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list:is(#blockHotAnime,#blockAnimeNewArrive,.animate-theme-list) .theme-list-main.ani-poster-card:is(:hover,:focus-within) .anime-detail-block {
   background: color-mix(in srgb, var(--ani-base, #172332) 84%, transparent) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(120%) !important;
-  backdrop-filter: blur(28px) saturate(120%) !important;
 }
 body.ani-catalog-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .theme-list-main.ani-poster-card .anime-detail-block::before {
   filter: blur(18px) saturate(140%) !important;
@@ -13730,10 +13734,8 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-wish .wis
 body.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-wish:is(#blockHotAnime,#blockAnimeNewArrive,.animate-theme-list) .wish-card.ani-poster-card {
   --ani-poster-footer: 86px;
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.old_list:has(.search_result) ~ .animate-theme-list, .old_list:has(.search_result) .animate-theme-list, .animate-theme-list:has(.search_result)) .ani-poster-card .anime-detail-block {
-  backdrop-filter: blur(18px) saturate(125%) !important;
-}
-
+/* The search-results detail block keeps the same frosted-cover ::before as
+   the rail cards, so it needs no backdrop-filter of its own. */
 #BH_background .animate-wish :is(.ani-section-actions, .theme-title label:has(input[type="checkbox"]), .wish-card .btn-card-block.btn-star) {
   display: none !important;
 }

@@ -78,8 +78,8 @@ test('the project favicon replaces native tab icons after the head is parsed', a
   ]);
 });
 
-test('the homepage reveals after core UI paints without a fixed delay', t => {
-  const { w, timers, paint } = createPage(t);
+test('the homepage opening plays for its minimum display time before revealing', t => {
+  const { w, timers, paint, fire } = createPage(t);
   w.document.body.remove();
   w.localStorage.setItem('aniFontUrlHint', 'https://fonts.googleapis.com/css2?family=Iansui&display=block');
   w.eval(entry);
@@ -90,6 +90,9 @@ test('the homepage reveals after core UI paints without a fixed delay', t => {
   assert.equal(font.media, 'print');
   assert.equal(new URL(font.href).searchParams.get('display'), 'swap');
   markReady(w);
+  paint();
+  assert(!curtain.classList.contains('ani-intro-reveal'), 'the opening stays up for its minimum display time');
+  fire(750);
   paint();
   assert(!curtain.classList.contains('ani-intro-reveal'));
   paint();
@@ -178,11 +181,19 @@ test('reload shows the full opening until the themed UI is ready even on an inte
   assert.equal(root.dataset.aniBooting, undefined);
 });
 
-test('the homepage opening releases shortly after the DOM is ready even if theme readiness is missing', t => {
-  const { w, fire } = createPage(t);
+test('the homepage opening keeps the intro for its minimum display time even if theme readiness is missing', t => {
+  const { w, fire, paint } = createPage(t);
+  let state = 'loading';
+  Object.defineProperty(w.document, 'readyState', { configurable: true, get: () => state });
   w.eval(entry);
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   fire(250);
+  assert(w.document.documentElement.dataset.aniBooting, 'the DOMContentLoaded fallback does not cut the intro short');
+  assert(!w.document.querySelector('.ani-intro-reveal'));
+  state = 'interactive';
+  fire(750);
+  paint();
+  paint();
   assert(!w.document.documentElement.dataset.aniBooting);
   assert(w.document.querySelector('.ani-intro-reveal'));
 });
@@ -229,6 +240,7 @@ test('navigation to the homepage plays the opening again after a cached return',
   assert(intro());
   markReady(w);
   markReady(w, true);
+  fire(750);
   paint();
   paint();
   fire(220);
@@ -237,6 +249,7 @@ test('navigation to the homepage plays the opening again after a cached return',
   w.dispatchEvent(new w.PageTransitionEvent('pageshow', { persisted: true }));
   paint();
   assert(intro());
+  fire(750);
   paint();
   paint();
   assert(intro().classList.contains('ani-intro-reveal'));

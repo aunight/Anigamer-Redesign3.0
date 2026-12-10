@@ -4509,6 +4509,11 @@
     if (premium.style.gridColumn !== value) premium.style.setProperty('grid-column', value, 'important');
   }
   const seasonGridSizes = new WeakMap();
+  // Last fitted grid width per season block. Image loads below the fold only
+  // change grid height, which never alters the fit outputs (row starts/ends,
+  // date gaps and marker tops all derive from widths and relative tops), so
+  // height-only resizes must not retrigger a full-grid fit on every image.
+  const seasonGridWidths = new WeakMap();
   let premiumGridObserver;
   let premiumGridWork = 0;
   function schedulePremiumGridFit() {
@@ -4526,7 +4531,15 @@
     for (const grid of weekly.querySelectorAll('.newanime-wrap .newanime-block')) {
       if (!seasonGridSizes.has(grid) && typeof ResizeObserver === 'function') {
         premiumGridObserver ||= new ResizeObserver(entries => {
-          if (entries.some(({ contentRect }) => contentRect.width > 0)) schedulePremiumGridFit();
+          let widthChanged = false;
+          for (const { target, contentRect } of entries) {
+            if (contentRect.width <= 0) continue;
+            if (seasonGridWidths.get(target) !== contentRect.width) {
+              seasonGridWidths.set(target, contentRect.width);
+              widthChanged = true;
+            }
+          }
+          if (widthChanged) schedulePremiumGridFit();
         });
         premiumGridObserver.observe(grid);
       }
@@ -10357,7 +10370,9 @@
       const toggleReleases = block ? seasonDisclosure(wrap, block, 'ani-expanded', open => {
         if (open) wrap.classList.remove('ani-date-following');
         showMoreBtn.setAttribute('aria-expanded', String(open));
-        if (!premiumGridObserver) schedulePremiumGridFit();
+        // Expanding only changes the grid height, which the ResizeObserver
+        // no longer reports, so refit here (idle-deferred while expanded).
+        schedulePremiumGridFit();
       }, () => {
         if (releaseTitles) return;
         for (const title of block.querySelectorAll('.newanime-date-area .anime-name:not([data-ani-marquee-init])')) {
