@@ -14943,7 +14943,7 @@ body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blo
   -webkit-backdrop-filter: blur(14px) !important;
 }
 body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block
-  :is(body[data-ani-season-glass='on'] .anime-card-block, body[data-ani-season-glass='interactive'] .anime-card-block:is(:hover, :focus-within))
+  .anime-card-block
   :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition, .ani-score-badge-top-left) {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
@@ -14957,3 +14957,92 @@ body.ani-ignore-early-intro :is(.videoframe, #ani_video) .ani-skip-intro-pill:no
   display: none !important;
 }
 
+
+body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky :is(.sky .logo, .anime_search-input) {
+  backdrop-filter: blur(8px);
+}
+
+/* Global solid mode. Layered important declarations take precedence over
+   legacy per-component glass rules without escalating their specificity. */
+@layer ani-solid-surfaces {
+  body.ani-solid-surfaces,
+  body.ani-solid-surfaces *,
+  body.ani-solid-surfaces *::before,
+  body.ani-solid-surfaces *::after,
+  body.ani-solid-surfaces dialog::backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body.ani-solid-surfaces {
+    --ani-solid-fill: #1a2430;
+    --ani-solid-control: #253447;
+    --ani-glass: var(--ani-solid-fill) !important;
+    --ani-glass-hover: var(--ani-solid-control) !important;
+    --ani-panel-opacity: 1 !important;
+    --ani-header-opacity: 1 !important;
+    --ani-info-opacity: 1 !important;
+    --ani-related-opacity: 1 !important;
+    --ani-news-opacity: 1 !important;
+    --ani-comment-opacity: 1 !important;
+    --ani-editor-opacity: 1 !important;
+    --ani-button-opacity: 1 !important;
+  }
+
+  body.ani-solid-surfaces:is(.ani-light-mode, .ani-theme-light) {
+    --ani-solid-fill: #f1f5fa;
+    --ani-solid-control: #e1eaf4;
+  }
+
+  body.ani-solid-surfaces.ani-ambientlight-ui :is(
+    .top_sky .sky .logo, .top_sky .anime_search-input, .top_sky .ani-view-settings,
+    .top_sky .mainmenu > .container-player > ul, .ani-collection-search-capsule,
+    .ani-nav-more-menu, .TOP-msg,
+    .ani-hero-panel, .ani-fp-card, .ani-wx-card, .ani-view-settings-panel,
+    .ani-update-notice, .ani-danmu-muted-popover, .dialogify__content,
+    .ani-sort-options, .nav-segment-control, .anime-btn-show-more .btn-show-more,
+    .ani-week-expand, .slick-arrow, .update-time, .trademark-logo,
+    #blockVideoInSeason .anime-card-block .anime-detail-block
+  ),
+  body.ani-solid-surfaces.ani-ambientlight-ui .top_sky .sky .member::before,
+  body.ani-solid-surfaces.ani-ambientlight-ui :is(.user-setting-toolbox, .ani-info-badge-host)::after {
+    background-color: var(--ani-solid-fill) !important;
+  }
+
+  body.ani-solid-surfaces.ani-ambientlight-ui :is(
+    .top_sky .anime_search-input, .top_sky .sky .logo, .top_sky .sky .member,
+    .top_sky .ani-view-settings, .ani-hero-panel, .ani-fp-card, .ani-wx-card
+  ) {
+    background-image: none !important;
+  }
+
+  body.ani-solid-surfaces.ani-ambientlight-ui :is(
+    .ani-lens-theme-wrap .track, .ani-hero-arrow, .ani-hero-favorite,
+    #blockVideoInSeason .anime-card-block :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition)
+  ) {
+    background-color: var(--ani-solid-control) !important;
+  }
+
+  body.ani-solid-surfaces.ani-ambientlight-ui .ani-score-badge-top-left {
+    background-color: #a96929 !important;
+  }
+
+  body.ani-solid-surfaces.ani-ambientlight-ui #blockContinueWatch .btn-next {
+    background-color: #62ccd2 !important;
+  }
+
+  /* Controls on top of the video use pale icons in both page themes. */
+  body.ani-solid-surfaces.ani-ambientlight-ui #ani_video :is(
+    .control-bar-leftbtn, .control-bar-rightbtn, .vjs-time-control,
+    .vjs-menu-content, .ani-skip-intro-pill, .ani-audio-pill
+  ) {
+    background-color: #253447 !important;
+  }
+
+  @supports selector(::picker(select)) {
+    body.ani-solid-surfaces select::picker(select) {
+      backdrop-filter: none !important;
+      background-color: var(--ani-solid-fill) !important;
+    }
+  }
+}

@@ -125,7 +125,7 @@
     showWeather: true,
     showContinueWatch: true,
     showHomeBanner: true,
-    seasonHoverGlass: 'auto',
+    glassEnabled: true,
     showHomeBelowSeason: true,
     ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
     continuePreviewSound: false,
@@ -303,6 +303,7 @@
           ],
         ],
         ['buttonOpacity', '集數與訂閱按鈕底色', 0, 100, 5, '%'],
+        ['glassEnabled', '全站毛玻璃', 'boolean', '關閉後，搜尋列、卡片標籤、設定面板與播放器等介面會使用不透明底色。'],
         ['headerOpacity', '頁首背景不透明度', 0, 100, 5, '%'],
         ['headerTint', '頁首跟隨影片配色', 0, 100, 5, '%'],
         ['panelOpacity', '彈幕列表背景不透明度', 0, 100, 5, '%'],
@@ -377,7 +378,6 @@
         ['showWeather', '顯示天氣實況', 'boolean'],
         ['showContinueWatch', '顯示繼續觀看', 'boolean'],
         ['continuePreviewSound', '繼續觀看預覽播放聲音', 'boolean'],
-        ['seasonHoverGlass', '新番封面毛玻璃', 'select', [['auto', '自動'], ['on', '開啟'], ['off', '關閉']], '自動模式依裝置的記憶體、CPU 執行緒數與減少透明效果偏好調整。資訊不足時，只在滑鼠指向或鍵盤聚焦的卡片上啟用。'],
         ...homeSectionFields.slice(0, -1),
         ['showHomeNews', '顯示首頁新聞', 'boolean'],
         ...homeSectionFields.slice(-1),
@@ -489,6 +489,7 @@
       name: '透明度與光暈',
       description: '調整面板不透明度與卡片光暈',
       keys: [
+        'glassEnabled',
         'settingsOpacity',
         'commentOpacity',
         'footerGlow',
@@ -726,9 +727,7 @@
       if (!Object.hasOwn(values, key)) continue;
       const field = fields.get(key),
         value = values[key];
-      if (key === 'seasonHoverGlass' && typeof value === 'boolean') {
-        result[key] = value ? 'auto' : 'off';
-      } else if (typeof defaults[key] === 'boolean') {
+      if (typeof defaults[key] === 'boolean') {
         if (typeof value === 'boolean') result[key] = value;
       } else if (field?.[2] === 'select') {
         const choice = field[3].find(([v]) => String(v) === String(value));
@@ -870,11 +869,11 @@
       if (type === 'boolean')
         return `<label class="ani-settings-option"${field[3] ? ` title="${field[3]}"` : ''}><input type="checkbox" role="switch" data-setting="${key}"${field[3] ? ` aria-description="${field[3]}"` : ''}>${label}</label>`;
       if (type === 'select')
-        return `<label class="ani-settings-select${key === 'seasonHoverGlass' ? ' ani-settings-select-inline' : ''}"${field[4] ? ` title="${field[4]}"` : ''}>${label}<select data-setting="${key}"${field[4] ? ` aria-description="${field[4]}"` : ''}>${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
+        return `<label class="ani-settings-select"${field[4] ? ` title="${field[4]}"` : ''}>${label}<select data-setting="${key}"${field[4] ? ` aria-description="${field[4]}"` : ''}>${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
       return `<label class="ani-settings-range">${label}<output data-value="${key}"></output><input type="range" aria-label="${label}" data-setting="${key}" min="${field[2]}" max="${field[3]}" step="${field[4]}"></label>`;
     };
     const fieldHTML = (field) => {
-      const resetHtml = field[2] === 'boolean' || field[0] === 'seasonHoverGlass'
+      const resetHtml = field[2] === 'boolean'
         ? ''
         : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
       const compact = field[2] === 'boolean';
@@ -1525,15 +1524,7 @@
       fileInput.value = '';
     });
   }
-  function resolveSeasonGlass(mode, { memory, threads, reducedTransparency }) {
-    if (mode === 'on' || mode === 'off') return mode;
-    if (reducedTransparency || (memory > 0 && memory <= 4) || (threads > 0 && threads <= 4)) return 'off';
-    if (memory >= 8 && threads >= 8) return 'on';
-    return 'interactive';
-  }
-
   globalThis.AniAmbientSettings = {
-    resolveSeasonGlass,
     defaults,
     storageDefaults: {
       ...defaults,
