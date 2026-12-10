@@ -2098,8 +2098,10 @@ body.ani-layout-related #BH_background .old_list > .anime_slider {
   min-width: 0;
   margin: 0 !important;
 }
-/* Only the footer shell paints the surface. Keep the native OTT artwork
-   and divider backgrounds outside the transparent content wrappers. */
+/* The shell provides the only divider at its top edge. */
+body.ani-ambientlight-ui .footer :is(.footer-topline, .footer-separate-line) {
+  display: none !important;
+}
 body.ani-ambientlight-ui .footer {
   background: #1d2a3d !important;
   box-shadow: none !important;

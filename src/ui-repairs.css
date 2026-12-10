@@ -961,7 +961,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeaso
 /* Inner frost remains visible independently of the optional outer cover glow.
    Stretch the small sampled cover into this panel before blurring it; cropping
    a portrait at 85% samples a single flat colour instead of the artwork. */
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-poster-card .anime-detail-block::before { inset: -14px !important; background: var(--ani-card-cover,none) center/100% 100% no-repeat !important; filter: blur(12px) saturate(125%) !important; opacity: .58 !important; clip-path: inset(14px round 0 0 var(--ani-poster-footer-radius,12px) var(--ani-poster-footer-radius,12px)); }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-poster-card .anime-detail-block::before { inset: -14px !important; background: var(--ani-card-cover,none) center/100% 100% no-repeat !important; filter: blur(12px) saturate(125%) !important; opacity: calc(var(--ani-card-glow-opacity, .3) * 1.9333) !important; clip-path: inset(14px round 0 0 var(--ani-poster-footer-radius,12px) var(--ani-poster-footer-radius,12px)); }
 /* One blurred cover glow per card is enough: the ::before (12px) already
    carries the halo. The second 24px ::after doubled the blur raster cost
    of every poster card, and once the backdrop-filter layers were removed
@@ -975,7 +975,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatc
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-poster-rail .ani-rail-arrow:disabled { display: none !important; }
 
 /* Keep cover tint behind an explicit contrast layer on bright posters. */
-body.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-theme-light):not(.ani-light-mode) #BH_background .ani-poster-card .anime-detail-block::before { background-image: linear-gradient(#0c192b99,#0c192bb3),var(--ani-card-cover,none) !important; background-position: center !important; background-size: 100% 100% !important; opacity: .8 !important; }
+body.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-theme-light):not(.ani-light-mode) #BH_background .ani-poster-card .anime-detail-block::before { background-image: linear-gradient(#0c192b99,#0c192bb3),var(--ani-card-cover,none) !important; background-position: center !important; background-size: 100% 100% !important; opacity: calc(var(--ani-card-glow-opacity, .3) * 2.6667) !important; }
 body.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-theme-light) #BH_background .animate-theme-list:is(#blockHotAnime,#blockAnimeNewArrive,.animate-theme-list) .theme-list-main.ani-poster-card .theme-name { color: #f6f9fc !important; }
 body.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-theme-light) #BH_background .animate-theme-list:is(#blockHotAnime,#blockAnimeNewArrive,.animate-theme-list) .theme-list-main.ani-poster-card :is(.theme-time,.show-view-number,.show-view-number p) { color: #d9e4ee !important; }
 
@@ -10749,7 +10749,7 @@ body.ani-home-page.ani-ambientlight-ui #BH_background .animate-theme-list:is(#bl
 }
 body.ani-light-mode.ani-home-page.ani-ambientlight-ui #BH_background .animate-theme-list:is(#blockHotAnime,[id^="blockAnimeNewArrive"]) .ani-poster-card .anime-detail-block {background:#edf3f8 !important}
 body.ani-light-mode.ani-home-page #BH_background .animate-theme-list:is(#blockHotAnime,[id^="blockAnimeNewArrive"]) .ani-poster-card .anime-detail-block::before,
-body.ani-light-mode.ani-home-page #BH_background .animate-theme-list:is(#blockHotAnime,[id^="blockAnimeNewArrive"]) .ani-poster-card .anime-detail-block::after {opacity:.09 !important}
+body.ani-light-mode.ani-home-page #BH_background .animate-theme-list:is(#blockHotAnime,[id^="blockAnimeNewArrive"]) .ani-poster-card .anime-detail-block::after {opacity:calc(var(--ani-card-glow-opacity, .3) * .3) !important}
 body.ani-home-page.ani-light-mode.ani-ambientlight-ui #BH_background .animate-theme-list:is(#blockHotAnime,[id^="blockAnimeNewArrive"]) .ani-poster-card :is(.theme-number,.ani-release-date,.ani-release-date svg,.ani-release-date span),
 body.ani-home-page.ani-light-mode #BH_background #blockVideoInSeason .anime-btn-show-more .btn-show-more :is(i,span,svg),
 body.ani-home-page.ani-light-mode #BH_background #blockAnimePublisherChannel :is(.slick-next,.slick-prev)::before {
@@ -14958,12 +14958,52 @@ body.ani-ignore-early-intro :is(.videoframe, #ani_video) .ani-skip-intro-pill:no
 }
 
 
-body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky :is(.sky .logo, .anime_search-input) {
+body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky :is(.sky .logo, .anime_search-input, .ani-view-settings),
+body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .member::before {
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
 /* Global solid mode. Layered important declarations take precedence over
    legacy per-component glass rules without escalating their specificity. */
+/* Labels and controls over artwork need a solid surface in either glass mode. */
+@layer ani-card-capsules {
+  body.ani-ambientlight-ui #BH_background :is(
+    .ani-rail-arrow, .slick-arrow, .btn-favorite, .ani-hero-favorite,
+    .ani-continue-position, .anime-hours-block, .anime-episode,
+    .theme-img-block .theme-number, .theme-img-block .label-edition,
+    .anime-card-block .label-edition, .continue-watch-card .episode-block
+  ) {
+    background: #26384a !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body.ani-ambientlight-ui #BH_background :is(
+    .anime-hours-block, .anime-episode, .theme-img-block .theme-number,
+    .theme-img-block .label-edition, .anime-card-block .label-edition,
+    .ani-continue-position, .continue-watch-card .episode-block, .ani-rail-arrow, .slick-arrow
+  ) {
+    color: #f1f6fc !important;
+  }
+
+  body.ani-ambientlight-ui #BH_background .theme-img-block .ani-age-restricted {
+    background: #a43c52 !important;
+    color: #fff !important;
+  }
+
+  body.ani-ambientlight-ui #BH_background .theme-img-block .ani-member-episodes {
+    background: #514a78 !important;
+  }
+
+  body.ani-ambientlight-ui #BH_background :is(.ani-score-badge-top-left, .ani-poster-score, .ani-week-score) {
+    background: #89571f !important;
+    color: #fff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
 @layer ani-solid-surfaces {
   body.ani-solid-surfaces,
   body.ani-solid-surfaces *,
@@ -15001,7 +15041,7 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky :is(.s
     .ani-hero-panel, .ani-fp-card, .ani-wx-card, .ani-view-settings-panel,
     .ani-update-notice, .ani-danmu-muted-popover, .dialogify__content,
     .ani-sort-options, .nav-segment-control, .anime-btn-show-more .btn-show-more,
-    .ani-week-expand, .slick-arrow, .update-time, .trademark-logo,
+    .ani-week-expand, .update-time, .trademark-logo,
     #blockVideoInSeason .anime-card-block .anime-detail-block
   ),
   body.ani-solid-surfaces.ani-ambientlight-ui .top_sky .sky .member::before,
@@ -15017,14 +15057,9 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky :is(.s
   }
 
   body.ani-solid-surfaces.ani-ambientlight-ui :is(
-    .ani-lens-theme-wrap .track, .ani-hero-arrow, .ani-hero-favorite,
-    #blockVideoInSeason .anime-card-block :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition)
+    .ani-lens-theme-wrap .track, .ani-hero-arrow
   ) {
     background-color: var(--ani-solid-control) !important;
-  }
-
-  body.ani-solid-surfaces.ani-ambientlight-ui .ani-score-badge-top-left {
-    background-color: #a96929 !important;
   }
 
   body.ani-solid-surfaces.ani-ambientlight-ui #blockContinueWatch .btn-next {

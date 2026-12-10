@@ -120,7 +120,6 @@
     barThreshold: 20,
     cropX: 0,
     cropY: 0,
-    hideSidebarAds: true,
     showFootprint: true,
     showWeather: true,
     showContinueWatch: true,
@@ -372,7 +371,6 @@
     {
       name: '一般',
       fields: [
-        ['hideSidebarAds', '隱藏右側頁面廣告', 'boolean'],
         ['showHomeBanner', '顯示首頁 Banner', 'boolean'],
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
         ['showWeather', '顯示天氣實況', 'boolean'],
@@ -916,7 +914,7 @@
     };
     const sectionTabs = {
       general: [
-        ['hideSidebarAds', '首頁', 'layout'],
+        ['showHomeBanner', '首頁', 'layout'],
         ['showInfo', '播放頁', 'content'],
         ['spoilerBlurEnabled', '避雷與提醒', 'general'],
       ],

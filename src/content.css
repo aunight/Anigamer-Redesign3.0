@@ -54,6 +54,9 @@ body.ani-ambientlight-ui ::placeholder {
 .ani-ambientlight-page-glow.ani-ambientlight-hidden {
   opacity: 0 !important;
 }
+body.ani-layout-nav {
+  --ani-nav-rail-width: 84px;
+}
 body.ani-layout-nav > :is(.top_sky, #BH_background, .footer) {
   position: relative;
   z-index: 1;
@@ -125,9 +128,15 @@ body.ani-layout-nav .mainmenu .ani-nav-icon svg {
   display: block;
 }
 @media (min-width: 901px) {
-  body.ani-layout-nav #BH_background,
-  body.ani-layout-nav .footer {
-    padding-left: 84px !important;
+  body.ani-layout-nav #BH_background {
+    padding-left: var(--ani-nav-rail-width) !important;
+    box-sizing: border-box;
+  }
+  body.ani-layout-nav:not(.fullscreen, .ani-is-fullscreen, .ani-is-fullwindow) > .footer {
+    width: calc(100% - var(--ani-nav-rail-width)) !important;
+    max-width: none;
+    margin-left: var(--ani-nav-rail-width) !important;
+    padding-inline: 24px !important;
     box-sizing: border-box;
   }
   body.ani-layout-nav.fullscreen #BH_background,
@@ -1847,7 +1856,7 @@ body.ani-ambientlight-ui #BH_background .anime-title .season li.playing a {
   color: #fff !important;
   box-shadow: inset 0 0 0 1px var(--ani-accent);
 }
-body.ani-hide-sidebar-ads #div-gpt-ad-1489472943471-0 {
+body.ani-ambientlight-ui #div-gpt-ad-1489472943471-0 {
   display: none !important;
 }
 body.ani-layout-watch #BH_background > .container-player:has(> section.player) > section.player {
@@ -3104,7 +3113,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     flex-direction: column !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    width: 84px !important;
+    width: var(--ani-nav-rail-width) !important;
     margin: 0 !important;
     padding: 76px 0 16px !important;
     gap: 10px !important;
@@ -3209,7 +3218,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     flex-direction: column !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    width: 84px !important;
+    width: var(--ani-nav-rail-width) !important;
     margin: 0 !important;
     padding: 76px 0 16px !important;
     gap: 10px !important;
