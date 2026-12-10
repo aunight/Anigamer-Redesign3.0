@@ -214,7 +214,7 @@ const performancePreset=panel.querySelector('[data-performance-preset]');perform
 assert.equal(panel.querySelector('[data-setting="renderWidth"]').value,'960');assert.equal(panel.querySelector('[data-setting="fps"]').value,'0');assert.equal(panel.querySelector('[data-setting="smoothing"]').value,'0');
 assert.equal(panel.querySelectorAll('[data-setting-row-boolean], .ani-setting-row:has(input[type="checkbox"]) [data-reset-setting]').length,0);
 for(const row of panel.querySelectorAll('.ani-setting-row')){
-  if(row.querySelector('input[type="checkbox"]')) assert.equal(row.querySelector('.ani-setting-reset'),null);
+  if(row.querySelector('input[type="checkbox"], .ani-settings-select-inline')) assert.equal(row.querySelector('.ani-setting-reset'),null);
   else assert.ok(row.querySelector('.ani-setting-reset'));
 }
 assert.equal(panel.querySelectorAll('[data-settings-overview] .ani-setting-reset').length,0);
