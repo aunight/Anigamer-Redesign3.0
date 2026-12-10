@@ -126,13 +126,6 @@ body.ani-ambientlight-ui .anime_search-content {
   background: rgba(var(--ani-surface-rgb), 0.98) !important;
   color: var(--ani-text) !important;
 }
-body.ani-ambientlight-ui.ani-theme-light .footer {
-  background: var(--ani-soft) !important;
-}
-body.ani-ambientlight-ui.ani-theme-light .footer :is(p, span, a) {
-  background: transparent !important;
-  color: var(--ani-muted) !important;
-}
 body.ani-ambientlight-ui
   #BH_background
   :is(
@@ -142,8 +135,8 @@ body.ani-ambientlight-ui
   ) {
   color: var(--ani-muted) !important;
 }
-body.ani-ambientlight-active :is(.top_sky, #BH_background, footer),
-body.ani-ambientlight-ui :is(.top_sky, #BH_background, footer) {
+body.ani-ambientlight-active :is(.top_sky, #BH_background, footer, .footer),
+body.ani-ambientlight-ui :is(.top_sky, #BH_background, footer, .footer) {
   position: relative;
   z-index: 1;
 }
@@ -2105,39 +2098,22 @@ body.ani-layout-related #BH_background .old_list > .anime_slider {
   min-width: 0;
   margin: 0 !important;
 }
-/* The footer glow used to punch the whole footer transparent so the page
-   glow showed through, but the glow canvas and native blocks showed
-   through unevenly and the footer looked patchy ("透出底"). Keep the
-   footer an opaque bar again; descendants stay transparent so text sits
-   directly on the bar without boxed backgrounds. */
+/* Only the footer shell paints the surface. Keep the native OTT artwork
+   and divider backgrounds outside the transparent content wrappers. */
+body.ani-ambientlight-ui .footer {
+  background: #1d2a3d !important;
+  box-shadow: none !important;
+}
 body.ani-ambientlight-ui.ani-footer-glow .footer {
   background: #0b1822 !important;
-  background-image: none !important;
+}
+body.ani-ambientlight-ui.ani-theme-light .footer {
+  background: #ebf2f9 !important;
+}
+body.ani-ambientlight-ui .footer :is(.footer-content, .footer-text, .ott-icon,
+    .footer-aniapp, .app-download, .ani-qrcode, p, span, a) {
+  background-color: transparent !important;
   box-shadow: none !important;
-}
-body.ani-ambientlight-ui.ani-footer-glow.ani-theme-light .footer {
-  background: var(--ani-soft) !important;
-}
-body.ani-ambientlight-ui.ani-footer-glow
-  :is(
-    .footer div,
-    .footer p,
-    .footer span,
-    .footer a
-  ) {
-  background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
-body.ani-ambientlight-ui:not(.ani-footer-glow)
-  :is(
-    .footer,
-    .footer div,
-    .footer p,
-    .footer span,
-    .footer a
-  ) {
-  background: var(--ani-panel-soft) !important;
 }
 
 /* 原站藍色按鈕（白字配 #00b4d8 對比僅 2.5:1）改用主題重點色，文字取底色以達 AA。 */

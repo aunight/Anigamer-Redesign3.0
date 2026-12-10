@@ -5020,6 +5020,22 @@
     fadeHomeCover(event.currentTarget);
   }
 
+  // Paint the diffuse halo once per cover at thumbnail resolution. The
+  // full-size radial mask and the user's glow intensity still apply in CSS.
+  const seasonGlows = new WeakMap();
+  function paintSeasonGlow(image) {
+    const glow = seasonGlows.get(image);
+    const source = image.currentSrc || image.src;
+    if (!glow || !image.isConnected || !image.complete || !image.naturalWidth || glow.dataset.source === source) return;
+    const ctx = glow.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    glow.width = 32;
+    glow.height = Math.max(1, Math.min(64, Math.round(32 * image.naturalHeight / image.naturalWidth)));
+    ctx.filter = 'blur(2px) saturate(135%)';
+    ctx.drawImage(image, 0, 0, glow.width, glow.height);
+    glow.dataset.source = source;
+  }
+
   function enhanceCardSurface(card) {
     if (!card.classList.contains('ani-card-surface')) card.classList.add('ani-card-surface');
     const glowImage = card.querySelector('img.card-img:not(.is-next),.anime-blocker img,.anime-pic-block img:not(.anime-clock-img):not([src$=".svg"]),.theme-img');
@@ -5035,11 +5051,17 @@
       const cover = `url("${glowUrl.replace(/["\\\n\r]/g, '')}")`;
       if (card.style.getPropertyValue('--ani-card-cover') !== cover) card.style.setProperty('--ani-card-cover', cover);
     }
-    if (glowUrl && !card.querySelector(':scope > .ani-season-glow')) {
-      const glow = document.createElement('span');
-      glow.className = 'ani-season-glow';
-      glow.setAttribute('aria-hidden', 'true');
-      card.prepend(glow);
+    if (glowImage && !seasonGlows.has(glowImage) && card.matches('#blockVideoInSeason .anime-card-block')) {
+      let glow = card.querySelector(':scope > canvas.ani-season-glow');
+      if (!glow) {
+        glow = document.createElement('canvas');
+        glow.className = 'ani-season-glow';
+        glow.setAttribute('aria-hidden', 'true');
+        card.prepend(glow);
+      }
+      seasonGlows.set(glowImage, glow);
+      glowImage.addEventListener('load', () => paintSeasonGlow(glowImage));
+      paintSeasonGlow(glowImage);
     }
     const info = card.querySelector('.content-block, .anime-detail-block');
     if (info && !info.classList.contains('ani-card-info')) info.classList.add('ani-card-info');

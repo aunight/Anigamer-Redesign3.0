@@ -125,7 +125,7 @@ body.ani-ambientlight-page .ani-hero-heading h2 { min-width: 0; flex: 1 1 auto; 
     text-overflow: clip;
     mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 14px), transparent);
   }
-  .ani-hero-title-overflow > .ani-hero-title-track {
+  .ani-hero:is(:hover, :focus-within) .ani-hero-title-overflow > .ani-hero-title-track {
     animation: aniTitleMarquee var(--ani-marquee-dur, 7s) ease-in-out infinite;
   }
 }
@@ -1263,14 +1263,27 @@ body.ani-ambientlight-ui #ani_video .danmucolor { width:24px !important;height:2
 body.ani-ambientlight-ui #ani_video :is(.danmudisplay-area_btn,.danmusize-btn) { display:flex !important;align-items:center;justify-content:space-between;gap:6px; }
 body.ani-ambientlight-ui #ani_video .danmusize-send { margin-top:18px; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block { position:relative;isolation:isolate !important;overflow:visible !important; }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-season-glow { display:block !important;position:absolute;inset:20% -8px -22px;z-index:-1;pointer-events:none;background:var(--ani-card-cover) center/cover !important;filter:blur(25px) saturate(135%);opacity:var(--ani-card-glow-opacity,.3) !important;mask-image:radial-gradient(ellipse,#000 30%,transparent 72%); }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-season-glow {
+  display: block !important;
+  position: absolute;
+  top: 20%;
+  left: -8px;
+  width: calc(100% + 16px);
+  height: calc(80% + 22px);
+  max-width: none;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--ani-card-glow-opacity,.3) !important;
+  mask-image: radial-gradient(ellipse,#000 30%,transparent 72%);
+}
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block .anime-name { font-size:13px !important; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-date-area .date-block .double-circle { visibility:visible !important; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-btn-show-more :is(.before,.after) { display:block !important;flex:1;height:1px !important;background:#b6d2df50 !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .text-anime-name { white-space:nowrap !important;overflow:hidden !important;text-overflow:clip !important; }
 .ani-week-marquee { display:block;width:max-content;min-width:100%;white-space:nowrap; }
 .ani-week-overflow { mask-image:linear-gradient(to right,transparent,#000 8px,#000 calc(100% - 8px),transparent); }
-.text-anime-info .ani-week-overflow .ani-week-marquee { animation:aniWeekTitle var(--ani-week-duration, 4s) linear infinite alternate; }
+.text-anime-info:is(:hover, :focus-within) .ani-week-overflow .ani-week-marquee { animation:aniWeekTitle var(--ani-week-duration, 4s) linear infinite alternate; }
 @keyframes aniWeekTitle { 0%,10% { transform:translateX(0); } 90%,100% { transform:translateX(var(--ani-week-travel)); } }
 @media(prefers-reduced-motion:reduce) { .text-anime-info .ani-week-overflow .ani-week-marquee { animation:none; } }
 /* Payment capsules: isolated glass layer and a stateful chevron. */
@@ -10397,7 +10410,6 @@ body.ani-light-mode.ani-ambientlight-ui :is(input[type='text'], input[type='sear
   color: #142232 !important;
 }
 body.ani-light-mode.ani-ambientlight-ui .footer {
-  background: rgba(235, 242, 249, 0.9) !important;
   color: #4b5e73 !important;
   border-top-color: rgba(18, 38, 60, 0.12) !important;
 }
@@ -14912,6 +14924,13 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #ani-view-setting
   .ani-credit-actions > .ani-pill-btn:is(:hover, :focus-visible) > span {
   color: inherit !important;
 }
+/* Keep the native licensing link visible while its decorative sweep rests. */
+body.ani-home-page a.fab-seasonal-promotion:not(:hover, :focus-visible) .shinning,
+body.ani-home-page a.fab-seasonal-promotion:not(:hover, :focus-visible) .shinning::before,
+body.ani-home-page a.fab-seasonal-promotion:not(:hover, :focus-visible) .shinning::after {
+  animation: none !important;
+}
+
 /* The cover badge setting controls every visible card. The expanded
    information panel retains its own hover treatment. */
 body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block :is(.anime-detail-block,.btn-favorite,.anime-hours-block,.anime-episode,.label-edition,.ani-score-badge-top-left) {

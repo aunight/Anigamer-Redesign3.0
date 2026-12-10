@@ -212,7 +212,6 @@
       shown: initOn,
     };
 
-    let hovering = false;
     let running = false;
     let rafId = 0;
     let isSettled = false;
@@ -248,12 +247,7 @@
         setOn(s.on ? 0 : 1, false);
       }
     });
-    wrap.addEventListener('pointerenter', () => {
-      hovering = true;
-      wake();
-    });
     wrap.addEventListener('pointermove', (e) => {
-      hovering = true;
       const r = stage.getBoundingClientRect();
       if (!r.width || !r.height) return;
       s.tmx = clamp((e.clientX - r.left) / r.width, 0, 1) * 2 - 1;
@@ -261,7 +255,6 @@
       wake();
     });
     wrap.addEventListener('pointerleave', () => {
-      hovering = false;
       s.tmx = 0;
       s.tmy = 0;
       wake();
@@ -459,7 +452,7 @@
         drawSq = 0;
       }
       if (document.hidden) {
-        if (settled && !hovering) {
+        if (settled) {
           running = false;
           rafId = 0;
           return;
@@ -467,35 +460,28 @@
         rafId = requestAnimationFrame(loop);
         return;
       }
+      const pointerSettled = Math.abs(s.mx - s.tmx) < 0.01 && Math.abs(s.my - s.tmy) < 0.01;
+      const resting = settled && pointerSettled;
+      if (resting) {
+        s.mx = s.tmx;
+        s.my = s.tmy;
+      }
+      const reflectionX = settled ? s.mx : ix;
+      const reflectionY = settled ? s.my : iy;
       if (!settled || !settledFrameDrawn || pixelsDirty) {
-        const resting = settled && !hovering && Math.abs(s.mx) < 0.01 && Math.abs(s.my) < 0.01;
-        if (resting) {
-          s.mx = 0;
-          s.my = 0;
-        }
-        draw({ on: s.on, pos: s.pos, fl: drawFl, kx: drawKx, kc: drawKc, sq: drawSq, angle: s.angle, dots: sample(s.morph, t, reduced), ix: resting ? 0 : ix, iy: resting ? 0 : iy });
+        draw({ on: s.on, pos: s.pos, fl: drawFl, kx: drawKx, kc: drawKc, sq: drawSq, angle: s.angle, dots: sample(s.morph, t, reduced), ix: reflectionX, iy: reflectionY });
         settledFrameDrawn = settled;
         pixelsDirty = false;
-        if (resting) {
-          running = false;
-          rafId = 0;
-          return;
-        }
-        rafId = requestAnimationFrame(loop);
-        return;
+      } else {
+        wrap.style.setProperty('--ix', String(reflectionX));
+        wrap.style.setProperty('--iy', String(reflectionY));
       }
-      if (!hovering && Math.abs(s.mx) < 0.01 && Math.abs(s.my) < 0.01) {
-        s.mx = 0;
-        s.my = 0;
-        wrap.style.setProperty('--ix', '0');
-        wrap.style.setProperty('--iy', '0');
+      // Keep the final reflection until the pointer, theme or size changes.
+      if (resting) {
         running = false;
         rafId = 0;
         return;
       }
-      // Only the lens reflection sways once the glyph and rim have settled while hovered.
-      wrap.style.setProperty('--ix', String(ix));
-      wrap.style.setProperty('--iy', String(iy));
       rafId = requestAnimationFrame(loop);
     }
 

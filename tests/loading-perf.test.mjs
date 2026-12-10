@@ -119,6 +119,76 @@ test('home page skips hidden weekly schedule enhancement until switched to weekl
   assert(d.querySelector('.ani-week-marquee'));
 });
 
+test('season halo paints each loaded cover once into a small static bitmap', (t) => {
+  const dom = new JSDOM(`<main id="BH_background"><section id="blockVideoInSeason">
+    <div class="newanime-wrap"><a class="anime-card-block"><div class="anime-blocker">
+      <img src="https://p2.bahamut.com.tw/cover.jpg"></div><div class="anime-detail-block"></div>
+    </a></div></section></main>`, {
+    url: 'https://ani.gamer.com.tw/', runScripts: 'outside-only', pretendToBeVisual: true,
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  const image = w.document.querySelector('img');
+  const draws = [];
+  w.HTMLCanvasElement.prototype.getContext = () => ({
+    drawImage(...args) { draws.push(args); },
+  });
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
+  for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  assert(w.document.querySelector('canvas.ani-season-glow'));
+  assert.equal(draws.length, 0);
+  Object.defineProperties(image, {
+    complete: { value: true }, naturalWidth: { value: 640 }, naturalHeight: { value: 360 },
+  });
+  image.dispatchEvent(new w.Event('load'));
+  image.dispatchEvent(new w.Event('load'));
+  assert.deepEqual(draws, [[image, 0, 0, 32, 18]]);
+  image.src = 'https://p2.bahamut.com.tw/next.jpg';
+  image.dispatchEvent(new w.Event('load'));
+  assert.equal(draws.length, 2);
+});
+
+test('theme lens stops scheduling frames with the pointer resting on the switch', (t) => {
+  const dom = new JSDOM('<div class="top_sky"><div class="sky"><div class="member"></div></div></div>', {
+    runScripts: 'outside-only', pretendToBeVisual: true,
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  let frame;
+  let frameCount = 0;
+  let paints = 0;
+  w.matchMedia = () => ({ matches: false });
+  w.requestAnimationFrame = callback => { frame = callback; return 1; };
+  w.HTMLCanvasElement.prototype.getContext = () => { paints++; return null; };
+  const settle = () => {
+    for (let i = 0; frame && i < 600; i++) {
+      const callback = frame;
+      frame = null;
+      callback(++frameCount * 1000 / 60);
+    }
+    assert(!frame, 'settled lens must release the animation frame loop');
+  };
+  w.eval(fs.readFileSync('src/lens-switch.js', 'utf8'));
+  const { wrap, setOn } = w.AniLensSwitch.mount();
+  const stage = wrap.querySelector('.stage');
+  stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 40 });
+  settle();
+  const initialPaints = paints;
+  assert(initialPaints > 0);
+  wrap.dispatchEvent(new w.MouseEvent('pointermove', { clientX: 90, clientY: 20 }));
+  settle();
+  assert.equal(paints, initialPaints, 'moving the reflection should not redraw the two glyph canvases');
+  assert.equal(Number(wrap.style.getPropertyValue('--ix')), 0.8);
+  setOn(1);
+  settle();
+  assert.equal(stage.getAttribute('aria-checked'), 'true');
+  assert(paints > initialPaints, 'switching the theme must wake and repaint the glyphs');
+  wrap.dispatchEvent(new w.Event('pointerleave'));
+  settle();
+  assert.equal(Number(wrap.style.getPropertyValue('--ix')), 0);
+});
+
 test('home keeps sections after the new-season block deferred and honors the saved visibility switch', async (t) => {
   const dom = new JSDOM(`<!doctype html><div class="top_sky"><div class="sky"><div class="container-player"></div></div></div>
   <div id="BH_background"><div class="container">
