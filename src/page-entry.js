@@ -21,7 +21,13 @@
       head.append(icon);
     };
     syncIcon();
-    new MutationObserver(syncIcon).observe(head, { childList: true, attributes: true, attributeFilter: ['rel'], subtree: true });
+    // Watch only until the first observed sync replaces a late native icon,
+    // then disconnect instead of observing <head> for the life of the page.
+    const faviconObserver = new MutationObserver(() => {
+      syncIcon();
+      faviconObserver.disconnect();
+    });
+    faviconObserver.observe(head, { childList: true, attributes: true, attributeFilter: ['rel'], subtree: true });
   };
 
   if (document.readyState === 'loading') {
@@ -119,7 +125,12 @@
     let scheduled = false;
     let minimumElapsed = reduced || !fullOpening || watchPage || homePage;
     const ready = () => {
-      if (finished || scheduled || !minimumElapsed || !root.dataset.aniUiReady) return;
+      if (finished || scheduled || !minimumElapsed) return;
+      // The homepage already has native content and can be used while the theme finishes,
+      // so once parsing is done it does not wait for the core UI marker either.
+      // (At document_start readyState is still 'loading', so this cannot fire early.)
+      if (homePage && document.readyState !== 'loading') { scheduleReveal(); return; }
+      if (!root.dataset.aniUiReady) return;
       if (homePage || root.dataset.aniEnhancementsUiReady) scheduleReveal();
     };
     const scheduleReveal = () => {
@@ -160,9 +171,8 @@
         return;
       }
       cover.classList.add(fullOpening ? 'ani-intro-reveal' : 'ani-route-visible');
-      cover.addEventListener('transitionend', event => {
-        if (event.target === cover && event.propertyName === 'opacity') cover.remove();
-      });
+      // Remove on a short fixed timeout instead of waiting for transitionend,
+      // which may never fire if the cover is not painted or the transition is interrupted.
       setTimeout(() => cover.remove(), fullOpening ? 220 : 280);
     }
     // Let the parser finish before starting the fallback for UI initialization.

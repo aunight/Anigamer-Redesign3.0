@@ -102,7 +102,8 @@ body.ani-ambientlight-page .ani-hero h2 { flex: 1 1 auto; min-width: 0; }
 .ani-hero-favorite svg { width: 19px; height: 19px; }
 .ani-hero-favorite.ani-saved svg { fill: currentColor; }
 .ani-hero-watch, .ani-hero-dots { z-index: 3; }
-.ani-hero-description { text-overflow: ellipsis; }
+/* The synopsis is truncated by CSS line-clamp; JS no longer binary-searches it. */
+.ani-hero-description { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1000px) {
   .ani-hero-heading { flex-wrap: wrap; }
   .ani-hero-stats { width: 100%; }

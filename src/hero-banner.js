@@ -28,6 +28,11 @@
   })());
 
   const KEY = 'aniHeroBannerV1', MAX = 10, TTL = 6 * 3600e3;
+  // ResizeObserver can fire in bursts during layout; coalesce those callbacks.
+  const debounce = (fn, ms = 100) => {
+    let timer = 0;
+    return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+  };
   const IMAGE_HOSTS = new Set(['truth.bahamut.com.tw', 'p2.bahamut.com.tw', 'i2.bahamut.com.tw']);
   let instance, syncState, enabledPreview = false;
   let homeIndexRequest;
@@ -180,20 +185,8 @@
     };
     const preloadNeighbors = (currentIndex) => {
       if (!inViewport || document.hidden || entries.length < 2) return;
-      const nextIdx = (currentIndex + 1) % entries.length;
-      const prevIdx = (currentIndex - 1 + entries.length) % entries.length;
-      preloadEntry(entries[nextIdx]);
-      if (prevIdx !== nextIdx) preloadEntry(entries[prevIdx]);
-      if (entries.length > 3) {
-        const rest = () => {
-          if (!inViewport || document.hidden) return;
-          for (let offset = 2; offset < entries.length - 1; offset++) {
-            preloadEntry(entries[(currentIndex + offset) % entries.length]);
-          }
-        };
-        if (typeof requestIdleCallback === 'function') requestIdleCallback(rest);
-        else setTimeout(rest, 400);
-      }
+      // Preload only the next card; the rest wait until they are shown.
+      preloadEntry(entries[(currentIndex + 1) % entries.length]);
     };
     const getIndexInfo = () => indexInfo ||= getHomeIndex().then(result => {
         const rows = [], visit = value => {
@@ -219,7 +212,7 @@
           sampleReady = false;
           saved.sampled = Date.now();
           persist();
-          if (entries.length >= 6) return;
+          if (entries.length >= 3) return;
           try {
             const response = await aniFetch('/', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
             if (!response.ok) return;
@@ -242,29 +235,11 @@
     syncState = schedule;
     const titleHeading = root.querySelector('h2');
     const descriptionNode = root.querySelector('.ani-hero-description');
-    let measuredSynopsis = '';
-    let synopsisWidth = 0;
+    // The description is visually truncated to two lines by CSS line-clamp
+    // (.ani-hero-description), so keep the full text in the DOM and never
+    // pay for a binary search that forces a synchronous layout per step.
     const fitSynopsis = () => {
-      const source = descriptionNode.title;
-      const width = descriptionNode.clientWidth;
-      if (source === measuredSynopsis && width === synopsisWidth) return;
-      measuredSynopsis = source;
-      synopsisWidth = width;
-      const fits = text => {
-        descriptionNode.textContent = text;
-        return descriptionNode.scrollHeight <= descriptionNode.clientHeight + 1;
-      };
-      if (fits(source)) return;
-      const excerpt = value => value.trimEnd().replace(/[…，、；：,;:.]+$/u, '') + '...';
-      const characters = Array.from(source);
-      let low = 0;
-      let high = characters.length;
-      while (low < high) {
-        const middle = Math.ceil((low + high) / 2);
-        if (fits(excerpt(characters.slice(0, middle).join('')))) low = middle;
-        else high = middle - 1;
-      }
-      descriptionNode.textContent = excerpt(characters.slice(0, low).join(''));
+      descriptionNode.textContent = descriptionNode.title;
     };
     const titleTrack = document.createElement('span');
     titleTrack.className = 'ani-hero-title-track';
@@ -278,13 +253,13 @@
       }
     };
     if (typeof ResizeObserver === 'function') {
-      const titleObserver = new ResizeObserver(measureTitle);
+      const titleObserver = new ResizeObserver(debounce(measureTitle));
       titleObserver.observe(titleHeading);
       titleObserver.observe(titleTrack);
-      const synopsisObserver = new ResizeObserver(fitSynopsis);
+      const synopsisObserver = new ResizeObserver(debounce(fitSynopsis));
       synopsisObserver.observe(descriptionNode);
     }
-    document.fonts?.ready.then(() => { synopsisWidth = 0; fitSynopsis(); });
+    document.fonts?.ready.then(() => fitSynopsis());
     function renderDots() {
       if (dots.children.length === entries.length) return;
       dots.replaceChildren();
@@ -364,7 +339,17 @@
         }
       }
       cleanupTimer = setTimeout(() => previous.forEach(n => n.remove()), 280);
-      loadMeta(entry); schedule();
+      // Metadata is enrichment only: load it off the critical path, for the
+      // visible card and the next one, reusing the 6h localStorage cache.
+      const loadMetaIdle = (target) => {
+        if (!target) return;
+        const run = () => { void loadMeta(target); };
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 });
+        else setTimeout(run, 0);
+      };
+      loadMetaIdle(entry);
+      loadMetaIdle(entries[(index + 1) % entries.length]);
+      schedule();
       setTimeout(() => preloadNeighbors(index), firstPaint ? 180 : 0);
     }
     async function show(next) {
@@ -429,7 +414,7 @@
     const firstRender = show(Math.max(0, firstNativeIndex));
     persist();
     // A small bounded sample, at most once per six hours, never a polling loop.
-    if (!(saved.sampled > Date.now() - TTL) || (entries.length < 6 && saved.sampleVersion !== 2)) {
+    if (!(saved.sampled > Date.now() - TTL) || (entries.length < 3 && saved.sampleVersion !== 2)) {
       firstRender.then(() => {
         sampleReady = true;
         scheduleSample();

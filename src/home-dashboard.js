@@ -203,6 +203,8 @@
       void updateFootprint((data) => {
         const cur = data[k] || {};
         const nextSec = Math.min(86400, (Number(cur.s) || 0) + deltaSec);
+        // Skip the write when nothing actually changed (e.g. already capped at a full day).
+        if (nextSec === (Number(cur.s) || 0) && cur.f && cur.f <= t) return false;
         data[k] = { ...cur, s: nextSec, f: cur.f && cur.f <= t ? cur.f : t };
         return true;
       });
@@ -217,7 +219,9 @@
         const k = dayKey(d);
         void updateFootprint((data) => {
           const cur = data[k] || {};
-          data[k] = { ...cur, s: Math.min(86400, (Number(cur.s) || 0) + add), f: cur.f || hhmm(d) };
+          const nextSec = Math.min(86400, (Number(cur.s) || 0) + add);
+          if (nextSec === (Number(cur.s) || 0) && cur.f) return false;
+          data[k] = { ...cur, s: nextSec, f: cur.f || hhmm(d) };
           return true;
         });
       }
@@ -513,6 +517,10 @@
     let monthAt = new Date(); monthAt.setDate(1); monthAt.setHours(0, 0, 0, 0);
     let picked = null, syncMsg = '（本機紀錄即時統計 · 僅保存於此裝置瀏覽器）';
     let activity = {}, ro = null, syncing = false;
+    // Year-view heatmap cells are built once and reused across repaints;
+    // only levels that actually changed are written back.
+    let cachedCells = null;
+    let cachedCellsKey = '';
 
     const paint = (data) => {
       activity = data || {};
@@ -522,7 +530,10 @@
       const todayK = dayKey(today), yearAgo = dayKey(new Date(+today - 364 * 864e5));
       const thr = computeThresholds(Object.keys(activity).filter((k) => k >= yearAgo && k <= todayK).map((k) => recSeconds(activity[k])));
       const totalDays = Math.round((+today - +start) / 864e5) + 1 + (6 - today.getDay());
-      const cells = [], months = [];
+      const cellsKey = `${dayKey(start)}:${totalDays}`;
+      const reuseCells = view === 'year' && cachedCells && cachedCellsKey === cellsKey && cachedCells.length === totalDays;
+      const cells = reuseCells ? cachedCells : [];
+      const months = [];
       let active = 0, total = 0, best = 0, run = 0, lastMonth = -1;
       for (let i = 0; i < totalDays; i++) {
         const d = new Date(start); d.setDate(start.getDate() + i);
@@ -531,10 +542,18 @@
         if (!future) { if (on) { active++; total += s; run++; best = Math.max(best, run); } else run = 0; }
         if (d.getDate() <= 7 && d.getDay() === 0 && d.getMonth() !== lastMonth) { months.push([Math.floor(i / 7), d.getMonth() + 1]); lastMonth = d.getMonth(); }
         if (view === 'year') {
-          const c = h('i', { class: `ani-fp-cell${future ? ' future' : ''}${+d === +today ? ' today' : ''}`, 'data-k': k, 'data-l': future ? '0' : String(levelOf(s, thr)) });
-          cells.push(c);
+          if (reuseCells) {
+            const c = cells[i];
+            const level = future ? '0' : String(levelOf(s, thr));
+            if (c.dataset.l !== level) c.dataset.l = level;
+            c.classList.toggle('future', future);
+            c.classList.toggle('today', +d === +today);
+          } else {
+            cells.push(h('i', { class: `ani-fp-cell${future ? ' future' : ''}${+d === +today ? ' today' : ''}`, 'data-k': k, 'data-l': future ? '0' : String(levelOf(s, thr)) }));
+          }
         }
       }
+      if (view === 'year' && !reuseCells) { cachedCells = cells; cachedCellsKey = cellsKey; }
       let streak = 0;
       for (let i = 0; ; i++) {
         const d = new Date(today); d.setDate(d.getDate() - i);
@@ -693,7 +712,7 @@
 
   function createWeatherCard() {
     const el = h('section', { class: 'ani-wx-card', 'aria-label': '天氣實況' });
-    let wx = null, tick = 0, visible = false, animTimer = null, clockTimer = null;
+    let wx = null, tick = 0, visible = false, animTimer = null, clockTimer = null, weatherRequested = false;
     const listeners = new AbortController();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const GRID = { cols: 30, rows: 26, horizon: 19 };
@@ -747,9 +766,11 @@
         if (reduced) paintSky();
       }, 15000);
       if (!reduced) {
+        // Recalculate the sky scene about once a second instead of every
+        // 180ms; the scene is a slow ambient animation, not a video frame.
         animTimer = setInterval(() => {
           if (!document.hidden && visible) { tick++; paintSky(); }
-        }, 180);
+        }, 1000);
       }
     };
 
@@ -855,6 +876,22 @@
 
     const loadWeather = async (customLoc = null, force = false) => {
       const request = ++pendingWeather;
+      weatherRequested = true;
+      // A fresh forecast (within the 30-minute TTL) is reused from the local
+      // cache without resolving the location or touching the network, so no
+      // IP lookup (ipwho.is) and no Open-Meteo request happen on a cache hit.
+      if (!force && !customLoc) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null');
+          if (cached?.loc && Number.isFinite(cached.temp) && Date.now() - cached.at < WX_TTL) {
+            if (wx?.at === cached.at && wx.loc?.lat === cached.loc.lat && wx.loc?.lon === cached.loc.lon) return;
+            wx = cached;
+            el.dataset.aniWxReady = 'true';
+            renderWeather();
+            return;
+          }
+        } catch {}
+      }
       try {
         const loc = customLoc || (await resolveWeatherLoc());
         if (listeners.signal.aborted) return;
@@ -878,11 +915,17 @@
     };
 
     replaceForecast(h('div', { class: 'ani-wx-sky sk' }), h('div', { class: 'ani-wx-side' }, choose));
+    // The forecast (location resolution + network) only starts once the card
+    // enters the viewport; a recent local forecast above already painted.
+    const ensureWeatherLoad = () => {
+      if (weatherRequested) return;
+      void loadWeather();
+    };
     const io = typeof IntersectionObserver === 'function'
-      ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) startTimers(); else stopTimers(); })
+      ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { ensureWeatherLoad(); startTimers(); } else stopTimers(); })
       : null;
     if (io) io.observe(el);
-    else visible = true;
+    else { visible = true; ensureWeatherLoad(); }
     document.addEventListener('visibilitychange', startTimers, { signal: listeners.signal });
     el._aniDispose = () => { listeners.abort(); closePicker?.(); stopTimers(); io?.disconnect(); };
     // A recent forecast can paint without waiting on extension storage or IP lookup.
@@ -894,7 +937,8 @@
         renderWeather();
       }
     } catch {}
-    void loadWeather();
+    // The first network forecast waits for the viewport observer above
+    // (ensureWeatherLoad); a recent local forecast already painted.
     return el;
   }
 
