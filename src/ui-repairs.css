@@ -14964,11 +14964,20 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
   backdrop-filter: blur(8px);
 }
 
-/* Global solid mode. Layered important declarations take precedence over
-   legacy per-component glass rules without escalating their specificity. */
-/* Labels and controls over artwork need a solid surface in either glass mode. */
+/* Card capsules share the global surface switch, including the overlays on artwork. */
 @layer ani-card-capsules {
-  body.ani-ambientlight-ui #BH_background :is(
+  body.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background :is(
+    .ani-rail-arrow, .slick-arrow, .btn-favorite, .ani-hero-favorite,
+    .ani-continue-position, .anime-hours-block, .anime-episode,
+    .theme-img-block .theme-number, .theme-img-block .label-edition,
+    .anime-card-block .label-edition, .continue-watch-card .episode-block,
+    .ani-score-badge-top-left, .ani-poster-score, .ani-week-score
+  ) {
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+
+  body.ani-solid-surfaces.ani-ambientlight-ui #BH_background :is(
     .ani-rail-arrow, .slick-arrow, .btn-favorite, .ani-hero-favorite,
     .ani-continue-position, .anime-hours-block, .anime-episode,
     .theme-img-block .theme-number, .theme-img-block .label-edition,
@@ -14979,7 +14988,7 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
     backdrop-filter: none !important;
   }
 
-  body.ani-ambientlight-ui #BH_background :is(
+  body.ani-solid-surfaces.ani-ambientlight-ui #BH_background :is(
     .anime-hours-block, .anime-episode, .theme-img-block .theme-number,
     .theme-img-block .label-edition, .anime-card-block .label-edition,
     .ani-continue-position, .continue-watch-card .episode-block, .ani-rail-arrow, .slick-arrow
@@ -14987,16 +14996,16 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
     color: #f1f6fc !important;
   }
 
-  body.ani-ambientlight-ui #BH_background .theme-img-block .ani-age-restricted {
+  body.ani-solid-surfaces.ani-ambientlight-ui #BH_background .theme-img-block .ani-age-restricted {
     background: #a43c52 !important;
     color: #fff !important;
   }
 
-  body.ani-ambientlight-ui #BH_background .theme-img-block .ani-member-episodes {
+  body.ani-solid-surfaces.ani-ambientlight-ui #BH_background .theme-img-block .ani-member-episodes {
     background: #514a78 !important;
   }
 
-  body.ani-ambientlight-ui #BH_background :is(.ani-score-badge-top-left, .ani-poster-score, .ani-week-score) {
+  body.ani-solid-surfaces.ani-ambientlight-ui #BH_background :is(.ani-score-badge-top-left, .ani-poster-score, .ani-week-score) {
     background: #89571f !important;
     color: #fff !important;
     -webkit-backdrop-filter: none !important;
@@ -15004,6 +15013,7 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
   }
 }
 
+/* Layered important declarations override existing component glass styles. */
 @layer ani-solid-surfaces {
   body.ani-solid-surfaces,
   body.ani-solid-surfaces *,
@@ -15017,6 +15027,8 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
   body.ani-solid-surfaces {
     --ani-solid-fill: #1a2430;
     --ani-solid-control: #253447;
+    --ani-new-release-label-solid: #26384a;
+    --ani-new-release-member-label-solid: #514a78;
     --ani-glass: var(--ani-solid-fill) !important;
     --ani-glass-hover: var(--ani-solid-control) !important;
     --ani-panel-opacity: 1 !important;

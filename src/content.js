@@ -10272,7 +10272,9 @@
       // must not cause free titles to inherit the member palette.
       for (const pill of [hoursBlock, epBlock]) {
         if (!pill) continue;
-        pill.style.setProperty('background', isPaidMember ? '#514a78' : '#26384a', 'important');
+        pill.style.setProperty('background', isPaidMember
+          ? 'var(--ani-new-release-member-label-solid, linear-gradient(135deg, rgba(112, 105, 170, .76), rgba(67, 65, 112, .72)))'
+          : 'var(--ani-new-release-label-solid, linear-gradient(135deg, rgba(68, 126, 158, .68), rgba(46, 92, 118, .58)))', 'important');
         pill.style.setProperty('border-color', isPaidMember ? 'rgba(202, 198, 245, .6)' : 'rgba(255, 255, 255, .28)', 'important');
       }
       if (isPaidMember && epBlock) {
@@ -14343,7 +14345,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.14.0') return;
+    if (version !== '3.14.1') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14359,10 +14361,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.14.0 更新日誌</h2>' +
-          '<ul><li>封面上的評分、收藏、集數和翻頁按鈕改為實底。</li><li>降低首頁閒置時的繪製負載，修正頁尾底色。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.14.1 更新日誌</h2>' +
+          '<ul><li>卡片膠囊跟隨全站毛玻璃開關，開啟時模糊，關閉時使用實底。</li><li>降低首頁閒置時的繪製負載，修正頁尾底色。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3140-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3141-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
