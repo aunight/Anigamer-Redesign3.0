@@ -2105,9 +2105,21 @@ body.ani-layout-related #BH_background .old_list > .anime_slider {
   min-width: 0;
   margin: 0 !important;
 }
+/* The footer glow used to punch the whole footer transparent so the page
+   glow showed through, but the glow canvas and native blocks showed
+   through unevenly and the footer looked patchy ("透出底"). Keep the
+   footer an opaque bar again; descendants stay transparent so text sits
+   directly on the bar without boxed backgrounds. */
+body.ani-ambientlight-ui.ani-footer-glow .footer {
+  background: #0b1822 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+body.ani-ambientlight-ui.ani-footer-glow.ani-theme-light .footer {
+  background: var(--ani-soft) !important;
+}
 body.ani-ambientlight-ui.ani-footer-glow
   :is(
-    .footer,
     .footer div,
     .footer p,
     .footer span,

@@ -4484,6 +4484,22 @@
       meter.style.setProperty('--ani-free-label-start',`${paid}%`);
       const track = meter.querySelector('[role="progressbar"]');
       if (track.getAttribute('aria-valuenow') !== String(paid)) track.setAttribute('aria-valuenow', String(paid));
+      // Extend the teal fill left past the track, up to the paid-ratio
+      // number: the meter sits in the third grid column, so the fill
+      // otherwise starts a whole gap away from the number. Measure the
+      // number's right edge against the track and store the overhang
+      // (capped at the title column width); the fill rule adds it to the
+      // left while keeping its right end at the paid ratio.
+      try {
+        const numberEl = info.querySelector('.number');
+        const trackRect = track.getBoundingClientRect();
+        const numberRect = numberEl?.getBoundingClientRect();
+        if (numberEl && numberRect && trackRect.width > 0 && numberRect.width > 0) {
+          const overhang = Math.max(0, Math.min(160, trackRect.left - numberRect.right - 8));
+          const value = `${Math.round(overhang)}px`;
+          if (info.style.getPropertyValue('--ani-paid-fill-overhang') !== value) info.style.setProperty('--ani-paid-fill-overhang', value);
+        }
+      } catch {}
       if(!meter.dataset.aniReveal&&typeof IntersectionObserver==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         meter.dataset.aniReveal='waiting';
         const fill=track.querySelector('span');

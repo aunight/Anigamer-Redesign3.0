@@ -227,6 +227,27 @@ test('new season expands without a clipped animation and paid statistics take a 
  assert(!d.querySelector('.newanime-wrap').classList.contains('ani-expanded'));
 });
 
+test('paid meter fill extends left to the paid-ratio number', async t => {
+ const tiles=Array.from({length:24},()=>'<div class="newanime-date-area"></div>').join('');
+ const dom=boot(`<div id="BH_background"><div class="container"><section id="blockVideoInSeason"><div class="newanime-wrap"><div class="newanime-block">${tiles}<div class="premium-block newanime-date-area"><div class="premium-info"><span class="number">30.67</span></div></div><div class="anime-btn-show-more"></div></div></div></section></div></div>`,'/');
+ t.after(()=>dom.window.close());
+ const w=dom.window, d=w.document;
+ // Desktop grid geometry: panel 0-1000, track starts at 292, number ends at 230.
+ const rectFor=el=>{
+   if (el.classList?.contains('premium-info')) return {left:0,right:1000,top:0,bottom:112,width:1000,height:112,x:0,y:0,toJSON(){}};
+   if (el.getAttribute?.('role')==='progressbar') return {left:292,right:972,top:0,bottom:14,width:680,height:14,x:292,y:0,toJSON(){}};
+   if (el.classList?.contains('number')) return {left:108,right:230,top:0,bottom:38,width:122,height:38,x:108,y:0,toJSON(){}};
+   return null;
+ };
+ const origGetRect=w.Element.prototype.getBoundingClientRect;
+ w.Element.prototype.getBoundingClientRect=function(){ return rectFor(this) ?? origGetRect.call(this); };
+ d.querySelector('.anime-btn-show-more').click();
+ await new Promise(resolve=>w.requestAnimationFrame(resolve));
+ await new Promise(resolve=>w.requestAnimationFrame(resolve));
+ assert.equal(d.querySelector('.premium-info').style.getPropertyValue('--ani-paid-fill-overhang'),'54px');
+ w.Element.prototype.getBoundingClientRect=origGetRect;
+});
+
 test('expanded season uses static dates without swallowing wheel or card clicks', async t => {
  const dom = boot(`<div id="BH_background"><section id="blockVideoInSeason"><div class="newanime-wrap timeline-ver"><div class="newanime-block"><div class="newanime-date-area" data-date-code="1"><span class="anime-date-info">12/8（二）</span><button class="anime-card-block" type="button">作品</button></div><button class="anime-btn-show-more" type="button">看更多</button></div></div></section></div>`, '/');
  t.after(() => dom.window.close());

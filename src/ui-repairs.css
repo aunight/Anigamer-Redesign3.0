@@ -138,14 +138,16 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info {
   /* Restore the rounded-rectangle base plate removed in v3.10.0: an opaque
      glass surface with a 16px radius. No backdrop-filter is restored with
      it: the glass color is opaque, so blurring behind it was a visual no-op
-     that only cost GPU time while scrolling. overflow clips the 3px bottom
-     strip (see .premium-info::after) to the rounded corners. */
+     that only cost GPU time while scrolling. */
   position: relative;
   overflow: hidden;
   background: var(--ani-glass) !important;
   border: 1px solid var(--ani-line);
   border-radius: 16px;
 }
+/* No bottom strip: the 3px white (::after) line under the panel is not
+   wanted; the paid ratio is carried by the teal meter fill alone. */
+body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info::after { display: none !important; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-premium-brand {
   position: static !important; transform: none !important; width: 72px !important; height: 72px !important;
   background: transparent !important; border: 0 !important; opacity: 1 !important; box-shadow: none !important;
@@ -161,8 +163,12 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-premium-brand {
 .ani-premium-meter { grid-column: 3; grid-row: 1; width: 100%; }
 .ani-premium-meter-labels { display: flex; justify-content: space-between; gap: 16px; font: 600 15px/1.5 system-ui,sans-serif; margin-bottom: 10px; }
 body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info .ani-premium-meter-labels span { color: var(--ani-text) !important; }
-body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info .ani-premium-meter-track { height: 14px; overflow: hidden; border-radius: 999px; background: #ffffff24 !important; }
-body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info .ani-premium-meter-track > span { display: block; height: 100%; width: var(--ani-paid-ratio,0%); border-radius: inherit; background: var(--ani-accent) !important; }
+body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info .ani-premium-meter-track { height: 14px; overflow: visible; border-radius: 999px; background: #ffffff24 !important; }
+/* The teal fill reaches left past the track, up to the paid-ratio number
+   (--ani-paid-fill-overhang, measured in updatePremiumMeter). Its right
+   end stays at the paid ratio, so the bar reads as one continuous fill
+   from the number to the ratio. */
+body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info .ani-premium-meter-track > span { display: block; height: 100%; width: calc(var(--ani-paid-ratio,0%) + var(--ani-paid-fill-overhang,0px)); margin-left: calc(-1 * var(--ani-paid-fill-overhang,0px)); border-radius: inherit; background: var(--ani-accent) !important; }
 @media (max-width: 700px) {
   body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info { grid-template-columns: 1fr; gap: 16px; padding: 24px !important; }
   body.ani-ambientlight-ui #BH_background #blockVideoInSeason .premium-info__title { grid-column: 1; }
@@ -940,8 +946,12 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeaso
 
 /* Homepage cards share the same adjustable cover glow as poster cards. */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block .anime-detail-block { isolation: isolate; }
+/* The new-anime grid and continue-watching rail are the longest card
+   lists on the homepage, so their cover glow dominates scroll raster
+   cost. 22px -> 14px keeps the halo but cuts roughly a third of the blur
+   work per card; the poster-card ::after above is dropped entirely. */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .content-block::after,
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block .anime-detail-block::after { content: ''; display: block !important; position: absolute; inset: -12px; z-index: -1; border-radius: inherit; background: var(--ani-card-cover,none) center 75%/cover no-repeat; filter: blur(22px) saturate(120%); opacity: var(--ani-card-glow-opacity,.3); pointer-events: none; }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block .anime-detail-block::after { content: ''; display: block !important; position: absolute; inset: -12px; z-index: -1; border-radius: inherit; background: var(--ani-card-cover,none) center 75%/cover no-repeat; filter: blur(14px) saturate(120%); opacity: var(--ani-card-glow-opacity,.3); pointer-events: none; }
 
 /* Weekday grouping uses spacing and headings rather than divider lines. */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .day-list { border-left: 0 !important; border-right: 0 !important; }
@@ -952,7 +962,12 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeaso
    Stretch the small sampled cover into this panel before blurring it; cropping
    a portrait at 85% samples a single flat colour instead of the artwork. */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-poster-card .anime-detail-block::before { inset: -14px !important; background: var(--ani-card-cover,none) center/100% 100% no-repeat !important; filter: blur(12px) saturate(125%) !important; opacity: .58 !important; clip-path: inset(14px round 0 0 var(--ani-poster-footer-radius,12px) var(--ani-poster-footer-radius,12px)); }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-poster-card .anime-detail-block::after { content: ''; display: block; position: absolute; inset: -12px; z-index: -2; border-radius: inherit; background: var(--ani-card-cover,none) center/100% 100% no-repeat; filter: blur(24px); opacity: var(--ani-card-glow-opacity,.3); pointer-events: none; }
+/* One blurred cover glow per card is enough: the ::before (12px) already
+   carries the halo. The second 24px ::after doubled the blur raster cost
+   of every poster card, and once the backdrop-filter layers were removed
+   that raster moved onto the scroll-critical tile path (GPU spikes while
+   scrolling), so drop it. */
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-poster-card .anime-detail-block::after { display: none !important; content: none !important; }
 
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .btn-next { background: #62ccd2eb !important; border: 1px solid #c2ffff80 !important; color: #082e3b !important; opacity: 1 !important; text-shadow: none !important; }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .btn-next :is(p,span,svg) { color: inherit !important; opacity: 1 !important; }
