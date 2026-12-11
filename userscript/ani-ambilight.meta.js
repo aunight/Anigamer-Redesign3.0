@@ -2,7 +2,7 @@
 // @name         動畫瘋沉浸重製版 3.0｜Anigamer-Redesign 3.0
 // @namespace    https://ani.gamer.com.tw/ani-ambientlight
 // @author       秋夜
-// @version      3.14.1
+// @version      3.17
 // @description  動畫瘋環境光與沉浸重製介面：毛玻璃播放器、開場液態波紋、首頁足跡熱力圖＆天氣實況（靈感改作自 Hinataragi/anigamer-ambilight、jiuyang5354/bilibili-margin 與 GreatUI）。非官方。
 // @homepageURL  https://github.com/aunight/Anigamer-Redesign3.0
 // @supportURL   https://github.com/aunight/Anigamer-Redesign3.0/issues
@@ -13,16 +13,16 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/b76ec15353f45ecd08722f719f3cf7c374d51ef6/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/7d4e6fcc79d73e0a898aa01b9fdac294e8a1c6ac/src/ui-repairs.css
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -34,6 +34,7 @@
 // @connect      p2.bahamut.com.tw
 // @connect      i2.bahamut.com.tw
 // @connect      acg.gamer.com.tw
+// @connect      buy.gamer.com.tw
 // @connect      cal.syoboi.jp
 // @connect      ja.wikipedia.org
 // @connect      api.bgm.tv
