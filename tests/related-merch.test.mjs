@@ -6,11 +6,11 @@ import { JSDOM } from 'jsdom';
 test('related anime, square merchandise and news share a row with native links and images', async t => {
   const storeLink = id => 'https://buy.gamer.com.tw/atmItem.php?sn=' + id;
   const ids = ['38008', '36915', '43204', '40502', '42254'];
-  const card = (id, title) => `<div class="product-card"><a href="${storeLink(id)}">
+  const card = (id, title) => `<li class="product-card"><a href="${storeLink(id)}">
     <img class="products-card-img" data-src="https://example.com/${id}-square.jpg" srcset="https://example.com/${id}-square.jpg 1x">
     <div class="products-name"><p>${title}</p></div>
     <div class="products-price-area"><p class="products-price">NT$530</p><div class="btn-buy-now">立即購買</div></div>
-  </a></div>`;
+  </a></li>`;
   const dom = new JSDOM(`<div id="BH_background"><div class="container-player">
     <section class="player"></section><div class="anime-title"></div>
     <div class="old_list"><ul class="theme-list-block">
@@ -18,13 +18,14 @@ test('related anime, square merchandise and news share a row with native links a
       <li class="theme-list-main"><a href="/animeVideo.php?sn=125">第二部</a></li>
       <li class="theme-list-main" hidden><a href="/animeVideo.php?sn=126">隱藏項目</a></li>
     </ul></div>
-    <div class="store"><h2>相關商品</h2><div class="store_wrapper">
+    <div class="store"><h2>相關商品</h2><div class="store_wrapper"><ul>
       ${card(ids[0], '《BLEACH 魂魄覺醒》中文一般版')}
       ${card(ids[1], '《佐佐木與文鳥小嗶》文鳥小嗶造型枕 A 款')}
       ${card(ids[2], '《藥師少女的獨語 ～真假皇弟～》中文一般版')}
       ${card(ids[3], '另一款遊戲')}
       ${card(ids[4], '《The Duskbloods》中文一般版')}
-    </div></div>
+      <li class="more"><a href="//buy.gamer.com.tw/search.php?dc_c1=24714&amp;dc_c2=1" target="_blank">更多商品</a></li>
+    </ul></div></div>
     <section class="animate-theme-list"><div class="theme-extend-block"><a class="extend-card" href="https://gnn.gamer.com.tw/detail.php?sn=1">相關文章</a></div></section>
   </div></div>`, {
     url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
@@ -50,6 +51,18 @@ test('related anime, square merchandise and news share a row with native links a
     'ani-watch-col ani-watch-col-news',
   ]);
   assert.equal(grid.querySelector('.ani-watch-col-news .extend-card').href, 'https://gnn.gamer.com.tw/detail.php?sn=1');
+  const merchHeader = grid.querySelector('.ani-watch-col-merch .ani-merch-fold-header');
+  const merchToggle = merchHeader.querySelector('button[data-ani-region="merch"]');
+  const moreLink = merchHeader.querySelector(':scope > a.ani-merch-more-link');
+  const merchRegion = w.document.getElementById(merchToggle.getAttribute('aria-controls'));
+  assert.equal(moreLink.href, 'https://buy.gamer.com.tw/search.php?dc_c1=24714&dc_c2=1');
+  assert.equal(moreLink.target, '_blank');
+  assert.equal(merchRegion.querySelector('.store_wrapper li.more'), null);
+  merchToggle.click();
+  assert.equal(merchRegion.hidden, true);
+  assert.equal(merchHeader.contains(moreLink), true);
+  merchToggle.click();
+  assert.equal(merchRegion.hidden, false);
   for (const [index, card] of cards.entries()) {
     const image = card.querySelector('.ani-merch-image img');
     assert.equal(image.dataset.src, 'https://example.com/' + ids[index] + '-square.jpg');

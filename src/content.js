@@ -42,6 +42,63 @@
     };
   })());
 
+  function requestMerchCatalog(keyword) {
+    keyword = typeof keyword === 'string' ? keyword.trim() : '';
+    if (!keyword || keyword.length > 120 || /[\x00-\x1f\x7f]/.test(keyword)) return Promise.resolve('');
+
+    if (typeof GM_xmlhttpRequest === 'function') {
+      const url = new URL('https://buy.gamer.com.tw/search.php');
+      url.searchParams.set('kw', keyword);
+      const limit = 512 * 1024;
+      const timeoutMs = 8000;
+      return new Promise(resolve => {
+        let request;
+        const finish = (html = '') => {
+          clearTimeout(timer);
+          resolve(html);
+        };
+        const abort = () => {
+          finish();
+          request?.abort();
+        };
+        // Tampermonkey's anonymous fetch mode may not honor the request timeout.
+        const timer = setTimeout(abort, timeoutMs);
+        try {
+          request = GM_xmlhttpRequest({
+            method: 'GET', url: url.href, anonymous: true, redirect: 'error',
+            responseType: 'arraybuffer', timeout: timeoutMs,
+            onprogress(event) {
+              if (event.loaded > limit || event.total > limit) abort();
+            },
+            onload(response) {
+              const body = response.response;
+              if (response.status !== 200 || response.finalUrl !== url.href ||
+                  !body?.byteLength || body.byteLength > limit) return finish();
+              finish(new TextDecoder().decode(body));
+            },
+            onabort: () => finish(),
+            onerror: () => finish(),
+            ontimeout: () => finish(),
+          });
+        } catch {
+          finish();
+        }
+      });
+    }
+
+    const runtime = globalThis.chrome?.runtime;
+    if (!runtime?.sendMessage) return Promise.resolve('');
+    return new Promise(resolve => {
+      try {
+        runtime.sendMessage({ type: 'ani-fetch-merch-catalog', keyword }, response => {
+          resolve(!runtime.lastError && typeof response?.html === 'string' ? response.html : '');
+        });
+      } catch {
+        resolve('');
+      }
+    });
+  }
+
 
   // ── 一、啟動狀態與網站相容選擇器 ──
   const options = globalThis.AniAmbientSettings;
@@ -1593,6 +1650,38 @@
     return cards.length ? cards : [...store.children].filter(element => element.querySelector('img'));
   }
 
+  function syncMerchFoldHeader(state, enabled) {
+    const { target, button } = state;
+    let placement = state.morePlacement;
+    if (placement && (!enabled || !placement.anchor.isConnected)) {
+      const { anchor, item, link, header } = placement;
+      link.classList.remove('ani-merch-more-link');
+      item.append(link);
+      anchor.replaceWith(item);
+      header.remove();
+      placement = state.morePlacement = null;
+    }
+    if (!enabled) return;
+
+    if (!placement) {
+      const link = target.querySelector('.store_wrapper > ul > li.more:not([hidden]) > a[href]:not([hidden])');
+      if (link) {
+        const item = link.parentElement;
+        const anchor = document.createComment('ani-merch-more');
+        const header = document.createElement('div');
+        header.className = 'ani-merch-fold-header';
+        header.style.order = button.style.order;
+        item.replaceWith(anchor);
+        link.classList.add('ani-merch-more-link');
+        header.append(button, link);
+        placement = state.morePlacement = { anchor, item, link, header };
+      }
+    }
+
+    const control = placement?.header || button;
+    if (control.nextElementSibling !== target) target.before(control);
+  }
+
   function syncCollapsibleRegions() {
     const rearrangeInfo = settings.themeEnabled && settings.infoLayout;
     if (!rearrangeInfo && infoLinkPlacement) {
@@ -1817,7 +1906,9 @@
         state.newsAnchor = anchor;
       }
       const animeCount = relatedEl?.querySelectorAll('.theme-list-main:not([hidden])').length || 0;
-      const merchCount = watchMerchCards(storeEl).filter(card => !card.hidden).length;
+      const merchCount = watchMerchCards(storeEl).filter(card =>
+        !card.hidden && !card.hasAttribute('data-ani-merch-supplement')
+      ).length;
       for (const [property, count] of [
         ['--ani-related-anime-count', animeCount],
         ['--ani-related-merch-count', merchCount],
@@ -1850,13 +1941,18 @@
         state &&
         (!enabled || state.target !== target || !state.target.isConnected)
       ) {
+        if (key === 'merch') syncMerchFoldHeader(state, false);
         state.target.hidden = state.originalHidden;
         state.target.classList.remove('ani-fold-content');
         state.button.remove();
         regionFolds.delete(key);
         state = null;
       }
-      if (!enabled || state) continue;
+      if (!enabled) continue;
+      if (state) {
+        if (key === 'merch') syncMerchFoldHeader(state, true);
+        continue;
+      }
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'ani-region-toggle ani-region-fold-control';
@@ -1901,7 +1997,9 @@
           : null;
       if (commentHeader) (commentHeader.querySelector('.ani-comment-actions') || commentHeader).append(button);
       else target.before(button);
-      regionFolds.set(key, { target, button, originalHidden });
+      state = { target, button, originalHidden };
+      if (key === 'merch') syncMerchFoldHeader(state, true);
+      regionFolds.set(key, state);
     }
   }
 
@@ -9681,6 +9779,234 @@
     weekly.dataset.aniWeekReady = 'true';
   }
 
+  const merchCatalogs = new Map();
+  let merchSupplementTrack = null;
+  let merchSupplementObserver = null;
+
+  function storeProductId(href) {
+    try {
+      const url = new URL(href, 'https://buy.gamer.com.tw/');
+      const id = url.searchParams.get('sn');
+      return url.origin === 'https://buy.gamer.com.tw' &&
+        url.pathname === '/atmItem.php' && /^\d+$/.test(id || '') ? id : '';
+    } catch { return ''; }
+  }
+
+  function merchWorkPrefix(title) {
+    return title?.trim().match(/^《([^《》]+)》/)?.[1].trim() || '';
+  }
+
+  function parseMerchCatalog(html, work) {
+    if (!html) return [];
+    // A template keeps shop scripts, event handlers and image requests inert while reading fields.
+    const source = document.createElement('template');
+    source.innerHTML = html;
+    const products = new Map();
+    for (const card of source.content.querySelectorAll('.products-cards-area .products-card')) {
+      const name = card.querySelector('a.products-name[href]');
+      const title = name?.textContent.trim();
+      if (merchWorkPrefix(title) !== work) continue;
+      const id = storeProductId(name.getAttribute('href'));
+      if (!id || products.has(id)) continue;
+      const action = card.querySelector('.btn-buy-now:not(.btn-no-item)')?.textContent.trim();
+      if (!action || !/^(?:前往購買|立即購買|購買|加入購物車|前往預購|立即預購|預購)$/.test(action)) continue;
+      const price = card.querySelector('.products-price')?.textContent.trim();
+      const image = card.querySelector('.products-card-img img')?.getAttribute('src');
+      if (!price || !/^NT\$\s*\d+(?:,\d{3})*$/.test(price) ||
+          !image || !/^https:\/\/(?:p2|i2)\.bahamut\.com\.tw\//i.test(image)) continue;
+      const discount = card.querySelector('.products-discount')?.textContent.trim().replace(/^🔥\s*/u, '') || '';
+      products.set(id, {
+        id, title, image, price, action,
+        discount: /^\d{1,2}(?:\.\d+)?\s*折$/.test(discount) ? discount : '',
+      });
+    }
+    return [...products.values()];
+  }
+
+  function createMerchSupplement(product, track) {
+    const card = document.createElement(track.tagName === 'UL' ? 'li' : 'div');
+    card.className = 'product-card';
+    card.dataset.aniMerchSupplement = product.id;
+
+    const link = document.createElement('a');
+    link.href = 'https://buy.gamer.com.tw/atmItem.php?sn=' + product.id;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+
+    const image = document.createElement('img');
+    image.className = 'products-card-img';
+    image.src = product.image;
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+
+    const name = document.createElement('div');
+    name.className = 'products-name';
+    const nameText = document.createElement('p');
+    nameText.textContent = product.title;
+    name.append(nameText);
+
+    const priceArea = document.createElement('div');
+    priceArea.className = 'products-price-area';
+    const price = document.createElement('p');
+    price.className = 'products-price';
+    price.textContent = product.price;
+    priceArea.append(price);
+    if (product.discount) {
+      const discount = document.createElement('span');
+      discount.className = 'products-discount';
+      discount.textContent = product.discount;
+      priceArea.append(discount);
+    }
+    const buy = document.createElement('span');
+    buy.className = 'btn-buy-now';
+    buy.textContent = product.action;
+    link.append(image, name, priceArea, buy);
+    card.append(link);
+    return card;
+  }
+
+  function syncMerchSupplements(list) {
+    const track = list?.querySelector(':scope > ul') || list;
+    if (!track?.isConnected) return;
+    const existing = [...track.querySelectorAll(':scope > [data-ani-merch-supplement]')];
+    const remove = () => existing.forEach(card => card.remove());
+    if (!settings.themeEnabled || !settings.showMerch || !track.closest('.ani-watch-col-merch')) {
+      remove();
+      return;
+    }
+    if (track !== merchSupplementTrack) {
+      merchSupplementObserver?.disconnect();
+      merchSupplementTrack = track;
+      if (typeof ResizeObserver === 'function') {
+        merchSupplementObserver = new ResizeObserver(() => syncMerchSupplements(list));
+        merchSupplementObserver.observe(track);
+      }
+    }
+    if (!track.clientWidth) return;
+
+    const nativeCards = watchMerchCards(list).filter(card =>
+      card.parentElement === track && !card.hidden && !card.hasAttribute('data-ani-merch-supplement'));
+    const styles = getComputedStyle(track);
+    const gap = parseFloat(styles.columnGap) || 0;
+    const padding = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+    const cardWidth = nativeCards[0]?.getBoundingClientRect().width;
+    if (styles.flexWrap !== 'wrap' || !cardWidth) return;
+    const columns = Math.floor((track.clientWidth - padding + gap + 0.5) / (cardWidth + gap));
+    const lastRow = nativeCards.length % columns;
+    if (columns < 3 || !lastRow) {
+      remove();
+      return;
+    }
+    const works = new Map();
+    for (const card of nativeCards) {
+      const work = merchWorkPrefix(card.querySelector('.products-name')?.textContent);
+      if (work) works.set(work, (works.get(work) || 0) + 1);
+    }
+    const work = [...works].find(([, count]) => count >= 2 && count > nativeCards.length / 2)?.[0];
+    const animeTitle = track.closest('.container-player')?.querySelector('.anime-title h1')?.textContent;
+    if (!work || (animeTitle && !animeTitle.normalize('NFKC').includes(work.normalize('NFKC')))) {
+      remove();
+      return;
+    }
+
+    if (!merchCatalogs.has(work)) {
+      merchCatalogs.set(work, null);
+      const route = location.href;
+      void requestMerchCatalog(work)
+        .then(html => parseMerchCatalog(html, work))
+        .catch(() => [])
+        .then(products => {
+          merchCatalogs.set(work, products);
+          if (track === merchSupplementTrack && location.href === route) syncMerchSupplements(list);
+        });
+    }
+    const nativeIds = new Set(nativeCards.map(card =>
+      storeProductId(card.querySelector(':scope > a[href]')?.getAttribute('href'))));
+    const picks = (merchCatalogs.get(work) || [])
+      .filter(product => !nativeIds.has(product.id))
+      .slice(0, Math.min(3, columns - lastRow));
+    const pickedIds = new Set(picks.map(product => product.id));
+    for (const card of existing) {
+      if (!pickedIds.has(card.dataset.aniMerchSupplement)) card.remove();
+    }
+    const mounted = new Set(existing.map(card => card.dataset.aniMerchSupplement));
+    for (const product of picks) {
+      if (mounted.has(product.id)) continue;
+      const card = createMerchSupplement(product, track);
+      enhanceMerchCard(card);
+      track.append(card);
+    }
+  }
+
+  function enhanceMerchCard(card) {
+    card.classList.add('ani-merch-card');
+    if (card.dataset.aniMerchEnhanced === 'true') return;
+    card.dataset.aniMerchEnhanced = 'true';
+    const art = card.querySelector('img');
+    const cover = art?.dataset.src || art?.currentSrc || art?.src;
+    if (cover && /^https?:/.test(cover)) card.style.setProperty('--ani-merch-cover', 'url(' + JSON.stringify(cover) + ')');
+    const ctaCandidates = [...card.querySelectorAll('a, button, [role="button"], [class*="buy" i], [class*="btn" i]')];
+    const buyBtn = card.querySelector('.btn-buy-now') ||
+      ctaCandidates.find((el) => /^(?:前往購買|購買|立即購買|前往商品|搶購|下單)$/.test(el.textContent.trim())) ||
+      ctaCandidates.find((el) => /購買|前往/.test(el.textContent.trim()) && el.children.length <= 2) ||
+      card.querySelector(':is(.store_buy, .store_btn, a.btn, button)');
+    if (buyBtn) {
+      buyBtn.classList.add('ani-merch-buy-btn');
+      const buyText = buyBtn.textContent.includes('預購') ? '預購' : '購買';
+      buyBtn.setAttribute('aria-label', '立即' + buyText);
+      buyBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
+      buyBtn.append(document.createTextNode(buyText));
+    }
+    const leafNodes = [...card.querySelectorAll('*')].filter(
+      (el) => el !== buyBtn && !buyBtn?.contains(el) && !el.querySelector('*') && el.textContent.trim()
+    );
+    const priceEl =
+      card.querySelector('.store_price, .products-price') ||
+      card.querySelector('[class*="price" i]') ||
+      leafNodes.find((el) => /^(?:NT\$|＄|\$)\s*[\d,]+/.test(el.textContent.trim()));
+    if (priceEl) priceEl.classList.add('ani-merch-price');
+    const bonusEl =
+      card.querySelector('[class*="bonus" i], [class*="point" i]') ||
+      leafNodes.find((el) => el !== priceEl && /^(?:紅利|點數|預購|贈品)/.test(el.textContent.trim()));
+    if (bonusEl && bonusEl !== priceEl) bonusEl.classList.add(/^紅利/.test(bonusEl.textContent.trim()) ? 'ani-merch-points' : 'ani-merch-bonus');
+    if (priceEl && !card.querySelector('.ani-merch-meta-row')) {
+      const metaRow = document.createElement('div');
+      metaRow.className = 'ani-merch-meta-row';
+      if (bonusEl && bonusEl !== priceEl) metaRow.append(bonusEl);
+      const discount = card.querySelector('.products-discount') ||
+        leafNodes.find(element => /^\d{1,2}(?:\.\d+)?\s*折$/.test(element.textContent.trim()));
+      const priceLine = document.createElement('div');
+      priceLine.className = 'ani-merch-price-line';
+      priceLine.append(priceEl);
+      if (discount) {
+        discount.classList.add('ani-merch-discount');
+        priceLine.append(discount);
+      }
+      metaRow.append(priceLine);
+      if (buyBtn && card.contains(buyBtn)) { buyBtn.before(metaRow); metaRow.append(buyBtn); }
+      else card.append(metaRow);
+    }
+    const productLink = card.querySelector(':scope > a:has(> .products-card-img)');
+    const productName = productLink?.querySelector(':scope > .products-name');
+    if (productName && !productLink.title) productLink.title = productName.textContent.trim();
+    if (productName && productLink.querySelector('.ani-merch-meta-row')) {
+      const copy = document.createElement('div');
+      copy.className = 'ani-merch-copy';
+      const content = productLink.querySelectorAll(':scope > :is(.products-name, .products-info, .products-price-area, .ani-merch-meta-row)');
+      content[0].before(copy);
+      copy.append(...content);
+      const priceArea = copy.querySelector(':scope > .products-price-area');
+      if (priceArea && !priceArea.firstElementChild && !priceArea.textContent.trim()) priceArea.hidden = true;
+    }
+    if (productLink && art?.parentElement === productLink) {
+      const media = document.createElement('div');
+      media.className = 'ani-merch-image';
+      art.before(media);
+      media.append(art);
+    }
+  }
+
   function enhanceSiteControls() {
     const path = location.pathname;
     const isHome = isHomePage;
@@ -10318,73 +10644,7 @@
       }
       const mList = merchSec.querySelector('.store_wrapper');
       const mItems = watchMerchCards(mList);
-      for (const card of mItems) {
-        card.classList.add('ani-merch-card');
-        if (card.dataset.aniMerchEnhanced === 'true') continue;
-        card.dataset.aniMerchEnhanced = 'true';
-        const art = card.querySelector('img');
-        const cover = art?.dataset.src || art?.currentSrc || art?.src;
-        if (cover && /^https?:/.test(cover)) card.style.setProperty('--ani-merch-cover', 'url(' + JSON.stringify(cover) + ')');
-        const ctaCandidates = [...card.querySelectorAll('a, button, [role="button"], [class*="buy" i], [class*="btn" i]')];
-        const buyBtn = card.querySelector('.btn-buy-now') ||
-          ctaCandidates.find((el) => /^(?:前往購買|購買|立即購買|前往商品|搶購|下單)$/.test(el.textContent.trim())) ||
-          ctaCandidates.find((el) => /購買|前往/.test(el.textContent.trim()) && el.children.length <= 2) ||
-          card.querySelector(':is(.store_buy, .store_btn, a.btn, button)');
-        if (buyBtn) {
-          buyBtn.classList.add('ani-merch-buy-btn');
-          const buyText = buyBtn.textContent.includes('預購') ? '預購' : '購買';
-          buyBtn.setAttribute('aria-label', '立即' + buyText);
-          buyBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
-          buyBtn.append(document.createTextNode(buyText));
-        }
-        const leafNodes = [...card.querySelectorAll('*')].filter(
-          (el) => el !== buyBtn && !buyBtn?.contains(el) && !el.querySelector('*') && el.textContent.trim()
-        );
-        const priceEl =
-          card.querySelector('.store_price, .products-price') ||
-          card.querySelector('[class*="price" i]') ||
-          leafNodes.find((el) => /^(?:NT\$|＄|\$)\s*[\d,]+/.test(el.textContent.trim()));
-        if (priceEl) priceEl.classList.add('ani-merch-price');
-        const bonusEl =
-          card.querySelector('[class*="bonus" i], [class*="point" i]') ||
-          leafNodes.find((el) => el !== priceEl && /^(?:紅利|點數|預購|贈品)/.test(el.textContent.trim()));
-        if (bonusEl && bonusEl !== priceEl) bonusEl.classList.add(/^紅利/.test(bonusEl.textContent.trim()) ? 'ani-merch-points' : 'ani-merch-bonus');
-        if (priceEl && !card.querySelector('.ani-merch-meta-row')) {
-          const metaRow = document.createElement('div');
-          metaRow.className = 'ani-merch-meta-row';
-          if (bonusEl && bonusEl !== priceEl) metaRow.append(bonusEl);
-          const discount = card.querySelector('.products-discount') ||
-            leafNodes.find(element => /^\d{1,2}(?:\.\d+)?\s*折$/.test(element.textContent.trim()));
-          const priceLine = document.createElement('div');
-          priceLine.className = 'ani-merch-price-line';
-          priceLine.append(priceEl);
-          if (discount) {
-            discount.classList.add('ani-merch-discount');
-            priceLine.append(discount);
-          }
-          metaRow.append(priceLine);
-          if (buyBtn && card.contains(buyBtn)) { buyBtn.before(metaRow); metaRow.append(buyBtn); }
-          else card.append(metaRow);
-        }
-        const productLink = card.querySelector(':scope > a:has(> .products-card-img)');
-        const productName = productLink?.querySelector(':scope > .products-name');
-        if (productName && !productLink.title) productLink.title = productName.textContent.trim();
-        if (productName && productLink.querySelector('.ani-merch-meta-row')) {
-          const copy = document.createElement('div');
-          copy.className = 'ani-merch-copy';
-          const content = productLink.querySelectorAll(':scope > :is(.products-name, .products-info, .products-price-area, .ani-merch-meta-row)');
-          content[0].before(copy);
-          copy.append(...content);
-          const priceArea = copy.querySelector(':scope > .products-price-area');
-          if (priceArea && !priceArea.firstElementChild && !priceArea.textContent.trim()) priceArea.hidden = true;
-        }
-        if (productLink && art?.parentElement === productLink) {
-          const media = document.createElement('div');
-          media.className = 'ani-merch-image';
-          art.before(media);
-          media.append(art);
-        }
-      }
+      for (const card of mItems) enhanceMerchCard(card);
       if (mItems.length && mList && !mList.parentElement.classList.contains('ani-poster-rail')) {
         const rail = document.createElement('div');
         rail.className = 'ani-poster-rail ani-watch-poster-rail';
@@ -10394,6 +10654,7 @@
       }
       const canScroll = mItems.length > 1 && mList && mList.scrollWidth > mList.clientWidth + 4;
       merchSec.classList.toggle('ani-merch-no-scroll', !canScroll);
+      syncMerchSupplements(mList);
     }
     for (const showMoreBtn of document.querySelectorAll(
       '#blockVideoInSeason .anime-btn-show-more:not([data-ani-show-more])',

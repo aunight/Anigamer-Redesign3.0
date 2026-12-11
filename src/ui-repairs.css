@@ -3572,8 +3572,8 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .contro
   transition: background-color 0.16s ease, border-color 0.16s ease !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .control-bar-leftbtn > :is(.vjs-volume-panel, .ani-time-capsule)::before {
-  backdrop-filter: blur(24px) saturate(155%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+  backdrop-filter: blur(8px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(155%) !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .vjs-volume-panel .vjs-mute-control,
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video .vjs-volume-panel .vjs-mute-control:is(:hover, :focus-visible) {
@@ -4002,9 +4002,14 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .ani-
   transition: background-color 0.16s ease, border-color 0.16s ease !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.anime-title .anime_name .ani-title-actions > :is(#bgmtv, .ani-title-pill-link), .ani-ep-order, .ani-ep-layout-switch):is(:hover, :focus-visible),
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .ani-col-status-bar.is-watch-chip > .ani-col-status-chip:is(:hover, :focus-visible) {
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .ani-col-status-bar.is-watch-chip > .ani-col-status-chip:is(:hover, :focus-visible),
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section .ani-merch-card .ani-merch-buy-btn:is(:hover, :focus-visible),
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-merch-fold-header > .ani-merch-more-link, .ani-merch-section .store_wrapper > ul > li.more > a):is(:hover, :focus-visible) {
   background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24) !important;
   border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72) !important;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.anime-title .anime_name .ani-title-actions > :is(#bgmtv, .ani-title-pill-link), .ani-ep-order, .ani-ep-layout-switch):is(:hover, :focus-visible),
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .ani-col-status-bar.is-watch-chip > .ani-col-status-chip:is(:hover, :focus-visible) {
   color: #ffffff !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .anime-title .anime_name .ani-title-actions #bgmtv a {
@@ -8890,7 +8895,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section :is(.store_item, .store_wrapper li, .ani-merch-card):is(:hover, :focus-within) {
   border-color: var(--ani-accent, #39b6c2) !important;
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section :is(.store_item, .store_wrapper li, .ani-merch-card) a:not(.ani-merch-buy-btn):not(.store_buy):not(.store_btn):not(.btn) {
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section :is(.store_item, .store_wrapper li:where(:not(.more)), .ani-merch-card) a:not(.ani-merch-buy-btn):not(.store_buy):not(.store_btn):not(.btn) {
   font-size: 13.5px !important;
   font-weight: 600 !important;
   line-height: 1.45 !important;
@@ -8944,10 +8949,118 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section
   box-sizing: border-box !important;
   transition: transform 0.16s ease-out !important;
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section :is(.ani-merch-buy-btn, .store_buy, .store_btn, a.btn, button:not(.ani-rail-arrow)):is(:hover, :focus-visible) {
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section :is(.store_buy, .store_btn, a.btn, button:not(.ani-rail-arrow)):not(.ani-merch-buy-btn):is(:hover, :focus-visible) {
   background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;
   border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.78) !important;
   color: #7ef0f6 !important;
+}
+
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-merch-section .store_wrapper > ul > li.more {
+  align-self: center;
+  flex: 0 0 auto;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-end;
+  width: max-content !important;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  cursor: default;
+}
+
+body.ani-ambientlight-page #BH_background .ani-merch-fold-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+
+  > .ani-section-toggle {
+    display: grid !important;
+    grid-template-columns: subgrid;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    width: 100% !important;
+    min-height: 44px;
+    margin: 0 !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box;
+    align-self: stretch;
+
+    > strong { grid-column: 1; }
+    > span {
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+
+  > .ani-merch-more-link {
+    grid-row: 1;
+    grid-column: 2;
+    z-index: 1;
+  }
+}
+
+body.ani-ambientlight-page #BH_background .ani-watch-col-merch > .ani-merch-fold-header {
+  order: 0 !important;
+}
+
+body.ani-ambientlight-page #BH_background .ani-merch-fold-header + .ani-merch-section :is(h2, .theme-title-block, .store_title),
+body.ani-focus-mode #BH_background .ani-merch-fold-header {
+  display: none !important;
+}
+
+body.ani-ambientlight-page #BH_background :is(
+  .ani-merch-section .store_wrapper > ul > li.more > a,
+  .ani-merch-fold-header > .ani-merch-more-link
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  width: auto;
+  height: auto;
+  padding-inline: 16px;
+  border: 1px solid var(--ani-line);
+  border-radius: 999px;
+  background: var(--ani-glass);
+  color: #fff !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+
+  &::after {
+    content: '↗' / '';
+    font-family: system-ui, sans-serif;
+    font-size: 1.125em;
+  }
+
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}
+
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related-row .ani-merch-section .store_wrapper > ul > li.more {
+  flex-basis: 100%;
+}
+
+body.ani-ambientlight-page:is(.ani-light-mode, .ani-theme-light) #BH_background :is(
+  .ani-merch-section .store_wrapper > ul > li.more > a,
+  .ani-merch-fold-header > .ani-merch-more-link
+) {
+  color: #000 !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
 /* Popular reviews inside 作品評分 tab */
@@ -10158,7 +10271,7 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .anime-card-block, .anime-card-block .anime-detail-block,
   .continue-watch-card, .continue-watch-card .content-block,
   .extend-card, .filter-section,
-  .ani-merch-section :is(.store_item, .store_wrapper li, .ani-merch-card),
+  .ani-merch-section :is(.store_item, .store_wrapper li:where(:not(.more)), .ani-merch-card),
   .ani-review-card, .ani-my-review-box, .data-file, section.data,
   .ani-ep-drawer-panel, .ani-history-card, :is(.paycard, .userpaychose):not(.ani-membership-plans *, .ani-membership-renewal *),
   #w-post-box .commend-content, .reply-item, .w-post-form,
@@ -10211,7 +10324,7 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .theme-name, .anime-name, .anime-name *, .theme-title, h1, h2, h3, .data-intro,
   .extend-title, .season ul li:not(.playing) a, .ani-review-user, .commend-content, .commend-content *,
   .ani-player-settings-body :is(div, span, label, h4, p):not(.ani-plus-pill-btn):not(.ani-plus-pill-btn *):not(.ani-plus-status-pill),
-  .ani-merch-section a:not(.ani-merch-buy-btn):not(.store_buy):not(.store_btn):not(.btn),
+  .ani-merch-section a:not(.ani-merch-buy-btn):not(.store_buy):not(.store_btn):not(.btn):where(:not(li.more > a)),
   .ani-region-toggle, .ani-comment-columns-toggle
 ):not(.ani-poster-score):not(.ani-age-restricted):not(.ani-serial-label) {
   color: #142232 !important;
@@ -10852,19 +10965,17 @@ body.ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui #BH_background :
   font-weight: 700 !important;
   line-height: 1.3 !important;
 }
-/* Match the title hierarchy across the playback page's related cards. */
-body.ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui #BH_background > .container-player:has(> section.player) :is(
-  .ani-watch-col-related .ani-poster-card .theme-name,
-  .ani-watch-col-merch .ani-merch-card .products-name,
-  .ani-watch-col-merch .ani-merch-card .products-name p
-) {
+body.ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui #BH_background > .container-player:has(> section.player) .ani-watch-col-related .ani-poster-card .theme-name {
   font-size: 15px !important;
   font-weight: 700 !important;
   line-height: 1.4 !important;
 }
 body.ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-col-merch .ani-merch-card .products-name,
 body.ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-col-merch .ani-merch-card .products-name p {
-  color: var(--ani-text, #e2eaf2) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: inherit !important;
   -webkit-text-fill-color: currentColor !important;
 }
 body.ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-col-related .theme-detail-info-block :is(.theme-time, .show-view-number) {
@@ -11892,6 +12003,10 @@ body.ani-layout-comments .ani-comment-columns .ani-comment-recommendations > a:n
 .ani-rec-skeleton { display: grid; gap: 16px; }
 body.ani-layout-comments .ani-comment-recommendations > a,
 .ani-rec-skeleton-row { min-height: 96px; }
+body.ani-ambientlight-page .ani-comment-recommendations > a:not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 96px;
+}
 .ani-comment-recommendations .ani-rec-copy {
   display: grid;
   min-width: 0;
@@ -12005,8 +12120,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
   --ani-related-card-width: 184px;
   --ani-related-card-gap: 16px;
   --ani-related-cover-height: 244px;
-  --ani-related-merch-width: 180px;
-  --ani-related-merch-image-size: calc(var(--ani-related-merch-width) - 16px);
+  --ani-related-merch-width: 200px;
   --ani-related-card-footer: 48px;
   --ani-related-card-inset: var(--ani-studio-poster-padding, 8px);
   --ani-related-card-height: calc(var(--ani-related-cover-height) + var(--ani-related-card-footer) + var(--ani-related-card-inset));
@@ -12944,6 +13058,13 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
   .ani-watch-col-merch .ani-watch-poster-rail {
     container-type: inline-size;
   }
+  .ani-watch-col-merch .ani-watch-poster-rail > .store_wrapper > ul {
+    gap: 24px 20px !important;
+    justify-content: safe center !important;
+    @container (max-width: 800px) {
+      column-gap: var(--ani-related-card-gap) !important;
+    }
+  }
   .ani-watch-col-merch .ani-merch-card {
     width: min(var(--ani-related-merch-width), 100cqw) !important;
     padding: 0 !important;
@@ -12952,6 +13073,12 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
 
     &:is(:hover, :focus-within) {
       border-color: var(--ani-accent, #39b6c2) !important;
+    }
+    &:has(> a > .ani-merch-image) {
+      /* The image establishes the first row. Longer copy extends the card below it. */
+      height: auto !important;
+      min-height: 0 !important;
+      justify-content: start !important;
     }
 
     > a {
@@ -12963,46 +13090,50 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
       box-sizing: border-box;
       height: 100% !important;
     }
+    > a:has(> .ani-merch-image) {
+      display: flex !important;
+      flex: 1;
+      flex-direction: column;
+      height: auto !important;
+      gap: 12px;
+      padding: max(10px, calc(var(--ani-related-card-inset) - 1px));
+    }
+    > a:focus-visible {
+      outline: 2px solid var(--ani-accent, #39b6c2) !important;
+      outline-offset: -3px;
+      border-radius: inherit;
+    }
     > a:not(:has(> .ani-merch-copy)) {
       grid-template-rows: minmax(0, 1fr) auto auto;
     }
     .ani-merch-copy {
-      display: grid;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
       min-width: 0;
-      align-content: center;
-      row-gap: 10px;
+      gap: 12px;
     }
     .ani-merch-image {
-      --ani-merch-frame-size: min(var(--ani-related-merch-image-size), 100cqw, 100cqh);
-      grid-area: 1 / 1;
-      display: grid;
-      place-items: end center;
+      position: relative;
+      flex: none;
+      inline-size: 100%;
+      aspect-ratio: 1;
       min-width: 0;
-      min-height: 0;
-      container-type: size;
+      background: rgb(255 255 255 / .04);
+      border-radius: var(--ani-related-cover-radius);
       overflow: hidden;
     }
-    .ani-merch-image::before {
-      content: '';
-      grid-area: 1 / 1;
-      width: var(--ani-merch-frame-size);
-      aspect-ratio: 1;
-      background: rgb(255 255 255 / .04);
-      border-radius: var(--ani-radius, 12px);
-    }
-    .products-card-img {
-      grid-area: 1 / 1;
-      position: relative;
-      place-self: end center;
-      width: auto !important;
-      height: auto !important;
-      min-height: 0;
-      max-width: var(--ani-merch-frame-size, var(--ani-related-merch-image-size)) !important;
-      max-height: var(--ani-merch-frame-size, var(--ani-related-merch-image-size)) !important;
-      aspect-ratio: auto !important;
+    .ani-merch-image > .products-card-img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
       object-fit: contain !important;
       background-color: transparent !important;
-      border-radius: var(--ani-radius, 12px) !important;
+      border-radius: inherit !important;
     }
     @media (prefers-reduced-motion: no-preference) {
       .ani-merch-image { overflow: visible; }
@@ -13020,13 +13151,14 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
       text-align: start;
     }
     .products-name p {
-      display: block !important;
+      display: -webkit-box !important;
       height: auto !important;
       margin: 0 !important;
       white-space: normal !important;
-      overflow: visible !important;
+      overflow: hidden !important;
       overflow-wrap: anywhere;
-      -webkit-line-clamp: unset !important;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3 !important;
     }
     .products-info:not(:has(> :not(.ani-merch-points))),
     .products-price-area:empty,
@@ -13034,42 +13166,45 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
       display: none !important;
     }
     .ani-merch-meta-row {
-      display: flex !important;
-      flex-flow: row wrap;
-      gap: 4px 6px;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px !important;
       align-items: center !important;
-      justify-content: space-between !important;
-      margin: 0 !important;
+      margin: auto 0 0 !important;
       padding: 0 !important;
+    }
+    .ani-merch-meta-row > .ani-merch-bonus {
+      grid-column: 1 / -1;
+      justify-self: start;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
     }
     .ani-merch-buy-btn {
       position: relative;
       display: inline-flex !important;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 6px;
       width: auto !important;
       height: auto !important;
+      min-width: 0 !important;
       min-height: 28px !important;
-      margin: 0 0 0 auto !important;
+      margin: 0 !important;
       padding: 2px 8px !important;
-      font-size: 12px !important;
+      font-size: 11px !important;
+      font-weight: 500 !important;
       line-height: 1.3 !important;
+      color: #8de9ea !important;
+      -webkit-text-fill-color: currentColor !important;
       white-space: nowrap;
-    }
-    .ani-merch-buy-btn:is(:hover, :focus-visible) {
-      transform: translateY(-2px) !important;
-    }
-    .ani-merch-buy-btn:hover::after {
-      content: '';
-      position: absolute;
-      inset: 0 0 -2px;
-      border-radius: inherit;
+      transition: background-color 0.16s ease, border-color 0.16s ease !important;
     }
     .ani-merch-buy-btn svg {
-      width: 12px !important;
-      height: 12px !important;
+      width: 14px !important;
+      height: 14px !important;
       flex: none;
+      color: inherit !important;
+      stroke: currentColor !important;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -13081,26 +13216,39 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-related
   }
   .ani-merch-price-line {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: wrap-reverse;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
   }
   .ani-merch-price-line .ani-merch-price {
     width: auto !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 16px !important;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-size: 18px !important;
+    letter-spacing: normal !important;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
   .ani-merch-price-line .ani-merch-discount {
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: #e88612;
-    color: #16110b;
-    font: 700 10px/1.25 var(--ani-font, system-ui, sans-serif);
+    align-self: start;
+    padding: 0 !important;
+    background: none !important;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    font: 400 10px/1.25 var(--ani-font, system-ui, sans-serif) !important;
+    opacity: .64;
     white-space: nowrap;
   }
+}
+
+body:is(.ani-light-mode, .ani-theme-light).ani-layout-watch.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-col-merch .ani-merch-card :is(.products-name, .products-name p, .ani-merch-price, .ani-merch-discount) {
+  color: #000 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-col-merch .ani-merch-card .ani-merch-buy-btn {
+  color: #08636a !important;
 }
 
 /* News shares the related rail's header and edge spacing. */
@@ -15078,10 +15226,21 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
     background-color: #62ccd2 !important;
   }
 
+  body.ani-solid-surfaces.ani-ambientlight-page .ani-episode-cards .ani-episode-frame[data-label]::before,
+  body.ani-solid-surfaces.ani-ambientlight-page .ani-episode-cards .ani-episode-frame::after,
+  body.ani-solid-surfaces.ani-ambientlight-page .ani-episode-cards :is(.ani-episode-card-watch, .ani-upcoming-episode-number) {
+    background-color: #253447 !important;
+    color: white !important;
+  }
+
+  body.ani-solid-surfaces.ani-ambientlight-page :is(.webview_commendlist > .c-reply__editor, .ani-comment-recommendations .ani-rec-facts > span) {
+    background-color: var(--ani-solid-fill) !important;
+  }
+
   /* Controls on top of the video use pale icons in both page themes. */
   body.ani-solid-surfaces.ani-ambientlight-ui #ani_video :is(
     .control-bar-leftbtn, .control-bar-rightbtn, .vjs-time-control,
-    .vjs-menu-content, .ani-skip-intro-pill, .ani-audio-pill
+    .danmusetting_area, .vjs-menu-content, .ani-skip-intro-pill, .ani-audio-pill
   ) {
     background-color: #253447 !important;
   }

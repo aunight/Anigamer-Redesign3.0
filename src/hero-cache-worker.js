@@ -1,4 +1,46 @@
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message?.type === 'ani-fetch-merch-catalog') {
+    let page;
+    try { page = new URL(sender.url); } catch { return; }
+    const keyword = typeof message.keyword === 'string' ? message.keyword.trim() : '';
+    if (sender.frameId !== 0 || page.origin !== 'https://ani.gamer.com.tw' ||
+        page.pathname !== '/animeVideo.php' || !keyword || keyword.length > 120 || /[\x00-\x1f\x7f]/.test(keyword)) return;
+
+    (async () => {
+      let html = '';
+      try {
+        const url = new URL('https://buy.gamer.com.tw/search.php');
+        url.searchParams.set('kw', keyword);
+        const response = await fetch(url, {
+          credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8000),
+        });
+        const limit = 512 * 1024;
+        if (response.ok && response.body && Number(response.headers.get('content-length')) <= limit) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let bytes = 0;
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) {
+              html += decoder.decode();
+              break;
+            }
+            bytes += value.byteLength;
+            if (bytes > limit) {
+              await reader.cancel();
+              html = '';
+              break;
+            }
+            html += decoder.decode(value, { stream: true });
+          }
+        }
+      } catch {
+        html = '';
+      }
+      reply({ html });
+    })();
+    return true;
+  }
   if (message?.type === 'ani-read-ending-media') {
     let page, url;
     try {

@@ -175,6 +175,7 @@ ${Object.entries(externalResources).map(([name, file]) => `// @resource     ${na
 // @connect      p2.bahamut.com.tw
 // @connect      i2.bahamut.com.tw
 // @connect      acg.gamer.com.tw
+// @connect      buy.gamer.com.tw
 // @connect      cal.syoboi.jp
 // @connect      ja.wikipedia.org
 // @connect      api.bgm.tv
