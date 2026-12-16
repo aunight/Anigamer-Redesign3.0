@@ -3,7 +3,7 @@
 [下載安裝包 (Releases)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest) · [安裝 Tampermonkey（Chrome）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) · [Greasy Fork 腳本頁面](https://greasyfork.org/zh-TW/scripts/606071) · [油猴一鍵安裝](https://update.greasyfork.org/scripts/606071/%E5%8B%95%E7%95%AB%E7%98%8B%E6%B2%89%E6%B5%B8%E9%87%8D%E8%A3%BD%E7%89%88%2030%EF%BD%9CAnigamer-Redesign%2030.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
 [![Release](https://img.shields.io/github/v/release/aunight/Anigamer-Redesign3.0?style=flat-square&label=Release&color=3b82f6)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest)
-![Version](https://img.shields.io/badge/Version-3.14.1-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.17-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -22,6 +22,12 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.17 更新日誌
+
+- 改善播放頁相關商品的版面與探索方式，商品查詢改走匿名搜尋並限制回應大小，載入更穩定。
+- 新增 Greasy Fork 腳本頁面與油猴一鍵安裝連結，安裝後可自動更新。
+- 新增附加腳本批次安裝頁，可一次勾選並依序開啟推薦附加腳本的安裝頁。
 
 ## v3.14.1 更新日誌
 
