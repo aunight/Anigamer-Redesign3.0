@@ -6236,16 +6236,54 @@
     }, { passive: true });
     window.addEventListener('resize', sync);
     const body = document.body;
+    let menuCloseTimer;
+    let topCloseTimer;
+    const setMenuOpen = (open) => {
+      clearTimeout(menuCloseTimer);
+      if (open) {
+        body.classList.add('ani-theater-menu-open');
+      } else {
+        menuCloseTimer = setTimeout(() => {
+          if (!active()) return;
+          const menu = document.querySelector('.top_sky .mainmenu');
+          if (menu?.matches(':focus-within') || document.querySelector('.ani-nav-more-menu:not([hidden]):hover')) return;
+          body.classList.remove('ani-theater-menu-open');
+        }, 280);
+      }
+    };
+    const setTopOpen = (open) => {
+      clearTimeout(topCloseTimer);
+      if (open) {
+        body.classList.add('ani-theater-top-open');
+      } else {
+        topCloseTimer = setTimeout(() => {
+          if (!active()) return;
+          const sky = document.querySelector('.top_sky > .sky');
+          if (sky?.matches(':focus-within') || document.querySelector('#ani-view-settings-panel:not([hidden]):hover, .user-setting-toolbox:hover, .TOP-msg:hover')) return;
+          body.classList.remove('ani-theater-top-open');
+        }, 280);
+      }
+    };
     window.addEventListener('mousemove', event => {
       if (!active()) return;
-      const open = body.classList.contains('ani-theater-menu-open');
-      const overMenu = open && event.target instanceof Element && event.target.closest('.top_sky .mainmenu');
-      body.classList.toggle('ani-theater-menu-open', event.clientX < 10 || Boolean(overMenu));
-      const overTop = body.classList.contains('ani-theater-top-open') &&
-        event.target instanceof Element && event.target.closest('.top_sky > .sky');
-      body.classList.toggle('ani-theater-top-open', (event.clientY < 10 && event.clientX >= 10) || Boolean(overTop));
+      const target = event.target instanceof Element ? event.target : null;
+      const menuOpen = body.classList.contains('ani-theater-menu-open');
+      const overMenu = menuOpen && (
+        event.clientX <= 112 ||
+        Boolean(target?.closest('.top_sky .mainmenu, .ani-nav-more-menu'))
+      );
+      setMenuOpen(event.clientX <= 22 || overMenu);
+      const topOpen = body.classList.contains('ani-theater-top-open');
+      const overTop = topOpen && (
+        event.clientY <= 92 ||
+        Boolean(target?.closest('.top_sky > .sky, #ani-view-settings-panel, .user-setting-toolbox, .TOP-msg'))
+      );
+      setTopOpen((event.clientY <= 22 && (event.clientX > 22 || topOpen)) || overTop);
     }, { passive: true, capture: true });
-    document.documentElement.addEventListener('pointerleave', () => body.classList.remove('ani-theater-menu-open', 'ani-theater-top-open'));
+    document.documentElement.addEventListener('pointerleave', () => {
+      setMenuOpen(false);
+      setTopOpen(false);
+    });
     if (typeof ResizeObserver === 'function') new ResizeObserver(sync).observe(document.body);
     document.body.append(scrollbar);
     sync();
@@ -7515,26 +7553,41 @@
           syncScrollMiniPlayer?.(playerSlot.getBoundingClientRect(), from);
         });
         aniPlayer.append(returnBtn);
-        for(const [cls,axis] of [['ani-mini-pip-edge-r','x'],['ani-mini-pip-edge-t','y'],['ani-mini-pip-edge-br','xy']]){
+        for(const [cls,axis] of [['ani-mini-pip-edge-l','x'],['ani-mini-pip-edge-t','y'],['ani-mini-pip-edge-tl','xy']]){
           const edge=document.createElement('div');
           edge.className=`ani-mini-pip-edge ${cls}`;
           edge.title='拖曳調整大小';
           edge.addEventListener('pointerdown',(ev)=>{
             ev.preventDefault();ev.stopPropagation();
             edge.setPointerCapture?.(ev.pointerId);
+            const startRect=aniPlayer.getBoundingClientRect();
             const startX=ev.clientX,startY=ev.clientY;
-            const startW=aniPlayer.getBoundingClientRect().width||360;
+            const startW=startRect.width||360;
+            const origRight=startRect.right,origBottom=startRect.bottom;
+            const isMoved=aniPlayer.classList.contains('ani-mini-pip-moved');
             const onMove=(m)=>{
-              const dx=m.clientX-startX,dy=axis==='y'?(startY-m.clientY)*(16/9):(m.clientY-startY)*(16/9);
-              const delta=axis==='x'?dx:axis==='y'?dy:Math.max(dx,dy);
-              const nextW=Math.round(Math.max(240,Math.min(Math.min(760,window.innerWidth-40),startW+delta)));
+              const dx=startX-m.clientX,dy=(startY-m.clientY)*(16/9);
+              const delta=axis==='x'?dx:axis==='y'?dy:(Math.abs(dx)>=Math.abs(dy)?dx:dy);
+              const maxW=Math.min(760,window.innerWidth-40);
+              const nextW=Math.round(Math.max(240,Math.min(maxW,startW+delta)));
               aniPlayer.style.setProperty('--ani-mini-pip-w',`${nextW}px`);
+              if(isMoved){
+                const nextH=nextW*(9/16);
+                const nextX=Math.round(Math.max(12,origRight-nextW));
+                const nextY=Math.round(Math.max(12,origBottom-nextH));
+                aniPlayer.style.setProperty('--ani-mini-pip-x',`${nextX}px`);
+                aniPlayer.style.setProperty('--ani-mini-pip-y',`${nextY}px`);
+              }
             };
             const onUp=()=>{
               window.removeEventListener('pointermove',onMove);
               window.removeEventListener('pointerup',onUp);
               const w=parseInt(aniPlayer.style.getPropertyValue('--ani-mini-pip-w'),10);
               if(w>=240){try{localStorage.setItem('aniMiniPipWidth',String(w));}catch{}}
+              if(isMoved){
+                const r=aniPlayer.getBoundingClientRect();
+                try{localStorage.setItem('aniMiniPipRightPos',JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}));}catch{}
+              }
             };
             window.addEventListener('pointermove',onMove);
             window.addEventListener('pointerup',onUp);
@@ -7551,8 +7604,7 @@
           }
           const animate = typeof aniPlayer.animate === 'function' &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches;
-          const theaterMode = document.body.classList.contains('ani-is-fullwindow');
-          if (!settings.scrollMiniPlayer || theaterMode || document.fullscreenElement || dismissed) {
+          if (!settings.scrollMiniPlayer || document.fullscreenElement || dismissed) {
             if (slotStyle) restorePlayer();
             return;
           }
@@ -7582,6 +7634,7 @@
           if (!aniPlayer.isConnected) {
             miniPlayerObserver.disconnect();
             window.removeEventListener('scroll', onMiniPlayerScroll);
+            document.removeEventListener('scroll', onMiniPlayerScroll, true);
             if (syncScrollMiniPlayer === syncPlayer) {
               restorePlayer();
               document.body.classList.remove('ani-pip-dismissed');
@@ -7599,6 +7652,7 @@
         });
         miniPlayerObserver.observe(playerSlot);
         window.addEventListener('scroll', onMiniPlayerScroll, { passive: true });
+        document.addEventListener('scroll', onMiniPlayerScroll, { passive: true, capture: true });
       }
     }
     if(controlBar){
@@ -10185,7 +10239,7 @@
         const shortcut = playerShortcuts.get(player);
         const shortcutNeedsPlacement = player.querySelector('.top-tool-bar .shortcut-button')
           || (shortcut && shortcut.parentElement !== (getShortcutToolbarHost() || player));
-        if (orphanBgm || shortcutNeedsPlacement || (plusToolbar && floatingToggle && !plusToolbar.contains(floatingToggle))) {
+        if (orphanBgm || shortcutNeedsPlacement || !player.dataset.aniMiniPipBound || (plusToolbar && floatingToggle && !plusToolbar.contains(floatingToggle))) {
           enhancePlayerControls();
         }
         if (msgEl && boxEl && !boxEl.dataset.aniInfoRescued && /無法取得資料|查無資料|搜尋失敗/.test(msgEl.textContent || '')) {
@@ -14606,7 +14660,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.14.1') return;
+    if (version !== '3.18') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14622,10 +14676,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.14.1 更新日誌</h2>' +
-          '<ul><li>卡片膠囊跟隨全站毛玻璃開關，開啟時模糊，關閉時使用實底。</li><li>降低首頁閒置時的繪製負載，修正頁尾底色。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.18 更新日誌</h2>' +
+          '<ul><li>劇場模式下滑時也能顯示圓角子母畫面，並將放大拉伸控制改至左上角。</li><li>最佳化劇場模式頂部工具列與側邊選單的邊緣觸發範圍與留駐延遲。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3141-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v318-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
