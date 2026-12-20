@@ -17,6 +17,15 @@ test('distinct requests run in parallel up to the in-flight cap',async()=>{
  await Promise.all([0,1,2,3,4,5].map(i=>w.AniAmbientFetch('/p'+i)));
  assert(max>1&&max<=4,`max in flight ${max}`);w.close();
 });
+test('settled responses are evicted so bodies are not retained',async()=>{
+ const dom=makeDom('', 'https://ani.gamer.com.tw/'),w=dom.window;
+ let calls=0;
+ w.fetch=async()=>({status:200,ok:true,clone(){return this;},n:++calls});
+ evalSrc(w, ['fetch-gate.js']);
+ assert.equal((await w.AniAmbientFetch('/ok')).n,1);
+ assert.equal((await w.AniAmbientFetch('/ok')).n,2);
+ assert.equal(calls,2);w.close();
+});
 test('failed responses are evicted so the same URL can retry',async()=>{
  const dom=makeDom('', 'https://ani.gamer.com.tw/'),w=dom.window;
  let calls=0;

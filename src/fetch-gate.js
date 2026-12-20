@@ -45,9 +45,11 @@
         }
       })();
       pending.set(key, task);
-      task.then(response => {
-        if (!response.ok) pending.delete(key);
-      }, () => pending.delete(key));
+      // Dedup is in-flight only: retaining settled responses kept every
+      // fetched page body (scores, hero metadata) alive for the page's life.
+      // Callers keep their own caches where reuse matters.
+      const forget = () => { if (pending.get(key) === task) pending.delete(key); };
+      task.then(forget, forget);
       return task.then(r => r.clone ? r.clone() : r);
     };
   })();
