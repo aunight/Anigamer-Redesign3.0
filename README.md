@@ -2,7 +2,7 @@
 
 [安裝 Tampermonkey（Chrome）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) · [Greasy Fork 腳本頁面](https://greasyfork.org/zh-TW/scripts/606071) · [油猴一鍵安裝](https://update.greasyfork.org/scripts/606071/%E5%8B%95%E7%95%AB%E7%98%8B%E6%B2%89%E6%B5%B8%E9%87%8D%E8%A3%BD%E7%89%88%2030%EF%BD%9CAnigamer-Redesign%2030.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
-![Version](https://img.shields.io/badge/Version-3.19.2-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.19.3-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -21,6 +21,12 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.19.3 更新日誌
+
+### 修復
+
+- 更新通知彈窗內容仍是 v3.19 文案，已改為 3.19 後累積修復（同 v3.19.2 清單）。
 
 ## v3.19.2 更新日誌
 
