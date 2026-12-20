@@ -36,6 +36,11 @@ const externalResources = {
   ani_dashboard_css: 'home-dashboard.css',
   ani_repairs_css: 'ui-repairs.css',
 };
+// Brand images (audit #9): extension loads them via
+// web_accessible_resources + runtime.getURL; userscript via @resource +
+// GM_getResourceURL. Resource names derive from the file name.
+const assetFiles = fs.readdirSync(path.join(source, 'assets')).sort();
+const assetResourceName = (file) => 'ani_asset_' + file.replace(/[^a-zA-Z0-9]+/g, '_');
 // Include working-tree changes on top of the pinned resources.
 const normalizeResource = (content) => content.replaceAll('\r\n', '\n');
 const resourceChanges = {};
@@ -162,6 +167,7 @@ const metadata = `// ==UserScript==
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
 ${Object.entries(externalResources).map(([name, file]) => `// @resource     ${name} https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/${resourceRevision}/src/${file}`).join('\n')}
+${assetFiles.map((file) => `// @resource     ${assetResourceName(file)} https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/${resourceRevision}/src/assets/${file}`).join('\n')}
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -192,6 +198,7 @@ ${Object.entries(externalResources).map(([name, file]) => `// @resource     ${na
 // @connect      ipwho.is
 // @grant        GM_addStyle
 // @grant        GM_getResourceText
+// @grant        GM_getResourceURL
 // ==/UserScript==
 `;
 const license = fs.readFileSync(path.join(source, 'LICENSE'), 'utf8') + '\n' + fs.readFileSync(path.join(source, 'LICENSE.bilibili-margin'), 'utf8') + '\n' + fs.readFileSync(path.join(source, 'FONT-AWESOME-NOTICE.txt'), 'utf8');
@@ -206,7 +213,8 @@ const userscriptCore = core.replace(studioCatalog, userscriptStudioCatalog).repl
 const legacyGuard = `const reserve=()=>{if(!document.documentElement)return false;const marker=document.createElement('meta');marker.name='anigamer-ambilight-userscript';marker.dataset.aniPreview='installed';marker.dataset.aniV1='installed';document.documentElement.append(marker);return true;};if(!reserve()){const observer=new MutationObserver(()=>{if(reserve())observer.disconnect();});observer.observe(document,{childList:true,subtree:true});}`;
 const bundled =
   metadata +
-  `\n/*! Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(await minifyCss(entryCss))});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst resourceChanges=${JSON.stringify(resourceChanges)};\nconst readResource=(name)=>{\n  const text=GM_getResourceText(name)||'';\n  const changes=resourceChanges[name];\n  if(!changes)return text;\n  const lines=text.replaceAll('\\r\\n','\\n').split('\\n');\n  for(const [start,count,added] of changes)lines.splice(start,count,...added);\n  return lines.join('\\n');\n};\nGM_addStyle(['ani_content_css','ani_effects_css','ani_settings_css','ani_hero_css','ani_dashboard_css','ani_repairs_css'].map(readResource).join('\\n') + '\\n' + ${styleLiteral});\nconst start=()=>{\n// 二、使用者設定儲存\n${bridge}\n// 四、設定定義與表單\n${settingsModule}\n// 五、黑條辨識\n${blackBars}\n// 六、光暈渲染\n${renderer}\n// 七、頁面整合與生命週期\n${userscriptCore}\nGM_registerMenuCommand('設定',()=>document.querySelector('.ani-view-settings')?.click());\n};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();\n})();\n`;
+  `\n/*! Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(await minifyCss(entryCss))});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst resourceChanges=${JSON.stringify(resourceChanges)};\nconst readResource=(name)=>{\n  const text=GM_getResourceText(name)||'';\n  const changes=resourceChanges[name];\n  if(!changes)return text;\n  const lines=text.replaceAll('\\r\\n','\\n').split('\\n');\n  for(const [start,count,added] of changes)lines.splice(start,count,...added);\n  return lines.join('\\n');\n};\nglobalThis.AniUserscriptAssetUrl=(file)=>{try{return GM_getResourceURL('ani_asset_'+file.replace(/[^a-zA-Z0-9]+/g,'_'));}catch{return '';}};
+GM_addStyle(['ani_content_css','ani_effects_css','ani_settings_css','ani_hero_css','ani_dashboard_css','ani_repairs_css'].map(readResource).join('\\n') + '\\n' + ${styleLiteral});\nconst start=()=>{\n// 二、使用者設定儲存\n${bridge}\n// 四、設定定義與表單\n${settingsModule}\n// 五、黑條辨識\n${blackBars}\n// 六、光暈渲染\n${renderer}\n// 七、頁面整合與生命週期\n${userscriptCore}\nGM_registerMenuCommand('設定',()=>document.querySelector('.ani-view-settings')?.click());\n};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();\n})();\n`;
 const userscriptLimit = 2_000_000;
 let userscript;
 if (MINIFY) {
@@ -268,6 +276,7 @@ for (const file of [
   'LICENSE',
 ])
   fs.copyFileSync(path.join(source, file), path.join(extension, file));
+fs.cpSync(path.join(source, 'assets'), path.join(extension, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(extension, 'studio-catalog.js'), studioCatalog);
 fs.writeFileSync(path.join(extension, 'studio-credits.js'), studioCredits);
 fs.writeFileSync(

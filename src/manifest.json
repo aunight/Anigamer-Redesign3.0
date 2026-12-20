@@ -175,7 +175,11 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "icon-32.png"
+        "icon-32.png",
+        "assets/payment-family.png",
+        "assets/payment-cht.png",
+        "assets/payment-serial.svg",
+        "assets/bahago.png"
       ],
       "matches": [
         "https://ani.gamer.com.tw/*"
