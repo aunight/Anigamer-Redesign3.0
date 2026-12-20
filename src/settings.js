@@ -1,6 +1,18 @@
 (() => {
   'use strict';
 
+  // Shared HTML escaping (audit #11). settings.js loads before content.js
+  // and enhancements.js in both the manifest and the userscript build.
+  const escapeHtml = (str) =>
+    String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[ch]));
+  globalThis.AniEscapeHtml = escapeHtml;
+
   // ── 一、設定預設值與欄位規格 ──
   const homeSectionFields = [
     ['showHomeHot', '顯示近期熱播', 'boolean'],
@@ -1443,14 +1455,14 @@
         if (res.ok) {
           const data = await res.json();
           remoteVer = data.tag_name || data.name || '';
-          if (data.html_url) releaseUrl = data.html_url;
+          if (data.html_url?.startsWith('https://github.com/')) releaseUrl = data.html_url;
         } else {
           const raw = await fetch('https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/package.json', { cache: 'no-store' });
           if (raw.ok) remoteVer = (await raw.json())?.version || '';
         }
         if (!remoteVer) throw new Error('empty');
         if (cmp(remoteVer, curVer) > 0) {
-          msgEl.innerHTML = `發現新版本 ${remoteVer}（目前 v${curVer}）· <a href="${releaseUrl}" target="_blank" rel="noopener noreferrer">前往下載更新</a>`;
+          msgEl.innerHTML = `發現新版本 ${escapeHtml(remoteVer)}（目前 v${escapeHtml(curVer)}）· <a href="${escapeHtml(releaseUrl)}" target="_blank" rel="noopener noreferrer">前往下載更新</a>`;
         } else {
           msgEl.textContent = `目前已是最新版本（v${curVer}）。`;
         }

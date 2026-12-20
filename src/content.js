@@ -14,6 +14,9 @@
   // Shared request gate from fetch-gate.js, loaded before this file.
   const aniFetch = globalThis.AniAmbientFetch || ((input, init) => fetch(input, init));
 
+  // Shared definition lives in settings.js (loaded before this file).
+  const escapeHtml = (str) => globalThis.AniEscapeHtml(str);
+
   function requestMerchCatalog(keyword) {
     keyword = typeof keyword === 'string' ? keyword.trim() : '';
     if (!keyword || keyword.length > 120 || /[\x00-\x1f\x7f]/.test(keyword)) return Promise.resolve('');
@@ -2159,7 +2162,7 @@
         targetEl.setAttribute('data-ani-tooltip', rawText);
       }
       const shortLabel = rawText.replace(/beta/i, '').trim();
-      targetEl.innerHTML = `<span class="ani-nav-icon" aria-hidden="true">${getNavIconSvg(href, rawText)}</span><span class="ani-nav-short">${shortLabel}</span><span class="ani-nav-label">${originalHtml}</span>`;
+      targetEl.innerHTML = `<span class="ani-nav-icon" aria-hidden="true">${getNavIconSvg(href, rawText)}</span><span class="ani-nav-short">${escapeHtml(shortLabel)}</span><span class="ani-nav-label">${originalHtml}</span>`;
       iconized.push({ item, link: targetEl, originalHtml, hadAriaLabel });
     }
     navLayout = { root, more: null, hiddenDuplicates, iconized };
@@ -6577,9 +6580,9 @@
                   ? data.cast
                       .map((j) => {
                         const linkPart = j.wikiUrl
-                          ? `<a href="${j.wikiUrl}" target="_blank" rel="noopener noreferrer"><svg class="ani-wiki-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.728-.616 1.074-1.127.931-1.532.029-1.406-3.321-4.293-9.144-5.651-12.409-.251-.601-.441-.987-.619-1.139-.181-.15-.554-.24-1.122-.271C.103 5.033 0 4.982 0 4.898v-.455l.052-.045c.924-.005 5.401 0 5.401 0l.051.045v.434c0 .119-.075.176-.225.176l.564.031c.485.029.727.164.727.436 0 .135-.053.33-.166.601 1.082 2.646 4.818 10.521 4.818 10.521l.136.046 2.411-4.81-.482-1.067-1.658-3.264s-.318-.654-.428-.872c-.728-1.443-.712-1.518-1.447-1.617-.207-.023-.313-.05-.313-.149v-.468l.06-.045h4.292l.113.037v.451c0 .105-.076.15-.227.15l-.308.047c-.792.061-.661.381-.136 1.422l1.582 3.252 1.758-3.504c.293-.64.233-.801-.416-.872-.231-.027-.346-.063-.346-.184v-.434l.044-.053h4.294l.06.045v.434c0 .119-.089.176-.268.176l-.657.031c-.629.051-.846.235-1.262 1.007-1.06 1.981-2.094 4.027-2.094 4.027l2.536 5.261 4.212-9.512c.259-.61.186-.86-.508-.903l-.671-.031c-.163 0-.244-.046-.244-.15v-.451l.06-.053 4.041.008.045.045v.434c0 .119-.067.176-.202.176l-.491.031c-.792.049-1.158.299-1.564 1.196-.93 2.025-3.953 8.859-5.059 11.494-.39.873-.905 1.029-1.48.03-.758-1.387-1.751-3.361-2.345-4.576l-.189-.39-2.587 4.961c-.616 1.106-1.127.959-1.532.029z"/></svg></a>`
+                          ? `<a href="${escapeHtml(j.wikiUrl)}" target="_blank" rel="noopener noreferrer"><svg class="ani-wiki-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.728-.616 1.074-1.127.931-1.532.029-1.406-3.321-4.293-9.144-5.651-12.409-.251-.601-.441-.987-.619-1.139-.181-.15-.554-.24-1.122-.271C.103 5.033 0 4.982 0 4.898v-.455l.052-.045c.924-.005 5.401 0 5.401 0l.051.045v.434c0 .119-.075.176-.225.176l.564.031c.485.029.727.164.727.436 0 .135-.053.33-.166.601 1.082 2.646 4.818 10.521 4.818 10.521l.136.046 2.411-4.81-.482-1.067-1.658-3.264s-.318-.654-.428-.872c-.728-1.443-.712-1.518-1.447-1.617-.207-.023-.313-.05-.313-.149v-.468l.06-.045h4.292l.113.037v.451c0 .105-.076.15-.227.15l-.308.047c-.792.061-.661.381-.136 1.422l1.582 3.252 1.758-3.504c.293-.64.233-.801-.416-.872-.231-.027-.346-.063-.346-.184v-.434l.044-.053h4.294l.06.045v.434c0 .119-.089.176-.268.176l-.657.031c-.629.051-.846.235-1.262 1.007-1.06 1.981-2.094 4.027-2.094 4.027l2.536 5.261 4.212-9.512c.259-.61.186-.86-.508-.903l-.671-.031c-.163 0-.244-.046-.244-.15v-.451l.06-.053 4.041.008.045.045v.434c0 .119-.067.176-.202.176l-.491.031c-.792.049-1.158.299-1.564 1.196-.93 2.025-3.953 8.859-5.059 11.494-.39.873-.905 1.029-1.48.03-.758-1.387-1.751-3.361-2.345-4.576l-.189-.39-2.587 4.961c-.616 1.106-1.127.959-1.532.029z"/></svg></a>`
                           : '<div></div>';
-                        return `<div>${j.char || ''}</div><div>${j.cv || ''}</div>${linkPart}`;
+                        return `<div>${escapeHtml(j.char || '')}</div><div>${escapeHtml(j.cv || '')}</div>${linkPart}`;
                       })
                       .join('')
                   : '';
@@ -6589,7 +6592,7 @@
                       .map((j) => {
                         const cleanSong = (j.title || '').replace(/^[「『]|[」』]$/g, '');
                         const q = encodeURIComponent(`${cleanSong} ${j.singer || ''}`.trim());
-                        return `<div>${j.type || '主題曲'}${j.title || ''}</div><div>${j.singer || '-'}</div><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 搜尋" title="在 YouTube 搜尋"><svg class="ani-yt-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.52A3.01 3.01 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.12 2.13c1.88.52 9.38.52 9.38.52s7.5 0 9.38-.52a3.01 3.01 0 0 0 2.12-2.13A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg></a>`;
+                        return `<div>${escapeHtml(j.type || '主題曲')}${escapeHtml(j.title || '')}</div><div>${escapeHtml(j.singer || '-')}</div><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 搜尋" title="在 YouTube 搜尋"><svg class="ani-yt-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.52A3.01 3.01 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.12 2.13c1.88.52 9.38.52 9.38.52s7.5 0 9.38-.52a3.01 3.01 0 0 0 2.12-2.13A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg></a>`;
                       })
                       .join('')
                   : '';
@@ -6600,7 +6603,7 @@
               html += songHtml
                 ? `<ul class="data_type"><li><span class="ani-infoplus-badge">主題曲</span><div class="grid song">${songHtml}</div></li></ul>`
                 : '<ul class="data_type"><li><span class="ani-infoplus-badge">主題曲</span>(無資料)</li></ul>';
-              html += `<ul class="data_type"><li><span class="ani-infoplus-badge">aniInfo+</span>資料來源：<a href="${data.source}" target="_blank" rel="noopener noreferrer">${data.title}</a></li></ul>`;
+              html += `<ul class="data_type"><li><span class="ani-infoplus-badge">aniInfo+</span>資料來源：<a href="${escapeHtml(data.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.title)}</a></li></ul>`;
               pane.innerHTML = html;
               pane.dataset.loaded = 'true';
             };
@@ -10602,7 +10605,7 @@
         if (!epLabel) {
           epBlock.style.setProperty('display', 'none', 'important');
         } else {
-          epBlock.innerHTML = `<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M0.781049 0.781049C0 1.5621 0 2.81918 0 5.33333V10.6667C0 13.1808 0 14.4379 0.781049 15.219C1.5621 16 2.81918 16 5.33333 16H10.6667C13.1808 16 14.4379 16 15.219 15.219C16 14.4379 16 13.1808 16 10.6667V5.33333C16 2.81918 16 1.5621 15.219 0.781049C14.4379 0 13.1808 0 10.6667 0H5.33333C2.81918 0 1.5621 0 0.781049 0.781049ZM12.8 8C12.8 7.22154 11.8154 6.70256 9.84615 5.66461L7.63077 4.49692C5.66154 3.45897 4.67692 2.94 3.93846 3.32923C3.2 3.71846 3.2 4.75641 3.2 6.83231V9.16769C3.2 11.2436 3.2 12.2815 3.93846 12.6708C4.67692 13.06 5.66154 12.541 7.63077 11.5031L9.84615 10.3354C11.8154 9.29744 12.8 8.77846 12.8 8Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg><span class="ani-ep-text">${epLabel}</span>`;
+          epBlock.innerHTML = `<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M0.781049 0.781049C0 1.5621 0 2.81918 0 5.33333V10.6667C0 13.1808 0 14.4379 0.781049 15.219C1.5621 16 2.81918 16 5.33333 16H10.6667C13.1808 16 14.4379 16 15.219 15.219C16 14.4379 16 13.1808 16 10.6667V5.33333C16 2.81918 16 1.5621 15.219 0.781049C14.4379 0 13.1808 0 10.6667 0H5.33333C2.81918 0 1.5621 0 0.781049 0.781049ZM12.8 8C12.8 7.22154 11.8154 6.70256 9.84615 5.66461L7.63077 4.49692C5.66154 3.45897 4.67692 2.94 3.93846 3.32923C3.2 3.71846 3.2 4.75641 3.2 6.83231V9.16769C3.2 11.2436 3.2 12.2815 3.93846 12.6708C4.67692 13.06 5.66154 12.541 7.63077 11.5031L9.84615 10.3354C11.8154 9.29744 12.8 8.77846 12.8 8Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg><span class="ani-ep-text">${escapeHtml(epLabel)}</span>`;
           if (picBlock && epBlock.parentElement !== picBlock) {
             picBlock.append(epBlock);
           }
@@ -11999,7 +12002,7 @@
       let synopsisRequestKey = '';
       let externalSynopsis = '';
       let closeThemePlayer;
-      const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const escHtml = escapeHtml;
       const creditGroup = (text) => {
         const label = text.trim()
           .replace(/^[\s\p{Extended_Pictographic}\uFE0F<＜【\[「『─—–\-‧•・*★☆♦◆♪♫]+|[\s\p{Extended_Pictographic}\uFE0F>＞】\]」』─—–\-:：★☆♦◆♪♫]+$/gu, '')

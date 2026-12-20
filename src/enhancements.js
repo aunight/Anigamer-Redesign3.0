@@ -418,14 +418,8 @@
     } catch {}
   };
 
-  const escapeHtml = (str) =>
-    String(str ?? '').replace(/[&<>"']/g, (ch) => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    }[ch]));
+  // Shared definition lives in settings.js (loaded before this file).
+  const escapeHtml = (str) => globalThis.AniEscapeHtml(str);
 
   function bangumiSubjectUrl(source) {
     if (!source) return '';
