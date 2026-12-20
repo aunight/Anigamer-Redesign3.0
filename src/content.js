@@ -13657,12 +13657,19 @@
       const writes = new Map(pendingSettingWrites);
       if (!writes.size) return;
       // Keep newer local selections when an older sync write comes back.
+      let saved = true;
       try {
         if (storage) await storage.set(Object.fromEntries([...writes].map(([key, entry]) => [key, entry.value])));
         else localStorage.setItem('aniAmbientSettingsV1', JSON.stringify(settings));
-      } catch {} finally {
-        for (const [key, entry] of writes) {
-          if (pendingSettingWrites.get(key) === entry) pendingSettingWrites.delete(key);
+      } catch {
+        saved = false;
+        showAniToast('設定儲存失敗，重新整理後可能回復');
+      } finally {
+        // Keep failed writes pending so the next settings change retries them.
+        if (saved) {
+          for (const [key, entry] of writes) {
+            if (pendingSettingWrites.get(key) === entry) pendingSettingWrites.delete(key);
+          }
         }
       }
     }, 350);

@@ -585,15 +585,31 @@
     return localVal !== null && typeof localVal === typeof (fallback ?? {}) ? localVal : fallback;
   };
 
+  let storageFailureNotified = false;
+  // Returns true when at least one backend persisted the value. Total
+  // failure (e.g. localStorage quota in the userscript, where there is no
+  // chrome.storage fallback) used to be swallowed, losing history silently.
   const storageSet = async (key, value) => {
+    let saved = false;
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      saved = true;
     } catch {}
     if (globalThis.chrome?.storage?.local) {
       try {
-        await new Promise((resolve) => chrome.storage.local.set({ [key]: value }, resolve));
+        await new Promise((resolve, reject) => chrome.storage.local.set({ [key]: value }, () => {
+          const error = globalThis.chrome?.runtime?.lastError;
+          if (error) reject(new Error(error.message));
+          else resolve();
+        }));
+        saved = true;
       } catch {}
     }
+    if (!saved && !storageFailureNotified) {
+      storageFailureNotified = true;
+      showToast('資料儲存失敗（空間不足），紀錄可能無法保留');
+    }
+    return saved;
   };
 
   const normalizeSettings = (values) => {
