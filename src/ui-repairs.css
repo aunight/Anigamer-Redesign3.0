@@ -15097,8 +15097,23 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
   }
 
   /* Controls on top of the video use pale icons in both page themes. */
-  body.ani-solid-surfaces.ani-ambientlight-ui #ani_video :is(.control-bar-leftbtn, .control-bar-rightbtn, .vjs-time-control, .danmusetting_area, .vjs-menu-content, .ani-skip-intro-pill) {
+  body.ani-solid-surfaces.ani-ambientlight-ui #ani_video :is(.danmusetting_area, .vjs-menu-content, .ani-skip-intro-pill) {
     background-color: #253447 !important;
+  }
+
+  /* Solid mode: left controls are independent solid circles plus one time
+     capsule, all the same color; no shared pill behind them. */
+  body.ani-solid-surfaces.ani-ambientlight-ui #ani_video :is(.control-bar-leftbtn, .control-bar-rightbtn) {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body.ani-solid-surfaces.ani-ambientlight-ui #ani_video .control-bar-leftbtn > :is(.vjs-pre-button, .vjs-play-control, .vjs-next-button, .vjs-volume-panel, .ani-time-capsule)::before,
+  body.ani-solid-surfaces.ani-ambientlight-ui #ani_video .control-bar-rightbtn::before {
+    background: #253447 !important;
+  }
+  body.ani-solid-surfaces.ani-ambientlight-ui #ani_video .control-bar-leftbtn .vjs-time-control {
+    background: transparent !important;
   }
 
   @supports selector(::picker(select)) {
