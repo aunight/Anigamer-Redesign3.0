@@ -5112,6 +5112,33 @@
     glow.dataset.source = source;
   }
 
+  // Card glow backgrounds are CSS backgrounds, which ignore loading=lazy:
+  // setting --ani-card-cover eagerly downloads and decodes every offscreen
+  // cover on the page. Defer until the card nears the viewport (400px
+  // rootMargin also covers hover, which needs the card visible anyway).
+  const pendingCardCovers = new WeakMap();
+  const cardCoverObserver = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const cover = pendingCardCovers.get(entry.target);
+          if (cover) entry.target.style.setProperty('--ani-card-cover', cover);
+          pendingCardCovers.delete(entry.target);
+          cardCoverObserver.unobserve(entry.target);
+        }
+      }, { rootMargin: '400px' })
+    : null;
+  function queueCardCover(element, cover) {
+    if (settings.disableBlurAndGlow) return;
+    if (element.style.getPropertyValue('--ani-card-cover') === cover) return;
+    if (!cardCoverObserver) {
+      element.style.setProperty('--ani-card-cover', cover);
+      return;
+    }
+    pendingCardCovers.set(element, cover);
+    cardCoverObserver.observe(element);
+  }
+
   function enhanceCardSurface(card) {
     if (!card.classList.contains('ani-card-surface')) card.classList.add('ani-card-surface');
     const glowImage = card.querySelector('img.card-img:not(.is-next),.anime-blocker img,.anime-pic-block img:not(.anime-clock-img):not([src$=".svg"]),.theme-img');
@@ -5125,7 +5152,7 @@
     const glowUrl = glowImage?.dataset.src || glowImage?.getAttribute('src');
     if (glowUrl && /^https:\/\/(?:p2|i2|truth)\.bahamut\.com\.tw\//.test(glowUrl)) {
       const cover = `url("${glowUrl.replace(/["\\\n\r]/g, '')}")`;
-      if (card.style.getPropertyValue('--ani-card-cover') !== cover) card.style.setProperty('--ani-card-cover', cover);
+      queueCardCover(card, cover);
     }
     if (glowImage && !seasonGlows.has(glowImage) && card.matches('#blockVideoInSeason .anime-card-block')) {
       let glow = card.querySelector(':scope > canvas.ani-season-glow');
@@ -5482,7 +5509,7 @@
         const coverUrl=cover?.dataset.src||cover?.getAttribute('src');
         if(coverUrl&&/^https:\/\/(?:p2|i2|truth)\.bahamut\.com\.tw\//.test(coverUrl)){
           const value=`url("${coverUrl.replace(/["\\\n\r]/g,'')}")`;
-          if(card.style.getPropertyValue('--ani-card-cover')!==value)card.style.setProperty('--ani-card-cover',value);
+          queueCardCover(card,value);
         }
         const imageProgress = card.querySelector('.ani-watch-progress-badge');
         const totalMatch = episodes?.textContent.trim().match(/^(?:共\s*|(?:\d+|—)\s*\/\s*)?(\d+)\s*集$/);
@@ -10375,9 +10402,7 @@
         const url = (isHome && img.currentSrc) || img.dataset.src || img.getAttribute('src');
         if (!/^https?:\/\//i.test(url || '')) return;
         const cover = `url("${url.replace(/["\\\n\r]/g, '')}")`;
-        if (pic.style.getPropertyValue('--ani-card-cover') !== cover) {
-          pic.style.setProperty('--ani-card-cover', cover);
-        }
+        queueCardCover(pic, cover);
       };
       if (!isHome || img.complete && img.naturalWidth > 1) setCover();
       else if (!markOnce(img, 'article-cover-observed')) {
