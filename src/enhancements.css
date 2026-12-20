@@ -1,18 +1,15 @@
 /* Anigamer Redesign 3.0 Enhancements — Unified Rounded-Rectangle Filter Design, White SVG Icons, Official-Parity History Cards & Fullscreen Subtitle Marquee */
 
 /* ── Utility hiding classes (never overwrite card.hidden so native filters compose cleanly) ── */
-html body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.animate-theme-list, .old_list) .theme-list-main.ani-poster-card:is(.ani-col-status-hidden, .ani-catalog-excluded, .ani-exclude-hidden, .ani-origin-hidden),
-html body #BH_background :is(.animate-theme-list, .old_list) .theme-list-main:is(.ani-col-status-hidden, .ani-catalog-excluded, .ani-exclude-hidden, .ani-origin-hidden),
+html body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.animate-theme-list, .old_list) .theme-list-main.ani-poster-card:is(.ani-col-status-hidden, .ani-catalog-excluded, .ani-origin-hidden),
+html body #BH_background :is(.animate-theme-list, .old_list) .theme-list-main:is(.ani-col-status-hidden, .ani-catalog-excluded, .ani-origin-hidden),
 .ani-col-status-hidden,
 .ani-perm-native-hidden,
 .ani-catalog-excluded,
-.ani-exclude-hidden,
 .ani-origin-hidden,
 .ani-dm-filtered-hidden,
 .ani-dm-filtered,
-.ani-dm-sender-muted,
 html body #BH_background .season ul > li[data-ani-ep-hidden],
-.ani-ep-group-hidden,
 body.ani-history-page.ani-ambientlight-page #BH_background .ani-perm-native-hidden,
 body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.history, #historyList, .history-year-month-block, .user-watch-list, .anime-btn-show-more).ani-perm-native-hidden,
 #BH_background [data-ani-perm-hidden='1'] {
@@ -46,10 +43,6 @@ html body #BH_background .ani-ep-list-expand[hidden] {
   display: none !important;
 }
 
-.ani-dm-live-muted {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
 
 /* ── Shared SVG icon sizing & white color inside filter headers & tags ── */
 .ani-enh-svg {
@@ -486,8 +479,7 @@ body #BH_background .filter-section.ani-browse-filters :is(.ani-exclude-panel, .
   color: var(--ani-text, #ffffff) !important;
 }
 .ani-exclude-count,
-.ani-origin-status,
-.ani-extra-filter-note {
+.ani-origin-status {
   font-size: 12px;
   line-height: 1.35;
   color: var(--ani-muted, rgba(212, 226, 240, 0.75)) !important;
@@ -520,18 +512,7 @@ body #BH_background .filter-section.ani-browse-filters :is(.ani-exclude-panel, .
   display: none !important;
 }
 
-body #BH_background :is(
-  .ani-custom-status-filter li button,
-  .ani-exclude-pill,
-  .ani-origin-pill,
-  .ani-exclude-clear,
-  .ani-perm-btn,
-  .ani-history-meta-tag,
-  .ani-history-studio-link,
-  .ani-page-quick-btn,
-  .ani-page-go-btn,
-  .ani-ep-group-btn
-) {
+body #BH_background :is(.ani-custom-status-filter li button, .ani-exclude-pill, .ani-origin-pill, .ani-exclude-clear, .ani-perm-btn, .ani-history-meta-tag, .ani-history-studio-link, .ani-ep-group-btn) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -594,67 +575,23 @@ body #BH_background .ani-history-meta .ani-history-studio-link:focus-visible {
   outline: 2px solid var(--ani-accent, #9ce7e9) !important;
   outline-offset: 2px;
 }
-body #BH_background :is(
-  .ani-custom-status-filter li button,
-  .ani-exclude-pill,
-  .ani-origin-pill,
-  .ani-exclude-clear,
-  .ani-perm-tab,
-  .ani-perm-btn,
-  .ani-page-quick-btn,
-  .ani-page-go-btn,
-  .ani-ep-group-btn,
-  .ani-dm-sort-btn
-):active {
+body #BH_background :is(.ani-custom-status-filter li button, .ani-exclude-pill, .ani-origin-pill, .ani-exclude-clear, .ani-perm-tab, .ani-perm-btn, .ani-ep-group-btn, .ani-dm-sort-btn):active {
   transform: scale(0.96) !important;
 }
 
-body #BH_background :is(
-  .ani-custom-status-filter li button,
-  .ani-exclude-pill,
-  .ani-origin-pill,
-  .ani-exclude-clear,
-  .ani-perm-tab,
-  .ani-perm-btn,
-  .ani-page-quick-btn,
-  .ani-page-go-btn,
-  .ani-blur-quick-toggle,
-  .ani-ep-group-btn
-) svg {
+body #BH_background :is(.ani-custom-status-filter li button, .ani-exclude-pill, .ani-origin-pill, .ani-exclude-clear, .ani-perm-tab, .ani-perm-btn, .ani-blur-quick-toggle, .ani-ep-group-btn) svg {
   color: #ffffff !important;
   opacity: 0.9;
 }
 
-body #BH_background :is(
-  .ani-custom-status-filter li button,
-  .ani-exclude-pill,
-  .ani-origin-pill,
-  .ani-exclude-clear,
-  .ani-perm-tab,
-  .ani-perm-btn,
-  .ani-page-quick-btn,
-  .ani-page-go-btn,
-  .ani-blur-quick-toggle,
-  .ani-ep-group-btn,
-  .ani-dm-sort-btn,
-  .ani-danmu-muted-pill
-):hover {
+body #BH_background :is(.ani-custom-status-filter li button, .ani-exclude-pill, .ani-origin-pill, .ani-exclude-clear, .ani-perm-tab, .ani-perm-btn, .ani-blur-quick-toggle, .ani-ep-group-btn, .ani-dm-sort-btn, .ani-danmu-muted-pill):hover {
   color: var(--ani-text, #ffffff) !important;
   -webkit-text-fill-color: var(--ani-text, #ffffff) !important;
   border-color: rgba(205, 232, 255, 0.62) !important;
   box-shadow: 0 0 0 1px rgba(205, 232, 255, 0.16) !important;
 }
 
-body #BH_background :is(
-  .ani-custom-status-filter li.now button,
-  .ani-custom-status-filter li button[aria-pressed='true'],
-  .ani-origin-pill[aria-pressed='true'],
-  .ani-perm-tab[aria-selected='true'],
-  .ani-perm-btn[aria-pressed='true'],
-  .ani-page-quick-btn[aria-current='page'],
-  .ani-blur-quick-toggle[aria-pressed='true'],
-  .ani-ep-group-btn[aria-pressed='true']
-) {
+body #BH_background :is(.ani-custom-status-filter li.now button, .ani-custom-status-filter li button[aria-pressed='true'], .ani-origin-pill[aria-pressed='true'], .ani-perm-tab[aria-selected='true'], .ani-perm-btn[aria-pressed='true'], .ani-blur-quick-toggle[aria-pressed='true'], .ani-ep-group-btn[aria-pressed='true']) {
   background: var(--ani-filter-pill-selected-bg, #719eb940) !important;
   color: var(--ani-filter-pill-selected-text, #edf7ff) !important;
   -webkit-text-fill-color: var(--ani-filter-pill-selected-text, #edf7ff) !important;
@@ -1110,7 +1047,6 @@ body.ani-history-page.ani-ambientlight-page #BH_background .ani-history-card .po
   inset: 0;
   z-index: 1;
 }
-.ani-perm-card .ani-perm-eps,
 .ani-perm-card .btn-set {
   position: relative;
   z-index: 2;
@@ -1228,38 +1164,6 @@ body.ani-collection-page .theme-list-main .ani-origin-badge {
   background: var(--ani-panel, rgba(26, 30, 37, 0.68));
   border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.16));
   backdrop-filter: blur(16px);
-}
-.ani-page-quick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-body #BH_background .ani-page-quick-btn {
-  min-width: 36px !important;
-  height: 34px !important;
-  padding: 0 10px !important;
-}
-body #BH_background .ani-page-go-btn {
-  height: 34px !important;
-  padding: 0 12px !important;
-}
-.ani-page-jump-form {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--ani-muted, rgba(226, 236, 246, 0.86));
-}
-.ani-page-input {
-  width: 58px;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: 10px;
-  border: 1px solid var(--ani-filter-pill-border, rgba(255, 255, 255, 0.22));
-  background: var(--ani-filter-pill-bg, rgba(48, 71, 93, 0.35));
-  color: #ffffff;
-  text-align: center;
-  font-size: 13px;
 }
 
 /* ── Feature 3: 避雷薄碼 / 預覽圖模糊遮罩 & 右上分類開關 ── */
@@ -1817,7 +1721,6 @@ body #BH_background .ani-danmu-search-icon > svg {
   transform: none !important;
 }
 .ani-dm-muted-host {
-  position: relative;
   flex: none;
 }
 .ani-danmu-muted-pill {
@@ -1829,7 +1732,6 @@ body #BH_background .ani-danmu-search-icon > svg {
 }
 .ani-danmu-muted-pill[aria-expanded='true'] {
   border-color: rgba(248, 113, 113, 0.65);
-  color: #fecaca;
 }
 .ani-danmu-sort-row {
   display: grid;
@@ -2318,47 +2220,16 @@ body.ani-light-mode.ani-ambientlight-ui .ani-extra-filter-header h3,
 body.ani-light-mode.ani-ambientlight-ui .ani-extra-filter-header h3 svg {
   color: #142232 !important;
 }
-body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
-  .ani-custom-status-filter li button,
-  .ani-exclude-pill,
-  .ani-origin-pill,
-  .ani-exclude-clear,
-  .ani-perm-tab,
-  .ani-perm-btn,
-  .ani-page-quick-btn,
-  .ani-page-go-btn,
-  .ani-blur-quick-toggle,
-  .ani-ep-group-btn
-) {
+body.ani-light-mode.ani-ambientlight-ui #BH_background :is(.ani-custom-status-filter li button, .ani-exclude-pill, .ani-origin-pill, .ani-exclude-clear, .ani-perm-tab, .ani-perm-btn, .ani-blur-quick-toggle, .ani-ep-group-btn) {
   background: rgba(18, 38, 60, 0.06) !important;
   border-color: rgba(18, 38, 60, 0.16) !important;
   color: #2c3e50 !important;
   -webkit-text-fill-color: #2c3e50 !important;
 }
-body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
-  .ani-custom-status-filter li button,
-  .ani-exclude-pill,
-  .ani-origin-pill,
-  .ani-exclude-clear,
-  .ani-perm-tab,
-  .ani-perm-btn,
-  .ani-page-quick-btn,
-  .ani-page-go-btn,
-  .ani-blur-quick-toggle,
-  .ani-ep-group-btn
-) svg {
+body.ani-light-mode.ani-ambientlight-ui #BH_background :is(.ani-custom-status-filter li button, .ani-exclude-pill, .ani-origin-pill, .ani-exclude-clear, .ani-perm-tab, .ani-perm-btn, .ani-blur-quick-toggle, .ani-ep-group-btn) svg {
   color: #142232 !important;
 }
-body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
-  .ani-custom-status-filter li.now button,
-  .ani-custom-status-filter li button[aria-pressed='true'],
-  .ani-origin-pill[aria-pressed='true'],
-  .ani-perm-tab[aria-selected='true'],
-  .ani-perm-btn[aria-pressed='true'],
-  .ani-page-quick-btn[aria-current='page'],
-  .ani-blur-quick-toggle[aria-pressed='true'],
-  .ani-ep-group-btn[aria-pressed='true']
-) {
+body.ani-light-mode.ani-ambientlight-ui #BH_background :is(.ani-custom-status-filter li.now button, .ani-custom-status-filter li button[aria-pressed='true'], .ani-origin-pill[aria-pressed='true'], .ani-perm-tab[aria-selected='true'], .ani-perm-btn[aria-pressed='true'], .ani-blur-quick-toggle[aria-pressed='true'], .ani-ep-group-btn[aria-pressed='true']) {
   background: rgba(20, 147, 156, 0.18) !important;
   border-color: rgba(20, 147, 156, 0.55) !important;
   color: #0b5e65 !important;
@@ -2395,8 +2266,7 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .a
   background: rgba(18, 38, 60, 0.06) !important;
   border-color: rgba(18, 38, 60, 0.18) !important;
 }
-body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background :is(.ani-perm-search-capsule, .ani-exclude-search-capsule),
-body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-page-input {
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background :is(.ani-perm-search-capsule, .ani-exclude-search-capsule) {
   background: rgba(18, 38, 60, 0.06) !important;
   border-color: rgba(18, 38, 60, 0.18) !important;
   color: #142232 !important;

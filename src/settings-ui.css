@@ -299,15 +299,7 @@ body .ani-view-settings-panel section[data-settings-page] {
   color: inherit;
   pointer-events: none;
 }
-:is(
-  .ani-settings-category,
-  .ani-settings-breadcrumb button,
-  .ani-effect-choices button,
-  .ani-method-grid button,
-  .ani-method-list button,
-  .ani-theme-presets > button,
-  .ani-setting-reset
-):focus-visible {
+:is(.ani-settings-category, .ani-settings-breadcrumb button, .ani-effect-choices button, .ani-method-list button, .ani-theme-presets > button, .ani-setting-reset):focus-visible {
   outline: 2px solid var(--ani-editor-accent);
   outline-offset: 3px;
 }
@@ -380,11 +372,7 @@ body .ani-view-settings-panel section[data-settings-page] {
 .ani-setting-reset {
   min-height: 44px;
   padding: 0 4px !important;
-  border: 0 !important;
   border-radius: 10px;
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
   color: var(--ani-editor-muted) !important;
   font: inherit;
   font-size: 12px;
@@ -563,12 +551,6 @@ body .ani-view-settings-panel section[data-settings-page] {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-.ani-credit-desc {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: var(--ani-editor-text);
 }
 .ani-credit-update-msg {
   margin: 0;
@@ -861,37 +843,6 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   border: 4px solid var(--ani-editor-accent);
 }
 /* 舊版方法格狀按鈕（保留給 data-method-choice 的格狀排列）。 */
-.ani-method-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.ani-method-grid button {
-  min-height: 84px;
-  padding: 12px;
-  border: 1px solid var(--ani-editor-line);
-  border-radius: var(--ani-editor-radius);
-  background: var(--ani-editor-surface);
-  color: var(--ani-editor-text);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.ani-method-grid strong {
-  display: block;
-  font-size: 14px;
-}
-.ani-method-grid small {
-  display: block;
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--ani-editor-muted);
-}
-.ani-method-grid button[aria-pressed='true'] {
-  border-color: var(--ani-editor-accent);
-  background: var(--ani-editor-raised);
-}
 
 /* 六、桌面：置中大面板，分類側欄 + 內容雙欄。 */
 @media (min-width: 1024px) {
@@ -990,9 +941,6 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   [data-settings-page] {
     grid-row: 2;
     min-width: 0;
-  }
-  .ani-method-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

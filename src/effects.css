@@ -113,7 +113,7 @@ body.ani-ambientlight-ui.ani-theme-light
 }
 body.ani-ambientlight-ui
   .subtitle
-  :is(.sub_content, .ani-setting-title, .ani-setting-item) {
+  :is(.sub_content, .ani-setting-item) {
   text-shadow: 0 1px 3px rgba(var(--ani-surface-rgb), 0.9);
 }
 body.ani-ambientlight-ui.ani-theme-light .mainmenu li a:hover {
@@ -671,30 +671,12 @@ body.ani-ambientlight-ui .subtitle {
 }
 body.ani-ambientlight-ui
   #ani-tab-content-2
-  :is(
-    h2,
-    h3,
-    h4,
-    p,
-    label,
-    span,
-    .ani-setting-item,
-    .ani-setting-title,
-    .ani-setting-desc,
-    .ani-setting-group-title
-  ) {
+  :is(h2, h3, h4, p, label, span, .ani-setting-item) {
   color: var(--ani-text) !important;
 }
 body.ani-ambientlight-ui
   #ani-tab-content-2
-  :is(
-    input[type='text'],
-    textarea,
-    select,
-    .blacklist,
-    .ani-blacklist,
-    .danmu-block-list
-  ) {
+  :is(input[type='text'], textarea, select, .blacklist, .danmu-block-list) {
   background: var(--ani-soft) !important;
   color: var(--ani-text) !important;
   border-color: var(--ani-line) !important;
@@ -777,9 +759,7 @@ body.ani-ambientlight-ui .subtitle .ani-tabs {
 /* Comment identity, timestamp, body and actions have their own reading order. */
 body.ani-layout-comments #w-post-box .c-reply__item:not(.c-reply__editor) {
   display: grid !important;
-  grid-template-columns: 40px minmax(0, 1fr);
   gap: 14px;
-  padding: 24px 0 !important;
   border: 0 !important;
   border-bottom: 1px solid var(--ani-line) !important;
   border-radius: 0 !important;
@@ -841,15 +821,12 @@ body.ani-layout-comments #w-post-box .reply-content__cont img {
   height: auto !important;
 }
 body.ani-layout-comments #w-post-box .reply-content__footer {
-  display: flex;
-  align-items: center;
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: 20px;
   margin-top: 12px !important;
 }
 body.ani-layout-comments #w-post-box .reply-content__gpbp {
-  display: flex;
   align-items: center;
   gap: 8px;
   float: none !important;
@@ -943,9 +920,6 @@ body.ani-ambientlight-active
   :is(.video, #video-container, .video-js) {
   background: transparent !important;
 }
-.ani-setting-row[hidden] {
-  display: none !important;
-}
 
 /* 主題配色共用同一組語意色，不把深色標籤帶進淺色主題。 */
 body.ani-ambientlight-ui #BH_background section.data .tag-list .tag {
@@ -993,14 +967,11 @@ body #BH_background .ani-fold-content[hidden] {
 
 /* 標題、訂閱及上架資訊各有位置，長標題不會把按鈕擠在文字旁。 */
 body.ani-layout-watch #BH_background .anime-title .anime_name {
-  display: grid !important;
   grid-template-columns: minmax(0, max-content) auto;
   justify-content: start;
   column-gap: 24px;
   row-gap: 8px;
-  align-items: center;
   min-width: 0;
-  flex: 1;
 }
 body.ani-layout-watch #BH_background .anime-title .anime_name > h1 {
   grid-column: 1;
@@ -1012,12 +983,10 @@ body.ani-layout-watch #BH_background .anime-title .anime_name > h1 {
   line-height: 1.4 !important;
 }
 body.ani-layout-watch #BH_background .anime-title .anime_name > button {
-  grid-column: 2;
   grid-row: 1;
   align-self: center;
   min-height: 44px;
   max-width: 100%;
-  margin: 0 !important;
   padding-inline: 14px;
   white-space: nowrap;
 }
@@ -1030,7 +999,6 @@ body.ani-ambientlight-ui #BH_background .anime-title .anime_name > button {
 body.ani-layout-watch #BH_background .anime-title .anime_info_detail {
   grid-column: 1/-1;
   grid-row: 2;
-  margin: 0 !important;
 }
 @media (max-width: 900px) {
   body.ani-layout-info
@@ -1062,7 +1030,6 @@ body.ani-layout-watch #BH_background .anime-title .anime_info_detail {
   }
   body.ani-layout-info #BH_background section.data > .data-file {
     grid-template-columns: 88px minmax(0, 1fr) !important;
-    gap: 16px;
   }
   body.ani-layout-info #BH_background section.data .data-img {
     width: 88px !important;
@@ -1151,7 +1118,6 @@ body.ani-ambientlight-ui
   border-color: var(--ani-accent) !important;
   background: color-mix(in srgb, var(--ani-accent) 22%, transparent) !important;
   color: var(--ani-text) !important;
-  font-weight: 700;
 }
 .ani-focus-toggle,
 .ani-danmu-toggle {
@@ -1353,16 +1319,6 @@ body.ani-layout-watch
 }
 body.ani-layout-comments #BH_background .commend-title {
   padding: 16px 24px !important;
-  border-radius: var(--ani-radius, 12px) var(--ani-radius, 12px) 0 0;
-}
-body.ani-layout-comments
-  #BH_background
-  .commend-title
-  .commend-segment-wrapper {
-  padding: 0 !important;
-}
-body.ani-layout-comments #BH_background #w-post-box .webview_commendlist {
-  border-radius: 0 0 var(--ani-radius, 12px) var(--ani-radius, 12px);
 }
 body.ani-layout-comments #BH_background #w-post-box {
   margin-top: 0 !important;
@@ -1419,7 +1375,7 @@ body.ani-layout-comments
 }
 body.ani-layout-comments
   .commend-title
-  :is(.btn-newanime-filter, .ani-region-toggle, .ani-comment-columns-toggle) {
+  :is(.btn-newanime-filter, .ani-region-toggle) {
   box-sizing: border-box;
   height: 44px !important;
   line-height: 1.5 !important;
@@ -1442,7 +1398,7 @@ body.ani-ambientlight-ui #w-post-box .c-reply__editor {
 }
 body.ani-layout-comments
   .commend-title
-  :is(.btn-newanime-filter, .ani-region-toggle, .ani-comment-columns-toggle) {
+  :is(.btn-newanime-filter, .ani-region-toggle) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1454,10 +1410,6 @@ body.ani-layout-comments
   font: inherit;
   font-size: 13px !important;
   cursor: pointer;
-}
-body.ani-ambientlight-ui .commend-title .ani-comment-columns-toggle {
-  color: var(--ani-text) !important;
-  background: var(--ani-panel-soft) !important;
 }
 body.ani-layout-comments #BH_background #w-post-box .webview_commendlist {
   padding: 0 24px 24px !important;
@@ -1813,25 +1765,7 @@ body.ani-layout-watch
 }
 /* 透出模式涵蓋頁面操作、留言的所有背景層與頁尾。設定視窗另用自己的透明度。 */
 body.ani-ambientlight-ui.ani-controls-transparent
-  :is(
-    .ani-view-settings,
-    .ani-view-settings-panel button,
-    .ani-watch-tools button,
-    .commend-title,
-    .commend-segment-wrapper,
-    #w-post-box,
-    #w-post-box .main-container_wall-post,
-    #w-post-box .webview_commendlist,
-    #w-post-box .c-reply__item,
-    #w-post-box .reply-content,
-    #w-post-box .reply-input,
-    #w-post-box .input-article-content,
-    #w-post-box .reply-content__footer button,
-    #w-post-box .c-more-msg,
-    .btn-newanime-filter,
-    .ani-region-toggle,
-    .ani-comment-columns-toggle
-  ) {
+  :is(.ani-view-settings, .ani-view-settings-panel button, .ani-watch-tools button, .commend-title, .commend-segment-wrapper, #w-post-box, #w-post-box .main-container_wall-post, #w-post-box .webview_commendlist, #w-post-box .c-reply__item, #w-post-box .reply-content, #w-post-box .reply-input, #w-post-box .input-article-content, #w-post-box .reply-content__footer button, #w-post-box .c-more-msg, .btn-newanime-filter, .ani-region-toggle) {
   background: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
