@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Converter } from 'opencc-js';
+import { Converter, Locale } from 'opencc-js';
 import { boot, readSrc, waitFor } from './helpers.mjs';
 
 test('theater restores the original offscreen danmu nodes', async t => {
@@ -21,7 +21,7 @@ test('theater restores the original offscreen danmu nodes', async t => {
   assert.equal(d.querySelectorAll('.sub_content').length, 501);
 });
 
-function bootEnhancements(html, path, { sharedStorage = {}, fetchImpl, chromeMock, onObserve } = {}) {
+function bootEnhancements(html, path, { sharedStorage = {}, fetchImpl, chromeMock, onObserve, openccLocale = false } = {}) {
   return boot(html, {
     url: 'https://ani.gamer.com.tw' + path,
     scripts: ['fetch-gate.js', 'settings.js', 'content.js', 'enhancements.js'],
@@ -34,7 +34,7 @@ function bootEnhancements(html, path, { sharedStorage = {}, fetchImpl, chromeMoc
       };
       w.AbortSignal.timeout = () => undefined;
       w.fetch = fetchImpl || (async () => ({ ok: true, text: async () => '' }));
-      w.OpenCC = { Converter };
+      w.OpenCC = openccLocale ? { Converter, Locale } : { Converter };
       if (chromeMock) w.chrome = chromeMock;
       for (const [k, v] of Object.entries(sharedStorage)) {
         w.localStorage.setItem(k, JSON.stringify(v));
@@ -2124,4 +2124,29 @@ test('light mode preserves comment rounded corners and danmu search contrast', (
     enhancementsCss,
     /body:is\(\.ani-light-mode,\s*\.ani-theme-light\)\.ani-ambientlight-ui\s+#BH_background\s+\.ani-danmu-search-capsule\s*>\s*\.ani-danmu-search\s*\{[^}]*color:\s*#142232\s*!important;/,
   );
+});
+
+test('traditionalTitle map conversion matches OpenCC Converter output', async t => {
+  const dom = bootEnhancements('<div></div>', '/animeVideo.php?sn=1', { openccLocale: true });
+  t.after(() => dom.window.close());
+  const convert = dom.window.AniEnhancements.traditionalTitle;
+  const reference = Converter({ from: 'cn', to: 'tw' });
+  const samples = [
+    '简体中文转换测试，头发干燥，干杯',
+    '螢火蟲的出嫁',
+    '这是一个测试，里面有繁體字和简体字混合，还有日本語テスト',
+    '一丝不挂 一了百了',
+    '喫茶小舖 張棟樑',
+    '𠮷野家与𐮷',
+    '',
+    '纯繁體標題沒有簡體',
+  ];
+  // Deterministic sweep over dictionary keys: every 37th key joined with 的.
+  const keys = Locale.from.cn[0][0].split('|').map(entry => entry.slice(0, entry.indexOf(' ')));
+  for (let i = 0; i < keys.length; i += 37) {
+    samples.push(keys.slice(i, i + 3).join('的'));
+  }
+  for (const sample of samples) {
+    assert.equal(convert(sample), reference(sample), sample);
+  }
 });

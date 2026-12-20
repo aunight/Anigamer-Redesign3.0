@@ -292,12 +292,73 @@
   const enhIcon = (inner, size = 15) =>
     `<svg class="ani-enh-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 
+  // OpenCC Converter builds a 179k-node Map trie (~37MB heap). The raw
+  // Locale dictionaries are plain "source replacement|..." strings, so a
+  // single Map per pass + longest-match gives identical output for ~5MB.
+  // Pass order and overwrite order mirror ConverterFactory: dictionary
+  // groups run in sequence, later dicts in a group overwrite earlier keys
+  // (loadDictGroup loads the group reversed into one trie).
+  const buildOpenccPass = (group) => {
+    const map = new Map();
+    let maxKey = 0;
+    for (const dict of [...group].reverse()) {
+      if (typeof dict !== 'string') return null;
+      for (const entry of dict.split('|')) {
+        const split = entry.indexOf(' ');
+        if (split < 1) continue;
+        const key = entry.slice(0, split);
+        map.set(key, entry.slice(split + 1));
+        if (key.length > maxKey) maxKey = key.length;
+      }
+    }
+    const firstChars = new Set();
+    for (const key of map.keys()) firstChars.add(key[0]);
+    return { map, maxKey, firstChars };
+  };
+  const buildToTraditional = () => {
+    const locale = globalThis.OpenCC?.Locale;
+    const groups = [...(locale?.from?.cn ?? []), ...(locale?.to?.tw ?? [])];
+    if (!groups.length) return null;
+    const passes = groups.map(buildOpenccPass);
+    if (passes.some((pass) => !pass)) return null;
+    return (text) => {
+      for (const { map, maxKey, firstChars } of passes) {
+        let out = '';
+        for (let i = 0; i < text.length;) {
+          if (!firstChars.has(text[i])) {
+            out += text[i++];
+            continue;
+          }
+          let hit = null;
+          const limit = Math.min(maxKey, text.length - i);
+          for (let len = limit; len > 0; len--) {
+            const value = map.get(text.slice(i, i + len));
+            if (value !== undefined) {
+              hit = [len, value];
+              break;
+            }
+          }
+          if (hit) {
+            out += hit[1];
+            i += hit[0];
+          } else {
+            out += text[i++];
+          }
+        }
+        text = out;
+      }
+      return text;
+    };
+  };
   let toTraditional;
   let openccMissed = false;
   const traditionalTitle = (title) => {
-    toTraditional ||= globalThis.OpenCC?.Converter({ from: 'cn', to: 'tw' });
+    if (!toTraditional && globalThis.OpenCC) {
+      toTraditional = buildToTraditional()
+        ?? globalThis.OpenCC.Converter?.({ from: 'cn', to: 'tw' });
+    }
     if (!toTraditional && title) openccMissed = true;
-    return toTraditional?.(title) ?? title;
+    return toTraditional && typeof title === 'string' ? toTraditional(title) : title;
   };
   document.addEventListener('ani-opencc-ready', () => {
     if (!openccMissed || !globalThis.OpenCC) return;
