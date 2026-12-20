@@ -87,7 +87,7 @@ test('the homepage opening plays for its minimum display time before revealing',
   markReady(w);
   paint();
   assert(!curtain.classList.contains('ani-intro-reveal'), 'the opening stays up for its minimum display time');
-  fire(750);
+  fire(400);
   paint();
   assert(!curtain.classList.contains('ani-intro-reveal'));
   paint();
@@ -163,7 +163,7 @@ test('reload shows the full opening until the themed UI is ready even on an inte
   assert.equal(root.dataset.aniReloading, 'true');
   assert(!curtain.classList.contains('ani-intro-reveal'));
 
-  fire(750);
+  fire(400);
   markReady(w);
   paint();
   assert(!curtain.classList.contains('ani-intro-reveal'), 'core readiness alone does not reveal the player');
@@ -186,7 +186,7 @@ test('the homepage opening keeps the intro for its minimum display time even if 
   assert(w.document.documentElement.dataset.aniBooting, 'the DOMContentLoaded fallback does not cut the intro short');
   assert(!w.document.querySelector('.ani-intro-reveal'));
   state = 'interactive';
-  fire(750);
+  fire(400);
   paint();
   paint();
   assert(!w.document.documentElement.dataset.aniBooting);
@@ -235,7 +235,7 @@ test('navigation to the homepage plays the opening again after a cached return',
   assert(intro());
   markReady(w);
   markReady(w, true);
-  fire(750);
+  fire(400);
   paint();
   paint();
   fire(220);
@@ -244,7 +244,7 @@ test('navigation to the homepage plays the opening again after a cached return',
   w.dispatchEvent(new w.PageTransitionEvent('pageshow', { persisted: true }));
   paint();
   assert(intro());
-  fire(750);
+  fire(400);
   paint();
   paint();
   assert(intro().classList.contains('ani-intro-reveal'));

@@ -148,7 +148,7 @@
     const minimum = minimumElapsed ? null : setTimeout(() => {
       minimumElapsed = true;
       ready();
-    }, 750);
+    }, 400);
     let deadline = null;
     const startUiDeadline = () => {
       clearTimeout(deadline);
