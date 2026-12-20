@@ -625,6 +625,13 @@
     } catch {}
   }
 
+  // OP/ED are 90 seconds; trust the detected start, not the reported end.
+  const SEGMENT_SECONDS = 90;
+  const fixedSegmentEnd = (startTime, rawEnd, duration) => {
+    const end = startTime + SEGMENT_SECONDS;
+    return Number.isFinite(duration) && duration > 0 ? Math.min(end, duration) : end;
+  };
+
   function parseAniSkipResponse(data, duration) {
     if (!data?.found || !Array.isArray(data.results)) return null;
     const hit = data.results.find(r => r?.skipType === 'ed' && r?.interval)
@@ -634,7 +641,9 @@
     const rawEnd = Number(hit.interval.endTime);
     if (!Number.isFinite(startTime) || !Number.isFinite(rawEnd) || rawEnd <= startTime + 15) return null;
     if (Number.isFinite(duration) && duration > 0 && startTime >= duration - 5) return null;
-    const endTime = Number.isFinite(duration) && duration > 0 ? Math.min(rawEnd, duration) : rawEnd;
+    const endTime = hit.skipType === 'ed'
+      ? fixedSegmentEnd(startTime, rawEnd, duration)
+      : (Number.isFinite(duration) && duration > 0 ? Math.min(rawEnd, duration) : rawEnd);
     const hasFollowingScene = Number.isFinite(duration) && duration > 0 ? (duration - endTime >= 25) : false;
     return { startTime, endTime, hasFollowingScene, source: 'aniskip' };
   }
@@ -653,7 +662,9 @@
           (!validDur || (startTime < duration * 0.6 && rawEnd <= duration - 5))) {
         op = {
           startTime,
-          endTime: validDur ? Math.min(rawEnd, duration) : rawEnd,
+          endTime: opHit.skipType === 'op'
+            ? fixedSegmentEnd(startTime, rawEnd, duration)
+            : (validDur ? Math.min(rawEnd, duration) : rawEnd),
           skipType: opHit.skipType,
           source: 'aniskip',
         };
@@ -769,9 +780,9 @@
       const cur = list[i];
       const nextAt = i + 1 < list.length ? list[i + 1].at : total;
       if (!op && /intro/i.test(cur.name) && nextAt - cur.at >= 20 && nextAt - cur.at <= 150) {
-        op = { startTime: cur.at, endTime: nextAt, skipType: 'op', source: 'animeskip' };
+        op = { startTime: cur.at, endTime: fixedSegmentEnd(cur.at, nextAt, total), skipType: 'op', source: 'animeskip' };
       } else if (!ed && /credits|ending|outro/i.test(cur.name) && nextAt - cur.at >= 25 && nextAt - cur.at <= 150) {
-        const endTime = total > 0 ? Math.min(nextAt, total) : nextAt;
+        const endTime = fixedSegmentEnd(cur.at, nextAt, total);
         const hasFollowingScene = total > 0 ? (total - endTime >= 25) : false;
         ed = { startTime: cur.at, endTime, hasFollowingScene, source: 'animeskip' };
       }

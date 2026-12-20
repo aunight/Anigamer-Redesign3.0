@@ -328,7 +328,7 @@ test('parseAniSkipSegments extracts OP and ED segments independently', () => {
   }, 1420);
   assert.deepEqual({ ...opOnly.op }, {
     startTime: 7.8,
-    endTime: 98.5,
+    endTime: 97.8,
     skipType: 'op',
     source: 'aniskip',
   });
@@ -420,7 +420,7 @@ test('lookupSkipTimes resolves Japanese title via Bangumi before querying AniLis
   assert.equal(res.idMal, 64084);
   assert.equal(res.found, true);
   assert.equal(res.op?.startTime, 7.8);
-  assert.equal(res.op?.endTime, 98.5);
+  assert.equal(res.op?.endTime, 97.8);
   assert.equal(res.ed, null);
   assert.equal(requests.some(r => r.url.includes('api.aniskip.com') && r.url.includes('types=op') && r.url.includes('types=ed')), true);
 });
