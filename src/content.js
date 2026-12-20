@@ -10031,10 +10031,8 @@
     }
   }
 
-  function enhanceSiteControls() {
-    const path = location.pathname;
-    const isHome = isHomePage;
-    const isWatch = path === '/animeVideo.php';
+  function enhanceSiteHeadings(ctx) {
+    const { isHome, isWatch } = ctx;
     if (isHome) syncHomeBelowSeason();
     if (isWatch || document.querySelector('#ani_video')) stylePlayerConsent();
     if (isWatch) {
@@ -10071,6 +10069,11 @@
       if(more.dataset.aniMoreCapsule)continue;more.dataset.aniMoreCapsule='true';more.classList.add('ani-more-capsule');more.querySelectorAll('svg,i,.material-icons,.material-icons-round,.title-arrow').forEach(n=>n.remove());more.insertAdjacentHTML('beforeend',articleArrowIcon);
     }
 
+    ctx.sectionIcons = sectionIcons;
+  }
+
+  function enhanceSitePageEntries(ctx) {
+    const { path } = ctx;
     if (path === '/mygather.php') enhanceCollectionFilters();
     if (/^\/(?:animePay(?:ed|2)?|redeem|member|vip)\.php$/i.test(path) || document.querySelector('.pay-state, .paycard, .userpaychose, .redeem-card, .status-info, .record-list')) {
       enhanceAccountPages();
@@ -10090,7 +10093,10 @@
     }
     if (path === '/animeList.php') enhanceCatalogFilters();
     if (path === '/animeList.php' || path === '/mygather.php') enhanceInfiniteCatalog();
-    const weekly = document.querySelector('#blockVideoInSeason');
+  }
+
+  function enhanceWeeklyScheduleTabs(ctx) {
+    const weekly = ctx.weekly = document.querySelector('#blockVideoInSeason');
     if (weekly) {
       if (!weekly.dataset.aniScheduleTabs) {
         weekly.dataset.aniScheduleTabs = 'true';
@@ -10180,6 +10186,10 @@
         if (weekly.dataset.aniWeekReady !== 'true') enhanceWeeklySchedule(weekly);
       }
     }
+  }
+
+  function enhanceContinueAndSkipIntro(ctx) {
+    const { isHome, isWatch } = ctx;
     const continueRail = isHome || document.getElementById('continueWatch') ? document.querySelector('#continueWatch') : null;
     const continueImage = continueRail?.querySelector('.img-block');
     if (continueImage) {
@@ -10191,7 +10201,7 @@
     if (isWatch || document.querySelector('#ani_video, .dialogify, #share-url-text, section.player')) {
       enhancePlayerControls();
     }
-  if (document.getElementById('ani_video') && !window.__aniSkipIntroTimer) {
+    if (document.getElementById('ani_video') && !window.__aniSkipIntroTimer) {
     window.__aniSkipIntroTimer = setInterval(() => {
       if (document.hidden) return;
       try {
@@ -10265,7 +10275,11 @@
         }
       } catch (_) {}
     }, 700);
+    }
   }
+
+  function enhanceBrowseBlocks(ctx) {
+    const { isHome, isWatch, weekly, sectionIcons } = ctx;
     const cardSelectors = isHome
       ? '#blockContinueWatch .continue-watch-card, #blockVideoInSeason .anime-card-block'
       : '#blockContinueWatch .continue-watch-card, #blockVideoInSeason .anime-card-block, #BH_background .animate-theme-list .theme-list-main, #BH_background .old_list:not(:has(.search_result)) .theme-list-main';
@@ -10451,6 +10465,10 @@
       .filter(section => !renderedHomeRails.has(section)) : undefined);
     if (weekly) watchSeasonGrids(weekly);
     if (isHome || document.getElementById('blockContinueWatch')) enhanceContinueWatch();
+  }
+
+  function enhanceSiteChrome(ctx) {
+    const { weekly } = ctx;
     for (const item of document.querySelectorAll(
       '.sky .member > li:has(> .tooltip)',
     )) {
@@ -10653,6 +10671,9 @@
         else measureReleaseTitle(title);
       }
     }
+  }
+
+  function enhanceMerchSections(ctx) {
     // Style 相關商品 header icon, capsule buy button, right-aligned price & hide carousel arrows unless many items scroll
     const ungroupedMerch = document.querySelector('#BH_background > .container-player:has(> section.player) .store_wrapper:not(.ani-watch-related-row .store_wrapper)');
     if (ungroupedMerch) syncCollapsibleRegions();
@@ -10731,6 +10752,9 @@
         heading.prepend(iconSpan);
       }
     }
+  }
+
+  function enhanceScheduleRows(ctx) {
     const schedule = document.getElementById('blockVideoInSeason');
     const scheduleNav = schedule?.querySelector('.newanime-nav');
     const scheduleHint = schedule?.querySelector('.programlist-wrap > .programlist-hint');
@@ -10853,6 +10877,9 @@
       reloadBtn.title = '重新整理彈幕';
       reloadBtn.innerHTML = '<svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160 352 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l111.5 0c0 0 0 0 0 0l.4 0c17.7 0 32-14.3 32-32l0-112c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1L16 432c0 17.7 14.3 32 32 32s32-14.3 32-32l0-35.1 17.6 17.5c0 0 0 0 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.8c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352l34.4 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L48.4 288c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z"/></svg>';
     }
+  }
+
+  function enhanceRightPanelTabs(ctx) {
     // Redesign 3.0 Right Panel (彈幕列表 | 作品簡介 | 作品評分) + Settings & 動畫瘋·Plus drawers below title
     for (const tabContent of document.querySelectorAll('.subtitle .ani-tab-content')) {
       if (tabContent.dataset.aniTabsReady) continue;
@@ -13486,6 +13513,9 @@
       tabObserver.observe(tabs, { childList: true, subtree: true });
       tabContent.dataset.aniTabsReady = 'true';
     }
+  }
+
+  function enhanceSiteTail(ctx) {
     if (document.querySelector('.subtitle .ani-tab-content[data-ani-tabs-ready="true"]')) {
       window.__aniSyncSidebarIntro?.();
     }
@@ -13594,6 +13624,30 @@
     for (const link of document.querySelectorAll('.mainmenu li.is-active a')) {
       link.setAttribute('aria-current', 'page');
     }
+  }
+
+  // Dispatcher: blocks=null runs everything in original order; a Set runs
+  // only those blocks (observer routing). Dependencies: browse needs
+  // headings (sectionIcons) + weekly; chrome needs weekly.
+  function enhanceSiteControls(blocks) {
+    const path = location.pathname;
+    const ctx = { path, isHome: isHomePage, isWatch: path === '/animeVideo.php' };
+    if (blocks) {
+      blocks = new Set(blocks);
+      if (blocks.has('browse')) { blocks.add('headings'); blocks.add('weekly'); }
+      if (blocks.has('chrome')) blocks.add('weekly');
+    }
+    const run = (name, fn) => { if (!blocks || blocks.has(name)) fn(ctx); };
+    run('headings', enhanceSiteHeadings);
+    run('pageEntries', enhanceSitePageEntries);
+    run('weekly', enhanceWeeklyScheduleTabs);
+    run('continue', enhanceContinueAndSkipIntro);
+    run('browse', enhanceBrowseBlocks);
+    run('chrome', enhanceSiteChrome);
+    run('merch', enhanceMerchSections);
+    run('scheduleRows', enhanceScheduleRows);
+    run('tabs', enhanceRightPanelTabs);
+    run('tail', enhanceSiteTail);
   }
 
   function saveEnabled(enabled) {
