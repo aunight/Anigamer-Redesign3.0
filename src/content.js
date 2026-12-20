@@ -750,6 +750,18 @@
   let watchRelatedPlacement = null;
   let theaterNewsBoundary;
   const observedCommentLists = new WeakSet();
+  // Once-guards nothing outside this file reads (no CSS/selector use):
+  // WeakMap registry instead of dataset flags. markOnce returns true when
+  // the element was already marked for that key.
+  const onceGuards = new WeakMap();
+  const hasOnce = (el, key) => onceGuards.get(el)?.has(key) || false;
+  const markOnce = (el, key) => {
+    if (hasOnce(el, key)) return true;
+    if (!onceGuards.has(el)) onceGuards.set(el, new Set());
+    onceGuards.get(el).add(key);
+    return false;
+  };
+  const clearOnce = (el, key) => onceGuards.get(el)?.delete(key);
   let infoLinkPlacement = null;
   const regionFolds = new Map();
   const originalControlStyles = new Map();
@@ -9567,7 +9579,7 @@
         pendingSummaries.push({ id, summary });
         const readMore = document.createElement('span');
         readMore.className = 'btn-read-more ani-more-capsule';
-        readMore.dataset.aniMoreCapsule = 'true';
+        markOnce(readMore, 'more-capsule');
         readMore.innerHTML = `繼續閱讀${articleArrowIcon}`;
         copy.append(heading, summary, readMore);
         card.append(picture, copy);
@@ -10066,7 +10078,7 @@
     }
     for(const more of document.querySelectorAll('#BH_background .theme-show-more-list,#BH_background .btn-read-more')){
       if (!canEnhanceHomeSection(more)) continue;
-      if(more.dataset.aniMoreCapsule)continue;more.dataset.aniMoreCapsule='true';more.classList.add('ani-more-capsule');more.querySelectorAll('svg,i,.material-icons,.material-icons-round,.title-arrow').forEach(n=>n.remove());more.insertAdjacentHTML('beforeend',articleArrowIcon);
+      if(markOnce(more,'more-capsule'))continue;more.classList.add('ani-more-capsule');more.querySelectorAll('svg,i,.material-icons,.material-icons-round,.title-arrow').forEach(n=>n.remove());more.insertAdjacentHTML('beforeend',articleArrowIcon);
     }
 
     ctx.sectionIcons = sectionIcons;
@@ -10098,8 +10110,7 @@
   function enhanceWeeklyScheduleTabs(ctx) {
     const weekly = ctx.weekly = document.querySelector('#blockVideoInSeason');
     if (weekly) {
-      if (!weekly.dataset.aniScheduleTabs) {
-        weekly.dataset.aniScheduleTabs = 'true';
+      if (!markOnce(weekly, 'schedule-tabs')) {
         let activeTabAnim = null;
         let activeBarAnim = null;
         let pendingPanelFrame = 0;
@@ -10154,11 +10165,11 @@
             const incoming = weeklyView ? week : releases;
             if (typeof incoming.animate === 'function') {
               const offset = weeklyView ? 10 : -10;
-              const firstReveal = builtOnClick || incoming.dataset.aniTabRevealed !== 'true';
+              const firstReveal = builtOnClick || !hasOnce(incoming, 'tab-revealed');
               cancelAnimationFrame(pendingPanelFrame);
               try { activeTabAnim?.cancel(); } catch {}
               const runPanelAnim = () => {
-                incoming.dataset.aniTabRevealed = 'true';
+                markOnce(incoming, 'tab-revealed');
                 incoming.style.removeProperty('opacity');
                 incoming.style.willChange = 'transform, opacity';
                 activeTabAnim = incoming.animate(
@@ -10296,8 +10307,8 @@
       if (homeArticles && settings.themeEnabled && settings.uiEffectsEnabled) {
         let header = section.querySelector(':scope > .theme-title-block');
         const nativeTitle = header?.querySelector('.theme-title') || section.querySelector(':scope > .theme-title');
-        if (!nativeTitle?.textContent.trim() && !section.dataset.aniHomeArticleHeading) {
-          section.dataset.aniHomeArticleHeading = 'true';
+        if (!nativeTitle?.textContent.trim() && !hasOnce(section, 'home-article-heading')) {
+          markOnce(section, 'home-article-heading');
           if (!header) {
             header = document.createElement('div');
             header.className = 'theme-title-block';
@@ -10368,8 +10379,7 @@
         }
       };
       if (!isHome || img.complete && img.naturalWidth > 1) setCover();
-      else if (!img.dataset.aniArticleCoverObserved) {
-        img.dataset.aniArticleCoverObserved = 'true';
+      else if (!markOnce(img, 'article-cover-observed')) {
         img.addEventListener('load', () => { if (img.naturalWidth > 1) setCover(); });
       }
     }
@@ -10508,8 +10518,7 @@
           if (msg && getComputedStyle(msg).display === 'none' && link && /^javascript:\s*TOPBAR_show\(/i.test(link.getAttribute('href') || '')) {
             link.click();
           }
-          if (msg && !msg.dataset.aniHoverBound) {
-            msg.dataset.aniHoverBound = 'true';
+          if (msg && !markOnce(msg, 'hover-bound')) {
             msg.addEventListener('mouseenter', () => clearTimeout(memberHoverCloseTimer));
             msg.addEventListener('mouseleave', scheduleClose);
           }
@@ -10928,7 +10937,7 @@
       let decoratingGrid = false;
       const decorateSettingsPanel = (panelEl) => {
         if (!panelEl) return;
-        if (panelEl.dataset.aniDecorated === '1' && panelEl.dataset.aniNeedsDecorate !== '1') return;
+        if (hasOnce(panelEl, 'decorated') && !hasOnce(panelEl, 'needs-decorate')) return;
         decoratingGrid = true;
         try {
         const formatLabel = [...panelEl.querySelectorAll('.ani-setting-label__mian')]
@@ -10994,8 +11003,8 @@
           if (host.matches('svg, img, input, select, textarea, .ani-hidden-glyph, .ani-plus-info-trigger, .ani-info-badge-host, .ani-plus-add-icon-btn, .ani-keyword-header > .bluebtn')) return;
           if (host.closest('.ani-hidden-glyph, .ani-plus-info-trigger, .ani-info-badge-host, .tooltip, [role="tooltip"], [class*="tooltip" i], [class*="popper" i], [class*="popover" i]')) return;
           markHiddenQuestionGlyphs(host);
-          if (host.dataset.aniInfoDone === '1' || host.querySelector('.ani-info-i-icon')) return;
-          host.dataset.aniInfoDone = '1';
+          if (hasOnce(host, 'info-done') || host.querySelector('.ani-info-i-icon')) return;
+          markOnce(host, 'info-done');
           const badge = document.createElement('span');
           badge.className = 'ani-info-badge-host ani-plus-info-badge';
           badge.setAttribute('aria-hidden', 'true');
@@ -11846,21 +11855,20 @@
         }
         const plus = panelEl.matches('#plusbox') ? panelEl : panelEl.querySelector('#plusbox');
         if (plus) mountPlaybackOptions(plus);
-        panelEl.dataset.aniDecorated = '1';
-        delete panelEl.dataset.aniNeedsDecorate;
+        markOnce(panelEl, 'decorated');
+        clearOnce(panelEl, 'needs-decorate');
         } finally {
           decoratingGrid = false;
         }
       };
-      if (unifiedGridEl && !unifiedGridEl.dataset.aniPanelObserved) {
-        unifiedGridEl.dataset.aniPanelObserved = 'true';
+      if (unifiedGridEl && !markOnce(unifiedGridEl, 'panel-observed')) {
         let gridTimer = 0;
         new MutationObserver(() => {
           if (decoratingGrid) return;
           clearTimeout(gridTimer);
           gridTimer = setTimeout(() => {
             for (const p of unifiedGridEl.querySelectorAll('.ani-drawer-slot > *')) {
-              p.dataset.aniNeedsDecorate = '1';
+              markOnce(p, 'needs-decorate');
               try { decorateSettingsPanel(p); } catch {}
             }
           }, 40);
@@ -13383,8 +13391,7 @@
         }
         animateLoadedRating();
       };
-      if (acgReviewEl && !acgReviewEl.dataset.aniRatingObserved) {
-        acgReviewEl.dataset.aniRatingObserved = 'true';
+      if (acgReviewEl && !markOnce(acgReviewEl, 'rating-observed')) {
         const refreshReviews = content => {
           savedReviewContent = content;
           reviewCache.delete(readAcgReviewMeta().fanpageId);
@@ -13479,8 +13486,7 @@
       };
 
       // Capture-phase handler prevents jQuery / 動畫瘋·Plus from fighting tab switches
-      if (!tabs.dataset.aniCaptureBound) {
-        tabs.dataset.aniCaptureBound = 'true';
+      if (!markOnce(tabs, 'capture-bound')) {
         tabs.addEventListener(
           'click',
           (ev) => {
@@ -13523,14 +13529,12 @@
       for (const image of document.querySelectorAll(
         '#blockVideoInSeason .anime-blocker img[data-src]',
       )) {
-        if (image.dataset.aniImageObserved) continue;
-        image.dataset.aniImageObserved = 'true';
+        if (markOnce(image, 'image-observed')) continue;
         imageObserver.observe(image);
       }
     }
     const menu = document.querySelector('.mainmenu .menu_btn.toggle');
-    if (menu && !menu.dataset.aniKeyboardReady) {
-      menu.dataset.aniKeyboardReady = 'true';
+    if (menu && !markOnce(menu, 'keyboard-ready')) {
       menu.setAttribute('role', 'button');
       menu.setAttribute('tabindex', '0');
       menu.setAttribute('aria-label', '開啟導覽選單');
@@ -13563,8 +13567,7 @@
       pageSearch.form.classList.add('ani-duplicate-search');
     }
     const search = document.querySelector('.anime_search-icon');
-    if (search && !search.dataset.aniKeyboardReady) {
-      search.dataset.aniKeyboardReady = 'true';
+    if (search && !markOnce(search, 'keyboard-ready')) {
       search.innerHTML = '<svg class="ani-search-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>';
       search.setAttribute('role', 'button');
       search.setAttribute('tabindex', '0');
@@ -14718,7 +14721,7 @@
     else show();
   }
 
-  function bindPlayer() {
+  function bindPlayer(blocks) {
     if (isBindingPlayer) return;
     isBindingPlayer = true;
     try {
@@ -14727,7 +14730,7 @@
       arrangeWatchPage();
       arrangeNavigation();
       syncCollapsibleRegions();
-      enhanceSiteControls();
+      enhanceSiteControls(blocks);
     } finally {
       isBindingPlayer = false;
       observer?.takeRecords();
@@ -15240,6 +15243,38 @@
     if (el.firstChild?.nodeType === 3 && el.firstChild.textContent.trimStart().startsWith('即將播放'))
       hideNextNotice(el);
   }
+  // Map mutation targets to the enhanceSiteControls blocks owning that
+  // region. Returns null (run everything) when any changed region is not
+  // confidently owned by a subset: unknown containers or body-level
+  // inserts of a whole new block root under a generic parent.
+  const SITE_BLOCK_REGIONS = [
+    ['.subtitle, .ani-player-settings-drawer, #BH_background section.data, #acg_review', ['scheduleRows', 'tabs', 'tail']],
+    ['.ani-merch-section, .store_wrapper', ['merch']],
+    ['#toast-container', ['browse']],
+    ['.sky, .top_sky, .mainmenu', ['chrome', 'tail']],
+    ['#continueWatch, #blockContinueWatch', ['continue', 'browse']],
+    ['#blockVideoInSeason', ['headings', 'weekly', 'browse', 'chrome', 'scheduleRows']],
+    ['.theme-extend-block, .extend-card, .animate-theme-list', ['headings', 'browse']],
+    ['.ani-episode-shelf, .season', ['continue', 'tail']],
+    ['.history-wrapper', ['pageEntries']],
+  ];
+  function siteBlocksForRecords(records, homeCardsAdded) {
+    const blocks = new Set(homeCardsAdded ? ['headings', 'continue', 'browse'] : []);
+    for (const record of records) {
+      if (!record.addedNodes.length && !record.removedNodes.length) continue;
+      const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      if (!target) return null;
+      // Regions the structural check already ignores, plus home sections
+      // below the fold (card additions there are covered by the preset).
+      if (target.closest('.ani-view-settings-panel, .ani-nav-more-menu, .ani-date-cursor')) continue;
+      if (isHomePage && target.closest(homeBelowSections)) continue;
+      const region = SITE_BLOCK_REGIONS.find(([selector]) => target.closest(selector));
+      if (!region) return null;
+      region[1].forEach((name) => blocks.add(name));
+    }
+    return blocks.size ? blocks : null;
+  }
+  let pendingSiteBlocks; // undefined: none pending; null: full run pending
   const observer = new MutationObserver((records) => {
     // These high-frequency updates already have dedicated player/list handlers.
     records = records.filter(({ target }) => !target.closest?.(
@@ -15344,11 +15379,24 @@
             /按此跳過|跳過片頭|跳過片尾|略過片頭|儲存觀看記錄|觀看紀錄|\[X\]/i.test(node.textContent || '')),
       ),
     );
+    const blocks = immediate ? null : siteBlocksForRecords(records, homeCardsAdded);
+    if (blocks === null || pendingSiteBlocks === null) {
+      pendingSiteBlocks = null;
+    } else {
+      pendingSiteBlocks ??= new Set();
+      blocks.forEach((name) => pendingSiteBlocks.add(name));
+    }
     clearTimeout(rebindTimer);
     if (immediate) {
-      bindPlayer();
+      const pending = pendingSiteBlocks;
+      pendingSiteBlocks = undefined;
+      bindPlayer(pending);
     } else {
-      rebindTimer = setTimeout(bindPlayer, 180);
+      rebindTimer = setTimeout(() => {
+        const pending = pendingSiteBlocks;
+        pendingSiteBlocks = undefined;
+        bindPlayer(pending);
+      }, 180);
     }
   });
   observer.observe(document.documentElement, {

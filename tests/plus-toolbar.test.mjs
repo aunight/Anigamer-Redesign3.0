@@ -199,7 +199,7 @@ test('player settings toggle and drawer avoid backdrop-filter resize stalls and 
   );
   assert.match(
     contentJs,
-    /if \(panelEl\.dataset\.aniDecorated === '1' && panelEl\.dataset\.aniNeedsDecorate !== '1'\) return;/,
+    /if \(hasOnce\(panelEl, 'decorated'\) && !hasOnce\(panelEl, 'needs-decorate'\)\) return;/,
   );
 });
 
