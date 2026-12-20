@@ -37,8 +37,8 @@ Use **one method at a time**. Running several copies duplicates the glow and sty
 
 1. Install a script manager such as [Violentmonkey](https://violentmonkey.github.io/).
 2. Install the script from one source:
-   - [Greasy Fork](https://greasyfork.org/en/scripts/598131-anigamer-ambilight)
-   - [Latest GitHub release](https://github.com/Hinataragi/anigamer-ambilight/releases/latest/download/anigamer-ambilight.user.js)
+   - [Greasy Fork](https://greasyfork.org/en/scripts/606071)
+   - [Latest userscript (GitHub raw)](https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/userscript/ani-ambilight.user.js)
 3. Check the name and source, then confirm the installation.
 4. Reload AniGamer and open **觀影設定** (Viewing settings) in the page header.
 
@@ -46,7 +46,7 @@ If the browser downloads the file instead, import it through your manager. Chrom
 
 ### Chromium extension
 
-1. Download the Chromium ZIP from [Releases](https://github.com/Hinataragi/anigamer-ambilight/releases/latest) and extract it to a permanent folder.
+1. Build from source (`npm ci && npm run build`) and keep the generated `dist/extension/` folder in a permanent location.
 2. Open `chrome://extensions` (`edge://extensions` in Edge) and enable Developer mode.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 4. Reload AniGamer. The toolbar icon opens the same settings in a popup; the page header also has **觀影設定**.
@@ -57,7 +57,7 @@ To update, replace the files and press **Reload** on the extensions page. There 
 
 This package is **unsigned and for temporary loading only**. Standard Firefox removes it when the browser restarts. Use the userscript for regular use.
 
-1. Download and extract the Firefox ZIP from Releases.
+1. Build from source (`npm ci && npm run build`) and use the generated `dist/extension-firefox/` folder.
 2. Open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on**.
 3. Select `manifest.json` in the extracted folder and reload AniGamer.
 
