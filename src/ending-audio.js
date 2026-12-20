@@ -506,6 +506,10 @@
     '53036': {
       op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
     },
+    // 螢火蟲的出嫁 EP.11: ED runs 21:25 to the end (22:55), no post-credit scene.
+    '53496': {
+      ed: { startTime: 1285, endTime: 1375, hasFollowingScene: false, skipType: 'ed', source: 'manual' },
+    },
   };
 
   async function restoreCachedSkipInfo(video) {
