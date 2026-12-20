@@ -14,8 +14,9 @@
   // Shared request gate from fetch-gate.js, loaded before this file.
   const aniFetch = globalThis.AniAmbientFetch || ((input, init) => fetch(input, init));
 
-  // Shared definition lives in settings.js (loaded before this file).
+  // Shared definitions live in settings.js (loaded before this file).
   const escapeHtml = (str) => globalThis.AniEscapeHtml(str);
+  const formatScoreOneDecimal = (value) => globalThis.AniFormatScoreOneDecimal(value);
 
   function requestMerchCatalog(keyword) {
     keyword = typeof keyword === 'string' ? keyword.trim() : '';
@@ -860,15 +861,7 @@
       syncSettingsPanel();
       markInitialUiReady();
     });
-    const enhancementOnlyKeys = new Set([
-      ...playbackOptions.map(([key]) => key),
-      'episodeThumbnailGrid',
-      'episodeAutoGroup',
-      'showOffshelfAlert',
-      'spoilerBlurEnabled',
-      'spoilerBlurTags',
-      'spoilerBlurKeywords',
-    ]);
+    const enhancementOnlyKeys = globalThis.AniEnhancementOnlyKeys;
     (
       globalThis.AniAmbientStorage?.onChanged ||
       globalThis.chrome?.storage?.onChanged
@@ -2183,13 +2176,6 @@
 
   const SCORE_CACHE_KEY = 'ani-ambilight-scores-v1';
   const SCORE_CACHE_TTL = 72 * 60 * 60 * 1000;
-  // Every user-facing rating renders with exactly one decimal place
-  // (5 -> "5.0", 4.95 -> "5.0", 4.5 -> "4.5"). Non-ratings (episode counts,
-  // years, quantities) must never go through this helper.
-  const formatScoreOneDecimal = value => {
-    if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
-    return Number(value).toFixed(1);
-  };
   // The work page shows the site's own average score; normalize its text too
   // so a bare 5 reads 5.0. The number is display-only here.
   const normalizeWorkPageScore = () => {
@@ -2765,7 +2751,7 @@
       async function addRecommendations() {
         const currentSn = new URLSearchParams(location.search).get('sn');
         const currentDetails = getEpisodeDetails(currentSn);
-        const normalizeTitle = value => String(value || '').normalize('NFKC').replace(/[\p{P}\s]+/gu, '');
+        const normalizeTitle = globalThis.AniNormalizeTitleKey;
         const currentTitle = normalizeTitle(document.querySelector('.anime-title h1, h1')?.textContent.replace(/\s*\[\d+\]\s*$/, ''));
         const sidebar = document.querySelector('.ani-comment-recommendations');
         let entries = readCommentRecommendations(document);
@@ -4752,6 +4738,8 @@
   const localWatchByTitle = new Map();
   const localHistoryBangumi = new Map();
   const completedLocalTitles = new Set();
+  // Kept separate from AniNormalizeTitleKey: history matching keeps
+  // punctuation and case, only whitespace is collapsed.
   const normalizeWatchTitle = title => title.normalize('NFKC').replace(/\s+/g, ' ').trim();
   const episodeOrdinals = new Map();
   function loadLocalPosterProgress(snapshot) {
@@ -9513,6 +9501,8 @@
   }
   const checkedConanNewsLists = new WeakSet();
   function conanNewsTitleKey(title) {
+    // Kept separate from AniNormalizeTitleKey: news dedup keeps
+    // punctuation so distinct headlines do not collapse into one key.
     const normalized = title.normalize('NFKC').replace(/\s+/g, '');
     if (/名偵探柯南TV動畫播放30週年紀念展/i.test(normalized) &&
         normalized.includes('高雄夢時代')) {
@@ -12573,7 +12563,8 @@
                 }
                 return [kind, title, artist === '-' ? '' : artist, videoId];
               }).filter(([, title]) => title && !/^(?:主題[曲歌]|片[頭尾]曲?|開場曲?|結尾曲?|(?:オープニング|エンディング)(?:テーマ)?|opening|ending|op|ed)$/i.test(title.normalize('NFKC').trim()));
-            const normalizeSong = title => title.normalize('NFKC').replace(/[\s\p{P}]/gu, '').toLowerCase();
+            // Song dedup folds case on top of the shared title key.
+            const normalizeSong = title => globalThis.AniNormalizeTitleKey(title).toLowerCase();
             const mushokuSongAliases = ['Musubime', 'Musubime (ムスビメ)', 'Hanaemi', 'Hanaemi (花咲み)'];
             const knownTitles = new Set([
               ...bleachFinalThemes.map(([, title]) => title),
@@ -13611,15 +13602,7 @@
   // ── 三、設定儲存與觀影選單 ──
   let layoutChangeId = 0;
   function updateSettings(values) {
-    const enhancementOnlyKeys = new Set([
-      ...playbackOptions.map(([key]) => key),
-      'episodeThumbnailGrid',
-      'episodeAutoGroup',
-      'showOffshelfAlert',
-      'spoilerBlurEnabled',
-      'spoilerBlurTags',
-      'spoilerBlurKeywords',
-    ]);
+    const enhancementOnlyKeys = globalThis.AniEnhancementOnlyKeys;
     const changed = Object.entries(values).filter(([key, value]) => value !== settings[key]);
     const needsContentSync = changed.some(([key]) => !enhancementOnlyKeys.has(key));
     const changingLayout =

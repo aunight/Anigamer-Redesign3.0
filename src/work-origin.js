@@ -35,6 +35,8 @@ function extractYoutubeThemeVideoId(html, songTitle) {
     };
     collect(data);
     if (!candidates.length) return '';
+    // Local variant: also strips symbols (\p{S}) for YouTube title
+    // substring matching; runs in the worker, no settings.js there.
     const norm = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
     const splitTerms = (s) => {
       const raw = String(s || '').replace(/^[「『]|[」』]$/g, '').trim();

@@ -70,6 +70,9 @@ async function fetchWorkSynopsis({ id, title, nativeTitle, year, movie }, reques
 
   const search = String(nativeTitle || bangumiTitle || title || '').trim().slice(0, 240);
   if (search.length < 2) return {};
+  // Local copy: this file also runs in the service worker (build prepends
+  // it to hero-cache-worker.js), where settings.js is unavailable; and
+  // AniList/Bangumi matching folds case, unlike AniNormalizeTitleKey.
   const normalize = name => String(name || '').normalize('NFKC').replace(/[\s\p{P}]/gu, '').toLowerCase();
   const queryAniList = async (term) => {
     const response = await request('https://graphql.anilist.co', {
@@ -258,6 +261,8 @@ async function fetchEpisodeTitles(rawTitle, request = fetch, acgUrl = '', lastEp
       });
       if (!sRes.ok) continue;
       const sJson = await sRes.json();
+      // Season-aware variant (シーズン2 / 第2期 -> season2); worker context,
+      // see the note on the other normalize in this file.
       const normalize = text => String(text || '').normalize('NFKC').replace(/(?:シーズン|season)\s*(\d+)|第\s*(\d+)\s*[期季]/gi, (_, a, b) => 'season' + (a || b)).replace(/[\s\p{P}]/gu, '').toLowerCase();
       let subject = sJson?.data?.find(item => [item.name, item.name_cn, ...(Array.isArray(item.alias) ? item.alias : [])]
         .some(name => normalize(name) === normalize(kw)));

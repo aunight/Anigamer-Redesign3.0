@@ -13,13 +13,8 @@
   const LOCAL_MUTE_KEY = 'aniLocalMutedSendersV1';
   const EP_TITLES_CACHE_KEY = 'aniEpTitlesCacheV5';
   const EP_METADATA_VERSION = 7;
-  // Every user-facing rating renders with exactly one decimal place
-  // (5 -> "5.0"). Same rule as content.js; the two files are separate
-  // content scripts, so each keeps its own copy of this helper.
-  const formatScoreOneDecimal = value => {
-    if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
-    return Number(value).toFixed(1);
-  };
+  // Shared definition lives in settings.js (loaded before this file).
+  const formatScoreOneDecimal = (value) => globalThis.AniFormatScoreOneDecimal(value);
   const segmentGroups = [
     '.ani-catalog-sort', '.ani-rating-options', '.ani-collection-sort-segment',
     '.ani-sort-options', '.ani-perm-tabs', '.ani-segmented-tabs', '.ani-info-tabs',
@@ -4853,7 +4848,9 @@
       image.onerror = () => finish(false);
       image.src = source;
     };
-    const normalizeTitle = (text) => traditionalTitle(String(text || '')).normalize('NFKC').replace(/[\s\p{P}]/gu, '');
+    // Traditional conversion first (seasonal page titles may be
+    // simplified), then the shared title key from settings.js.
+    const normalizeTitle = (text) => globalThis.AniNormalizeTitleKey(traditionalTitle(String(text || '')));
     // Only use artwork associated with this work. A fuzzy AniList search can
     // return a trailer from a different series, and is not episode artwork.
     const loadWorkCover = async () => {

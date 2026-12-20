@@ -198,6 +198,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   }
 function pickBestBangumiSubject(list, query) {
   if (!Array.isArray(list) || !list.length) return null;
+  // Local copy: service-worker context cannot load settings.js
+  // (AniNormalizeTitleKey); Bangumi matching also folds case.
   const norm = (s) => String(s || '').normalize('NFKC').replace(/[\s\p{P}]/gu, '').toLowerCase();
   const isMovie = /電影|劇場版/.test(String(query || ''));
   const filtered = isMovie ? list : list.filter(item => !/劇場版|電影/.test(`${item?.name || ''} ${item?.name_cn || ''}`));

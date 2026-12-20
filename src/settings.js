@@ -13,6 +13,35 @@
     }[ch]));
   globalThis.AniEscapeHtml = escapeHtml;
 
+  // Shared helpers (audit #8): single definitions for content.js and
+  // enhancements.js, which both load after this file.
+  // Every user-facing rating renders with exactly one decimal place
+  // (5 -> "5.0", 4.95 -> "5.0"). Non-ratings must never go through this.
+  globalThis.AniFormatScoreOneDecimal = (value) => {
+    if (value === '' || value == null || !Number.isFinite(Number(value))) return '';
+    return Number(value).toFixed(1);
+  };
+  // Settings handled entirely by enhancements.js; changing one must not
+  // trigger a content.js theme/layout resync. The first three keys mirror
+  // playbackOptions in content.js — add new playback options here too.
+  globalThis.AniEnhancementOnlyKeys = new Set([
+    'autoSkipIntro',
+    'autoSkipEnding',
+    'showEndingScreen',
+    'episodeThumbnailGrid',
+    'episodeAutoGroup',
+    'showOffshelfAlert',
+    'spoilerBlurEnabled',
+    'spoilerBlurTags',
+    'spoilerBlurKeywords',
+  ]);
+  // Title comparison key: NFKC, punctuation/whitespace stripped, case kept.
+  // Variants elsewhere differ on purpose (see comments at those sites):
+  // worker-context copies cannot see this file, song/history keys fold
+  // case, and some keys keep punctuation.
+  globalThis.AniNormalizeTitleKey = (value) =>
+    String(value || '').normalize('NFKC').replace(/[\p{P}\s]+/gu, '');
+
   // ── 一、設定預設值與欄位規格 ──
   const homeSectionFields = [
     ['showHomeHot', '顯示近期熱播', 'boolean'],
