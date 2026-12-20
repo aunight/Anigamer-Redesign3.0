@@ -3,7 +3,7 @@ import { readSrc } from './helpers.mjs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
-const { defaults, normalize } = runInNewContext(
+const { defaults, normalize, categories } = runInNewContext(
   readSrc('settings.js') + '\nAniAmbientSettings;',
 );
 
@@ -13,4 +13,12 @@ test('site glass uses one boolean setting and preserves explicit opt-outs', () =
   assert.equal(normalize({ glassEnabled: true }).glassEnabled, true);
   assert.equal(normalize({ glassEnabled: 'auto' }).glassEnabled, true);
   assert.equal(normalize({ seasonHoverGlass: 'off' }).glassEnabled, true);
+});
+
+test('one-click blur and glow off sits first in general settings', () => {
+  assert.equal(defaults.disableBlurAndGlow, false);
+  assert.equal(normalize({ disableBlurAndGlow: true }).disableBlurAndGlow, true);
+  assert.equal(normalize({ disableBlurAndGlow: 'yes' }).disableBlurAndGlow, false);
+  const general = categories.find((c) => c.id === 'general');
+  assert.equal(general.keys[0], 'disableBlurAndGlow');
 });

@@ -15090,3 +15090,11 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
     }
   }
 }
+
+/* 一鍵關閉模糊與動態光（一般設定）：裝飾性 filter 全關。
+   避雷遮罩與分集截圖模糊是功能性遮罩，不在此列。 */
+body.ani-no-blur *:not(.ani-spoiler-blurred img, .ani-blur-episode-thumbnails .ani-episode-frame img, .ani-blur-episode-thumbnails .ani-ep-thumb img),
+body.ani-no-blur *::before,
+body.ani-no-blur *::after {
+  filter: none !important;
+}

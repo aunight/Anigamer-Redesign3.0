@@ -166,6 +166,7 @@
     showContinueWatch: true,
     showHomeBanner: true,
     glassEnabled: true,
+    disableBlurAndGlow: false,
     showHomeBelowSeason: true,
     ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
     continuePreviewSound: false,
@@ -412,6 +413,7 @@
     {
       name: '一般',
       fields: [
+        ['disableBlurAndGlow', '一鍵關閉模糊與動態光', 'boolean', '開啟後關閉全站毛玻璃、背景模糊、卡片與頁尾光暈、播放器環境光，省效能與記憶體。避雷遮罩與分集截圖模糊不受影響。'],
         ['showHomeBanner', '顯示首頁 Banner', 'boolean'],
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
         ['showWeather', '顯示天氣實況', 'boolean'],
@@ -1571,6 +1573,7 @@
       showHomeNews: null,
     },
     normalize,
+    categories,
     controlsHTML,
     sync,
     wire,

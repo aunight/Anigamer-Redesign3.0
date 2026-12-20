@@ -1221,7 +1221,8 @@
     } else if(!settings.themeEnabled) themeLock?.remove();
     if (document.body) {
       document.body.classList.toggle('ani-home-page', isHomePage);
-      document.body.classList.toggle('ani-solid-surfaces', !settings.glassEnabled);
+      document.body.classList.toggle('ani-solid-surfaces', !settings.glassEnabled || settings.disableBlurAndGlow);
+      document.body.classList.toggle('ani-no-blur', Boolean(settings.disableBlurAndGlow));
       document.body.classList.toggle('ani-party-page',location.pathname === '/party_entrance.php');
       document.body.classList.toggle('ani-collection-page',location.pathname === '/mygather.php');
       document.body.classList.toggle('ani-catalog-page',location.pathname === '/animeList.php');
@@ -1276,8 +1277,8 @@
       danmuButton.setAttribute('aria-expanded', String(settings.showDanmu));
     }
     document.body?.classList.toggle('ani-focus-mode', settings.focusMode);
-    document.body?.classList.toggle('ani-footer-glow', settings.footerGlow);
-    document.body?.style.setProperty('--ani-card-glow-opacity',String(settings.cardGlowEnabled?settings.cardGlowIntensity/100:0));
+    document.body?.classList.toggle('ani-footer-glow', settings.footerGlow && !settings.disableBlurAndGlow);
+    document.body?.style.setProperty('--ani-card-glow-opacity',String(settings.cardGlowEnabled && !settings.disableBlurAndGlow?settings.cardGlowIntensity/100:0));
     document.body?.classList.toggle(
       'ani-hidden-danmu-scrollbar',
       settings.hideDanmuScrollbar,
@@ -14007,6 +14008,7 @@
     function shouldShow() {
       return (
         settings.enabled &&
+        !settings.disableBlurAndGlow &&
         (Number(settings.intensity) > 0 || settings.coverBars || needsSceneColor()) &&
         !failed &&
         !document.hidden &&
@@ -14054,7 +14056,7 @@
       );
       document.body.classList.toggle(
         'ani-ambientlight-active',
-        Boolean(settings.enabled),
+        Boolean(settings.enabled && !settings.disableBlurAndGlow),
       );
       const show = shouldShow();
       const showGlow = show && Number(settings.intensity) > 0;
@@ -14091,13 +14093,15 @@
         'ani-ambientlight-stage',
         Boolean(settings.themeEnabled),
       );
-      toggle.setAttribute('aria-pressed', String(Boolean(settings.enabled)));
+      toggle.setAttribute('aria-pressed', String(Boolean(settings.enabled && !settings.disableBlurAndGlow)));
       toggle.title = failed
         ? '無法讀取此影片畫面'
-        : settings.enabled
-          ? '關閉環境光'
-          : '開啟環境光';
-      if (settings.enabled && !video.paused) schedule();
+        : settings.disableBlurAndGlow
+          ? '模糊與動態光已一鍵關閉（一般設定）'
+          : settings.enabled
+            ? '關閉環境光'
+            : '開啟環境光';
+      if (settings.enabled && !settings.disableBlurAndGlow && !video.paused) schedule();
     }
 
     // ── 五、黑條與場景色取樣：不改動原站的控制項 ──
