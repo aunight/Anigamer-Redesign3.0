@@ -4854,9 +4854,23 @@
     }
     placeUpcomingEpisode(latest, preview);
     const localizedTitle = typeof metadata.name === 'string' ? metadata.name.trim() : '';
-    const title = /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(localizedTitle) ? '' : localizedTitle;
+    const foreignTitle = /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(localizedTitle) ||
+      (/[A-Za-z]/.test(localizedTitle) && !/\p{Script=Han}/u.test(localizedTitle));
+    const title = foreignTitle ? cachedEpisodeSynopsis(localizedTitle) || '' : localizedTitle;
     preview.querySelector('.ani-upcoming-episode-number').textContent = `EP.${number}`;
     const headingText = title ? traditionalTitle(title) : workTitle;
+    if (foreignTitle && !title && localizedTitle) {
+      void requestEpisodeTranslation(localizedTitle).then((translated) => {
+        if (!translated || !preview.isConnected) return;
+        const text = traditionalTitle(translated);
+        const head = preview.querySelector('.ani-upcoming-episode-card-heading, .ani-episode-card-heading');
+        const track = head?.firstElementChild;
+        if (head) head.dataset.title = text;
+        if (track) { track.dataset.title = text; track.textContent = text; }
+        const details = preview.querySelector('.ani-episode-card-details');
+        if (details) details.dataset.title = text;
+      }).catch(() => {});
+    }
     const heading = preview.querySelector('.ani-episode-card-heading');
     const titleTrack = heading.firstElementChild || heading.appendChild(document.createElement('span'));
     titleTrack.className = 'ani-marquee-track';
@@ -5219,8 +5233,11 @@
       const verifiedIndex = episodeNumber - (slimeSeason?.firstEpisode || 1);
       const localizedTitle = epData?.name?.trim();
       const hasKanaTitle = Boolean(localizedTitle && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(localizedTitle));
+      // Bangumi name_cn is sometimes English-only; display Chinese instead.
+      const needsTitleTranslation = hasKanaTitle || Boolean(localizedTitle &&
+        /[A-Za-z]/.test(localizedTitle) && !/\p{Script=Han}/u.test(localizedTitle));
       const translatedTitle = localizedTitle
-        ? (!hasKanaTitle ? localizedTitle : cachedEpisodeSynopsis(localizedTitle) || '')
+        ? (!needsTitleTranslation ? localizedTitle : cachedEpisodeSynopsis(localizedTitle) || '')
         : '';
       const icebladeTitle = episodeNumber === 1 && /^[冰氷]劍的魔術師將要統一世界\s*(?:2|Ⅱ|II|第二季)$/iu.test(cleanTitle)
         ? '世界最強的魔術師少年參加大規模魔術戰' : '';
@@ -5245,7 +5262,7 @@
       } else if (isStoryList) {
         applyEpisodeTitle(cleanTitle);
       }
-      if (isStoryList && !episodeTitle && hasKanaTitle && a.dataset.aniEpTitleTranslating !== localizedTitle) {
+      if (isStoryList && !episodeTitle && needsTitleTranslation && a.dataset.aniEpTitleTranslating !== localizedTitle) {
         a.dataset.aniEpTitleTranslating = localizedTitle;
         void requestEpisodeTranslation(localizedTitle).then((translated) => {
           if (!translated || !a.isConnected || a.dataset.aniEpTitleTranslating !== localizedTitle) return;

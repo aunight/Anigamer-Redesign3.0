@@ -317,6 +317,9 @@ body .ani-view-settings-panel section[data-settings-page] {
 .ani-settings-fields > .ani-setting-compact {
   grid-template-columns: minmax(0, 1fr);
 }
+.ani-settings-fields > .ani-setting-wide {
+  grid-column: 1 / -1;
+}
 @container ani-settings-page (min-width: 440px) {
   .ani-settings-detail .ani-settings-fields {
     display: grid;

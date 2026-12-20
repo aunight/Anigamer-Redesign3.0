@@ -918,7 +918,8 @@
         ? ''
         : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
       const compact = field[2] === 'boolean';
-      return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}${resetHtml}</div>`;
+      const wide = field[0] === 'disableBlurAndGlow';
+      return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}${wide ? ' ani-setting-wide' : ''}">${fieldControlHTML(field)}${resetHtml}</div>`;
     };
     const customFontHelp = '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>';
     const chevron =
@@ -957,7 +958,7 @@
     };
     const sectionTabs = {
       general: [
-        ['showHomeBanner', '首頁', 'layout'],
+        ['disableBlurAndGlow', '首頁', 'layout'],
         ['showInfo', '播放頁', 'content'],
         ['spoilerBlurEnabled', '避雷與提醒', 'general'],
       ],
@@ -1133,7 +1134,7 @@
     }
     for (const group of root.querySelectorAll('.ani-settings-fields')) {
       const rows = [...group.children].filter(element => !element.hidden);
-      const control = row => row?.matches('.ani-setting-row')
+      const control = row => row?.matches('.ani-setting-row:not(.ani-setting-wide)')
         ? row.querySelector('input[type="checkbox"], input[type="range"], select:not([hidden])')
         : null;
       const paired = new Set();

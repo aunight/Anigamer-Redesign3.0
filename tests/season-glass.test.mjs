@@ -3,7 +3,7 @@ import { readSrc } from './helpers.mjs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
-const { defaults, normalize, categories } = runInNewContext(
+const { defaults, normalize, categories, controlsHTML } = runInNewContext(
   readSrc('settings.js') + '\nAniAmbientSettings;',
 );
 
@@ -21,4 +21,8 @@ test('one-click blur and glow off sits first in general settings', () => {
   assert.equal(normalize({ disableBlurAndGlow: 'yes' }).disableBlurAndGlow, false);
   const general = categories.find((c) => c.id === 'general');
   assert.equal(general.keys[0], 'disableBlurAndGlow');
+  const html = controlsHTML();
+  const toggle = html.indexOf('一鍵關閉模糊與動態光');
+  assert.ok(toggle > -1, 'toggle renders in settings panel');
+  assert.ok(toggle < html.indexOf('顯示首頁 Banner'), 'toggle sits above home banner');
 });
