@@ -37,6 +37,7 @@
         "enhancements.css"
       ],
       "js": [
+        "fetch-gate.js",
         "page-entry.js"
       ],
       "run_at": "document_start"

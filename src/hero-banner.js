@@ -1,31 +1,8 @@
 (() => {
   'use strict';
 
-  // Only extension-owned enrichment requests use this gate; native requests are untouched.
-  const aniFetch = globalThis.AniAmbientFetch || (globalThis.AniAmbientFetch = (() => {
-    const pending = new Map(); let tail = Promise.resolve(), last = 0, blockedUntil = 0;
-    try { blockedUntil = Number(sessionStorage.getItem('aniRequestCooldown') || 0); } catch {}
-    return (input, init) => {
-      const key = String(input);
-      if (pending.has(key)) return pending.get(key).then(r => r.clone ? r.clone() : r);
-      const task = tail.catch(() => {}).then(async () => {
-        if (blockedUntil > Date.now()) throw new Error('Extension requests paused after rate limit');
-        const delay = Math.max(0, 400 - (Date.now() - last));
-        if (delay) await new Promise(resolve => setTimeout(resolve, delay));
-        last = Date.now();
-        const { timeoutMs, ...requestInit } = init || {};
-        if (timeoutMs) requestInit.signal = AbortSignal.timeout(timeoutMs);
-        const response = await globalThis.fetch(input, requestInit);
-        if (response.status === 429 || response.status === 503) {
-          blockedUntil = Date.now() + 10 * 60 * 1000;
-          try { sessionStorage.setItem('aniRequestCooldown', String(blockedUntil)); } catch {}
-        }
-        return response;
-      });
-      pending.set(key, task); tail = task.then(() => {}, () => {});
-      return task.then(r => r.clone ? r.clone() : r);
-    };
-  })());
+  // Shared request gate from fetch-gate.js, loaded before this file.
+  const aniFetch = globalThis.AniAmbientFetch || ((input, init) => fetch(input, init));
 
   const KEY = 'aniHeroBannerV1', MAX = 10, TTL = 6 * 3600e3;
   // ResizeObserver can fire in bursts during layout; coalesce those callbacks.

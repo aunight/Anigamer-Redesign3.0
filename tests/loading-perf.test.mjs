@@ -26,6 +26,10 @@ test('manifest routes only inject scripts and stylesheets needed on home and wat
   }
   assert(homeScripts.includes('hero-banner.js'));
   assert(homeScripts.includes('home-dashboard.js'));
+  // Single shared request gate must load before both of its consumers.
+  assert(homeScripts.indexOf('fetch-gate.js') > -1);
+  assert(homeScripts.indexOf('fetch-gate.js') < homeScripts.indexOf('hero-banner.js'));
+  assert(homeScripts.indexOf('fetch-gate.js') < homeScripts.indexOf('content.js'));
 
   const watchUrl = 'https://ani.gamer.com.tw/animeVideo.php?sn=123';
   const watchEndScripts = scriptsFor(watchUrl, 'document_end');

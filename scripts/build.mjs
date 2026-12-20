@@ -114,6 +114,8 @@ const userscriptStudioCatalog = studioCatalogSource
   .replace('STUDIO_LOGO_DATA', "JSON.parse(readResource('ani_logos'))");
 const endingAudio = fs.readFileSync(path.join(source, 'ending-audio.js'), 'utf8');
 const core = studioCatalog + "\n" + workOrigin + "\n" + opencc + "\n;" + episodeData + "\n" +
+  fs.readFileSync(path.join(source, 'fetch-gate.js'), 'utf8') +
+  '\n' +
   fs.readFileSync(path.join(source, 'hero-banner.js'), 'utf8') +
   '\n' +
   fs.readFileSync(path.join(source, 'home-dashboard.js'), 'utf8') +
@@ -239,6 +241,7 @@ const extension = path.join(out, 'extension');
 fs.mkdirSync(extension, { recursive: true });
 for (const file of [
   'motion.css',
+  'fetch-gate.js',
   'page-entry.js',
   'page-entry.css',
   'manifest.json',
