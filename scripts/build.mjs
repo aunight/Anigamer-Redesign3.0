@@ -69,7 +69,7 @@ if (!process.env.ANI_ALLOW_DIRTY_RESOURCES) {
   }
 }
 const version = JSON.parse(
-  fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'),
+  fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
 ).version;
 // src/motion.css is the committed source (Animate.css 4.1.1 subset,
 // license header retained in the file); no animate.css dependency.

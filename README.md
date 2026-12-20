@@ -2,7 +2,7 @@
 
 [安裝 Tampermonkey（Chrome）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) · [Greasy Fork 腳本頁面](https://greasyfork.org/zh-TW/scripts/606071) · [油猴一鍵安裝](https://update.greasyfork.org/scripts/606071/%E5%8B%95%E7%95%AB%E7%98%8B%E6%B2%89%E6%B5%B8%E9%87%8D%E8%A3%BD%E7%89%88%2030%EF%BD%9CAnigamer-Redesign%2030.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
-![Version](https://img.shields.io/badge/Version-3.18-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.19-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -21,6 +21,28 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.19 更新日誌
+
+本版主軸是優化屎山代碼——全專案健檢後清死碼、拆大檔、修效能與記憶體，視覺不變。
+
+### Added
+
+- 一般設定最上方新增「一鍵關閉模糊與動態光」：一次關閉全站毛玻璃、背景模糊、卡片與頁尾光暈、播放器環境光，省效能與記憶體（避雷遮罩與分集截圖模糊不受影響）。
+
+### Changed
+
+- 首頁載入更快：開場幕簾最短時間 750→400ms、資料請求改並行、卡片封面接近視窗才載入、主視覺輪播快取只保留目前與下一張。
+- 記憶體與 CPU 下降（實測，Zephium 首頁剛開啟）：記憶體約 711→532 MB、CPU 約 4.4%→0.6%。
+- 播放頁更省記憶體：簡轉繁字典瘦身省約 35 MB、留言自動載入上限 8 批（之後可手動續載）、集數劇照離屏自動卸載、環境光關閉時真釋放資源。
+
+### Fixed
+
+- 卡片評分抓取失敗後可重試，不再整頁永遠缺評分。
+- 設定存檔失敗會跳提示，不再默默吞掉。
+- 繼續觀看預覽的背景輪詢加上限，不再無限跑。
+
+內部整理：刪除死碼與舊檔案，專案體積約 125→18 MB，安裝包約 5.3→1.7 MB。
 
 ## v3.18 更新日誌
 
