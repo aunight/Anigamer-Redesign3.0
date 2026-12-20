@@ -20,10 +20,15 @@ const minifyCss = async code => MINIFY
   : code;
 const source = path.join(root, 'src');
 const out = path.join(root, 'dist');
-const release = path.join(root, 'release');
-// Pin non-executable userscript resources to the exact committed source.
-// Push this commit before distributing the resulting userscript.
-const resourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true }).trim();
+// Userscript @resource files are served from the main branch (audit #12),
+// the same branch @downloadURL/@updateURL already track, so src and the
+// built userscript land in a single commit. Trade-off vs pinning a commit
+// hash: raw.githubusercontent caches for a few minutes after a push, and a
+// resource-only change reaches installed scripts on their next resource
+// refresh without a version bump. Inlining instead is not an option: the
+// CSS/JSON/image resources total ~2 MB on top of the script body, over
+// Greasy Fork's 2 MB limit. Bump the version whenever a resource change
+// must land in lockstep with script changes.
 const externalResources = {
   ani_catalog: 'studio-catalog.json',
   ani_profiles: 'studio-profiles.json',
@@ -41,31 +46,27 @@ const externalResources = {
 // GM_getResourceURL. Resource names derive from the file name.
 const assetFiles = fs.readdirSync(path.join(source, 'assets')).sort();
 const assetResourceName = (file) => 'ani_asset_' + file.replace(/[^a-zA-Z0-9]+/g, '_');
-// Include working-tree changes on top of the pinned resources.
-const normalizeResource = (content) => content.replaceAll('\r\n', '\n');
-const resourceChanges = {};
-for (const [name, file] of Object.entries(externalResources)) {
-  const gitPath = 'src/' + file;
-  const gitOptions = { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024, windowsHide: true };
-  const base = normalizeResource(execFileSync('git', ['show', resourceRevision + ':' + gitPath], gitOptions));
-  const current = normalizeResource(fs.readFileSync(path.join(source, file), 'utf8'));
-  if (base === current) continue;
-  const diff = execFileSync('git', ['diff', '--text', '--no-color', '--no-ext-diff', '--no-textconv', '--unified=0', resourceRevision, '--', gitPath], gitOptions);
-  const changes = [];
-  for (const line of normalizeResource(diff).split('\n')) {
-    const hunk = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(line);
-    if (hunk) {
-      const count = hunk[2] === undefined ? 1 : Number(hunk[2]);
-      changes.push([Number(hunk[1]) - (count ? 1 : 0), count, []]);
-    } else if (changes.length && line.startsWith('+')) {
-      changes.at(-1)[2].push(line.slice(1));
-    }
+// A built userscript references the resources as they exist on main, so
+// uncommitted resource changes would silently ship a script whose CSS/JSON
+// does not match the source it was built from. Refuse, unless the caller
+// explicitly wants a local preview build.
+if (!process.env.ANI_ALLOW_DIRTY_RESOURCES) {
+  const resourcePaths = [
+    ...Object.values(externalResources).map((file) => 'src/' + file),
+    'src/assets',
+  ];
+  const dirty = execFileSync(
+    'git',
+    ['status', '--porcelain', '--', ...resourcePaths],
+    { cwd: root, encoding: 'utf8', windowsHide: true },
+  ).trim();
+  if (dirty) {
+    throw new Error(
+      'Uncommitted @resource files would not match the userscript:\n' +
+        dirty +
+        '\nCommit them first, or set ANI_ALLOW_DIRTY_RESOURCES=1 for a local preview build.',
+    );
   }
-  changes.reverse();
-  const verified = base.split('\n');
-  for (const [start, count, added] of changes) verified.splice(start, count, ...added);
-  if (verified.join('\n') !== current) throw new Error('Unable to preserve local changes to ' + gitPath + ' in userscript.');
-  resourceChanges[name] = changes;
 }
 const version = JSON.parse(
   fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'),
@@ -135,7 +136,6 @@ const settingsModule = fs.readFileSync(
   'utf8',
 );
 const key = 'aniAmbientSettingsV1';
-fs.mkdirSync(release, { recursive: true });
 const bridge = `
 const listeners=new Set();
 let cached={};
@@ -166,8 +166,8 @@ const metadata = `// ==UserScript==
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-${Object.entries(externalResources).map(([name, file]) => `// @resource     ${name} https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/${resourceRevision}/src/${file}`).join('\n')}
-${assetFiles.map((file) => `// @resource     ${assetResourceName(file)} https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/${resourceRevision}/src/assets/${file}`).join('\n')}
+${Object.entries(externalResources).map(([name, file]) => `// @resource     ${name} https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/${file}`).join('\n')}
+${assetFiles.map((file) => `// @resource     ${assetResourceName(file)} https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/assets/${file}`).join('\n')}
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -213,14 +213,14 @@ const userscriptCore = core.replace(studioCatalog, userscriptStudioCatalog).repl
 const legacyGuard = `const reserve=()=>{if(!document.documentElement)return false;const marker=document.createElement('meta');marker.name='anigamer-ambilight-userscript';marker.dataset.aniPreview='installed';marker.dataset.aniV1='installed';document.documentElement.append(marker);return true;};if(!reserve()){const observer=new MutationObserver(()=>{if(reserve())observer.disconnect();});observer.observe(document,{childList:true,subtree:true});}`;
 const bundled =
   metadata +
-  `\n/*! Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(await minifyCss(entryCss))});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst resourceChanges=${JSON.stringify(resourceChanges)};\nconst readResource=(name)=>{\n  const text=GM_getResourceText(name)||'';\n  const changes=resourceChanges[name];\n  if(!changes)return text;\n  const lines=text.replaceAll('\\r\\n','\\n').split('\\n');\n  for(const [start,count,added] of changes)lines.splice(start,count,...added);\n  return lines.join('\\n');\n};\nglobalThis.AniUserscriptAssetUrl=(file)=>{try{return GM_getResourceURL('ani_asset_'+file.replace(/[^a-zA-Z0-9]+/g,'_'));}catch{return '';}};
+  `\n/*! Inspired by WesselKroos/youtube-ambilight and iceorange-dev/bilibili-ambilight.\nhttps://github.com/WesselKroos/youtube-ambilight\nhttps://github.com/iceorange-dev/bilibili-ambilight\n${license}\n*/\n(()=>{\n'use strict';\n// 一、避免與舊版開發預覽重複執行\n${legacyGuard}\nGM_addStyle(${JSON.stringify(await minifyCss(entryCss))});\n${entryScript}\n${endingAudio}\n// 三、主題與設定介面樣式（於 document-start 預先注入以消除切換閃爍）\nconst readResource=(name)=>GM_getResourceText(name)||'';\nglobalThis.AniUserscriptAssetUrl=(file)=>{try{return GM_getResourceURL('ani_asset_'+file.replace(/[^a-zA-Z0-9]+/g,'_'));}catch{return '';}};
 GM_addStyle(['ani_content_css','ani_effects_css','ani_settings_css','ani_hero_css','ani_dashboard_css','ani_repairs_css'].map(readResource).join('\\n') + '\\n' + ${styleLiteral});\nconst start=()=>{\n// 二、使用者設定儲存\n${bridge}\n// 四、設定定義與表單\n${settingsModule}\n// 五、黑條辨識\n${blackBars}\n// 六、光暈渲染\n${renderer}\n// 七、頁面整合與生命週期\n${userscriptCore}\nGM_registerMenuCommand('設定',()=>document.querySelector('.ani-view-settings')?.click());\n};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();\n})();\n`;
 const userscriptLimit = 2_000_000;
 let userscript;
 if (MINIFY) {
   // Minify only the code body: the ==UserScript== metadata header and the
   // license comment stay byte-identical, so attribution and the @resource
-  // URLs (pinned to the committed revision) are untouched.
+  // URLs are untouched.
   const bodyMarker = '*/\n(()=>{';
   const markerAt = bundled.indexOf(bodyMarker);
   if (markerAt < 0) throw new Error('Userscript body marker not found; refusing to minify.');
@@ -232,50 +232,41 @@ const userscriptSize = Buffer.byteLength(userscript, 'utf8');
 if (userscriptSize > userscriptLimit) {
   throw new Error(`Userscript is ${userscriptSize} bytes and exceeds Greasy Fork’s 2 MB limit.`);
 }
-fs.writeFileSync(path.join(release, 'anigamer-redesign.user.js'), userscript);
-fs.writeFileSync(path.join(release, 'anigamer-redesign.meta.js'), metadata);
+// The committed userscript is the distribution artifact (@downloadURL
+// points at it), so the build writes it in place; CI fails if a rebuild
+// differs from what is committed.
+const userscriptDir = path.join(root, 'userscript');
+fs.mkdirSync(userscriptDir, { recursive: true });
+fs.writeFileSync(path.join(userscriptDir, 'ani-ambilight.user.js'), userscript);
+fs.writeFileSync(path.join(userscriptDir, 'ani-ambilight.meta.js'), metadata);
 
 const extension = path.join(out, 'extension');
 fs.mkdirSync(extension, { recursive: true });
-for (const file of [
-  'motion.css',
-  'fetch-gate.js',
-  'page-entry.js',
-  'page-entry.css',
+// Copy list derives from the manifest (content scripts, icons, popup,
+// web-accessible resources) so adding a file there is the only edit;
+// extras are files the manifest cannot name, generated files are written
+// below instead of copied.
+const manifest = JSON.parse(fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'));
+const generatedFiles = new Set(['studio-catalog.js', 'studio-credits.js', 'opencc.js', 'hero-cache-worker.js']);
+const copyFiles = new Set([
   'manifest.json',
-  'settings.js',
+  ...manifest.content_scripts.flatMap((entry) => [...(entry.js || []), ...(entry.css || [])]),
+  ...Object.values(manifest.icons),
+  manifest.action.default_popup,
+  ...manifest.web_accessible_resources.flatMap((entry) => entry.resources),
   'black-bars.js',
-  'ambient-renderer.js',
-  'content.js',
-  'ending-audio.js',
-  'continue-preview-player.js',
-  'topbar-bridge.js',
-  'hero-banner.js',
-  'hero-banner.css',
-  'home-dashboard.js',
-  'home-dashboard.css',
-  'lens-switch.js',
-  'ui-repairs.css',
-  'enhancements.js',
-  'enhancements.css',
-  'hero-cache-worker.js',
-  'content.css',
-  'effects.css',
-  'settings-ui.css',
-  'popup.html',
   'popup.js',
   'popup.css',
-  'icon-16.png',
-  'icon-32.png',
-  'icon-48.png',
-  'icon-128.png',
   'FONT-AWESOME-NOTICE.txt',
   'LICENSE.youtube-ambilight',
   'LICENSE.bilibili-ambilight',
   'LICENSE.bilibili-margin',
   'LICENSE',
-])
+]);
+for (const file of copyFiles) {
+  if (generatedFiles.has(file) || file.startsWith('assets/')) continue;
   fs.copyFileSync(path.join(source, file), path.join(extension, file));
+}
 fs.cpSync(path.join(source, 'assets'), path.join(extension, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(extension, 'studio-catalog.js'), studioCatalog);
 fs.writeFileSync(path.join(extension, 'studio-credits.js'), studioCredits);

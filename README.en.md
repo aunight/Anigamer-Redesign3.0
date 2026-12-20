@@ -162,7 +162,7 @@ npm run build
 
 | Output                       | Purpose                     |
 | ---------------------------- | --------------------------- |
-| `release/anigamer-redesign.user.js` | Single-file userscript      |
+| `userscript/ani-ambilight.user.js` | Single-file userscript      |
 | `dist/extension/`            | Chromium extension          |
 | `dist/extension-firefox/`    | Firefox temporary extension |
 

@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The committed userscript is the distribution artifact; fail if a
+      # rebuild differs, i.e. src changed without committing the rebuild.
+      - run: git diff --exit-code userscript/
       - uses: actions/upload-artifact@v4
         with:
           name: distributions

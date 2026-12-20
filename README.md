@@ -390,7 +390,7 @@ npm run build
 | 產物路徑 | 適用環境 | 載入方式 |
 | --- | --- | --- |
 | `dist/extension/` | Chrome / Edge / Dia（Chromium） | 開啟擴充功能頁的「開發人員模式」→「載入未封裝項目」選擇此資料夾 |
-| `release/anigamer-redesign.user.js` | Violentmonkey / Tampermonkey | 直接匯入單檔 Userscript |
+| `userscript/ani-ambilight.user.js` | Violentmonkey / Tampermonkey | 直接匯入單檔 Userscript |
 | `dist/extension-firefox/` | Firefox | `about:debugging#/runtime/this-firefox` 暫時載入 `manifest.json` |
 
 執行 `npm run pack:crx -- "<Chromium 執行檔>" "<既有簽署金鑰>"` 會重新建置，並將簽署完成的 CRX 輸出至 `release/anigamer-redesign.crx`。

@@ -13,16 +13,20 @@
 // @run-at       document-start
 // @inject-into  content
 // @require      https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/cn2t.js
-// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/studio-catalog.json
-// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/studio-profiles.json
-// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/studio-directory-icons.json
-// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/studio-logos.json
-// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/content.css
-// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/effects.css
-// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/settings-ui.css
-// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/hero-banner.css
-// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/home-dashboard.css
-// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/bd77c578bc73cf2dc3f69011643a57e9c81d1071/src/ui-repairs.css
+// @resource     ani_catalog https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/studio-catalog.json
+// @resource     ani_profiles https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/studio-profiles.json
+// @resource     ani_directory_icons https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/studio-directory-icons.json
+// @resource     ani_logos https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/studio-logos.json
+// @resource     ani_content_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/content.css
+// @resource     ani_effects_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/effects.css
+// @resource     ani_settings_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/settings-ui.css
+// @resource     ani_hero_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/hero-banner.css
+// @resource     ani_dashboard_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/home-dashboard.css
+// @resource     ani_repairs_css https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/ui-repairs.css
+// @resource     ani_asset_bahago_png https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/assets/bahago.png
+// @resource     ani_asset_payment_cht_png https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/assets/payment-cht.png
+// @resource     ani_asset_payment_family_png https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/assets/payment-family.png
+// @resource     ani_asset_payment_serial_svg https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/src/assets/payment-serial.svg
 // @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -53,4 +57,5 @@
 // @connect      ipwho.is
 // @grant        GM_addStyle
 // @grant        GM_getResourceText
+// @grant        GM_getResourceURL
 // ==/UserScript==
