@@ -13960,8 +13960,10 @@
 
     let pageGlow = document.createElement('canvas');
     pageGlow.className = 'ani-ambientlight-page-glow';
-    pageGlow.width = 960;
-    pageGlow.height = 540;
+    // Sized by paintPageFrame when ambient light actually runs; starting at
+    // 1x1 avoids a 960x540 backing store when it is disabled.
+    pageGlow.width = 1;
+    pageGlow.height = 1;
     pageGlow.setAttribute('aria-hidden', 'true');
     document.body.prepend(pageGlow);
 
@@ -13992,6 +13994,20 @@
       );
       if (!renderer) useCanvasFallback();
       return renderer;
+    }
+    // Fully release GPU texture/backing when ambient light is turned off
+    // (player toggle or the one-click blur/glow switch); ensureRenderer
+    // recreates it on the fresh canvas when re-enabled.
+    function releaseRenderer() {
+      if (!renderer) return;
+      renderer.destroy();
+      renderer = null;
+      const replacement = pageGlow.cloneNode(false);
+      replacement.width = 1;
+      replacement.height = 1;
+      pageGlow.replaceWith(replacement);
+      pageGlow = replacement;
+      hasFrame = false;
     }
     let stopped = false;
     let failed = false;
@@ -14067,15 +14083,9 @@
     function applySettings() {
       if (rendererPreference !== settings.renderer) {
         rendererPreference = settings.renderer;
-        if (renderer) {
-          renderer.destroy();
-          renderer = null;
-          const replacement = pageGlow.cloneNode(false);
-          pageGlow.replaceWith(replacement);
-          pageGlow = replacement;
-        }
-        hasFrame = false;
+        releaseRenderer();
       }
+      if (!settings.enabled || settings.disableBlurAndGlow) releaseRenderer();
       // The page redesign is opt-in and its precise grid is used only when
       // the two native columns exist. Ambilight itself survives either change.
       const nativeMode =

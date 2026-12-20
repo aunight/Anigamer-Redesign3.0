@@ -237,6 +237,11 @@
       historyIndex = 0,
       lastTime = 0,
       sourceSize = '';
+    // Upload the frame at 640px wide instead of native resolution: the
+    // shader only samples blurred/mip levels, so a 1080p texture plus
+    // mipmaps (~11MB) buys nothing over ~1.2MB at 640px.
+    const staging = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+    const stagingCtx = staging?.getContext('2d') ?? null;
     let lost = false;
     const onLost = (event) => {
       event.preventDefault();
@@ -334,7 +339,19 @@
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, texture);
-        const nextSourceSize = `${source.videoWidth || source.width}:${source.videoHeight || source.height}`;
+        const srcW = source.videoWidth || source.width;
+        const srcH = source.videoHeight || source.height;
+        let upload = source;
+        if (stagingCtx && srcW > 640) {
+          const stagedH = Math.max(1, Math.round((srcH * 640) / srcW));
+          if (staging.width !== 640 || staging.height !== stagedH) {
+            staging.width = 640;
+            staging.height = stagedH;
+          }
+          stagingCtx.drawImage(source, 0, 0, staging.width, staging.height);
+          upload = staging;
+        }
+        const nextSourceSize = `${upload.width}:${upload.height}`;
         if (nextSourceSize !== sourceSize) {
           gl.texImage2D(
             gl.TEXTURE_2D,
@@ -342,7 +359,7 @@
             gl.RGBA,
             gl.RGBA,
             gl.UNSIGNED_BYTE,
-            source,
+            upload,
           );
           sourceSize = nextSourceSize;
         } else
@@ -353,7 +370,7 @@
             0,
             gl.RGBA,
             gl.UNSIGNED_BYTE,
-            source,
+            upload,
           );
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
@@ -452,6 +469,7 @@
         gl.clear(gl.COLOR_BUFFER_BIT);
       },
       destroy() {
+        if (staging) staging.width = staging.height = 1;
         for (const query of pendingQueries) gl.deleteQuery(query);
         canvas.removeEventListener('webglcontextlost', onLost);
         canvas.removeEventListener('webglcontextrestored', onRestore);
