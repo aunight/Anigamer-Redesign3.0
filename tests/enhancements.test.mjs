@@ -140,6 +140,9 @@ test('episode media becomes ready with both decoded artwork and viewing history'
     if (this.decoding !== 'async') return Promise.resolve();
     return new Promise(resolve => { finishDecode = resolve; });
   };
+  Object.defineProperty(w.HTMLImageElement.prototype, 'naturalWidth', { get: () => 1280, configurable: true });
+  Object.defineProperty(w.HTMLImageElement.prototype, 'naturalHeight', { get: () => 720, configurable: true });
+  w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {} });
   await tick();
   reveal();
   await tick();
@@ -152,7 +155,9 @@ test('episode media becomes ready with both decoded artwork and viewing history'
   finishHistory(new Map([['1001', {local: {elapsedSec: 82, durationSec: 1380}}]]));
   await tick();
   assert.equal(card.dataset.aniEpisodeMediaReady, 'true');
-  assert.equal(card.querySelector('.ani-episode-card-glow img').src, 'https://example.com/episode.jpg');
+  const glow = card.querySelector('.ani-episode-card-glow canvas');
+  assert.ok(glow, 'glow is a small canvas snapshot, not a second full decode');
+  assert.equal(glow.width, 96);
   assert.equal(frame.querySelector('img').src, 'https://example.com/episode.jpg');
   assert.equal(frame.dataset.playbackTime, '1:22 / 23:00');
   assert.equal(frame.querySelector('.ani-episode-card-progress').hidden, false);

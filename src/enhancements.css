@@ -2420,7 +2420,7 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
   background: color-mix(in srgb, var(--ani-episode-glass) 88%, transparent);
   backdrop-filter: blur(22px) saturate(125%);
 }
-.ani-episode-card-glow > img {
+.ani-episode-card-glow > :is(img, canvas) {
   position: absolute; inset: -12px;
   width: calc(100% + 24px); height: calc(100% + 24px);
   object-fit: cover; object-position: center 75%;

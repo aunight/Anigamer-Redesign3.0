@@ -3742,20 +3742,51 @@
     if (artwork) {
       frame.append(artwork.image);
       if (artwork.glow) card.querySelector('.ani-episode-card-glow').replaceChildren(artwork.glow);
+      episodeStillObserver?.observe(frame);
     }
     card.dataset.aniEpisodeMediaReady = 'true';
   }
-  async function decodeEpisodeGlow(image) {
-    const glow = new Image();
-    glow.alt = '';
-    glow.src = image.currentSrc || image.src;
+  // Glow is a heavily blurred, masked backdrop: a 96px canvas snapshot is
+  // visually identical and avoids a second full-size decode per card.
+  // Cross-origin stills taint the canvas, which is fine for display only.
+  function decodeEpisodeGlow(image) {
+    const { naturalWidth: sw, naturalHeight: sh } = image;
+    if (!sw || !sh) return null;
+    const glow = document.createElement('canvas');
+    glow.width = 96;
+    glow.height = 72;
+    const ctx = glow.getContext('2d');
+    if (!ctx) return null;
+    const targetAspect = glow.width / glow.height;
+    let cropW = sw;
+    let cropH = sw / targetAspect;
+    if (cropH > sh) {
+      cropH = sh;
+      cropW = sh * targetAspect;
+    }
     try {
-      await glow.decode();
+      ctx.drawImage(image, (sw - cropW) / 2, (sh - cropH) * 0.75, cropW, cropH, 0, 0, glow.width, glow.height);
     } catch {
       return null;
     }
     return glow;
   }
+  // Release decoded stills far offscreen (long series: up to 100 cards per
+  // track); the 1600px margin reloads from cache before they scroll in.
+  const episodeStillObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const image = entry.target.querySelector(':scope > img');
+      if (!image) continue;
+      if (entry.isIntersecting) {
+        if (image.dataset.aniStillSrc && !image.getAttribute('src')) {
+          image.src = image.dataset.aniStillSrc;
+        }
+      } else if (image.getAttribute('src')) {
+        image.dataset.aniStillSrc = image.currentSrc || image.src;
+        image.removeAttribute('src');
+      }
+    }
+  }, { rootMargin: '1600px 0px' }) : null;
   function setEpisodeCardDate(element, value) {
     const date = value?.match(/^\d{4}[-/]\d{2}[-/]\d{2}/)?.[0];
     if (!element || !date) return;
@@ -3979,6 +4010,7 @@
               if (cached.mediaReady) {
                 link.dataset.aniEpisodeMediaReady = cached.mediaReady;
                 link.dataset.aniEpisodeMediaCached = 'true';
+                episodeStillObserver?.observe(cached.frame);
                 if (li.classList.contains('playing') && playingVideo && Number.isFinite(playingVideo.duration) && !playingVideo.closest('.vjs-ad-playing')) {
                   const watch = episodeCardWatch.get(cached.frame);
                   if (watch) {
@@ -4092,6 +4124,7 @@
         }
         for (const frame of ul.querySelectorAll(':scope > li > a > .ani-episode-frame')) {
           episodeCardObserver?.unobserve(frame);
+          episodeStillObserver?.unobserve(frame);
           const link = frame.parentElement;
           episodeSurfaceObserver?.unobserve(link);
           const reveal = link.querySelector('.ani-episode-card-synopsis-reveal');
