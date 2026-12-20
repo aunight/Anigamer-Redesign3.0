@@ -6730,7 +6730,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settin
   min-height: 36px !important;
   border: 0 !important;
 }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-body #ani-tab-content-2 :is(.ani-setting-label, .ani-setting-label__mian, .danmudisplay-type-txt) {
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-body #ani-tab-content-2 :is(.ani-setting-label, .ani-setting-label__mian, .ani-danmu-type-title, .danmudisplay-type-txt) {
   padding-left: 0 !important;
   margin-left: 0 !important;
   font-size: 15px !important;
@@ -7181,6 +7181,9 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settin
   align-items: center !important;
   gap: 6px !important;
   cursor: pointer !important;
+}
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-body .ani-checkbox__button {
+  display: none !important;
 }
 /* Convert all checkboxes inside unified settings drawer to pill toggle switches (preserve blue/teal active state) */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-body input[type='checkbox'] {
@@ -10483,6 +10486,9 @@ body.ani-ambientlight-ui #BH_background #ani-tab-content-2 .ani-drawer-slider-ro
   width: 100% !important;
   align-items: center !important;
 }
+body.ani-ambientlight-ui #BH_background #ani-tab-content-2 .ani-drawer-slider-row .ani-setting-label__sub {
+  margin-inline-start: auto !important;
+}
 body.ani-ambientlight-ui #BH_background #plusbox .ani-plus-gear-btn:has(.ani-plus-tune-svg),
 body.ani-ambientlight-ui #BH_background #plusbox .plus_time_body.ani-plus-jump-controls > :nth-child(n+5) {
   display: none !important;
@@ -12413,11 +12419,15 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani-tab-content-2
     margin:0 !important;
     padding:0 !important;
   }
-  .ani-plus-native-format :is(.ani-danmu-font-row, .ani-drawer-slider-row) :is(.ani-setting-label__mian) {
+  .ani-plus-native-format :is(.ani-danmu-font-row,.ani-drawer-slider-row) :is(.ani-setting-label__mian,.ani-setting-label__sub) {
     color:var(--ani-muted,#b9c7d8) !important;
     font-size:var(--ani-setting-caption-size,12px) !important;
     font-weight:500 !important;
     line-height:1.4 !important;
+  }
+  .ani-plus-native-format .ani-drawer-slider-row .ani-setting-label__sub {
+    color:var(--ani-text,#edf4fb) !important;
+    font-weight:600 !important;
   }
   .ani-plus-native-format .ani-drawer-slider-row > .ani-setting-value {
     min-height:32px !important;
