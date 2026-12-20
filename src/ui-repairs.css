@@ -411,7 +411,9 @@ body.ani-catalog-page .page_control[data-ani-infinite] { display: none !importan
 [data-ani-background='ice'],[data-bg-style='ice'] { --ani-scene: linear-gradient(140deg,transparent 25%,#6b92bc44 28%,transparent 32% 50%,#4774bb66 56%,transparent 64%); }
 [data-ani-background='flow'],[data-bg-style='flow'] { --ani-scene: repeating-radial-gradient(ellipse at 70% 20%,transparent 0 40px,#386f9a44 43px,transparent 48px 100px); }
 [data-ani-background='dots'],[data-bg-style='dots'] { --ani-scene: radial-gradient(circle,#c8e5f577 1px,transparent 2px); }
-body.ani-ambientlight-ui[data-ani-background]::before { inset: -5%; background-image: var(--ani-scene); background-size: 130% 130%; opacity: .8; filter: blur(52px); }
+/* No blur(52px) here: a full-viewport filtered layer cost tens of MB of
+   raster memory on every page; the scene gradients are already diffuse. */
+body.ani-ambientlight-ui[data-ani-background]::before { inset: -5%; background-image: var(--ani-scene); background-size: 130% 130%; opacity: .8; }
 body.ani-ambientlight-ui.ani-theme-tinted[data-ani-background]:not([data-ani-background='image']):not([data-ani-background='off'])::before { opacity: .26; }
 body.ani-ambientlight-ui[data-ani-background='dots']::before { background-size: 28px 28px; opacity: .25; }
 body.ani-ambientlight-ui[data-ani-background='off']::before { display: none; }
