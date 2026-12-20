@@ -2,7 +2,7 @@
 
 [安裝 Tampermonkey（Chrome）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) · [Greasy Fork 腳本頁面](https://greasyfork.org/zh-TW/scripts/606071) · [油猴一鍵安裝](https://update.greasyfork.org/scripts/606071/%E5%8B%95%E7%95%AB%E7%98%8B%E6%B2%89%E6%B5%B8%E9%87%8D%E8%A3%BD%E7%89%88%2030%EF%BD%9CAnigamer-Redesign%2030.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
-![Version](https://img.shields.io/badge/Version-3.19.3-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.19.4-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -22,31 +22,44 @@
 
 ---
 
+## v3.19.4 更新日誌
+
+### 變更
+
+- 更新日誌作品名寫完整（佐佐木與文鳥小嗶 Season 2），不同類別分開寫（新增／變更／修復）。
+
 ## v3.19.3 更新日誌
+
+### 變更
+
+- 關閉模糊後播放器左下控制列改為三個獨立圓形實底加一個時間膠囊、全部同色，不再分段。
 
 ### 修復
 
 - 更新通知彈窗內容仍是 v3.19 文案，已改為 3.19 後累積修復（同 v3.19.2 清單）。
-- 關閉模糊後播放器左下控制列底色分段，已改為三個獨立圓形實底加一個時間膠囊、全部同色。
 
 ## v3.19.2 更新日誌
 
-v3.19 之後累積修復一次寫齊（含 v3.19.1）。
+v3.19 之後累積項目一次寫齊（含 v3.19.1）。
+
+### 變更
+
+- 「一鍵關閉模糊與動態光」開關改為滿版一行（左標籤、右開關）放在一般設定最上方。
+- OP／ED 長度寫死 90 秒：外部時間來源只取偵測起點，終點一律起點加 90 秒，不再被錯誤的結束時間誤導。
 
 ### 修復
 
-- 「一鍵關閉模糊與動態光」開關在一般設定被子頁籤過濾掉看不到，已修正並改為滿版一行（左標籤、右開關）放在最上方。
-- 集數標題來源只有英文時改顯示中文翻譯，不再直接顯示英文（修復佐佐木 EP.11 標題顯示 keys To slaying the dragon 的問題）。
+- 「一鍵關閉模糊與動態光」開關在一般設定被子頁籤過濾掉看不到。
+- 集數標題來源只有英文時改顯示中文翻譯，不再直接顯示英文（修復佐佐木與文鳥小嗶 Season 2 EP.11 標題顯示 keys To slaying the dragon 的問題）。
 - 彈幕設定與動畫瘋·Plus 面板的原生打勾框跑回開關旁邊，已還原隱藏規則（v3.19 清死碼時誤刪原站 class）。
 - 螢火蟲的出嫁 EP.11 片尾偵測把歌曲中段平靜段落誤判成片尾、沒有縮小成結尾畫面，已校正為 21:25 到結尾（22:55）。
-- OP／ED 長度寫死 90 秒：外部時間來源只取偵測起點，終點一律起點加 90 秒，不再被錯誤的結束時間誤導。
 
 ## v3.19.1 更新日誌
 
 ### 修復
 
 - 「一鍵關閉模糊與動態光」開關在一般設定被子頁籤過濾掉看不到，已修正並改為滿版一行（左標籤、右開關）放在最上方。
-- 集數標題來源只有英文時改顯示中文翻譯，不再直接顯示英文（修復佐佐木 EP.11 標題顯示 keys To slaying the dragon 的問題）。
+- 集數標題來源只有英文時改顯示中文翻譯，不再直接顯示英文（修復佐佐木與文鳥小嗶 Season 2 EP.11 標題顯示 keys To slaying the dragon 的問題）。
 
 ## v3.19 更新日誌
 

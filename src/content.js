@@ -14763,7 +14763,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3'].includes(version)) return;
+    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3','3.19.4'].includes(version)) return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14779,10 +14779,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.3 更新日誌</h2>' +
-          '<ul><li>「一鍵關閉模糊與動態光」開關改滿版一行放在一般設定最上方，之前被子頁籤過濾看不到。</li><li>集數英文標題改顯示中文（佐佐木 EP.11）；彈幕與 Plus 面板打勾框不再跑回開關旁邊。</li><li>螢火蟲的出嫁 EP.11 片尾校正 21:25 到結尾；OP／ED 長度寫死 90 秒。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.4 更新日誌</h2>' +
+          '<ul><li>「一鍵關閉模糊與動態光」開關改滿版一行放在一般設定最上方，之前被子頁籤過濾看不到。</li><li>集數英文標題改顯示中文（佐佐木與文鳥小嗶 Season 2 EP.11）；彈幕與 Plus 面板打勾框不再跑回開關旁邊。</li><li>螢火蟲的出嫁 EP.11 片尾校正 21:25 到結尾；OP／ED 長度寫死 90 秒。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3193-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3194-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
