@@ -157,3 +157,28 @@ test('continue watch auto-confirms the native rating prompt only when enabled', 
     assert.equal(window.document.documentElement.dataset.aniContinuePreviewPhase, enabled ? 'opening' : 'rating');
   }
 });
+
+test('continue preview stops polling after the deadline instead of forever', async t => {
+  const dom = new JSDOM('<div id="ani_video"><video></video></div>', {
+    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
+    runScripts: 'outside-only',
+  });
+  t.after(() => dom.window.close());
+  const { window } = dom;
+  // Non-VIP token: playback never becomes ready.
+  window.document.querySelector('#ani_video').player = { m3u8: () => ({
+    isShowAgeGate: () => false,
+    isVideoLoaded: () => true,
+    getTokenData: () => ({ vip: false, time: 1 }),
+  }) };
+  let offset = 0;
+  const realNow = window.Date.now.bind(window.Date);
+  window.Date.now = () => realNow() + offset;
+  window.eval(previewPlayer);
+  window.AniPrepareContinuePreviewFrame(145);
+  await new Promise(resolve => setTimeout(resolve, 100));
+  assert.equal(window.document.documentElement.dataset.aniContinuePreviewError, undefined);
+  offset = 31000;
+  await new Promise(resolve => setTimeout(resolve, 120));
+  assert.equal(window.document.documentElement.dataset.aniContinuePreviewError, 'timeout');
+});

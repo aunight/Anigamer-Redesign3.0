@@ -18,14 +18,20 @@
       if (!soundEnabled()) this.defaultMuted = this.muted = true;
       return play.call(this);
     };
-    const muteMedia = () => {
+    const muteMedia = (root = document) => {
       if (document.documentElement) document.documentElement.dataset.aniContinuePreviewPrepared = 'true';
       if (soundEnabled()) return;
-      for (const media of document.querySelectorAll('video, audio')) {
-        media.defaultMuted = media.muted = true;
-      }
+      const media = root instanceof HTMLMediaElement ? [root] : root.querySelectorAll?.('video, audio') || [];
+      for (const element of media) element.defaultMuted = element.muted = true;
     };
-    new MutationObserver(muteMedia).observe(document, { childList: true, subtree: true });
+    // Only inspect added subtrees instead of rescanning the whole document
+    // on every mutation (danmu/comments mutate constantly in this frame).
+    const mediaObserver = new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node instanceof Element) muteMedia(node);
+      }
+    });
+    mediaObserver.observe(document, { childList: true, subtree: true });
     document.addEventListener('volumechange', event => {
       if (!soundEnabled() && event.target instanceof HTMLMediaElement && !event.target.muted) event.target.muted = true;
     }, true);
@@ -33,9 +39,19 @@
     let seekAttempts = 0;
     let starting = false;
     const confirmedButtons = new WeakSet();
-    const check = setInterval(() => {
+    // Bounded wait: non-VIP tokens, stuck buffering or an age gate that never
+    // resolves must not poll every 75ms for the life of the frame.
+    const deadline = Date.now() + 30000;
+    let check;
+    const stop = () => { clearInterval(check); mediaObserver.disconnect(); };
+    check = setInterval(() => {
       const root = document.documentElement;
       if (!root) return;
+      if (Date.now() > deadline) {
+        root.dataset.aniContinuePreviewError = 'timeout';
+        stop();
+        return;
+      }
       const video = document.querySelector('#ani_video video');
       const player = document.querySelector('#ani_video')?.player || video?.player;
       const playback = player?.m3u8?.();
@@ -52,7 +68,7 @@
       }
       if (player?.error?.() || document.querySelector('.video > .vjs-error')) {
         root.dataset.aniContinuePreviewError = 'player';
-        clearInterval(check);
+        stop();
         return;
       }
       const token = playback?.getTokenData?.();
@@ -63,7 +79,7 @@
       const destination = Math.max(0, Math.min(position, video.duration - 0.35));
       if (!Number.isFinite(destination)) return;
       if (Math.abs(video.currentTime - destination) > 0.5) {
-        if (seekAttempts++ >= 2) clearInterval(check);
+        if (seekAttempts++ >= 2) stop();
         else video.currentTime = destination;
         return;
       }
@@ -77,7 +93,7 @@
         return;
       }
       if (video.readyState < 2) return;
-      clearInterval(check);
+      stop();
       root.dataset.aniContinuePreviewReady = 'true';
     }, 75);
   }
