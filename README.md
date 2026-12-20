@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
 [![Attribution](https://img.shields.io/badge/Attribution-MIT%20Credits-7c3aed?style=flat-square)](#授權聲明license)
 
-![動畫瘋重製版 3.0 首頁預覽](docs/screenshots/main.jpg)
+![動畫瘋重製版 3.0 首頁預覽](docs/screenshots/main.webp)
 
 由 [秋夜](https://www.aunight.pw) 主導的 **動畫瘋重製版 3.0** —— 以現代化磨砂玻璃（Frosted Glass）、高對比電影級排版與全頁視覺一致性為核心，重製動畫瘋首頁（含開場液態波紋、主視覺橫幅、動畫瘋足跡熱力圖＆點陣天氣實況）、播放頁、播放器控制列、片庫目錄與第三方輔助腳本整合體驗。
 
@@ -179,7 +179,7 @@
 - 改善片頭片尾資料載入與分析，調整跳過按鈕、快取和片尾彩蛋的處理。
 - 整理集數簡介、作品資料、彈幕列表與每日簽到的顯示。
 
-![劇院模式播放畫面](docs/screenshots/34-theater-mode.jpg)
+![劇院模式播放畫面](docs/screenshots/34-theater-mode.webp)
 
 ## v3.8.4 更新日誌
 
@@ -199,7 +199,7 @@
 - 播放器在影片資訊就緒後即檢查片頭片尾快取，並修正已讀取片頭資訊時手動跳過的按鈕。
 - 更新後首次開啟動畫瘋時顯示更新日誌。
 
-![首頁繼續觀看預覽](docs/screenshots/32-continue-watching-preview.jpg)
+![首頁繼續觀看預覽](docs/screenshots/32-continue-watching-preview.webp)
 
 ## v3.8.1 更新日誌
 
@@ -207,7 +207,7 @@
 - **彈幕關鍵字**：新增搜尋、匯入、匯出與捲動清單，設定備份會帶入關鍵字。
 - **播放頁操作**：調整工具列圖示、播放設定及劇院模式下滑體驗。
 
-![播放與彈幕設定](docs/screenshots/27-plus-playback-settings.png)
+![播放與彈幕設定](docs/screenshots/27-plus-playback-settings.webp)
 
 ## v3.8.0 更新日誌
 
@@ -315,61 +315,61 @@
 ## 實機畫面預覽
 
 ### 首頁足跡、天氣與新番時間軸
-![首頁主視覺與新版版面](docs/screenshots/main.jpg)
-![新番時間軸與週期表](docs/screenshots/new.jpg)
-![首頁足跡熱力圖與點陣天氣](docs/screenshots/18-membership-redeem.jpg)
+![首頁主視覺與新版版面](docs/screenshots/main.webp)
+![新番時間軸與週期表](docs/screenshots/new.webp)
+![首頁足跡熱力圖與點陣天氣](docs/screenshots/18-membership-redeem.webp)
 
 ### 播放器與追番體驗
 | 即時環境光 | 單集大卡片（含即將更新） |
 | --- | --- |
-| ![即時環境光](docs/screenshots/02-ambilight-player.jpg) | ![單集大卡片](docs/screenshots/03-episode-cards.jpg) |
+| ![即時環境光](docs/screenshots/02-ambilight-player.webp) | ![單集大卡片](docs/screenshots/03-episode-cards.webp) |
 
 | 全螢幕抬頭與快轉控制列 | 快速選集抽屜 |
 | --- | --- |
-| ![全螢幕抬頭與快轉控制列](docs/screenshots/04-fullscreen-hud-1.jpg) | ![快速選集抽屜](docs/screenshots/05-fullscreen-hud-2.jpg) |
+| ![全螢幕抬頭與快轉控制列](docs/screenshots/04-fullscreen-hud-1.webp) | ![快速選集抽屜](docs/screenshots/05-fullscreen-hud-2.webp) |
 
-![全螢幕暫停畫面](docs/screenshots/33-fullscreen-paused.jpg)
+![全螢幕暫停畫面](docs/screenshots/33-fullscreen-paused.webp)
 
 | 懸浮子母畫面（Mini Player） | 長篇集數折疊 |
 | --- | --- |
-| ![懸浮子母畫面](docs/screenshots/06-floating-pip.jpg) | ![長篇集數折疊](docs/screenshots/07-episode-grouping-1.jpg) |
+| ![懸浮子母畫面](docs/screenshots/06-floating-pip.webp) | ![長篇集數折疊](docs/screenshots/07-episode-grouping-1.webp) |
 
-![片尾無縫接續（Endscreen）](docs/screenshots/endscreen.jpg)
+![片尾無縫接續（Endscreen）](docs/screenshots/endscreen.webp)
 
 <details>
 <summary>展開更多下架提醒與側邊欄截圖</summary>
 
 - **下架提醒**  
-  ![下架提醒](docs/screenshots/08-episode-grouping-2.jpg)
+  ![下架提醒](docs/screenshots/08-episode-grouping-2.webp)
 - **彈幕列表、右側欄三合一、留言區與新版分享模塊**  
-  ![側邊欄預覽 1](docs/screenshots/09-sidebar-1.jpg)  
-  ![側邊欄預覽 2](docs/screenshots/10-sidebar-2.jpg)  
-  ![側邊欄預覽 3](docs/screenshots/11-sidebar-3.jpg)  
-  ![側邊欄預覽 4](docs/screenshots/12-sidebar-4.jpg)  
-  ![側邊欄預覽 5](docs/screenshots/13-sidebar-5.jpg)
+  ![側邊欄預覽 1](docs/screenshots/09-sidebar-1.webp)  
+  ![側邊欄預覽 2](docs/screenshots/10-sidebar-2.webp)  
+  ![側邊欄預覽 3](docs/screenshots/11-sidebar-3.webp)  
+  ![側邊欄預覽 4](docs/screenshots/12-sidebar-4.webp)  
+  ![側邊欄預覽 5](docs/screenshots/13-sidebar-5.webp)
 
 </details>
 
 ### 片庫目錄、製作組、追番狀態、觀看紀錄與全站頁面
 | 所有動畫片庫（排除標籤與原作分類） | 製作組動畫頁面 |
 | --- | --- |
-| ![片庫排除標籤與原作分類](docs/screenshots/19-home-heatmap-weather.jpg) | ![製作組動畫頁面](docs/screenshots/20-catalog-filters.jpg) |
+| ![片庫排除標籤與原作分類](docs/screenshots/19-home-heatmap-weather.webp) | ![製作組動畫頁面](docs/screenshots/20-catalog-filters.webp) |
 
 | 我的動畫（追番狀態標記） | 永久本地觀看紀錄 |
 | --- | --- |
-| ![我的動畫追番狀態](docs/screenshots/21-studio-catalog.jpg) | ![永久本地觀看紀錄](docs/screenshots/23-collection-status-2.jpg) |
+| ![我的動畫追番狀態](docs/screenshots/21-studio-catalog.webp) | ![永久本地觀看紀錄](docs/screenshots/23-collection-status-2.webp) |
 
 <details>
 <summary>展開更多觀看紀錄、避雷遮罩、付費方案與年齡驗證頁面截圖</summary>
 
 - **觀看紀錄 & 避雷遮罩開關**  
-  ![最近看過（觀看紀錄）](docs/screenshots/22-collection-status-1.jpg)  
-  ![避雷遮罩開關](docs/screenshots/24-watch-history.png)
+  ![最近看過（觀看紀錄）](docs/screenshots/22-collection-status-1.webp)  
+  ![避雷遮罩開關](docs/screenshots/24-watch-history.webp)
 - **全站頁面、付費方案、序號兌換與年齡驗證**  
-  ![全站頁面 1](docs/screenshots/14-site-pages-1.jpg)  
-  ![全站頁面 2](docs/screenshots/15-site-pages-2.jpg)  
-  ![全站頁面 3](docs/screenshots/16-site-pages-3.png)  
-  ![年齡驗證頁面](docs/screenshots/17-site-pages-4.jpg)
+  ![全站頁面 1](docs/screenshots/14-site-pages-1.webp)  
+  ![全站頁面 2](docs/screenshots/15-site-pages-2.webp)  
+  ![全站頁面 3](docs/screenshots/16-site-pages-3.webp)  
+  ![年齡驗證頁面](docs/screenshots/17-site-pages-4.webp)
 
 </details>
 

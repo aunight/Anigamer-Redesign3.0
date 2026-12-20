@@ -2,11 +2,11 @@
 
 繁體中文｜[English](PRIVACY.en.md)
 
-更新日期：2026 年 10 月 1 日。適用於本專案的 Userscript、Chromium 與 Firefox 擴充功能。
+更新日期：2026 年 12 月 20 日。適用於本專案的 Userscript、Chromium 與 Firefox 擴充功能。
 
 ## 執行範圍
 
-這是非官方工具，網站腳本只在 `https://ani.gamer.com.tw/*` 執行。擴充功能只要求設定儲存權限，沒有要求讀取瀏覽紀錄、帳號密碼或其他網站的權限。不接管動畫瘋登入流程，不攔截影片廣告，也不繞過 DRM 或訂閱限制。
+這是非官方工具，網站腳本只在 `https://ani.gamer.com.tw/*` 執行。擴充功能要求設定儲存權限（`storage`），以及 23 個指定網站的 host 權限（巴哈姆特相關網域與下方外部資料來源），用於在動畫瘋頁面內讀取圖片與作品資料；沒有要求讀取瀏覽紀錄或帳號密碼的權限。不接管動畫瘋登入流程，不攔截影片廣告，也不繞過 DRM 或訂閱限制。
 
 ## 影片與頁面資料
 
@@ -24,6 +24,11 @@
 
 ## 外部連線
 
+下列連線只在對應功能啟用或顯示時發生，查詢內容僅限作品標題、集數或約略位置，不含帳號、留言、彈幕或觀看紀錄：
+
+- **作品資料**：AniList（`graphql.anilist.co`）與 Bangumi（`api.bgm.tv`）查詢會送出作品標題，以取得評分與作品資訊；另會連接巴哈姆特相關網域（`api.gamer.com.tw`、`p2.bahamut.com.tw` 等）取得站內圖片與資料，以及 Wikipedia、しょぼいカレンダー（`cal.syoboi.jp`）、MyAnimeList、AniSkip（`api.aniskip.com`，送出作品 ID 與集數查詢片頭片尾時間）、MyMemory（`api.mymemory.translated.net`，送出待翻譯的集數標題文字）等來源。
+- **天氣**：首頁天氣功能會向 `ipwho.is` 查詢 IP 對應的城市與約略經緯度，再向 Open-Meteo（`api.open-meteo.com`、`geocoding-api.open-meteo.com`）查詢該位置天氣。`ipwho.is` 會收到你的 IP 位址。
+
 預設字體 Noto Sans TC、其他網路字體選項，以及自訂字體的 Google 載入選項，都會讓瀏覽器連接 `fonts.googleapis.com` 與 `fonts.gstatic.com` 下載樣式及字型。Google 會收到下載所需的一般連線資訊，例如 IP 位址與瀏覽器提供的請求資訊，處理方式以 [Google 的隱私政策](https://policies.google.com/privacy) 為準。
 
 切回系統字體，或關閉自訂字體的網路載入，可停止本工具新增的字型請求。已下載的字型可能保留在瀏覽器快取。動畫瘋本身載入的字型及其他連線不由本工具管理。
@@ -40,4 +45,4 @@
 
 新增外部連線、儲存項目或資料處理方式時，應同步更新這份政策並在版本說明中交代變更。政策不涵蓋動畫瘋、瀏覽器、腳本管理器或第三方下載平台本身的資料處理。
 
-如有隱私疑問，可透過 [GitHub Issues](https://github.com/Hinataragi/anigamer-ambilight/issues) 聯絡。請勿公開張貼帳號憑證或其他敏感資料。作者可能不會經常查看 Issue，無法保證即時回覆。
+如有隱私疑問，可透過 [GitHub Issues](https://github.com/aunight/Anigamer-Redesign3.0/issues) 聯絡。請勿公開張貼帳號憑證或其他敏感資料。作者可能不會經常查看 Issue，無法保證即時回覆。
