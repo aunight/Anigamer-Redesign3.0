@@ -271,7 +271,6 @@ for (const file of [
   'icon-32.png',
   'icon-48.png',
   'icon-128.png',
-  'membership-background.png',
   'FONT-AWESOME-NOTICE.txt',
   'LICENSE.youtube-ambilight',
   'LICENSE.bilibili-ambilight',
