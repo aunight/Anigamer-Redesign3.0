@@ -2150,3 +2150,46 @@ test('traditionalTitle map conversion matches OpenCC Converter output', async t 
     assert.equal(convert(sample), reference(sample), sample);
   }
 });
+
+test('comment auto-loading caps batches and manual click re-arms it', async t => {
+  let pagerCallback;
+  const dom = bootEnhancements(`<div id="BH_background">
+    <div class="commend-title"><div class="commend-segment-wrapper"></div></div>
+    <div id="w-post-box">
+      <div class="webview_commendlist">
+        <div id="CBX1"><div data-w-comment-row="1">留言</div></div>
+        <button data-evt-morecomment="page1">載入更多</button>
+      </div>
+    </div>
+  </div>`, '/animeVideo.php?sn=8202', {
+    onObserve(el, cb) {
+      if (el.hasAttribute?.('data-evt-morecomment')) pagerCallback = cb;
+    },
+  });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 40));
+  const list = w.document.querySelector('.webview_commendlist');
+  const more = list.querySelector('[data-evt-morecomment]');
+  w.Element.prototype.getClientRects = () => [{}];
+  let clicks = 0;
+  more.addEventListener('click', () => {
+    clicks++;
+    const row = w.document.createElement('div');
+    row.id = 'CBX' + (clicks + 1);
+    row.innerHTML = '<div data-w-comment-row="1">留言</div>';
+    more.before(row);
+    more.setAttribute('data-evt-morecomment', 'page' + (clicks + 1));
+  });
+  assert.ok(pagerCallback, 'pager observer registered');
+  const trigger = async () => {
+    pagerCallback([{ isIntersecting: true, target: more }]);
+    await new Promise(resolve => setTimeout(resolve, 10));
+  };
+  for (let i = 0; i < 12; i++) await trigger();
+  assert.equal(clicks, 8, 'auto batches capped at 8');
+  more.click();
+  assert.equal(clicks, 9, 'manual click still loads');
+  await trigger();
+  assert.equal(clicks, 10, 'manual click re-arms auto-loading');
+});

@@ -1786,13 +1786,33 @@
           }
         }).observe(list, { childList: true, subtree: true, characterData: true });
         let lastPage = '';
+        // Cap auto-loaded comment batches: each batch keeps its DOM, avatars
+        // and attachment images resident, so endless auto-loading grows the
+        // page without bound. After the cap the native button stays for
+        // manual loading; a manual click re-arms another run of batches.
+        const AUTO_COMMENT_BATCHES = 8;
+        let autoBatches = 0;
+        let syntheticClick = false;
+        list.addEventListener('click', (event) => {
+          if (syntheticClick) return;
+          if (event.target.closest?.('[data-evt-morecomment]')?.parentNode === list) {
+            autoBatches = 0;
+          }
+        }, true);
         const loadMore = () => {
+          if (autoBatches >= AUTO_COMMENT_BATCHES) return;
           const more = list.querySelector(':scope > [data-evt-morecomment]');
           if (!more?.getClientRects().length) return;
           const key = more.getAttribute('data-evt-morecomment') + ':' + list.querySelectorAll(':scope > [id^="CBX"] > [data-w-comment-row]').length;
           if (lastPage === key) return;
           lastPage = key;
-          more.click();
+          autoBatches++;
+          syntheticClick = true;
+          try {
+            more.click();
+          } finally {
+            syntheticClick = false;
+          }
         };
         if (typeof IntersectionObserver === 'function') {
           const pager = new IntersectionObserver(entries => {
