@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
+import { evalSrc, makeDom } from './helpers.mjs';
 
 test('related anime, square merchandise and news share a row with native links and images', async t => {
   const storeLink = id => 'https://buy.gamer.com.tw/atmItem.php?sn=' + id;
@@ -11,7 +10,7 @@ test('related anime, square merchandise and news share a row with native links a
     <div class="products-name"><p>${title}</p></div>
     <div class="products-price-area"><p class="products-price">NT$530</p><div class="btn-buy-now">立即購買</div></div>
   </a></li>`;
-  const dom = new JSDOM(`<div id="BH_background"><div class="container-player">
+  const dom = makeDom(`<div id="BH_background"><div class="container-player">
     <section class="player"></section><div class="anime-title"></div>
     <div class="old_list"><ul class="theme-list-block">
       <li class="theme-list-main"><a href="/animeVideo.php?sn=124">第一部</a></li>
@@ -27,18 +26,11 @@ test('related anime, square merchandise and news share a row with native links a
       <li class="more"><a href="//buy.gamer.com.tw/search.php?dc_c1=24714&amp;dc_c2=1" target="_blank">更多商品</a></li>
     </ul></div></div>
     <section class="animate-theme-list"><div class="theme-extend-block"><a class="extend-card" href="https://gnn.gamer.com.tw/detail.php?sn=1">相關文章</a></div></section>
-  </div></div>`, {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-    runScripts: 'outside-only',
-    pretendToBeVisual: true,
-  });
+  </div></div>`, 'https://ani.gamer.com.tw/animeVideo.php?sn=123');
   t.after(() => dom.window.close());
   const w = dom.window;
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.fetch = async () => ({ ok: false });
-  for (const file of ['settings.js', 'content.js']) {
-    w.eval(fs.readFileSync(new URL('../src/' + file, import.meta.url), 'utf8'));
-  }
+  evalSrc(w, ['fetch-gate.js', 'settings.js', 'content.js']);
   await new Promise(resolve => setImmediate(resolve));
   const cards = [...w.document.querySelectorAll('.ani-merch-card')];
   const row = w.document.querySelector('.ani-watch-related-row');

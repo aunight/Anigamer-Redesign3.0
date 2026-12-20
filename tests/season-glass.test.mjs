@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readSrc } from './helpers.mjs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
 const { defaults, normalize } = runInNewContext(
-  readFileSync(new URL('../src/settings.js', import.meta.url), 'utf8') + '\nAniAmbientSettings;',
+  readSrc('settings.js') + '\nAniAmbientSettings;',
 );
 
 test('site glass uses one boolean setting and preserves explicit opt-outs', () => {

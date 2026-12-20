@@ -1,8 +1,7 @@
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
-function boot(html,path){const dom=new JSDOM(html,{url:'https://ani.gamer.com.tw'+path,runScripts:'outside-only',pretendToBeVisual:true});const w=dom.window;w.matchMedia=()=>({matches:false,addEventListener(){}});w.fetch=async()=>({ok:true,text:async()=>'<div class="theme-list-block"><a class="theme-list-main" href="animeRef.php?sn=2"></a></div>'});for(const file of ['page-entry.js','settings.js','content.js'])w.eval(fs.readFileSync('src/'+file,'utf8'));return dom;}
+import { evalSrc, makeDom, waitFor } from './helpers.mjs';
+function boot(html,path){const dom=makeDom(html, 'https://ani.gamer.com.tw' + path);const w=dom.window;w.fetch=async()=>({ok:true,text:async()=>'<div class="theme-list-block"><a class="theme-list-main" href="animeRef.php?sn=2"></a></div>'});evalSrc(w,['fetch-gate.js','page-entry.js','settings.js','content.js']);return dom;}
 const card=(id,year,progress)=>`<a class="theme-list-main" href="animeRef.php?sn=${id}"><div class="theme-img-block"><img class="theme-img"><span class="ani-watch-progress-badge">看到第 ${progress} 話</span></div><div class="anime-detail-block"><div class="theme-info-block"><p class="theme-name">作品${id}</p><div class="theme-detail-info-block"><p class="theme-time">${year} 春番</p><span class="theme-number">${progress} / 12 集</span></div></div></div></a>`;
 test('movie filter labels untitled movies and keeps the paid lock', t => {
   const movie = card(1, 2026, 0).replace('0 / 12 集', '0 / 1 集')
@@ -30,16 +29,14 @@ test('related movies show a check only when completed while specials retain epis
     1: {title: '作品劇場版', completed: true},
     2: {title: '作品2', elapsedSec: 40, durationSec: 3600},
   }));
-  w.eval(fs.readFileSync('src/enhancements.js', 'utf8'));
+  evalSrc(w, ['enhancements.js']);
   await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(watched.querySelectorAll('svg').length, 1);
   assert.equal(watched.title, '已看過');
   assert.equal(unfinished.querySelector('svg'), null);
 });
 test('studio view restores its tab and scroll positions and prepares nearby rows separately', t => {
-  const dom = new JSDOM('<main><section><div class="filter-title-block"></div></section></main>', {
-    url: 'https://ani.gamer.com.tw/animeList.php', runScripts: 'outside-only',
-  });
+  const dom = makeDom('<main><section><div class="filter-title-block"></div></section></main>', 'https://ani.gamer.com.tw/animeList.php');
   t.after(() => dom.window.close());
   const w = dom.window;
   let intersect;
@@ -66,7 +63,7 @@ test('studio view restores its tab and scroll positions and prepares nearby rows
   w.STUDIO_LOGO_DATA = {};
   w.STUDIO_DIRECTORY_ICON_DATA = {};
   w.history.replaceState({native: true, aniStudioView: {active: true, top: 640, rails: {ufotable: 125}}}, '');
-  w.eval(fs.readFileSync('src/studio-catalog.js', 'utf8'));
+  evalSrc(w, ['studio-catalog.js']);
   const d = w.document;
   w.mountStudioCatalog(d.querySelector('section'), () => {}, () => {});
   const studioTab = [...d.querySelectorAll('.ani-studio-shell button')].find(button => button.textContent === '製作組動畫');
@@ -123,7 +120,7 @@ test('collection shares the catalog panel and combines official classifications 
   const dom = boot(`<div id="BH_background"><div class="container"><div class="animate-theme-list"><div class="theme-list-block">${card(1,2026,12)}${card(2,2025,3)}${card(3,2026,0)}</div></div></div></div>`, '/mygather.php');
   t.after(() => dom.window.close());
   const w = dom.window, d = w.document;
-  w.eval(fs.readFileSync('src/enhancements.js', 'utf8'));
+  evalSrc(w, ['enhancements.js']);
   const requests = [];
   w.fetch = async input => {
     requests.push(new URL(input, w.location.href).searchParams);
@@ -162,8 +159,7 @@ test('collection shares the catalog panel and combines official classifications 
     ['全部', '漫畫改編', '輕小說改編', '遊戲改編', '原創動畫', '電影', 'OVA', '雙語', '泡麵番', '輕動畫', '真人演出']);
   click('作品分類', '電影');
   click('對象', '闔家觀賞');
-  await new Promise(resolve => setTimeout(resolve, 650));
-  assert.equal(requests.length, 1);
+  await waitFor(() => requests.length === 1, { timeout: 3000 });
   assert.deepEqual(new Set(requests[0].get('tags').split(',')), new Set(['校園','戀愛']));
   assert.equal(requests[0].get('category'), '電影');
   assert.equal(requests[0].get('target'), '闔家觀賞');
@@ -328,11 +324,11 @@ test('homepage cover glow samples artwork rather than the clock icon',()=>{
 });
 
 test('collection loads the next page in place and reapplies active filters',async t=>{
- const dom=new JSDOM(`<div id="BH_background"><div class="container"><div class="animate-theme-list"><div class="theme-list-block">${card(1,2026,12)}</div></div><div class="page_control"><div class="page_number"><span class="now">1</span><a href="mygather.php?page=2">2</a></div></div></div></div>`,{url:'https://ani.gamer.com.tw/mygather.php',runScripts:'outside-only',pretendToBeVisual:true});
- const w=dom.window;w.matchMedia=()=>({matches:false,addEventListener(){}});w.IntersectionObserver=class{observe(){}};w.AbortSignal.timeout=()=>undefined;
+ const dom=makeDom(`<div id="BH_background"><div class="container"><div class="animate-theme-list"><div class="theme-list-block">${card(1,2026,12)}</div></div><div class="page_control"><div class="page_number"><span class="now">1</span><a href="mygather.php?page=2">2</a></div></div></div></div>`, 'https://ani.gamer.com.tw/mygather.php');
+ const w=dom.window;w.IntersectionObserver=class{observe(){}};w.AbortSignal.timeout=()=>undefined;
  t.after(() => dom.window.close());
  w.fetch=async(url)=>({ok:true,text:async()=>String(url).includes('page=2')?`<div class="theme-list-block">${card(2,2025,3)}</div>`:'<li class="type"><ul class="tag-list"><li class="tag">校園</li></ul></li>'});
- for(const f of ['settings.js','content.js','enhancements.js'])w.eval(fs.readFileSync('src/'+f,'utf8'));
+ evalSrc(w, ['fetch-gate.js', 'settings.js', 'content.js', 'enhancements.js']);
  await new Promise(r=>setTimeout(r,40));
  const d=w.document;d.querySelector('[data-filter-status="completed"]').click();d.querySelector('.ani-load-more').click();await new Promise(r=>setTimeout(r,1800));
  assert.equal(d.querySelectorAll('.theme-list-main').length,2);assert(d.querySelector('a[href="animeRef.php?sn=2"]').classList.contains('ani-col-status-hidden'));assert(d.querySelector('.page_control').hidden);assert(d.querySelector('.ani-load-more').hidden);
@@ -347,15 +343,12 @@ test('collection origin filter searches later pages and combines with the curren
   const season = ['冬番', '春番', '夏番', '秋番'][Math.floor((month - 1) / 3)];
   const currentCard = card(3, year, 0).replace(' 春番', ` ${season}`);
   const pages = (next) => `<div class="page_control"><div class="page_number"><a href="?page=${next}">下一頁</a></div></div>`;
-  const dom = new JSDOM(`<div id="BH_background"><div class="animate-theme-list">
+  const dom = makeDom(`<div id="BH_background"><div class="animate-theme-list">
     <div class="theme-list-block">${card(1, year - 1, 12)}</div>
-  </div>${pages(2)}</div>`, {
-    url: 'https://ani.gamer.com.tw/mygather.php', runScripts: 'outside-only', pretendToBeVisual: true,
-  });
+  </div>${pages(2)}</div>`, 'https://ani.gamer.com.tw/mygather.php');
   t.after(() => dom.window.close());
   const w = dom.window;
   const d = w.document;
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.IntersectionObserver = class { observe() {} };
   const fetched = [];
   w.fetch = async input => {
@@ -385,22 +378,21 @@ test('collection origin filter searches later pages and combines with the curren
       },
     },
   };
-  for (const file of ['settings.js', 'content.js', 'enhancements.js']) w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  evalSrc(w, ['fetch-gate.js', 'settings.js', 'content.js', 'enhancements.js']);
   await new Promise(resolve => setTimeout(resolve, 40));
   d.querySelector('[data-origin="manga"]').click();
-  await new Promise(resolve => setTimeout(resolve, 1500));
+  const visible = () => [...d.querySelectorAll('.theme-list-main:not([hidden]):not(.ani-origin-hidden)')]
+    .map(node => node.getAttribute('href'));
+  await waitFor(() => fetched.length === 2 && visible().length === 2, { timeout: 4000 });
   assert.deepEqual(fetched, ['2', '3']);
   const pager = d.querySelector('.page_control');
   assert.equal(pager.hidden, true);
   assert.equal(pager.dataset.aniInfinite, 'true');
-  const visible = () => [...d.querySelectorAll('.theme-list-main:not([hidden]):not(.ani-origin-hidden)')]
-    .map(node => node.getAttribute('href'));
   assert.deepEqual(visible(), ['animeRef.php?sn=1', 'animeRef.php?sn=3']);
   const seasonGroup = d.querySelector('[aria-label="播出季度"]');
   assert.equal(seasonGroup.children[1].textContent, `${year} ${season}`);
   seasonGroup.querySelector('[value="current"]').click();
-  await new Promise(resolve => setTimeout(resolve, 40));
-  assert.deepEqual(visible(), ['animeRef.php?sn=3']);
+  await waitFor(() => visible().length === 1 && visible()[0] === 'animeRef.php?sn=3', { timeout: 4000 });
   assert.match(d.querySelector('.ani-collection-count').textContent, /顯示 1 \/ 3 部/);
   const nextQuarter = new Date(Date.UTC(year, Math.floor((month - 1) / 3) * 3 + 3, 1));
   const NativeDate = w.Date;
@@ -412,6 +404,5 @@ test('collection origin filter searches later pages and combines with the curren
   assert.deepEqual(visible(), [], 'an active current-season filter follows the new quarter');
   seasonGroup.querySelector('[value=""]').click();
   d.querySelector('[data-origin="game"]').click();
-  await new Promise(resolve => setTimeout(resolve, 1300));
-  assert.deepEqual(visible(), ['animeRef.php?sn=2'], 'official origin restores a game adaptation missed by title lookup');
+  await waitFor(() => visible().length === 1 && visible()[0] === 'animeRef.php?sn=2', { timeout: 4000 });
 });

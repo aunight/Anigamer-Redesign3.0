@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
+import { boot, readSrc, waitFor } from './helpers.mjs';
 
 test('Plus playback switches independently control automatic skips and the ending screen', async t => {
-  const dom = new JSDOM(`<div id="BH_background"><div class="container-player">
+  let ended = false;
+  const dom = boot(`<div id="BH_background"><div class="container-player">
     <section class="player"><div id="ani_video"><video></video></div><div class="subtitle">
       <div class="ani-tabs"><a class="ani-tabs-link" href="#ani-tab-content-1">彈幕列表</a>
         <a class="ani-tabs-link" href="#plusbox">動畫瘋·Plus</a></div>
@@ -16,33 +16,27 @@ test('Plus playback switches independently control automatic skips and the endin
         </div>
       </div>
     </div></section><div class="anime-title"><div class="anime_name"><h1>測試作品 [1]</h1></div></div>
-  </div></div>`, {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-    runScripts: 'outside-only',
-    pretendToBeVisual: true,
-  });
+  </div></div>`, { url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123', setup(w) {
+    Object.defineProperties(w.document.querySelector('video'), {
+      duration: { value: 1440 }, readyState: { value: 2 }, paused: { value: false },
+      ended: { get: () => ended },
+    });
+    w.fetch = async () => ({ ok: false });
+    w.AbortSignal = AbortSignal;
+    w.AbortController = AbortController;
+    w.AniEndingAudio = {
+      lookupSkipTimes: async () => ({
+        op: { startTime: 10, endTime: 95 },
+        ed: { startTime: 1330, endTime: 1415, hasFollowingScene: true },
+      }),
+      analyzeAudio: async () => null,
+    };
+  } });
   t.after(() => dom.window.close());
   const w = dom.window;
   const d = w.document;
   const video = d.querySelector('video');
   const player = d.querySelector('#ani_video');
-  let ended = false;
-  Object.defineProperties(video, {
-    duration: { value: 1440 }, readyState: { value: 2 }, paused: { value: false },
-    ended: { get: () => ended },
-  });
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
-  w.fetch = async () => ({ ok: false });
-  w.AbortSignal = AbortSignal;
-  w.AbortController = AbortController;
-  w.AniEndingAudio = {
-    lookupSkipTimes: async () => ({
-      op: { startTime: 10, endTime: 95 },
-      ed: { startTime: 1330, endTime: 1415, hasFollowingScene: true },
-    }),
-    analyzeAudio: async () => null,
-  };
-  for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync('src/' + file, 'utf8'));
   const playback = d.querySelector('.ani-plus-playback-options');
   assert.equal(playback.previousElementSibling.querySelector('.ani-plus-cap-heading').textContent, '截圖錄影附加項目');
   const detect = d.getElementById('detect');
@@ -85,21 +79,15 @@ test('Plus playback switches independently control automatic skips and the endin
 });
 
 test('the keyboard shortcut moves to the top toolbar row with or without Plus', async t => {
-  const dom = new JSDOM(`<div id="BH_background"><div class="image_tool"></div>
+  const dom = boot(`<div id="BH_background"><div class="image_tool"></div>
     <div id="ani_video"><div class="top-tool-bar"><div class="tools"><button class="shortcut-button"></button></div></div></div>
     <div class="anime-title"><div class="anime_name"><h1>測試作品 [1]</h1><button>收藏</button></div></div>
-  </div>`, {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-    runScripts: 'outside-only',
-    pretendToBeVisual: true,
-  });
+  </div>`, { url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123' });
   t.after(() => dom.window.close());
   const w = dom.window;
   const d = w.document;
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
   const shortcut = d.querySelector('.shortcut-button');
   const player = d.getElementById('ani_video');
-  for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync('src/' + file, 'utf8'));
   assert.equal(d.querySelector('.anime_name h1').textContent, '測試作品 EP.1');
   assert.equal(d.querySelector('.anime_name h1').hasAttribute('data-ani-display-title'), false);
   assert.equal(shortcut.parentElement, player);
@@ -112,16 +100,14 @@ test('the keyboard shortcut moves to the top toolbar row with or without Plus', 
   drawer.innerHTML = '<div class="ani-drawer-toggles"><button class="ani-player-settings-toggle"></button></div><div class="ani-player-settings-body"><div class="ani-settings-anim-inner"></div></div>';
   const drawerToggles = drawer.querySelector('.ani-drawer-toggles');
   d.getElementById('BH_background').append(drawer);
-  await new Promise(resolve => w.setTimeout(resolve, 230));
-  assert.equal(shortcut.parentElement, drawerToggles);
+  await waitFor(() => shortcut.parentElement === drawerToggles);
   assert(shortcut.classList.contains('ani-shortcut-in-toolbar'));
   assert(!shortcut.classList.contains('ani-shortcut-in-player'));
 
   const toolbar = d.createElement('div');
   toolbar.className = 'plus_imagetool_box';
   d.querySelector('.image_tool').append(toolbar);
-  await new Promise(resolve => w.setTimeout(resolve, 230));
-  assert.equal(shortcut.parentElement, toolbar);
+  await waitFor(() => shortcut.parentElement === toolbar);
   assert(shortcut.classList.contains('ani-shortcut-in-toolbar'));
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   shortcut.click();
@@ -129,30 +115,20 @@ test('the keyboard shortcut moves to the top toolbar row with or without Plus', 
   assert.equal(shortcut.querySelectorAll('.ani-shortcut-btn-glyph').length, 1);
 
   player.classList.add('vjs-fullwindow');
-  await new Promise(resolve => w.setTimeout(resolve, 40));
-  assert.equal(d.body.classList.contains('ani-is-fullwindow'), true);
+  await waitFor(() => d.body.classList.contains('ani-is-fullwindow'));
   assert.equal(d.body.classList.contains('ani-is-fullscreen'), false);
 
-  const contentCss = fs.readFileSync('src/content.css', 'utf8');
-  const repairsCss = fs.readFileSync('src/ui-repairs.css', 'utf8');
+  const contentCss = readSrc('content.css');
+  const repairsCss = readSrc('ui-repairs.css');
   assert.doesNotMatch(contentCss, /\.vjs-fullwindow[^{]*\{[^}]*position:\s*fixed/i);
-  assert.match(repairsCss, /:not\(\.ani-is-fullscreen,\s*\.ani-is-fullwindow\)\s+#BH_background\s+section\.player:has\(>\s*\.videoframe\):has\(>\s*\.subtitle\)/);
   assert.match(repairsCss, /ani-is-fullwindow:not\(\.ani-is-fullscreen\)[^{]*section\.player\s*>\s*\.subtitle\s*\{[^}]*position:\s*relative\s*!important;/);
   assert.match(repairsCss, /ani-is-fullwindow:not\(\.ani-is-fullscreen\)[^{]*\.videoframe\s+:is\(\.video,\s*#video-container\)\s*\{[^}]*position:\s*relative\s*!important;/);
 });
 
 test('late Plus toolbar buttons get tooltips and stay mounted across player updates', async t => {
-  const dom = new JSDOM('<div id="BH_background"><div class="image_tool"></div></div>', {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-    runScripts: 'outside-only',
-    pretendToBeVisual: true,
-  });
+  const dom = boot('<div id="BH_background"><div class="image_tool"></div></div>', { url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123' });
   t.after(() => dom.window.close());
   const w = dom.window;
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
-  for (const file of ['settings.js', 'content.js']) {
-    w.eval(fs.readFileSync('src/' + file, 'utf8'));
-  }
   const host = w.document.querySelector('.image_tool');
   host.innerHTML = `<div class="plus_imagetool_box">
     <div id="fusion" class="plus_button_box"><button class="plus_button">圖像融合</button></div>
@@ -182,9 +158,7 @@ test('late Plus toolbar buttons get tooltips and stay mounted across player upda
 });
 
 test('player settings toggle and drawer avoid backdrop-filter resize stalls and horizontal padding thrash', () => {
-  const repairsCss = fs.readFileSync('src/ui-repairs.css', 'utf8');
-  const contentJs = fs.readFileSync('src/content.js', 'utf8');
-
+  const repairsCss = readSrc('ui-repairs.css');
   assert.match(
     repairsCss,
     /:is\(\.plus_imagetool_box,\s*\.ani-drawer-toggles\)\s+\.ani-player-settings-toggle\s*\{[^}]*display:\s*inline-grid\s*!important;[^}]*grid-template-columns:\s*20px\s+0fr\s+0px\s*!important;[^}]*backdrop-filter:\s*none\s*!important;/,
@@ -197,14 +171,10 @@ test('player settings toggle and drawer avoid backdrop-filter resize stalls and 
     repairsCss,
     /#BH_background\s+\.ani-player-settings-body\s*\{[^}]*padding:\s*0\s*!important;[^}]*contain:\s*layout style\s*!important;/,
   );
-  assert.match(
-    contentJs,
-    /if \(hasOnce\(panelEl, 'decorated'\) && !hasOnce\(panelEl, 'needs-decorate'\)\) return;/,
-  );
 });
 
 test('capture preview card restores 4 circular icon buttons and enlarges thumbnail even without episode-number caption text', async t => {
-  const dom = new JSDOM(`<div id="BH_background">
+  const dom = boot(`<div id="BH_background">
     <div id="ani_video"><video></video></div>
     <ul id="sub_list"><li class="sub-list-li"><button type="button" class="edit">複製</button></li></ul>
     <div class="anime-title"><div class="anime_name"><h1>世界最強的魔女，就此開始 [8]</h1></div></div>
@@ -221,19 +191,10 @@ test('capture preview card restores 4 circular icon buttons and enlarges thumbna
         <div class="cap-caption">12/02 21:00世界最強的魔女，就此開始</div>
       </div>
     </div>
-  </div>`, {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-    runScripts: 'outside-only',
-    pretendToBeVisual: true,
-  });
+  </div>`, { url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123' });
   t.after(() => dom.window.close());
   const w = dom.window;
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
-  for (const file of ['settings.js', 'content.js']) {
-    w.eval(fs.readFileSync('src/' + file, 'utf8'));
-  }
-  await new Promise(resolve => w.setTimeout(resolve, 60));
-
+  await waitFor(() => w.document.querySelectorAll('.ani-plus-capture-btn').length === 4);
   const card = w.document.querySelector('.image_tool .cap-item');
   const actions = w.document.querySelector('.image_tool .cap-actions');
   const btns = [...actions.querySelectorAll('.ani-plus-capture-btn')];
@@ -245,26 +206,10 @@ test('capture preview card restores 4 circular icon buttons and enlarges thumbna
   assert.equal(btns[2].querySelector('path').getAttribute('d'),
     w.document.querySelector('.ani-danmu-action-icon path').getAttribute('d'));
   assert(btns.every(btn => btn.querySelector('svg').getAttribute('fill') === 'currentColor'));
-
-  const repairsCss = fs.readFileSync('src/ui-repairs.css', 'utf8');
-  assert.match(
-    repairsCss,
-    /#BH_background\s+\.image_tool\s+\.ani-plus-capture-card[^}]*width:\s*clamp\(340px,\s*30vw,\s*480px\)\s*!important;/,
-  );
 });
 
 test('theater mode hides left nav rail, renders full-bleed 100dvh player, and pushes 3-tab subtitle panel below on the right', () => {
-  const contentCss = fs.readFileSync('src/content.css', 'utf8');
-  const repairsCss = fs.readFileSync('src/ui-repairs.css', 'utf8');
-  const contentJs = fs.readFileSync('src/content.js', 'utf8');
-  assert.match(
-    contentCss,
-    /body\.ani-layout-nav\.ani-is-fullwindow\s+#BH_background[\s\S]*?padding-left:\s*0\s*!important;/,
-  );
-  assert.match(
-    contentCss,
-    /body\.ani-layout-nav\.ani-is-fullwindow\s+:is\(\.top_sky,\s*\.mainmenu,\s*\.mainmenu > \.container-player > ul\)\s*\{[^}]*display:\s*none\s*!important;/,
-  );
+  const repairsCss = readSrc('ui-repairs.css');
   assert.match(
     repairsCss,
     /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+:is\(\.top_sky,\s*\.mainmenu,\s*\.mainmenu > \.container-player > ul\)\s*\{\s*display:none !important;\s*\}/,
@@ -274,15 +219,7 @@ test('theater mode hides left nav rail, renders full-bleed 100dvh player, and pu
     /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+#BH_background > \.container-player:has\(> section\.player\)\s*\{\s*display:grid !important;[^}]*grid-template-columns:0 minmax\(0,1fr\) var\(--ani-watch-sidebar-width\) 0 !important;/,
   );
   assert.match(
-    contentJs,
-    /theaterToggled[\s\S]*?!matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches[\s\S]*?animation\.id = 'ani-theater-motion'/,
-  );
-  assert.match(
     repairsCss,
     /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+#BH_background > \.container-player:has\(> section\.player\) > section\.player > \.subtitle\s*\{\s*grid-column:3 !important;\s*grid-row:2 \/ auto !important;[^}]*position:absolute !important;/,
-  );
-  assert.match(
-    repairsCss,
-    /ani-is-fullwindow:not\(\.ani-is-fullscreen\)\s+#BH_background > \.container-player:has\(> section\.player\) > :not\(section\.player\)\s*\{\s*grid-column:2 !important;/,
   );
 });

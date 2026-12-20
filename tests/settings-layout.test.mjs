@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
+import { evalSrc, makeDom } from './helpers.mjs';
 
 test('general actions are in the title bar and conditional rows disappear reversibly', () => {
-  const dom = new JSDOM('<body></body>', { runScripts: 'outside-only' });
+  const dom = makeDom('<body></body>');
   const w = dom.window;
-  w.eval(readFileSync('src/settings.js', 'utf8'));
+  evalSrc(w, ['settings.js']);
   const panel = w.document.createElement('div');
   panel.innerHTML = w.AniAmbientSettings.controlsHTML();
   w.document.body.append(panel);

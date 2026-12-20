@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
+import { makeDom, readSrc, waitFor } from './helpers.mjs';
 
-const bridge = readFileSync(new URL('../src/topbar-bridge.js', import.meta.url), 'utf8');
-const previewPlayer = readFileSync(new URL('../src/continue-preview-player.js', import.meta.url), 'utf8');
+const bridge = readSrc('topbar-bridge.js');
+const previewPlayer = readSrc('continue-preview-player.js');
 
 test('continue watching measures at Slick initialization and when the redesigned rail widens', async () => {
-  const dom = new JSDOM('<div id="continueWatch"></div>', {
-    url: 'https://ani.gamer.com.tw/',
-    runScripts: 'outside-only',
-  });
+  const dom = makeDom('<div id="continueWatch"></div>', 'https://ani.gamer.com.tw/');
   try {
     const { window } = dom;
     window.matchMedia = () => ({ matches: false });
@@ -44,10 +40,7 @@ test('continue watching measures at Slick initialization and when the redesigned
 });
 
 test('continue watching uses the loading slide count in Slick and restores the native options', async t => {
-  const dom = new JSDOM('<div id="continueWatch" class="slick-initialized"></div>', {
-    url: 'https://ani.gamer.com.tw/',
-    runScripts: 'outside-only',
-  });
+  const dom = makeDom('<div id="continueWatch" class="slick-initialized"></div>', 'https://ani.gamer.com.tw/');
   t.after(() => dom.window.close());
   const { window } = dom;
   window.matchMedia = () => ({ matches: false });
@@ -83,10 +76,7 @@ test('continue watching uses the loading slide count in Slick and restores the n
 });
 
 test('continue watch waits for a paid, muted playback frame at the resume time', async t => {
-  const dom = new JSDOM('<div id="ani_video"><video></video></div>', {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-    runScripts: 'outside-only',
-  });
+  const dom = makeDom('<div id="ani_video"><video></video></div>', 'https://ani.gamer.com.tw/animeVideo.php?sn=123');
   t.after(() => dom.window.close());
   const { window } = dom;
   const video = window.document.querySelector('video');
@@ -113,8 +103,7 @@ test('continue watch waits for a paid, muted playback frame at the resume time',
   };
   window.eval(previewPlayer);
   window.AniPrepareContinuePreviewFrame(145);
-  await new Promise(resolve => setTimeout(resolve, 100));
-  assert.equal(window.document.documentElement.dataset.aniContinuePreviewPhase, 'rating');
+  await waitFor(() => window.document.documentElement.dataset.aniContinuePreviewPhase === 'rating');
   assert.equal(plays, 0);
   ratingVisible = false;
   await new Promise(resolve => setTimeout(resolve, 100));
@@ -140,10 +129,7 @@ test('continue watch waits for a paid, muted playback frame at the resume time',
 
 test('continue watch auto-confirms the native rating prompt only when enabled', async t => {
   for (const enabled of [false, true]) {
-    const dom = new JSDOM('<div id="ani_video"><button class="choose-btn-agree">同意</button></div>', {
-      url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-      runScripts: 'outside-only',
-    });
+    const dom = makeDom('<div id="ani_video"><button class="choose-btn-agree">同意</button></div>', 'https://ani.gamer.com.tw/animeVideo.php?sn=123');
     t.after(() => dom.window.close());
     const { window } = dom;
     const player = window.document.querySelector('#ani_video');
@@ -159,10 +145,7 @@ test('continue watch auto-confirms the native rating prompt only when enabled', 
 });
 
 test('continue preview stops polling after the deadline instead of forever', async t => {
-  const dom = new JSDOM('<div id="ani_video"><video></video></div>', {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=123',
-    runScripts: 'outside-only',
-  });
+  const dom = makeDom('<div id="ani_video"><video></video></div>', 'https://ani.gamer.com.tw/animeVideo.php?sn=123');
   t.after(() => dom.window.close());
   const { window } = dom;
   // Non-VIP token: playback never becomes ready.
@@ -179,6 +162,5 @@ test('continue preview stops polling after the deadline instead of forever', asy
   await new Promise(resolve => setTimeout(resolve, 100));
   assert.equal(window.document.documentElement.dataset.aniContinuePreviewError, undefined);
   offset = 31000;
-  await new Promise(resolve => setTimeout(resolve, 120));
-  assert.equal(window.document.documentElement.dataset.aniContinuePreviewError, 'timeout');
+  await waitFor(() => window.document.documentElement.dataset.aniContinuePreviewError === 'timeout');
 });

@@ -1,16 +1,11 @@
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
+import { evalSrc, makeDom, readSrc } from './helpers.mjs';
 
-const entry = fs.readFileSync('src/page-entry.js', 'utf8');
+const entry = readSrc('page-entry.js');
 
 function createPage(t, { path = '/', referrer, reduced = false } = {}) {
-  const dom = new JSDOM('', {
-    url: 'https://ani.gamer.com.tw' + path,
-    referrer,
-    runScripts: 'outside-only',
-  });
+  const dom = makeDom('', 'https://ani.gamer.com.tw' + path, { referrer });
   t.after(() => dom.window.close());
   const w = dom.window;
   const frames = [];
@@ -53,7 +48,7 @@ test('the native maintenance page dismisses the opening and skips redesign', t =
   w.document.body.innerHTML = '<h1>系統維修中</h1><p>請關閉頁面後稍後再試</p>';
   w.eval(entry);
   assert(w.document.documentElement.dataset.aniBooting);
-  w.eval(fs.readFileSync('src/content.js', 'utf8'));
+  evalSrc(w, ['fetch-gate.js', 'content.js']);
   assert.equal(w.document.documentElement.dataset.aniSiteMaintenance, 'true');
   assert.equal(w.document.documentElement.dataset.aniBooting, undefined);
   assert.equal(w.document.querySelector('.ani-home-intro, .ani-ambientlight-page'), null);
@@ -143,7 +138,7 @@ test('internal navigation keeps its cover after parsing until both UI phases are
   assert(cover.classList.contains('ani-route-visible'));
   assert.equal(timers.size, 1);
   const [cleanup] = timers.values();
-  const css = fs.readFileSync('src/page-entry.css', 'utf8');
+  const css = readSrc('page-entry.css');
   const fadeMs = Number(css.match(/\.ani-route-cover\s*\{[^}]*transition:\s*opacity\s+(\d+)ms/)?.[1]);
   assert(fadeMs > 0 && cleanup.delay >= fadeMs && cleanup.delay <= fadeMs + 60);
   cleanup.callback();

@@ -1,7 +1,7 @@
-import fs from 'node:fs';
+import { readSrc } from './helpers.mjs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const source=file=>fs.readFileSync('src/'+file,'utf8');
+const source=readSrc;
 const context=vm.createContext({});vm.runInContext(source('black-bars.js'),context);
 const fixture=({left=0,right=0,top=0,bottom=0,black=false,uniform=false}={})=>{
  const data=new Uint8ClampedArray(96*54*4);

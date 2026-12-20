@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { readSrc } from './helpers.mjs';
 import test from 'node:test';
 
-const code = fs.readFileSync(new URL('../src/episode-data.js', import.meta.url), 'utf8');
+const code = readSrc('episode-data.js');
 const fetchEpisodeTitles = new Function(code + '\nreturn fetchEpisodeTitles;')();
 const fetchWorkSynopsis = new Function(code + '\nreturn fetchWorkSynopsis;')();
 

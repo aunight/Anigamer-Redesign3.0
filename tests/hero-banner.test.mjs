@@ -1,17 +1,16 @@
-import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { JSDOM } from 'jsdom';
+import { evalSrc, makeDom } from './helpers.mjs';
 
 function setup(prepare) {
-  const dom = new JSDOM('<body><div class="big_banner"><a href="animeVideo.php?sn=1"><img src="https://truth.bahamut.com.tw/a.jpg"></a></div></body>', { url: 'https://ani.gamer.com.tw/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = makeDom('<body><div class="big_banner"><a href="animeVideo.php?sn=1"><img src="https://truth.bahamut.com.tw/a.jpg"></a></div></body>', 'https://ani.gamer.com.tw/');
   const w = dom.window;
   w.matchMedia = () => ({ matches: true });
   w.URL.createObjectURL = () => 'blob:test'; w.URL.revokeObjectURL = () => {};
   w.HTMLImageElement.prototype.decode = async () => {};
   w.caches = { open: async () => ({ match: async () => new Response(new Blob(['image'], { type: 'image/jpeg' })) }) };
   prepare?.(w);
-  w.eval(fs.readFileSync('src/hero-banner.js', 'utf8'));
+  evalSrc(w, ['fetch-gate.js', 'hero-banner.js']);
   return dom;
 }
 

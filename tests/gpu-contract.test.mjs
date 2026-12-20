@@ -1,6 +1,6 @@
-import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { readSrc } from './helpers.mjs';
 // Validate allocation/API scheduling, not shader pixels or browser acceleration.
 const calls=[];
 const constants=new Map();
@@ -19,7 +19,7 @@ const gl=new Proxy({}, {get(_target,name){
 const listeners=new Map();
 const canvas={width:640,height:360,getContext:type=>type==='webgl2'?gl:null,addEventListener:(key,fn)=>listeners.set(key,fn),removeEventListener:key=>listeners.delete(key)};
 const context=vm.createContext({performance,console});
-vm.runInContext(fs.readFileSync('src/ambient-renderer.js','utf8'),context);
+vm.runInContext(readSrc('ambient-renderer.js'),context);
 const renderer=context.AniAmbientRenderer.create(canvas);
 assert.equal(renderer.kind,'gpu');assert.equal(renderer.acceleration,'hardware');
 const settings={radius:80,saturation:100,intensity:95,smoothing:0,method:'contour'};

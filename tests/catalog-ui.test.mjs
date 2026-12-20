@@ -1,16 +1,12 @@
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { JSDOM } from 'jsdom';
+import { evalSrc, makeDom, waitFor } from './helpers.mjs';
 
 test('related poster scores only fetch near the viewport', async t => {
   const cards = [101, 102].map(id => `<a class="theme-list-main" href="/animeVideo.php?sn=${id}"><div class="theme-img-block"><img class="theme-img"></div></a>`).join('');
-  const dom = new JSDOM(`<div id="BH_background"><section class="old_list"><div class="theme-list-block">${cards}</div></section></div>`, {
-    url: 'https://ani.gamer.com.tw/animeVideo.php?sn=99', runScripts: 'outside-only', pretendToBeVisual: true,
-  });
+  const dom = makeDom(`<div id="BH_background"><section class="old_list"><div class="theme-list-block">${cards}</div></section></div>`, 'https://ani.gamer.com.tw/animeVideo.php?sn=99');
   t.after(() => dom.window.close());
   const w = dom.window;
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
   const observed = new Map();
   w.IntersectionObserver = class {
     constructor(callback) { this.callback = callback; }
@@ -22,7 +18,7 @@ test('related poster scores only fetch near the viewport', async t => {
     requests.push(String(url));
     return { ok: true, text: async () => '' };
   };
-  for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  evalSrc(w, ['fetch-gate.js', 'settings.js', 'content.js']);
   const [first, second] = w.document.querySelectorAll('.theme-list-main');
   const posterRequests = () => requests.filter(url => /sn=10[12]$/.test(url));
   assert.deepEqual(posterRequests(), []);
@@ -36,15 +32,14 @@ test('catalog retains native actions, sorts loaded and late scores, and folds fi
   const group = (name) => `<section class="class_list"><div class="class-header"><h3>${name}</h3></div><ul><li class="now"><a href="#">全部</a></li><li><a href="#">動作</a></li></ul></section>`;
   const second = card.replace('sn=1','sn=2').replace('★ 4.9','★ 5.0');
   const html = `<body><div id="BH_background"><div class="big_banner">Banner</div><div class="container"><div class="animate-theme-list"><div class="ani-section-actions"><label><input type="checkbox" checked>依評分排序</label></div><div class="filter-section">${group('屬性')}<div class="class-wrapper">${group('類型')}${group('對象')}</div></div><div class="theme-list-block">${card}${second}</div></div><div class="page_control"><div class="page_number"><a class="now">1</a><a href="?page=2">2</a></div></div></div></div></body>`;
-  const dom = new JSDOM(html, { url: 'https://ani.gamer.com.tw/animeList.php', runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = makeDom(html, 'https://ani.gamer.com.tw/animeList.php');
   t.after(() => dom.window.close());
   const w = dom.window;
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.IntersectionObserver = class { observe() {} };
   let nativeClicks = 0;
   const nativeLink = w.document.querySelector('.class_list li:nth-child(2) a');
   nativeLink.addEventListener('click', e => { e.preventDefault(); nativeClicks++; });
-  for (const file of ['settings.js', 'content.js']) w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  evalSrc(w, ['fetch-gate.js', 'settings.js', 'content.js']);
   const d = w.document;
   assert(d.body.classList.contains('ani-catalog-page'));
   assert.equal(d.querySelectorAll('.ani-hover-outline').length,2,'shared card outlines initialize on the first render');
@@ -60,8 +55,7 @@ test('catalog retains native actions, sorts loaded and late scores, and folds fi
   d.querySelector('a[href$="sn=2"] .tm-acg-rating').textContent = '★ 3.0';
   await new Promise(resolve => setTimeout(resolve, 180));
   assert(d.querySelector('.theme-list-main').href.endsWith('sn=2'), 'scores do not shuffle cards during a loading batch');
-  await new Promise(resolve => setTimeout(resolve, 1100));
-  assert(d.querySelector('.theme-list-main').href.endsWith('sn=1'), 'late score updates reorder the list');
+  await waitFor(() => d.querySelector('.theme-list-main').href.endsWith('sn=1'), { timeout: 3000 });
   assert.equal(d.querySelector('.theme-img-block > .theme-number').textContent, '6 / 7 集');
   w.AniEnhancements = { storageGet: async () => ({ 1: { sn: '1', episode: '2', episodes: { 7: {} } } }) };
   d.dispatchEvent(new w.Event('ani-enhancements-ready'));
@@ -83,30 +77,24 @@ test('catalog retains native actions, sorts loaded and late scores, and folds fi
   assert.equal(d.querySelector('.page_control').hidden,true);
   w.fetch = async () => ({ok:true,text:async()=>`<div class="theme-list-block">${card}${card.replace('sn=1','sn=3')}</div><div class="page_number"><a class="now">2</a></div>`});
   d.querySelector('.ani-load-more').click();
-  await new Promise(resolve=>setTimeout(resolve,1800));
-  assert.equal(d.querySelectorAll('.theme-list-main').length,3,'infinite loading deduplicates existing works');
+  await waitFor(() => d.querySelectorAll('.theme-list-main').length === 3, { timeout: 4000 });
   assert(d.querySelector('.ani-load-more').hidden);
   const seasonal = d.querySelector('a[href$="sn=3"]');
   w.fetch = async () => ({ok:true,text:async()=>`<div class="season"><ul>${Array.from({length:10},(_,i)=>`<li><a>${50-i}</a></li>`).join('')}</ul><ul><li><a>99</a></li></ul></div>`});
   seasonal.querySelector('.theme-number').textContent = '共10集';
   seasonal.querySelector('.ani-watch-progress-badge').textContent = '看到第 50 話（最新第 50 話）';
-  await new Promise(resolve=>setTimeout(resolve,1800));
-  assert.equal(seasonal.querySelector('.theme-number').textContent,'10 / 10 集','cross-season episode labels map to this season instead of 50/10');
+  await waitFor(() => seasonal.querySelector('.theme-number').textContent === '10 / 10 集', { timeout: 4000 });
   seasonal.querySelector('.ani-watch-progress-badge').textContent = '看到第 99 話';
-  await new Promise(resolve=>setTimeout(resolve,1800));
-  assert.equal(seasonal.querySelector('.theme-number').textContent,'— / 10 集','an unmatched episode number cannot imply completion');
+  await waitFor(() => seasonal.querySelector('.theme-number').textContent === '— / 10 集', { timeout: 4000 });
 });
 
 test('catalog attributes accumulate across rapid clicks and reset together', async t => {
   const group = (label, values) => `<section class="class_list"><div class="class-header"><h3>${label}</h3></div><ul>${values.map(value => `<li><a href="?tags=${value}">${value}</a></li>`).join('')}</ul></section>`;
-  const dom = new JSDOM(`<div id="BH_background"><div class="animate-theme-list"><div class="filter-section">${group('屬性', ['全部', '動作', '奇幻'])}${group('類型', ['全部', '電影'])}</div><div class="theme-list-block"></div></div></div>`, {
-    url: 'https://ani.gamer.com.tw/animeList.php', runScripts: 'outside-only', pretendToBeVisual: true,
-  });
+  const dom = makeDom(`<div id="BH_background"><div class="animate-theme-list"><div class="filter-section">${group('屬性', ['全部', '動作', '奇幻'])}${group('類型', ['全部', '電影'])}</div><div class="theme-list-block"></div></div></div>`, 'https://ani.gamer.com.tw/animeList.php');
   const w = dom.window;
   t.after(() => w.close());
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.fetch = async () => ({ ok: true, text: async () => '<div class="theme-list-block"></div>' });
-  for (const file of ['settings.js', 'content.js', 'enhancements.js']) w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  evalSrc(w, ['fetch-gate.js', 'settings.js', 'content.js', 'enhancements.js']);
   w.AniEnhancements.initBrowseFilters();
   const [all, action, fantasy] = w.document.querySelectorAll('.ani-attribute-filter a');
   action.click();
@@ -128,9 +116,9 @@ test('catalog attributes accumulate across rapid clicks and reset together', asy
 
 test('catalog dates filter all pages and combine year with broadcast season', async t => {
   const card = (id, date) => `<a class="theme-list-main" href="animeRef.php?sn=${id}"><p class="theme-time">年份：${date}</p></a>`;
-  const dom = new JSDOM(`<body><div id="BH_background"><div class="animate-theme-list"><div class="filter-section"></div><div class="theme-list-block">${card(1,'2026/01')}${card(2,'2025/04')}${card(3,'2026')}</div></div><div class="page_control"><div class="page_number"><a class="now">2</a><a href="?page=3">3</a></div></div></div></body>`, {url:'https://ani.gamer.com.tw/animeList.php?page=2',runScripts:'outside-only',pretendToBeVisual:true});
+  const dom = makeDom(`<body><div id="BH_background"><div class="animate-theme-list"><div class="filter-section"></div><div class="theme-list-block">${card(1,'2026/01')}${card(2,'2025/04')}${card(3,'2026')}</div></div><div class="page_control"><div class="page_number"><a class="now">2</a><a href="?page=3">3</a></div></div></div></body>`, 'https://ani.gamer.com.tw/animeList.php?page=2');
   t.after(()=>dom.window.close());
-  const w=dom.window; w.matchMedia=()=>({matches:false,addEventListener(){}}); w.AbortSignal.timeout=()=>undefined;
+  const w=dom.window;  w.AbortSignal.timeout=()=>undefined;
   w.IntersectionObserver=class { observe(){} };
   const fetchedPages = [];
   w.fetch=async url=>{
@@ -141,7 +129,7 @@ test('catalog dates filter all pages and combine year with broadcast season', as
       : `<div class="theme-list-block">${card(4,'2026/10')}</div><div class="page_number"><a class="now">3</a></div>`;
     return {ok:true,text:async()=>html};
   };
-  for(const file of ['settings.js','content.js']) w.eval(fs.readFileSync(`src/${file}`,'utf8'));
+  evalSrc(w, ['fetch-gate.js', 'settings.js', 'content.js']);
   const d=w.document, year=d.querySelector('[aria-label="播出年份"]'), seasons=d.querySelector('[aria-label="播出季度"]');
   const currentYear = new Intl.DateTimeFormat('en', {year:'numeric', timeZone:'Asia/Taipei'}).format(new Date());
   assert.equal(year.options[1].value, currentYear, 'the newest choice is the current year in Taiwan');
@@ -150,7 +138,7 @@ test('catalog dates filter all pages and combine year with broadcast season', as
   year.value='2026'; year.dispatchEvent(new w.Event('change'));
   seasons.querySelector('[value="autumn"]').click();
   assert.equal(seasons.querySelector('[aria-pressed="true"]').textContent, '秋番');
-  await new Promise(resolve=>setTimeout(resolve,650));
+  await waitFor(() => fetchedPages.length === 2, { timeout: 3000 });
   assert.deepEqual(fetchedPages,['1','3'],'search scans earlier pages, passes empty results, and reuses the current page');
   assert.deepEqual([...d.querySelectorAll('.theme-list-main')].filter(c=>!c.hidden).map(c=>c.getAttribute('href')),['animeRef.php?sn=4']);
   assert.match(d.querySelector('.ani-catalog-date-status').textContent,/已搜尋全部頁面/);

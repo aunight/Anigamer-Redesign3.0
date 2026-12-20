@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readSrc } from './helpers.mjs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const worker = readFileSync(new URL('../src/hero-cache-worker.js', import.meta.url), 'utf8');
+const worker = readSrc('hero-cache-worker.js');
 const sender = { frameId: 0, url: 'https://ani.gamer.com.tw/animeVideo.php?sn=10831' };
 const message = { type: 'ani-fetch-merch-catalog', keyword: '史萊姆 & 朋友' };
 

@@ -1,12 +1,9 @@
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url);const {JSDOM}=require('jsdom');
-const dom=new JSDOM('<body><div class="top_sky"><div class="sky"><div class="container-player"></div></div></div><div id="BH_background"><div class="container-player"><section class="player"><div class="videoframe"><div class="video"><div id="video-container"><div id="ani_video" class="video-js"><video class="vjs-tech"></video><div class="vjs-control-bar"></div></div></div></div></div><div class="subtitle"></div></section><div class="anime-title"><div class="season"><ul><li><a href="#">1</a></li></ul></div></div></div></div></body>',{url:'https://ani.gamer.com.tw/animeVideo.php?sn=48204',runScripts:'outside-only',pretendToBeVisual:true});
+import { evalSrc, makeDom } from './helpers.mjs';
+const dom=makeDom('<body><div class="top_sky"><div class="sky"><div class="container-player"></div></div></div><div id="BH_background"><div class="container-player"><section class="player"><div class="videoframe"><div class="video"><div id="video-container"><div id="ani_video" class="video-js"><video class="vjs-tech"></video><div class="vjs-control-bar"></div></div></div></div></div><div class="subtitle"></div></section><div class="anime-title"><div class="season"><ul><li><a href="#">1</a></li></ul></div></div></div></div></body>', 'https://ani.gamer.com.tw/animeVideo.php?sn=48204');
 const fixtures=dom.window.document.querySelector('#BH_background .container-player');
 fixtures.insertAdjacentHTML('beforeend','<section class="data">資料</section><div class="old_list">相關動畫</div><div class="animate-theme-list"><div class="theme-extend-block"><article class="extend-card">新聞</article></div></div><div id="w-post-box">留言</div>');
-const w=dom.window;w.matchMedia=()=>({matches:false,addEventListener(){}});
-w.sessionStorage.setItem('aniPreviousBackground','silk');
+const w=dom.window;w.sessionStorage.setItem('aniPreviousBackground','silk');
 const playerBar=w.document.querySelector('.vjs-control-bar');
 playerBar.innerHTML='<div class="control-bar-leftbtn"><button class="vjs-play-control"><span class="vjs-icon-placeholder"></span></button></div><div class="danmutext_area"><button class="danmu-send_btn">送出</button></div><div class="control-bar-rightbtn"><button class="vjs-fullscreen-control"><span class="vjs-icon-placeholder"></span></button></div>';
 let sent=0;playerBar.querySelector('.danmu-send_btn').addEventListener('click',()=>sent++);
@@ -30,7 +27,7 @@ w.IntersectionObserver = class {
 const danmuSidebar = w.document.querySelector('.subtitle');
 danmuSidebar.innerHTML = '<div id="ani-tab-content-1"><div class="anime-tip"><div>本動畫共 433 筆彈幕</div></div></div>';
 const nativeDanmuCount = danmuSidebar.querySelector('.anime-tip > div');
-for(const file of ['settings.js','topbar-bridge.js','content.js'])w.eval(fs.readFileSync('src/'+file,'utf8'));
+evalSrc(w, ['fetch-gate.js', 'settings.js', 'topbar-bridge.js', 'content.js']);
 assert.equal(danmuSidebar.querySelector('.anime-tip > div'), nativeDanmuCount);
 const sendButton=playerBar.querySelector('.danmu-send_btn');
 assert.equal(sendButton.getAttribute('aria-label'),'發送彈幕');
