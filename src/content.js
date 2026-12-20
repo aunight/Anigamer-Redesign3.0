@@ -4027,7 +4027,7 @@
                 margin: 0 !important; padding: 0 !important; border: 0 !important;
                 box-sizing: border-box !important; transform: none !important;
               }
-              #video-container { position: fixed !important; z-index: 2147483647 !important; overflow: hidden !important; }
+              #video-container { position: fixed !important; z-index: 10000 !important; overflow: hidden !important; }
               #ani_video, #ani_video video.vjs-tech { position: absolute !important; }
               #ani_video video.vjs-tech { object-fit: cover !important; object-position: center !important; }
               html[data-ani-continue-preview-ready] #ani_video .vjs-tech,
@@ -7396,7 +7396,7 @@
             retryButton = document.createElement('button');
             retryButton.type = 'button';
             retryButton.textContent = '廣告尚未開始 · 重新載入播放頁';
-            retryButton.style.cssText = 'position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:10001;background:#172536ed;color:white;border:1px solid #ffffff38;border-radius:24px;padding:10px 16px;font-size:14px;cursor:pointer';
+            retryButton.style.cssText = 'position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:var(--ani-z-modal,3000);background:#172536ed;color:white;border:1px solid #ffffff38;border-radius:24px;padding:10px 16px;font-size:14px;cursor:pointer';
             retryButton.onclick = () => location.reload();
             aniPlayer.append(retryButton);
           }, 15000);

@@ -230,7 +230,7 @@
       cover.className = 'ani-route-cover';
       cover.setAttribute('aria-hidden', 'true');
       const coverBg = root.classList.contains('ani-light-mode') ? '#eaf1f8' : '#111c2b';
-      cover.style.cssText = `position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:${coverBg};`;
+      cover.style.cssText = `position:fixed;inset:0;z-index:var(--ani-z-modal,3000);pointer-events:none;background:${coverBg};`;
       coverUntilReady(cover, false);
       return;
     }

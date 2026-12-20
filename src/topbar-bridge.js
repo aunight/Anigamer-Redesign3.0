@@ -295,7 +295,7 @@
         'border-radius:10px',
         'box-shadow:0 14px 36px rgba(0,0,0,.48)',
         'pointer-events:none',
-        'z-index:2147483640',
+        'z-index:calc(var(--ani-z-cover,10000) - 1)',
       ].join(';');
       document.body.append(node);
       preview = node;

@@ -4302,7 +4302,7 @@ body.ani-ambientlight-ui .dialogify:not(.ani-share-dialog) :is(.btn, button, .di
   left: 50%;
   margin: 0;
   transform: translate(-50%, calc(-50% + 8px));
-  z-index: 2147483647;
+  z-index: var(--ani-z-cover);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -4647,7 +4647,7 @@ body.ani-ambientlight-ui #BH_background .plus_imagetool_box .plus_button_box:is(
   max-width: calc(100vw - 48px) !important;
   height: auto !important;
   max-height: min(86vh, 780px) !important;
-  z-index: 2147483500 !important;
+  z-index: calc(var(--ani-z-modal) + 1) !important;
   border-radius: 20px !important;
   padding: 20px !important;
   background: rgba(15, 24, 36, 0.96) !important;
@@ -4704,7 +4704,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #ani_video.ani-vid
 /* Auto mini picture-in-picture at bottom-right, topmost layer, resizable, no glow */
 body #BH_background :is(.container-player, section.player, .videoframe, .video, #video-container):has(#ani_video.ani-mini-pip) {
   position: relative !important;
-  z-index: 2147483000 !important;
+  z-index: var(--ani-z-modal) !important;
   isolation: auto !important;
 }
 body #BH_background #ani_video.ani-mini-pip {
@@ -4717,7 +4717,7 @@ body #BH_background #ani_video.ani-mini-pip {
   max-width: calc(100vw - 116px) !important;
   height: auto !important;
   aspect-ratio: 16 / 9 !important;
-  z-index: 2147483000 !important;
+  z-index: var(--ani-z-modal) !important;
   border-radius: 14px !important;
   overflow: hidden !important;
   background: #000 !important;
@@ -5216,7 +5216,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background 
 :root:is(:fullscreen, :-webkit-full-screen) #BH_background :is(section.player, .videoframe, #video-container, #ani_video, .video),
 body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullscreen #BH_background :is(section.player, .videoframe, #video-container, #ani_video, .video) {
   isolation: auto !important;
-  z-index: 2147483000 !important;
+  z-index: var(--ani-z-modal) !important;
   border: 0 !important;
   box-shadow: none !important;
   outline: none !important;
@@ -5751,8 +5751,6 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-region-to
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-player-settings-drawer {
   border-radius: 14px !important;
   background: rgba(18, 30, 44, 0.56) !important;
-  backdrop-filter: blur(20px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(135%) !important;
   border: 1px solid rgba(216, 236, 255, 0.14) !important;
   overflow: hidden !important;
 }
@@ -7773,7 +7771,7 @@ body.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow:not(.ani-is-ful
   body.ani-layout-nav.ani-ambientlight-page.ani-ambientlight-ui.ani-is-fullwindow.ani-theater-menu-open:not(.ani-is-fullscreen, .fullscreen) .top_sky .mainmenu > .container-player > ul {
     translate: 0 0;
     pointer-events: auto;
-    z-index: 2147483601 !important;
+    z-index: calc(var(--ani-z-toast) + 1) !important;
     -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
     backdrop-filter: blur(20px) saturate(140%) !important;
   }
@@ -10872,7 +10870,7 @@ body.ani-layout-comments #BH_background #w-post-box .c-reply__editor > :is(.repl
 }
 body.ani-layout-comments > .pswp.pswp--open {
   position: fixed;
-  z-index: 2147483647;
+  z-index: var(--ani-z-cover);
 }
 
 body.ani-layout-comments > .pswp .pswp__img {
@@ -14802,7 +14800,7 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientligh
     inset: 0 0 auto !important;
     width: auto !important;
     height: 68px !important;
-    z-index: 2147483600 !important;
+    z-index: var(--ani-z-toast) !important;
     translate: 0 -110%;
     opacity: 0;
     pointer-events: none;

@@ -8,6 +8,13 @@
   --ani-muted: #b6cbd2;
   --ani-accent: #3dafb6;
   --ani-line: rgba(146, 195, 207, 0.24);
+  /* z-index tiers (audit #10): use these instead of extreme literals.
+     Deliberate 1-apart layering uses calc(var(--ani-z-*) + 1). */
+  --ani-z-nav: 1000;
+  --ani-z-drawer: 2000;
+  --ani-z-modal: 3000;
+  --ani-z-toast: 4000;
+  --ani-z-cover: 10000;
 }
 body.ani-ambientlight-page {
   font-family: var(--ani-font, system-ui, 'Microsoft JhengHei', sans-serif) !important;
@@ -166,7 +173,7 @@ body.ani-layout-watch :is(.videoframe:has(.vjs-fullscreen), :fullscreen .videofr
   max-height: 100dvh !important;
   margin: 0 !important;
   padding: 0 !important;
-  z-index: 9999 !important;
+  z-index: var(--ani-z-nav) !important;
 }
 /* Video.js 8 mounts a custom <video-js> element. Give it a real box so
    absolute controls share the video bounds, including native fullscreen. */
@@ -2782,7 +2789,7 @@ body.ani-layout-comments #w-post-box .webview_commendlist {
 }
 .ani-view-settings-panel {
   position: fixed;
-  z-index: 2147483600;
+  z-index: var(--ani-z-toast);
   top: 76px;
   right: max(16px, calc((100vw - 1600px) / 2));
   width: min(340px, calc(100vw - 24px));

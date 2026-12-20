@@ -989,7 +989,7 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 /* 八、審查後補強 */
 /* 面板不透明度下限 0.85：加上模糊後，淺色頁面與影片黑底上的說明文字仍可達 AA。 */
 body .ani-view-settings-panel {
-  z-index: 2147483000;
+  z-index: var(--ani-z-modal);
 }
 .ani-view-settings-panel input::placeholder {
   color: var(--ani-editor-muted) !important;
@@ -1200,7 +1200,7 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   position: fixed;
   inset: 0;
   margin: auto;
-  z-index: 10000;
+  z-index: var(--ani-z-drawer);
   box-sizing: border-box;
   inline-size: min(760px, calc(100vw - 32px));
   max-block-size: calc(100dvh - 32px);

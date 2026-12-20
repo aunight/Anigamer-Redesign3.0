@@ -50,7 +50,7 @@ html[data-ani-episode-preview='true'] #BH_background .ani-season-more-btn {
 .ani-home-intro {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  z-index: var(--ani-z-modal, 3000);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -101,7 +101,7 @@ html[data-ani-episode-preview='true'] #BH_background .ani-season-more-btn {
   .ani-home-intro { transition: none; }
   .ani-logo-layer, .ani-home-intro::before, .ani-home-intro::after { animation: none; }
 }
-.ani-route-cover { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: #111c2b; transition: opacity 240ms cubic-bezier(.2,.65,.3,1); }
+.ani-route-cover { position: fixed; inset: 0; z-index: var(--ani-z-modal, 3000); pointer-events: none; background: #111c2b; transition: opacity 240ms cubic-bezier(.2,.65,.3,1); }
 .ani-route-visible { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .ani-route-cover { transition: none; } }
 html.ani-light-mode .ani-home-intro { background: radial-gradient(ellipse at center, #f6fafe, #e4eef7 72%); }
