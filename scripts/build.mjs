@@ -4,12 +4,11 @@ import { execFileSync } from 'node:child_process';
 import { transform as esbuildTransform } from 'esbuild';
 
 const root = process.cwd();
-const { format } = await import('prettier');
 // Minify release artifacts (extension bundles and the userscript body) so the
 // 1 MB content.js, 810 KB ui-repairs.css and ~2 MB userscript ship smaller
 // without changing runtime behaviour. Source files stay readable; tests eval
-// src, not dist. Set ANI_NO_MINIFY=1 to keep the old Prettier-formatted
-// output for debugging. Cross-file communication goes through globalThis.*
+// src, not dist. Set ANI_NO_MINIFY=1 to keep the unminified output
+// for debugging. Cross-file communication goes through globalThis.*
 // properties and there are no inline HTML handlers, so identifier mangling
 // cannot break a reference.
 const MINIFY = !process.env.ANI_NO_MINIFY;
@@ -66,12 +65,9 @@ for (const [name, file] of Object.entries(externalResources)) {
 const version = JSON.parse(
   fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'),
 ).version;
-const animateRoot = path.join(root,'node_modules','animate.css');
-const animateLicense = fs.readFileSync(path.join(animateRoot,'LICENSE'),'utf8');
-const motionCss = `/*! Animate.css 4.1.1 | https://animate.style/\n${animateLicense.replaceAll('*/','* /')}*/\n` +
-  ['_vars.css','_base.css','fading_entrances/fadeIn.css','fading_exits/fadeOut.css']
-    .map(file=>fs.readFileSync(path.join(animateRoot,'source',file),'utf8').replace(/\.([a-z][\w-]*)/g,'.animate__$1')).join('\n');
-fs.writeFileSync(path.join(source,'motion.css'),motionCss);
+// src/motion.css is the committed source (Animate.css 4.1.1 subset,
+// license header retained in the file); no animate.css dependency.
+const motionCss = fs.readFileSync(path.join(source,'motion.css'),'utf8');
 const blackBars = fs.readFileSync(path.join(source, 'black-bars.js'), 'utf8');
 const entryCss = motionCss + '\n' + fs.readFileSync(path.join(source, 'page-entry.css'), 'utf8');
 const favicon = 'data:image/png;base64,' + fs.readFileSync(path.join(source, 'icon-32.png')).toString('base64');
@@ -222,13 +218,7 @@ if (MINIFY) {
   if (markerAt < 0) throw new Error('Userscript body marker not found; refusing to minify.');
   userscript = bundled.slice(0, markerAt + 2) + (await minifyJs(bundled.slice(markerAt + 2)));
 } else {
-  const formattedUserscript = await format(bundled, {
-    parser: 'babel',
-    singleQuote: true,
-    printWidth: 160,
-  });
-  // Keep the source modules' formatting when Prettier pushes the bundle over the upload limit.
-  userscript = Buffer.byteLength(formattedUserscript, 'utf8') <= userscriptLimit ? formattedUserscript : bundled;
+  userscript = bundled;
 }
 const userscriptSize = Buffer.byteLength(userscript, 'utf8');
 if (userscriptSize > userscriptLimit) {
