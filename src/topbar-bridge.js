@@ -7,6 +7,10 @@
     const replyEndpoint = 'https://wall.gamer.com.tw/app/v1/reply_detail.php';
     const triggerSelector = '#w-post-box [data-morereply]';
     const prefetched = new Map();
+    const dropPrefetch = (key, entry) => {
+      if (prefetched.get(key) === entry) prefetched.delete(key);
+      clearTimeout(entry.expiryTimer);
+    };
     let transportInstalled = false;
     let hoverTimer;
     const requestReplies = (jquery, url) => new Promise((resolve, reject) => {
@@ -21,7 +25,7 @@
         const key = url.searchParams.get('commentId');
         const entry = prefetched.get(key);
         if (!entry || [...url.searchParams].length !== 1) return;
-        prefetched.delete(key);
+        dropPrefetch(key, entry);
         if (Date.now() >= entry.expires) return;
         let aborted = false;
         return {
@@ -45,24 +49,41 @@
       if (!transportInstalled) installTransport(jquery);
       prefetched.delete(key);
       const entry = { expires: Date.now() + 30000, images: [] };
+      // Expire actively: without a timer the decoded preload images stayed
+      // resident until another hover happened to evict the entry.
+      entry.expiryTimer = setTimeout(() => {
+        if (prefetched.get(key) !== entry) return;
+        dropPrefetch(key, entry);
+        for (const image of entry.images) image.removeAttribute('src');
+        entry.images.length = 0;
+      }, 30000);
       entry.request = requestReplies(jquery, replyEndpoint + '?commentId=' + key).then(response => {
         const replies = JSON.parse(response.body).comments;
         if (!Array.isArray(replies)) throw new Error('Replies unavailable');
-        const urls = new Set(replies.slice(0, 12).flatMap(reply => [reply?.propic, reply?.image?.B]));
-        for (const url of urls) {
-          if (!/^https:\/\/(?:[\w-]+\.)?bahamut\.com\.tw\//i.test(url || '')) continue;
-          const image = new Image();
-          image.src = url;
-          image.decode?.().catch(() => {});
-          entry.images.push(image);
+        const avatars = new Set(replies.slice(0, 12).map(reply => reply?.propic));
+        const attachments = new Set(replies.slice(0, 12).map(reply => reply?.image?.B));
+        for (const [urls, decode] of [[avatars, true], [attachments, false]]) {
+          for (const url of urls) {
+            if (!/^https:\/\/(?:[\w-]+\.)?bahamut\.com\.tw\//i.test(url || '')) continue;
+            const image = new Image();
+            image.src = url;
+            // Attachment images can be large; warm the HTTP cache only and
+            // let the browser decode when the replies actually render.
+            if (decode) image.decode?.().catch(() => {});
+            entry.images.push(image);
+          }
         }
         return response;
       });
-      entry.request.catch(() => {
-        if (prefetched.get(key) === entry) prefetched.delete(key);
-      });
+      entry.request.catch(() => dropPrefetch(key, entry));
       prefetched.set(key, entry);
-      if (prefetched.size > 6) prefetched.delete(prefetched.keys().next().value);
+      if (prefetched.size > 6) {
+        const oldestKey = prefetched.keys().next().value;
+        const oldest = prefetched.get(oldestKey);
+        dropPrefetch(oldestKey, oldest);
+        for (const image of oldest.images) image.removeAttribute('src');
+        oldest.images.length = 0;
+      }
     };
     document.addEventListener('pointerover', event => {
       const trigger = event.target.closest?.(triggerSelector);

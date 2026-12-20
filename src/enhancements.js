@@ -3512,13 +3512,14 @@
           const sender = row.dataset.aniSender || extractDanmuSender(row);
           if (sender) row.dataset.aniSender = sender;
           const senderLabel = row.querySelector(':scope > div:nth-child(2) .name');
-          if (senderLabel && !senderLabel.querySelector('.ani-danmu-sender-icon')) {
+          if (senderLabel && !senderLabel.classList.contains('ani-danmu-sender-label')) {
             const account = senderLabel.textContent.trim().replace(/^ID(?:\s*[:：]\s*|\s+)/i, '');
             if (account) {
+              // Icon is a CSS ::before mask; per-row span+svg nodes added
+              // ~4 DOM nodes x thousands of danmu rows.
               senderLabel.classList.add('ani-danmu-sender-label');
               senderLabel.title = '彈幕發送者';
-              senderLabel.innerHTML = `<span class="ani-danmu-sender-icon">${enhIcon('<circle cx="12" cy="8" r="3.2"/><path d="M5 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/>', 18)}</span>`;
-              senderLabel.append(account);
+              senderLabel.textContent = account;
             }
           }
           const nativeMute = row.querySelector('.edit.mute');
