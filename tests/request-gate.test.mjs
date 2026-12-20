@@ -1,13 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evalSrc, makeDom } from './helpers.mjs';
-test('extension enrichment deduplicates, serializes and stops queued requests after 429',async()=>{
+test('extension enrichment deduplicates, caps concurrency and stops queued requests after 429',async()=>{
  const dom=makeDom('', 'https://ani.gamer.com.tw/'),w=dom.window;
  let calls=0,active=0,max=0;
  w.fetch=async(input,init)=>{if(input==='/limited')assert.equal(init.signal.aborted,false);calls++;active++;max=Math.max(max,active);await new Promise(r=>setTimeout(r,5));active--;return {status:calls===2?429:200};};
  evalSrc(w, ['fetch-gate.js']);
  const first=w.AniAmbientFetch('/a'),duplicate=w.AniAmbientFetch('/a');await Promise.all([first,duplicate]);assert.equal(calls,1);
- const results=await Promise.allSettled([w.AniAmbientFetch('/limited',{timeoutMs:100}),w.AniAmbientFetch('/queued')]);assert.equal(results[0].value.status,429);assert.equal(results[1].status,'rejected');assert.equal(calls,2);assert.equal(max,1);assert(Number(w.sessionStorage.getItem('aniRequestCooldown'))>Date.now());w.close();
+ const results=await Promise.allSettled([w.AniAmbientFetch('/limited',{timeoutMs:100}),w.AniAmbientFetch('/queued')]);assert.equal(results[0].value.status,429);assert.equal(results[1].status,'rejected');assert.equal(calls,2);assert(max<=4);assert(Number(w.sessionStorage.getItem('aniRequestCooldown'))>Date.now());w.close();
+});
+test('distinct requests run in parallel up to the in-flight cap',async()=>{
+ const dom=makeDom('', 'https://ani.gamer.com.tw/'),w=dom.window;
+ let active=0,max=0;
+ w.fetch=async()=>{active++;max=Math.max(max,active);await new Promise(r=>setTimeout(r,400));active--;return {status:200,ok:true,clone(){return this;}};};
+ evalSrc(w, ['fetch-gate.js']);
+ await Promise.all([0,1,2,3,4,5].map(i=>w.AniAmbientFetch('/p'+i)));
+ assert(max>1&&max<=4,`max in flight ${max}`);w.close();
 });
 test('failed responses are evicted so the same URL can retry',async()=>{
  const dom=makeDom('', 'https://ani.gamer.com.tw/'),w=dom.window;
