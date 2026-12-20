@@ -35,3 +35,19 @@ test('failed responses are evicted so the same URL can retry',async()=>{
  assert.equal((await w.AniAmbientFetch('/flaky')).status,200);
  assert.equal(calls,2);w.close();
 });
+test('full-page HTML fetches cap at 2 in flight while API JSON uses the full cap',async()=>{
+ const dom=makeDom('', 'https://ani.gamer.com.tw/'),w=dom.window;
+ let heavyActive=0,heavyMax=0,apiActive=0,apiMax=0;
+ w.fetch=async(input)=>{const heavy=!String(input).includes('api.gamer.com.tw');
+  if(heavy){heavyActive++;heavyMax=Math.max(heavyMax,heavyActive);}else{apiActive++;apiMax=Math.max(apiMax,apiActive);}
+  await new Promise(r=>setTimeout(r,400));
+  if(heavy)heavyActive--;else apiActive--;
+  return {status:200,ok:true,clone(){return this;}};};
+ evalSrc(w, ['fetch-gate.js']);
+ await Promise.all([
+  ...[0,1,2,3].map(i=>w.AniAmbientFetch('animeVideo.php?sn='+i)),
+  ...[0,1].map(i=>w.AniAmbientFetch('https://api.gamer.com.tw/anime/v1/video.php?videoSn='+i)),
+ ]);
+ assert.equal(heavyMax,2,`heavy max in flight ${heavyMax}`);
+ assert.ok(apiMax>=1,`api max in flight ${apiMax}`);w.close();
+});

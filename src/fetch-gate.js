@@ -5,30 +5,39 @@
   // Loaded before hero-banner.js and content.js (manifest document_start entry,
   // build core order) so both share this single implementation.
   // Up to 4 requests in flight, starts spaced at least 150ms apart (a caller
-  // can ask for wider spacing via getInterval). The old fully-serial 400ms
-  // queue made hero metadata + per-card scores take seconds to settle.
+  // can ask for wider spacing via getInterval). Full-page HTML fetches
+  // (episode pages for scores/metadata) are capped at 2 in flight: four
+  // page bodies plus DOMParser trees at once was a visible memory peak on
+  // the watch page, while small API JSON stays at the full cap.
   globalThis.AniAmbientFetch ||= (() => {
-    const pending = new Map(), waiters = [];
-    let startTail = Promise.resolve(), last = 0, blockedUntil = 0, active = 0;
+    const pending = new Map(), waiters = new Set();
+    let last = 0, blockedUntil = 0, active = 0, heavyActive = 0;
     try { blockedUntil = Number(sessionStorage.getItem('aniRequestCooldown') || 0); } catch {}
+    const isHeavy = (key) => !key.includes('api.gamer.com.tw');
+    const wake = () => {
+      for (const resolve of [...waiters]) resolve();
+      waiters.clear();
+    };
     return (input, init, getInterval) => {
       const key = String(input);
       if (pending.has(key)) return pending.get(key).then(r => r.clone ? r.clone() : r);
+      const heavy = isHeavy(key);
       const task = (async () => {
-        // Serialize only the start decision (slot + spacing), not the fetch.
-        let releaseStart;
-        const myTurn = new Promise(resolve => { releaseStart = resolve; });
-        const prev = startTail;
-        startTail = myTurn;
-        await prev.catch(() => {});
-        while (active >= 4) await new Promise(resolve => waiters.push(resolve));
-        let delay;
-        while ((delay = Math.max(150, getInterval?.() || 0) - (Date.now() - last)) > 0) {
-          await new Promise(resolve => setTimeout(resolve, Math.min(delay, 100)));
+        // Claim a slot atomically (no await between check and claim) so a
+        // queued heavy request never blocks light API requests behind it.
+        for (;;) {
+          const spacingWait = Math.max(150, getInterval?.() || 0) - (Date.now() - last);
+          if (active < 4 && (!heavy || heavyActive < 2) && spacingWait <= 0) {
+            last = Date.now();
+            active++;
+            if (heavy) heavyActive++;
+            break;
+          }
+          await new Promise(resolve => {
+            waiters.add(resolve);
+            setTimeout(resolve, Math.min(Math.max(spacingWait, 10), 100));
+          });
         }
-        last = Date.now();
-        active++;
-        releaseStart();
         try {
           if (blockedUntil > Date.now()) throw new Error('Extension requests paused after rate limit');
           const { timeoutMs, ...requestInit } = init || {};
@@ -41,7 +50,8 @@
           return response;
         } finally {
           active--;
-          waiters.shift()?.();
+          if (heavy) heavyActive--;
+          wake();
         }
       })();
       pending.set(key, task);

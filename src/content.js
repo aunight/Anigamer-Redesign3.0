@@ -3606,7 +3606,7 @@
             if (link.isConnected) renderMetadata(link, meta);
           }).catch(() => {});
         }
-      }, { rootMargin: '1100px 0px' }) : null;
+      }, { rootMargin: '200px 0px' }) : null;
       const cards = document.createDocumentFragment();
       while (pool.length && cards.childElementCount < 48) {
         const [[href, item]] = pool.splice(Math.floor(Math.random() * pool.length), 1);
