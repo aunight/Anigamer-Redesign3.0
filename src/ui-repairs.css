@@ -57,6 +57,12 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.animate-theme
   padding: 0 !important; overflow: visible !important; border-radius: var(--ani-radius,12px) !important;
   transform: none !important;
 }
+/* Offscreen poster cards skip rendering (and cover decode) until they near
+   the viewport. Hover/focus forces visible so glow overflow is never clipped. */
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.animate-theme-list, .old_list) .theme-list-main.ani-poster-card:not(:hover, :focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 420px;
+}
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.animate-theme-list, .old_list) .theme-list-main.ani-poster-card .anime-detail-block {
   --ani-poster-footer-radius: var(--ani-radius,12px);
   position: relative !important; inset: auto !important;
