@@ -156,9 +156,28 @@
         try {
           if (!(pre.complete && pre.naturalWidth > 0)) await pre.decode();
           decodedImages.set(entry.image, pre);
+          pruneHeroCache();
         } catch {}
       })().finally(() => preloadingImages.delete(entry.image));
       preloadingImages.set(entry.image, task);
+    };
+    // Keep only the current and next decoded images; retaining all ten
+    // carousel frames cost tens of MB of decoded bitmap memory. The
+    // Cache Storage copy stays (disk only) so revisits still hit it.
+    const pruneHeroCache = () => {
+      if (index < 0 || entries.length < 3) return;
+      const keep = new Set([
+        entries[index]?.image,
+        entries[(index + 1) % entries.length]?.image,
+      ]);
+      for (const key of [...decodedImages.keys()]) {
+        if (!keep.has(key)) decodedImages.delete(key);
+      }
+      for (const [key, url] of [...objectUrls]) {
+        if (keep.has(key)) continue;
+        objectUrls.delete(key);
+        URL.revokeObjectURL(url);
+      }
     };
     const preloadNeighbors = (currentIndex) => {
       if (!inViewport || document.hidden || entries.length < 2) return;
@@ -326,6 +345,7 @@
       };
       loadMetaIdle(entry);
       loadMetaIdle(entries[(index + 1) % entries.length]);
+      pruneHeroCache();
       schedule();
       setTimeout(() => preloadNeighbors(index), firstPaint ? 180 : 0);
     }
