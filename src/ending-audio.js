@@ -506,6 +506,10 @@
     '53036': {
       op: { startTime: 89, endTime: 179, skipType: 'op', source: 'manual' },
     },
+    // 和沒有信徒的女神大人一起攻略異世界 EP.11: OP runs 1:05-2:34.
+    '53322': {
+      op: { startTime: 65, endTime: 154, skipType: 'op', source: 'manual' },
+    },
     // 螢火蟲的出嫁 EP.11: ED runs 21:25 to the end (22:55), no post-credit scene.
     '53496': {
       ed: { startTime: 1285, endTime: 1375, hasFollowingScene: false, skipType: 'ed', source: 'manual' },
