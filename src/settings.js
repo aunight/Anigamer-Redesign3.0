@@ -1141,7 +1141,7 @@
     for (const group of root.querySelectorAll('.ani-settings-fields')) {
       const rows = [...group.children].filter(element => !element.hidden);
       const control = row => row?.matches('.ani-setting-row:not(.ani-setting-wide)')
-        ? row.querySelector('input[type="checkbox"], input[type="range"], select:not([hidden])')
+        ? row.querySelector('input[type="checkbox"], input[type="range"], select:not([hidden]), .ani-custom-select-btn')
         : null;
       const paired = new Set();
       for (let i = 0; i + 1 < rows.length; i++) {
