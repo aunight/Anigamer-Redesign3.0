@@ -14813,7 +14813,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3','3.19.4','3.19.5','3.19.6','3.19.7'].includes(version)) return;
+    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3','3.19.4','3.19.5','3.19.6','3.19.7','3.19.8'].includes(version)) return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14829,10 +14829,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.7 更新日誌</h2>' +
-          '<ul><li>一般設定首頁新增「毛玻璃畫質」四段：自動／高畫質／平衡／實心省電。</li><li>卡片膠囊毛玻璃只在進入視窗時啟用，更省 GPU。</li><li>和沒有信徒的女神大人一起攻略異世界 EP.11 片頭跳過校正為 1:05–2:34。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.8 更新日誌</h2>' +
+          '<ul><li>修復一般設定兩個「首頁」子頁籤與毛玻璃畫質版面。</li><li>一般設定首頁新增「毛玻璃畫質」四段：自動／高畫質／平衡／實心省電。</li><li>卡片膠囊毛玻璃只在進入視窗時啟用，更省 GPU。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3197-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3198-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

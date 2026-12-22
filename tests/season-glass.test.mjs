@@ -25,6 +25,8 @@ test('one-click blur and glow off sits first in general settings', () => {
   const toggle = html.indexOf('一鍵關閉模糊與動態光');
   assert.ok(toggle > -1, 'toggle renders in settings panel');
   assert.ok(toggle < html.indexOf('顯示首頁 Banner'), 'toggle sits above home banner');
+  assert.equal((html.match(/<span>首頁<\/span>/g) || []).length, 1, 'only one home sub-tab');
+  assert.ok(html.indexOf('毛玻璃畫質') > toggle, 'glass quality renders after one-click toggle');
 });
 
 test('glassQuality defaults to auto and normalizes valid quality tiers', () => {

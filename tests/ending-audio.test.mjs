@@ -10,8 +10,8 @@ const { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist } 
   { location: { pathname: '/' }, URL },
 );
 
-test('3.19.7 update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
-  const version = '3.19.7';
+test('3.19.8 update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
+  const version = '3.19.8';
   const open = async ({ existing = false, seen } = {}) => {
     const dom = new JSDOM('<main id="BH_background"></main>', {
       url: 'https://ani.gamer.com.tw/index.php', runScripts: 'outside-only', pretendToBeVisual: true,
@@ -31,7 +31,7 @@ test('3.19.7 update notes appear once on an existing installation and stay hidde
   const fresh = await open();
   try {
     const notice = updated.window.document.querySelector('.ani-update-notice');
-    assert.ok(notice?.textContent.includes('3.19.7 更新日誌'));
+    assert.ok(notice?.textContent.includes('3.19.8 更新日誌'));
     assert.ok(notice.matches('dialog[open]') && notice.querySelector('h2 > svg[aria-hidden="true"]'));
     assert.ok(notice.querySelector('a[target="_blank"] > svg[aria-hidden="true"]'));
     const done = notice.querySelector('button');

@@ -972,7 +972,6 @@
     const sectionTabs = {
       general: [
         ['disableBlurAndGlow', '首頁', 'layout'],
-        ['glassQuality', '首頁', 'layout'],
         ['showInfo', '播放頁', 'content'],
         ['spoilerBlurEnabled', '避雷與提醒', 'general'],
       ],
