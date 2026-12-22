@@ -7,26 +7,20 @@ const { defaults, normalize, categories, controlsHTML } = runInNewContext(
   readSrc('settings.js') + '\nAniAmbientSettings;',
 );
 
-test('site glass uses one boolean setting and preserves explicit opt-outs', () => {
-  assert.equal(defaults.glassEnabled, true);
-  assert.equal(normalize({ glassEnabled: false }).glassEnabled, false);
-  assert.equal(normalize({ glassEnabled: true }).glassEnabled, true);
-  assert.equal(normalize({ glassEnabled: 'auto' }).glassEnabled, true);
-  assert.equal(normalize({ seasonHoverGlass: 'off' }).glassEnabled, true);
+test('glass quality replaces site glass toggle with migration', () => {
+  assert.equal(defaults.glassEnabled, undefined);
+  assert.equal(normalize({ glassEnabled: false }).glassQuality, 'solid');
+  assert.equal(normalize({ seasonHoverGlass: 'off' }).glassQuality, 'auto');
 });
 
-test('one-click blur and glow off sits first in general settings', () => {
-  assert.equal(defaults.disableBlurAndGlow, false);
-  assert.equal(normalize({ disableBlurAndGlow: true }).disableBlurAndGlow, true);
-  assert.equal(normalize({ disableBlurAndGlow: 'yes' }).disableBlurAndGlow, false);
+test('glass quality replaces one-click toggle at top of general settings', () => {
+  assert.equal(defaults.disableBlurAndGlow, undefined);
+  assert.equal(normalize({ disableBlurAndGlow: true }).glassQuality, 'solid');
   const general = categories.find((c) => c.id === 'general');
-  assert.equal(general.keys[0], 'disableBlurAndGlow');
+  assert.equal(general.keys[0], 'glassQuality');
   const html = controlsHTML();
-  const toggle = html.indexOf('一鍵關閉模糊與動態光');
-  assert.ok(toggle > -1, 'toggle renders in settings panel');
-  assert.ok(toggle < html.indexOf('顯示首頁 Banner'), 'toggle sits above home banner');
-  assert.equal((html.match(/<span>首頁<\/span>/g) || []).length, 1, 'only one home sub-tab');
-  assert.ok(html.indexOf('毛玻璃畫質') > toggle, 'glass quality renders after one-click toggle');
+  assert.ok(!html.includes('一鍵關閉模糊與動態光'), 'old toggle gone');
+  assert.ok(html.indexOf('data-setting="glassQuality"') > -1 && html.indexOf('data-setting="glassQuality"') < html.indexOf('data-setting="showHomeBanner"'), 'glass quality sits above home banner');
 });
 
 test('glassQuality defaults to auto and normalizes valid quality tiers', () => {

@@ -165,8 +165,6 @@
     showWeather: true,
     showContinueWatch: true,
     showHomeBanner: true,
-    glassEnabled: true,
-    disableBlurAndGlow: false,
     glassQuality: 'auto',
     showHomeBelowSeason: true,
     ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
@@ -345,7 +343,6 @@
           ],
         ],
         ['buttonOpacity', '集數與訂閱按鈕底色', 0, 100, 5, '%'],
-        ['glassEnabled', '全站毛玻璃', 'boolean', '關閉後，搜尋列、卡片標籤、設定面板與播放器等介面會使用不透明底色。'],
         ['headerOpacity', '頁首背景不透明度', 0, 100, 5, '%'],
         ['headerTint', '頁首跟隨影片配色', 0, 100, 5, '%'],
         ['panelOpacity', '彈幕列表背景不透明度', 0, 100, 5, '%'],
@@ -414,7 +411,6 @@
     {
       name: '一般',
       fields: [
-        ['disableBlurAndGlow', '一鍵關閉模糊與動態光', 'boolean', '開啟後關閉全站毛玻璃、背景模糊、卡片與頁尾光暈、播放器環境光，省效能與記憶體。避雷遮罩與分集截圖模糊不受影響。'],
         [
           'glassQuality',
           '毛玻璃畫質',
@@ -423,7 +419,7 @@
             ['auto', '自動（依硬體與系統偏好）'],
             ['high', '高畫質（完整毛玻璃）'],
             ['balanced', '平衡（輕量模糊 · 視窗內啟用）'],
-            ['solid', '實心省電（關閉毛玻璃）'],
+            ['solid', '實心省電（關閉毛玻璃與動態光）'],
           ],
           '調整首頁與介面毛玻璃的模糊強度與載入效能。自動模式會在低階硬體或系統開啟「減少透明度」時自動降級。',
         ],
@@ -543,7 +539,6 @@
       name: '透明度與光暈',
       description: '調整面板不透明度與卡片光暈',
       keys: [
-        'glassEnabled',
         'settingsOpacity',
         'commentOpacity',
         'footerGlow',
@@ -775,6 +770,8 @@
         if (typeof values[key] !== 'boolean') result[key] = false;
       }
     }
+    if (base === defaults && (values.disableBlurAndGlow === true || values.glassEnabled === false) && !Object.hasOwn(values, 'glassQuality'))
+      result.glassQuality = 'solid';
     if (base === defaults && typeof values.showRelated === 'boolean' && !Object.hasOwn(values, 'showMerch'))
       result.showMerch = values.showRelated;
     for (const key of Object.keys(defaults)) {
@@ -923,15 +920,15 @@
       if (type === 'boolean')
         return `<label class="ani-settings-option"${field[3] ? ` title="${field[3]}"` : ''}><input type="checkbox" role="switch" data-setting="${key}"${field[3] ? ` aria-description="${field[3]}"` : ''}>${label}</label>`;
       if (type === 'select')
-        return `<label class="ani-settings-select"${field[4] ? ` title="${field[4]}"` : ''}>${label}<select data-setting="${key}"${field[4] ? ` aria-description="${field[4]}"` : ''}>${field[3].map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
+        return `<div class="ani-settings-select ani-custom-select-wrap"><span class="ani-custom-select-label">${label}</span><select hidden aria-hidden="true" tabindex="-1" data-setting="${key}">${field[3].map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}</select><div class="ani-custom-select"><button type="button" class="ani-custom-select-btn" aria-haspopup="listbox" aria-expanded="false" data-custom-select-btn="${key}"><span data-custom-select-text="${key}"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ani-custom-select-menu" role="listbox" hidden data-custom-select-menu="${key}">${field[3].map(([value, name]) => `<button type="button" role="option" aria-selected="false" data-custom-choice="${key}" data-value="${value}">${name}</button>`).join('')}</div></div></div>`;
       return `<label class="ani-settings-range">${label}<output data-value="${key}"></output><input type="range" aria-label="${label}" data-setting="${key}" min="${field[2]}" max="${field[3]}" step="${field[4]}"></label>`;
     };
     const fieldHTML = (field) => {
-      const resetHtml = field[2] === 'boolean'
+      const resetHtml = field[2] === 'boolean' || field[2] === 'select'
         ? ''
         : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
       const compact = field[2] === 'boolean';
-      const wide = field[0] === 'disableBlurAndGlow' || field[0] === 'glassQuality';
+      const wide = field[0] === 'glassQuality';
       return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}${wide ? ' ani-setting-wide' : ''}">${fieldControlHTML(field)}${resetHtml}</div>`;
     };
     const customFontHelp = '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>';
@@ -971,7 +968,7 @@
     };
     const sectionTabs = {
       general: [
-        ['disableBlurAndGlow', '首頁', 'layout'],
+        ['glassQuality', '首頁', 'layout'],
         ['showInfo', '播放頁', 'content'],
         ['spoilerBlurEnabled', '避雷與提醒', 'general'],
       ],
@@ -1106,6 +1103,13 @@
       else input.value = values[key];
       const output = root.querySelector(`[data-value="${key}"]`);
       if (output) output.value = `${values[key]}${fields.get(key)?.[5] || ''}`;
+    }
+    for (const text of root.querySelectorAll('[data-custom-select-text]')) {
+      const key = text.dataset.customSelectText;
+      const choice = fields.get(key)?.[3].find(([v]) => String(v) === String(values[key]));
+      text.textContent = choice ? choice[1] : values[key];
+      for (const b of root.querySelectorAll(`[data-custom-choice="${key}"]`))
+        b.setAttribute('aria-selected', String(b.dataset.value === String(values[key])));
     }
     for (const button of root.querySelectorAll('[data-method-choice]'))
       button.setAttribute(
@@ -1352,6 +1356,24 @@
     navigate(firstCat);
     root.addEventListener('ani-settings-open', () => navigate(firstCat));
     root.addEventListener('click', (event) => {
+      const choiceBtn = event.target.closest('[data-custom-choice]');
+      if (choiceBtn) {
+        update(normalize({ [choiceBtn.dataset.customChoice]: choiceBtn.dataset.value }, getValues()));
+        const menu = root.querySelector(`[data-custom-select-menu="${choiceBtn.dataset.customChoice}"]`);
+        if (menu) menu.hidden = true;
+        root.querySelector(`[data-custom-select-btn="${choiceBtn.dataset.customChoice}"]`)?.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      const selectBtn = event.target.closest('[data-custom-select-btn]');
+      if (selectBtn) {
+        const menu = root.querySelector(`[data-custom-select-menu="${selectBtn.dataset.customSelectBtn}"]`);
+        const open = menu.hidden;
+        for (const m of root.querySelectorAll('[data-custom-select-menu]')) m.hidden = true;
+        menu.hidden = !open;
+        selectBtn.setAttribute('aria-expanded', String(open));
+        return;
+      }
+      for (const m of root.querySelectorAll('[data-custom-select-menu]')) m.hidden = true;
       const colorTheme = event.target.closest('[data-color-theme-choice]');
       if (colorTheme) {
         update(normalize({ colorTheme: colorTheme.dataset.colorThemeChoice }, getValues()));

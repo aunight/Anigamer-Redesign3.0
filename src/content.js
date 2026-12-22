@@ -1217,7 +1217,7 @@
   }
 
   function resolveGlassQuality(quality) {
-    if (!settings.glassEnabled || settings.disableBlurAndGlow || quality === 'solid') return 'solid';
+    if (settings.glassQuality === 'solid' || quality === 'solid') return 'solid';
     if (quality === 'high' || quality === 'balanced') return quality;
     if (window.matchMedia?.('(prefers-reduced-transparency: reduce)')?.matches) return 'solid';
     const nav = globalThis.navigator;
@@ -1271,7 +1271,7 @@
       document.body.classList.toggle('ani-home-page', isHomePage);
       document.body.dataset.aniGlassQuality = effectiveGlass;
       document.body.classList.toggle('ani-solid-surfaces', effectiveGlass === 'solid');
-      document.body.classList.toggle('ani-no-blur', Boolean(settings.disableBlurAndGlow));
+      document.body.classList.toggle('ani-no-blur', settings.glassQuality === 'solid');
       syncHomeGlassViewport(effectiveGlass);
       document.body.classList.toggle('ani-party-page',location.pathname === '/party_entrance.php');
       document.body.classList.toggle('ani-collection-page',location.pathname === '/mygather.php');
@@ -1327,8 +1327,8 @@
       danmuButton.setAttribute('aria-expanded', String(settings.showDanmu));
     }
     document.body?.classList.toggle('ani-focus-mode', settings.focusMode);
-    document.body?.classList.toggle('ani-footer-glow', settings.footerGlow && !settings.disableBlurAndGlow);
-    document.body?.style.setProperty('--ani-card-glow-opacity',String(settings.cardGlowEnabled && !settings.disableBlurAndGlow?settings.cardGlowIntensity/100:0));
+    document.body?.classList.toggle('ani-footer-glow', settings.footerGlow && !settings.glassQuality === 'solid');
+    document.body?.style.setProperty('--ani-card-glow-opacity',String(settings.cardGlowEnabled && !settings.glassQuality === 'solid'?settings.cardGlowIntensity/100:0));
     document.body?.classList.toggle(
       'ani-hidden-danmu-scrollbar',
       settings.hideDanmuScrollbar,
@@ -5199,7 +5199,7 @@
       }, { rootMargin: '400px' })
     : null;
   function queueCardCover(element, cover) {
-    if (settings.disableBlurAndGlow) return;
+    if (settings.glassQuality === 'solid') return;
     if (element.style.getPropertyValue('--ani-card-cover') === cover) return;
     if (!cardCoverObserver) {
       element.style.setProperty('--ani-card-cover', cover);
@@ -14136,7 +14136,7 @@
     function shouldShow() {
       return (
         settings.enabled &&
-        !settings.disableBlurAndGlow &&
+        !settings.glassQuality === 'solid' &&
         (Number(settings.intensity) > 0 || settings.coverBars || needsSceneColor()) &&
         !failed &&
         !document.hidden &&
@@ -14152,7 +14152,7 @@
         rendererPreference = settings.renderer;
         releaseRenderer();
       }
-      if (!settings.enabled || settings.disableBlurAndGlow) releaseRenderer();
+      if (!settings.enabled || settings.glassQuality === 'solid') releaseRenderer();
       // The page redesign is opt-in and its precise grid is used only when
       // the two native columns exist. Ambilight itself survives either change.
       const nativeMode =
@@ -14178,7 +14178,7 @@
       );
       document.body.classList.toggle(
         'ani-ambientlight-active',
-        Boolean(settings.enabled && !settings.disableBlurAndGlow),
+        Boolean(settings.enabled && !settings.glassQuality === 'solid'),
       );
       const show = shouldShow();
       const showGlow = show && Number(settings.intensity) > 0;
@@ -14215,15 +14215,15 @@
         'ani-ambientlight-stage',
         Boolean(settings.themeEnabled),
       );
-      toggle.setAttribute('aria-pressed', String(Boolean(settings.enabled && !settings.disableBlurAndGlow)));
+      toggle.setAttribute('aria-pressed', String(Boolean(settings.enabled && !settings.glassQuality === 'solid')));
       toggle.title = failed
         ? '無法讀取此影片畫面'
-        : settings.disableBlurAndGlow
+        : settings.glassQuality === 'solid'
           ? '模糊與動態光已一鍵關閉（一般設定）'
           : settings.enabled
             ? '關閉環境光'
             : '開啟環境光';
-      if (settings.enabled && !settings.disableBlurAndGlow && !video.paused) schedule();
+      if (settings.enabled && !settings.glassQuality === 'solid' && !video.paused) schedule();
     }
 
     // ── 五、黑條與場景色取樣：不改動原站的控制項 ──
@@ -14813,7 +14813,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3','3.19.4','3.19.5','3.19.6','3.19.7','3.19.8'].includes(version)) return;
+    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3','3.19.4','3.19.5','3.19.6','3.19.7','3.19.8','3.19.9'].includes(version)) return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14829,10 +14829,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.8 更新日誌</h2>' +
-          '<ul><li>修復一般設定兩個「首頁」子頁籤與毛玻璃畫質版面。</li><li>一般設定首頁新增「毛玻璃畫質」四段：自動／高畫質／平衡／實心省電。</li><li>卡片膠囊毛玻璃只在進入視窗時啟用，更省 GPU。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.9 更新日誌</h2>' +
+          '<ul><li>移除與毛玻璃畫質重複的「一鍵關閉模糊與動態光」，實心省電接手全部。</li><li>毛玻璃畫質改自製下拉選單，左右邊距一致。</li><li>卡片膠囊毛玻璃只在進入視窗時啟用，更省 GPU。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3198-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3199-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

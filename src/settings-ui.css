@@ -260,6 +260,10 @@ body .ani-view-settings-panel section[data-settings-page] {
 }
 .ani-settings-breadcrumb .ani-settings-backup-actions button:hover {
   background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;
+  color: #7ef0f6 !important;
+}
+.ani-settings-breadcrumb .ani-settings-backup-actions button:hover :is(svg, span) {
+  color: inherit !important;
 }
 .ani-settings-breadcrumb .ani-settings-backup-actions button svg {
   transform: none;
@@ -1193,7 +1197,14 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 .ani-setting-row:has(> .ani-settings-range) > .ani-setting-reset { align-self: end; margin: 0 !important; }
 .ani-setting-row > .ani-settings-select { display: grid; gap: 8px; }
 .ani-setting-row > .ani-settings-select > :is(select,input) { margin: 0 !important; }
-.ani-setting-wide > .ani-settings-select > select { width: fit-content; max-width: 100%; }
+.ani-custom-select-wrap { display: grid; gap: 8px; }
+.ani-custom-select { position: relative; width: fit-content; max-width: 100%; }
+.ani-custom-select-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); color: var(--ani-editor-text); font: inherit; cursor: pointer; }
+.ani-custom-select-btn svg { width: 16px; height: 16px; flex: none; }
+.ani-custom-select-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: grid; min-width: 100%; padding: 6px; border-radius: 14px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); box-shadow: 0 18px 44px #0008; }
+.ani-custom-select-menu[hidden] { display: none; }
+.ani-custom-select-menu button { padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ani-editor-text); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.ani-custom-select-menu button:hover, .ani-custom-select-menu button[aria-selected='true'] { background: #ffffff14; }
 .ani-setting-row:has(> .ani-background-picker) { align-items: start; }
 .ani-setting-row:has(> .ani-background-picker) > .ani-setting-reset { align-self: start; margin-top: 36px !important; }
 .ani-view-settings-panel .ani-category-reset[hidden] {display:none !important}
