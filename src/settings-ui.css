@@ -1301,3 +1301,5 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 }
 
 .ani-settings-fields > .ani-setting-row:has([data-custom-select-btn='playerLayout']) { grid-column: 1 / 2; }
+
+.ani-settings-select.ani-custom-select-wrap { max-width: calc(50% - 10px); }

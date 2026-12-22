@@ -223,8 +223,6 @@
     ['cardGlowIntensity', '卡片光暈強度', 0, 100, 5, '%'],
   ];
   const layoutFields = [
-    ['watchLayout', '重排播放頁區塊', 'boolean'],
-    ['navLayout', '重排頁首導覽', 'boolean'],
     [
       'playerLayout',
       '播放器布局',
@@ -234,6 +232,8 @@
         ['columns', '自訂影片與彈幕並列'],
       ],
     ],
+    ['watchLayout', '重排播放頁區塊', 'boolean'],
+    ['navLayout', '重排頁首導覽', 'boolean'],
     ['episodesLayout', '重排集數選單', 'boolean'],
     ['infoLayout', '重排作品資訊', 'boolean'],
     ['relatedLayout', '重排相關動畫', 'boolean'],
@@ -1148,6 +1148,8 @@
         const left = control(rows[i]);
         const right = control(rows[i + 1]);
         if (!left || !right) continue;
+        const kind = c => c.type === 'checkbox' ? 'toggle' : c.type === 'range' ? 'range' : 'select';
+        if (kind(left) !== kind(right)) continue;
         paired.add(rows[i]);
         paired.add(rows[++i]);
       }
