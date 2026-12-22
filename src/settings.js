@@ -167,6 +167,7 @@
     showHomeBanner: true,
     glassEnabled: true,
     disableBlurAndGlow: false,
+    glassQuality: 'auto',
     showHomeBelowSeason: true,
     ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
     continuePreviewSound: false,
@@ -414,6 +415,18 @@
       name: '一般',
       fields: [
         ['disableBlurAndGlow', '一鍵關閉模糊與動態光', 'boolean', '開啟後關閉全站毛玻璃、背景模糊、卡片與頁尾光暈、播放器環境光，省效能與記憶體。避雷遮罩與分集截圖模糊不受影響。'],
+        [
+          'glassQuality',
+          '毛玻璃畫質',
+          'select',
+          [
+            ['auto', '自動（依硬體與系統偏好）'],
+            ['high', '高畫質（完整毛玻璃）'],
+            ['balanced', '平衡（輕量模糊 · 視窗內啟用）'],
+            ['solid', '實心省電（關閉毛玻璃）'],
+          ],
+          '調整首頁與介面毛玻璃的模糊強度與載入效能。自動模式會在低階硬體或系統開啟「減少透明度」時自動降級。',
+        ],
         ['showHomeBanner', '顯示首頁 Banner', 'boolean'],
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
         ['showWeather', '顯示天氣實況', 'boolean'],
@@ -959,6 +972,7 @@
     const sectionTabs = {
       general: [
         ['disableBlurAndGlow', '首頁', 'layout'],
+        ['glassQuality', '首頁', 'layout'],
         ['showInfo', '播放頁', 'content'],
         ['spoilerBlurEnabled', '避雷與提醒', 'general'],
       ],

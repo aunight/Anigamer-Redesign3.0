@@ -26,3 +26,11 @@ test('one-click blur and glow off sits first in general settings', () => {
   assert.ok(toggle > -1, 'toggle renders in settings panel');
   assert.ok(toggle < html.indexOf('顯示首頁 Banner'), 'toggle sits above home banner');
 });
+
+test('glassQuality defaults to auto and normalizes valid quality tiers', () => {
+  assert.equal(defaults.glassQuality, 'auto');
+  assert.equal(normalize({ glassQuality: 'high' }).glassQuality, 'high');
+  assert.equal(normalize({ glassQuality: 'balanced' }).glassQuality, 'balanced');
+  assert.equal(normalize({ glassQuality: 'solid' }).glassQuality, 'solid');
+  assert.equal(normalize({ glassQuality: 'invalid' }).glassQuality, 'auto');
+});

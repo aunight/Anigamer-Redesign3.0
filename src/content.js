@@ -103,6 +103,9 @@
   const watchedHomeSections = new WeakSet();
   const pendingHomeSections = new Set();
   let homeSectionWork = 0;
+  const homeGlassCardSelector = '#blockVideoInSeason .anime-card-block, #blockContinueWatch .continue-watch-card, .animate-theme-list .ani-poster-card, .animate-theme-list .theme-list-main';
+  let watchedHomeGlassCards = new WeakSet();
+  let homeGlassObserver = null;
   // Font Awesome Free 6.7.2, CC BY 4.0. See FONT-AWESOME-NOTICE.txt.
   const playerSettingsIcons = {
     "filter": ["0 0 512 512", "M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"],
@@ -1148,6 +1151,7 @@
       readyHomeSections.add(section);
       section.dataset.aniHomeSection = 'ready';
       enhanceSiteControls();
+      observeHomeGlassCards();
       document.dispatchEvent(new Event('ani-home-below-ready'));
     }
     scheduleHomeSection();
@@ -1212,6 +1216,49 @@
     return !section || document.documentElement.dataset.aniHomeBelow === 'visible' && section.dataset.aniHomeSection === 'ready';
   }
 
+  function resolveGlassQuality(quality) {
+    if (!settings.glassEnabled || settings.disableBlurAndGlow || quality === 'solid') return 'solid';
+    if (quality === 'high' || quality === 'balanced') return quality;
+    if (window.matchMedia?.('(prefers-reduced-transparency: reduce)')?.matches) return 'solid';
+    const nav = globalThis.navigator;
+    if (nav?.connection?.saveData) return 'balanced';
+    const mem = Number(nav?.deviceMemory);
+    const cores = Number(nav?.hardwareConcurrency);
+    if ((Number.isFinite(mem) && mem > 0 && mem <= 4) || (Number.isFinite(cores) && cores > 0 && cores <= 4)) return 'balanced';
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return 'balanced';
+    return 'high';
+  }
+
+  function observeHomeGlassCards() {
+    if (!isHomePage || !homeGlassObserver || !document.body) return;
+    for (const card of document.querySelectorAll(homeGlassCardSelector)) {
+      if (watchedHomeGlassCards.has(card)) continue;
+      watchedHomeGlassCards.add(card);
+      homeGlassObserver.observe(card);
+    }
+  }
+
+  function syncHomeGlassViewport(effectiveGlass) {
+    if (!isHomePage || !document.body) return;
+    if (effectiveGlass === 'solid' || typeof IntersectionObserver !== 'function') {
+      homeGlassObserver?.disconnect();
+      homeGlassObserver = null;
+      watchedHomeGlassCards = new WeakSet();
+      document.body.classList.remove('ani-glass-viewport-managed');
+      return;
+    }
+    if (!homeGlassObserver) {
+      homeGlassObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) entry.target.dataset.aniInView = '1';
+          else delete entry.target.dataset.aniInView;
+        }
+      }, { rootMargin: '240px 0px' });
+    }
+    document.body.classList.add('ani-glass-viewport-managed');
+    observeHomeGlassCards();
+  }
+
   function applyPageTheme() {
     // This theme owns both light and dark palettes. A second automatic
     // recoloring pass turns translucent white rims into dark opaque fills.
@@ -1220,9 +1267,12 @@
       themeLock=document.createElement('meta');themeLock.name='darkreader-lock';themeLock.dataset.aniThemeLock='true';document.head.append(themeLock);
     } else if(!settings.themeEnabled) themeLock?.remove();
     if (document.body) {
+      const effectiveGlass = resolveGlassQuality(settings.glassQuality);
       document.body.classList.toggle('ani-home-page', isHomePage);
-      document.body.classList.toggle('ani-solid-surfaces', !settings.glassEnabled || settings.disableBlurAndGlow);
+      document.body.dataset.aniGlassQuality = effectiveGlass;
+      document.body.classList.toggle('ani-solid-surfaces', effectiveGlass === 'solid');
       document.body.classList.toggle('ani-no-blur', Boolean(settings.disableBlurAndGlow));
+      syncHomeGlassViewport(effectiveGlass);
       document.body.classList.toggle('ani-party-page',location.pathname === '/party_entrance.php');
       document.body.classList.toggle('ani-collection-page',location.pathname === '/mygather.php');
       document.body.classList.toggle('ani-catalog-page',location.pathname === '/animeList.php');
@@ -14763,7 +14813,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3','3.19.4','3.19.5','3.19.6'].includes(version)) return;
+    if (!['3.19','3.19.0','3.19.1','3.19.2','3.19.3','3.19.4','3.19.5','3.19.6','3.19.7'].includes(version)) return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14779,10 +14829,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.6 更新日誌</h2>' +
-          '<ul><li>首頁毛玻璃效能優化：卡片徽章不再各自建立模糊層，初次載入更省 GPU。</li><li>和沒有信徒的女神大人一起攻略異世界 EP.11 片頭跳過校正為 1:05–2:34。</li><li>螢火蟲的出嫁 EP.11 片尾校正 21:25 到結尾；OP／ED 長度寫死 90 秒。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.19.7 更新日誌</h2>' +
+          '<ul><li>一般設定首頁新增「毛玻璃畫質」四段：自動／高畫質／平衡／實心省電。</li><li>卡片膠囊毛玻璃只在進入視窗時啟用，更省 GPU。</li><li>和沒有信徒的女神大人一起攻略異世界 EP.11 片頭跳過校正為 1:05–2:34。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3196-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v3197-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

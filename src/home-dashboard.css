@@ -66,8 +66,8 @@ body.ani-ambientlight-ui #BH_background :is(.ani-fp-card, .ani-wx-card) {
 body.ani-home-page.ani-ambientlight-ui[data-ani-background='image']:not(.ani-solid-surfaces)
   #BH_background :is(.ani-fp-card, .ani-wx-card) {
   background: rgba(14, 22, 34, 0.68) !important;
-  backdrop-filter: blur(16px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(var(--ani-dashboard-blur, 16px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--ani-dashboard-blur, 16px)) saturate(140%) !important;
 }
 @media (prefers-reduced-transparency: reduce) {
   body.ani-home-page.ani-ambientlight-ui[data-ani-background='image']

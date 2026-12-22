@@ -14928,21 +14928,35 @@ body.ani-home-page a.fab-seasonal-promotion:not(:hover, :focus-visible) .shinnin
   animation: none !important;
 }
 
-/* Keep resting card badges free of backdrop-filter to avoid hundreds of GPU
-   render targets on initial load; only the active hovered detail panel blurs. */
-body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block :is(.anime-detail-block,.btn-favorite,.anime-hours-block,.anime-episode,.label-edition,.ani-score-badge-top-left) {
+/* Keep resting 94%-opaque detail panels free of backdrop-filter; only the
+   hovered detail panel and artwork capsules blur when glass is enabled. */
+body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block .anime-detail-block {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+body.ani-ambientlight-ui {
+  --ani-capsule-blur: 8px;
+  --ani-panel-blur: 14px;
+  --ani-hero-ambient-blur: 18px;
+  --ani-hero-bg-blur: 20px;
+  --ani-dashboard-blur: 16px;
+}
+body.ani-ambientlight-ui[data-ani-glass-quality='balanced'] {
+  --ani-capsule-blur: 4px;
+  --ani-panel-blur: 8px;
+  --ani-hero-ambient-blur: 10px;
+  --ani-hero-bg-blur: 12px;
+  --ani-dashboard-blur: 8px;
+}
 body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background #blockVideoInSeason
   .newanime-block .anime-card-block:is(:hover, :focus-within) .anime-detail-block {
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(var(--ani-panel-blur, 10px)) !important;
+  -webkit-backdrop-filter: blur(var(--ani-panel-blur, 10px)) !important;
 }
 body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background #blockVideoInSeason
   :is(.nav-segment-control, .ani-sort-options, .anime-btn-show-more .btn-show-more, .ani-week-expand) {
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(var(--ani-capsule-blur, 8px)) !important;
+  -webkit-backdrop-filter: blur(var(--ani-capsule-blur, 8px)) !important;
 }
 body.ani-ignore-early-intro :is(.videoframe, #ani_video) .ani-skip-intro-pill:not(.ani-aniskip-intro):not(.ani-ending-skip):not(:has(.ani-ending-skip-hint)) {
   display: none !important;
@@ -14955,28 +14969,43 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
   backdrop-filter: blur(8px);
 }
 
-/* Limit backdrop-filter on card chrome to the sparse carousel arrows;
-   per-card artwork overlays stay crisp via translucent fills without hundreds
-   of simultaneous offscreen blur surfaces. */
+/* Card capsules keep their frosted blur in view and scale with glassQuality;
+   offscreen homepage cards drop backdrop-filter until scrolled near the viewport. */
 @layer ani-card-capsules {
   body.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background :is(
-    .ani-rail-arrow, .slick-arrow
-  ) {
-    -webkit-backdrop-filter: blur(8px) !important;
-    backdrop-filter: blur(8px) !important;
-  }
-  body.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background :is(
-    .btn-favorite, .ani-hero-favorite,
+    .ani-rail-arrow, .slick-arrow, .btn-favorite,
     .ani-continue-position, .anime-hours-block, .anime-episode,
     .theme-img-block .theme-number, .theme-img-block .label-edition,
     .anime-card-block .label-edition, .continue-watch-card .episode-block,
     .ani-score-badge-top-left, .ani-poster-score, .ani-week-score
   ) {
+    -webkit-backdrop-filter: blur(var(--ani-capsule-blur, 8px)) !important;
+    backdrop-filter: blur(var(--ani-capsule-blur, 8px)) !important;
+  }
+  body.ani-home-page.ani-glass-viewport-managed.ani-ambientlight-ui:not(.ani-solid-surfaces)
+    #BH_background :is(
+      #blockVideoInSeason .anime-card-block,
+      #blockContinueWatch .continue-watch-card,
+      .animate-theme-list .ani-poster-card,
+      .animate-theme-list .theme-list-main
+    ):not([data-ani-in-view='1'])
+    :is(
+      .btn-favorite, .ani-continue-position, .anime-hours-block, .anime-episode,
+      .theme-img-block .theme-number, .theme-img-block .label-edition,
+      .anime-card-block .label-edition, .continue-watch-card .episode-block,
+      .ani-score-badge-top-left, .ani-poster-score, .ani-week-score
+    ) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
   @media (prefers-reduced-transparency: reduce) {
-    body.ani-home-page.ani-ambientlight-ui #BH_background :is(.ani-rail-arrow, .slick-arrow) {
+    body.ani-home-page.ani-ambientlight-ui #BH_background :is(
+      .ani-rail-arrow, .slick-arrow, .btn-favorite,
+      .ani-continue-position, .anime-hours-block, .anime-episode,
+      .theme-img-block .theme-number, .theme-img-block .label-edition,
+      .anime-card-block .label-edition, .continue-watch-card .episode-block,
+      .ani-score-badge-top-left, .ani-poster-score, .ani-week-score
+    ) {
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       background: #26384a !important;
