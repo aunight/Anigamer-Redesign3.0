@@ -27,7 +27,7 @@ body.ani-ambientlight-page .big_banner.ani-hero-enabled > .ani-hero {
 .ani-hero-images img { object-fit: cover; }
 body.ani-ambientlight-page .ani-hero-images img.ani-hero-ambient {
   object-fit: fill !important;
-  filter: blur(32px) brightness(.72) saturate(1.2);
+  filter: blur(var(--ani-hero-ambient-blur, 18px)) brightness(.72) saturate(1.18);
   transform: scale(1.045);
 }
 .ani-hero-shade { background: linear-gradient(0deg, #07111dda, #07111d00 72%); pointer-events: none; }
@@ -40,9 +40,9 @@ body.ani-ambientlight-page .ani-hero-images img.ani-hero-ambient {
   padding: 18px 24px;
   border: 1px solid #e0f0ff3d;
   border-radius: 16px;
-  background: linear-gradient(120deg, #344b6399, #142338b3);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  background: linear-gradient(120deg, #344b63ad, #142338c4);
+  backdrop-filter: blur(var(--ani-panel-blur, 14px)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--ani-panel-blur, 14px)) saturate(135%);
   box-shadow: inset 0 1px 0 #ffffff26, 0 8px 24px #0003;
 }
 .ani-hero-heading { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -53,7 +53,7 @@ body.ani-ambientlight-page .ani-hero h2 { margin: 0; font-size: clamp(20px, 1.9v
 body.ani-ambientlight-page .ani-hero-description { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; block-size: 2lh; overflow: hidden; overflow-wrap: anywhere; margin: 12px 0 0; font-size: 13px; line-height: 1.8; color: #e2eaf2; }
 body.ani-ambientlight-page .ani-hero-watch { position: absolute; right: 24px; bottom: 56px; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; background: #62ccd2e6; border: 1px solid #c2ffff70; border-radius: 999px; color: #09222d; font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: 0 6px 20px #0004; }
 .ani-hero-watch svg { width: 18px; height: 18px; }
-.ani-hero-arrow { position: absolute; top: 38%; z-index: 3; display: grid; place-items: center; width: 34px; height: 60px; padding: 0; background: #20384cb3; border: 1px solid #d1e7fc52; border-radius: 999px; color: #f1f5f9; backdrop-filter: blur(14px); cursor: pointer; }
+.ani-hero-arrow { position: absolute; top: 38%; z-index: 3; display: grid; place-items: center; width: 34px; height: 60px; padding: 0; background: #20384cc4; border: 1px solid #d1e7fc52; border-radius: 999px; color: #f1f5f9; backdrop-filter: blur(var(--ani-capsule-blur, 8px)); -webkit-backdrop-filter: blur(var(--ani-capsule-blur, 8px)); cursor: pointer; }
 .ani-hero-arrow svg { width: 20px; height: 20px; }
 .ani-hero-prev { left: 12px; } .ani-hero-next { right: 12px; }
 .ani-hero-arrow:disabled { opacity: .25; cursor: default; }
@@ -97,7 +97,7 @@ body.ani-ambientlight-page .ani-hero h2 { flex: 1 1 auto; min-width: 0; }
   position: absolute; right: 18px; top: 20px;
   width: 34px; height: 34px; display: grid; place-items: center;
   padding: 0; border-radius: 50%; border: 1px solid #e0f0ff52;
-  background: #20384cb3; color: #e58ca4; backdrop-filter: blur(14px); cursor: pointer;
+  background: #1d3346d9; color: #e58ca4; cursor: pointer;
 }
 .ani-hero-favorite svg { width: 19px; height: 19px; }
 .ani-hero-favorite.ani-saved svg { fill: currentColor; }
@@ -252,6 +252,13 @@ body.ani-home-page #BH_background .big_banner.ani-hero-enabled {
 body.ani-home-page #BH_background .big_banner.ani-hero-enabled::before {
   content:""; position:absolute; inset:-160px 0 45%; z-index:-1; pointer-events:none;
   background:var(--ani-hero-cover) center/100% 100% no-repeat;
-  filter:blur(36px) saturate(1.15); opacity:.5;
+  filter:blur(var(--ani-hero-bg-blur, 20px)) saturate(1.15); opacity:.48;
   mask-image:linear-gradient(to bottom,#000 58%,transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ani-hero-panel, .ani-hero-arrow {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #17273aeb !important;
+  }
 }

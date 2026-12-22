@@ -727,6 +727,11 @@
       try { notifySettings(JSON.parse(ev.newValue)); } catch {}
     }
   });
+  window.addEventListener('ani-settings-updated', (ev) => {
+    if (ev?.detail && typeof ev.detail === 'object') {
+      notifySettings(ev.detail);
+    }
+  });
 
   let toastTimer = 0;
   const showToast = (message) => {

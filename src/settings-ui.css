@@ -3,16 +3,16 @@
 
 /* 一、色彩 token：面板配色固定，背景透明度由 --ani-editor-opacity 控制。 */
 :where(.ani-view-settings-panel, body.ani-settings-popup) {
-  --ani-editor-bg: #0e1014;
-  --ani-editor-bg-rgb: 14, 16, 20;
-  --ani-editor-surface: #171a20;
-  --ani-editor-raised: #20242c;
-  --ani-editor-text: #eceef2;
-  --ani-editor-muted: #a6adba;
-  --ani-editor-accent: #8cc4f5;
+  --ani-editor-bg: var(--ani-base, #0e1014);
+  --ani-editor-bg-rgb: var(--ani-surface-rgb, 14, 16, 20);
+  --ani-editor-surface: color-mix(in srgb, var(--ani-soft, #171a20) 78%, var(--ani-base, #0e1014));
+  --ani-editor-raised: var(--ani-soft, #20242c);
+  --ani-editor-text: var(--ani-text, #eceef2);
+  --ani-editor-muted: var(--ani-muted, #a6adba);
+  --ani-editor-accent: var(--ani-accent, #8cc4f5);
   --ani-editor-accent-ink: #0a1622;
-  --ani-editor-line: #2a2f39;
-  --ani-editor-glow: rgb(140 196 245 / 35%);
+  --ani-editor-line: color-mix(in srgb, var(--ani-text, #eceef2) 14%, transparent);
+  --ani-editor-glow: color-mix(in srgb, var(--ani-editor-accent) 35%, transparent);
   --ani-editor-radius: 14px;
   scrollbar-color: #4a586b transparent;
   caret-color: var(--ani-editor-accent);
@@ -26,6 +26,11 @@
 }
 .ani-view-settings-panel :is(button, input, select, output) {
   font-family: inherit;
+}
+body .ani-view-settings-panel *:not(svg):not(path):not(.ani-font-preview):not(.ani-font-preview *),
+.ani-custom-select-menu,
+body .ani-custom-select-menu *:not(svg):not(path) {
+  font-family: var(--ani-font, "Microsoft JhengHei", system-ui, sans-serif) !important;
 }
 .ani-view-settings-panel ::selection {
   background: #2d5370;
@@ -46,11 +51,24 @@ body .ani-view-settings-panel {
   border-radius: 20px;
   background: rgba(
     var(--ani-editor-bg-rgb),
-    max(var(--ani-editor-opacity, 1), 0.85)
+    clamp(0.45, var(--ani-editor-opacity, 0.78), 1)
   ) !important;
   backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
   box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
-  font-family: var(--ani-font, system-ui, sans-serif) !important;
+  font-family: var(--ani-font, "Microsoft JhengHei", system-ui, sans-serif) !important;
+}
+body.ani-solid-surfaces .ani-view-settings-panel {
+  background: var(--ani-editor-bg, #0e1014) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  body .ani-view-settings-panel {
+    background: var(--ani-editor-bg, #0e1014) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 body .ani-view-settings-panel .ani-settings-heading {
   position: static;
@@ -70,7 +88,7 @@ body .ani-view-settings-panel .ani-settings-heading {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  padding: 36px 12px 28px 0;
+  padding: 36px 12px 44px 0;
   overflow: hidden auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
@@ -331,11 +349,65 @@ body .ani-view-settings-panel section[data-settings-page] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 20px;
   }
-  .ani-settings-fields > :not(.ani-setting-paired) {
+  .ani-settings-fields > :not(.ani-setting-paired),
+  .ani-settings-fields > .ani-setting-row:has(> .ani-settings-select) {
     grid-column: 1 / -1;
   }
   .ani-settings-fields > .ani-setting-row:has([data-setting='customBase'], [data-setting='customSurface'], [data-setting='customSoft'], [data-setting='customText'], [data-setting='customMuted'], [data-setting='customAccent']) {
     grid-column: auto;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='appearance']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='pageBackgroundMode']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='playerLayout']),
+  .ani-settings-fields > :is(.ani-setting-row, .ani-settings-select):has([data-performance-preset]),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='adaptiveQuality']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='renderFloor']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='renderWidth']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='episodeStyle']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='collapsedPlayerSpacing']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='commentImageWidth']) {
+    grid-column: auto;
+    align-self: center;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='fontFamily']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='customFontName']) {
+    grid-column: auto;
+    align-self: start;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='appearance'], [data-setting='pageBackgroundMode'], [data-setting='playerLayout'], [data-performance-preset], [data-setting='episodeStyle'], [data-setting='commentDensity']) > .ani-settings-select {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='appearance'], [data-setting='pageBackgroundMode'], [data-setting='playerLayout'], [data-performance-preset], [data-setting='episodeStyle'], [data-setting='commentDensity']) > .ani-settings-select > .ani-custom-select {
+    width: var(--ani-select-fit, auto);
+    max-width: 100%;
+    justify-self: end;
+    min-width: 0;
+  }
+  /* 方案 A：與單排下拉並排的滑桿改為單排水平置中（label ｜ 滑桿 ｜ 數值） */
+  .ani-settings-fields > .ani-setting-row:has([data-setting='collapsedPlayerSpacing']) > .ani-settings-range {
+    display: grid;
+    grid-template-columns: auto minmax(80px, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='collapsedPlayerSpacing']) > .ani-settings-range > input[type='range'] {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='collapsedPlayerSpacing']) > .ani-settings-range > output {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 44px;
+    text-align: right;
   }
   .ani-settings-fields .ani-setting-compact .ani-settings-option {
     gap: 8px;
@@ -347,8 +419,8 @@ body .ani-view-settings-panel section[data-settings-page] {
 }
 .ani-setting-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
   align-items: center;
   margin: 0 !important;
   padding-block: 6px;
@@ -356,9 +428,34 @@ body .ani-view-settings-panel section[data-settings-page] {
 .ani-setting-row:has(.ani-settings-range) {
   align-items: end;
 }
-.ani-setting-row:has(select) > .ani-setting-reset {
-  align-self: end;
-  margin-bottom: 0;
+.ani-setting-row:has(> .ani-settings-select) {
+  position: relative;
+  display: block;
+}
+.ani-setting-row:has(> .ani-settings-select) > .ani-settings-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.ani-setting-row:has(> .ani-settings-select) > .ani-settings-select > :is(select, input) {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+}
+.ani-setting-row:has(> .ani-settings-select) > .ani-setting-reset {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  min-height: 28px;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 .ani-setting-row > label {
   min-width: 0;
@@ -427,6 +524,7 @@ body .ani-view-settings-panel section[data-settings-page] {
   flex-wrap: wrap;
   gap: 8px;
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-theme-color-choices > button,
 .ani-theme-color-choices > button {
   display: inline-flex;
   align-items: center;
@@ -439,9 +537,22 @@ body .ani-view-settings-panel section[data-settings-page] {
   border-radius: 12px;
   cursor: pointer;
 }
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-theme-color-choices > button,
+body:is(.ani-light-mode, .ani-theme-light) .ani-theme-color-choices > button {
+  background: #f4f8fc !important;
+  color: #142232 !important;
+  border-color: rgba(18, 38, 60, 0.16) !important;
+}
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-theme-color-choices > button[aria-pressed='true'],
 .ani-theme-color-choices > button[aria-pressed='true'] {
   border-color: var(--ani-editor-accent) !important;
   box-shadow: 0 0 0 1px var(--ani-editor-accent);
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-theme-color-choices > button[aria-pressed='true'],
+body:is(.ani-light-mode, .ani-theme-light) .ani-theme-color-choices > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 16%, #ffffff) !important;
+  border-color: var(--ani-accent, #14939c) !important;
+  color: #0c2233 !important;
 }
 .ani-theme-color-choices > button:focus-visible {
   outline: 2px solid var(--ani-editor-accent);
@@ -509,7 +620,10 @@ body .ani-view-settings-panel section[data-settings-page] {
   border: 1px solid var(--ani-editor-line) !important;
   background: rgba(255, 255, 255, 0.06) !important;
   color: var(--ani-editor-text) !important;
-  font: 600 13.5px/1.2 inherit !important;
+  font-family: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
   text-decoration: none !important;
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -706,12 +820,17 @@ body .ani-view-settings-panel .ani-settings-color input[type='color'] {
 }
 
 /* 五、選項卡片：主題預設、快速套用、光暈方法。 */
-.ani-theme-presets,
-.ani-effect-choices {
+.ani-theme-presets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.ani-effect-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-theme-presets > button,
 .ani-theme-presets > button {
   display: flex;
   flex-direction: column;
@@ -727,13 +846,22 @@ body .ani-view-settings-panel .ani-settings-color input[type='color'] {
   font: inherit;
   cursor: pointer;
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-theme-presets > button:hover,
 .ani-theme-presets > button:hover {
   border-color: var(--ani-editor-muted) !important;
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-theme-presets > button[aria-pressed='true'],
 .ani-theme-presets > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ani-editor-accent) 22%, var(--ani-editor-surface)) !important;
   border-color: var(--ani-editor-accent) !important;
-  outline: 2px solid var(--ani-editor-accent);
-  outline-offset: 2px;
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--ani-editor-accent), 0 0 22px -6px var(--ani-editor-glow);
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-theme-presets > button[aria-pressed='true'],
+body:is(.ani-light-mode, .ani-theme-light) .ani-theme-presets > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 18%, #ffffff) !important;
+  border-color: var(--ani-accent, #14939c) !important;
+  color: #0c2233 !important;
 }
 .ani-theme-presets strong {
   font-size: 14px;
@@ -754,19 +882,51 @@ body .ani-view-settings-panel .ani-settings-color input[type='color'] {
   height: 14px;
   border-radius: 4px;
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-effect-choices button,
 .ani-effect-choices button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   min-height: 44px;
   padding: 10px;
-  border: 1px solid var(--ani-editor-line);
+  border: 1px solid var(--ani-editor-line) !important;
   border-radius: 10px;
-  background: var(--ani-editor-surface);
-  color: var(--ani-editor-text);
+  background: var(--ani-editor-surface) !important;
+  color: var(--ani-editor-text) !important;
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
+.ani-effect-choices button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+@media (hover: hover) {
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-effect-choices button:not([aria-pressed='true']):hover,
+  .ani-effect-choices button:not([aria-pressed='true']):hover {
+    border-color: color-mix(in srgb, var(--ani-editor-accent) 55%, transparent) !important;
+    background: color-mix(in srgb, var(--ani-editor-raised) 82%, transparent) !important;
+  }
+}
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-effect-choices button[aria-pressed='true'],
 .ani-effect-choices button[aria-pressed='true'] {
-  border-color: var(--ani-editor-accent);
-  color: var(--ani-editor-accent);
+  border-color: var(--ani-editor-accent) !important;
+  background: color-mix(in srgb, var(--ani-editor-accent) 20%, var(--ani-editor-surface)) !important;
+  color: var(--ani-editor-accent) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-effect-choices button,
+body:is(.ani-light-mode, .ani-theme-light) .ani-effect-choices button {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(18, 38, 60, 0.16) !important;
+  color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-effect-choices button[aria-pressed='true'],
+body:is(.ani-light-mode, .ani-theme-light) .ani-effect-choices button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 18%, #ffffff) !important;
+  border-color: var(--ani-accent, #14939c) !important;
+  color: #0c2233 !important;
 }
 .ani-method-options {
   min-width: 0;
@@ -802,14 +962,14 @@ body .ani-view-settings-panel .ani-settings-color input[type='color'] {
   min-width: 0;
 }
 .ani-method-group h4 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 13px;
   font-weight: 600;
   color: var(--ani-editor-muted);
 }
 .ani-method-list {
   display: grid;
-  gap: 4px;
+  gap: 10px;
 }
 body .ani-view-settings-panel .ani-method-list button,
 #settings-controls .ani-method-list button {
@@ -818,22 +978,46 @@ body .ani-view-settings-panel .ani-method-list button,
   gap: 10px;
   align-items: start;
   min-height: 64px;
-  padding: 8px !important;
-  border: 1px solid transparent;
+  padding: 11px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--ani-editor-text, #eceef2) 18%, transparent) !important;
   border-radius: 10px;
-  background: transparent !important;
+  background: color-mix(in srgb, var(--ani-editor-surface, #171a20) 56%, transparent) !important;
   color: var(--ani-editor-text) !important;
   text-align: left;
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 #settings-controls .ani-method-list button[aria-pressed='true'] {
-  border-color: var(--ani-editor-accent);
-  background: var(--ani-editor-surface) !important;
+  border-color: var(--ani-editor-accent) !important;
+  background: color-mix(in srgb, var(--ani-editor-accent) 20%, var(--ani-editor-surface)) !important;
 }
-.ani-method-list button:hover {
-  border-color: var(--ani-editor-line) !important;
+@media (hover: hover) {
+  body .ani-view-settings-panel .ani-method-list button:not([aria-pressed='true']):hover,
+  #settings-controls .ani-method-list button:not([aria-pressed='true']):hover {
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 55%, transparent) !important;
+    background: color-mix(in srgb, var(--ani-editor-raised, #20242c) 76%, transparent) !important;
+  }
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-method-list button,
+body:is(.ani-light-mode, .ani-theme-light) #settings-controls .ani-method-list button {
+  border-color: rgba(18, 38, 60, 0.16) !important;
+  background: rgba(255, 255, 255, 0.62) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
+body:is(.ani-light-mode, .ani-theme-light) #settings-controls .ani-method-list button[aria-pressed='true'] {
+  border-color: var(--ani-accent, #14939c) !important;
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 18%, #ffffff) !important;
+  color: #0c2233 !important;
+}
+@media (hover: hover) {
+  body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-method-list button:not([aria-pressed='true']):hover,
+  body:is(.ani-light-mode, .ani-theme-light) #settings-controls .ani-method-list button:not([aria-pressed='true']):hover {
+    border-color: color-mix(in srgb, var(--ani-accent, #14939c) 50%, transparent) !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+  }
 }
 .ani-method-list strong {
   display: block;
@@ -854,11 +1038,129 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   width: 16px;
   height: 16px;
   margin-top: 3px;
-  border: 1px solid var(--ani-editor-line);
+  border: 1.5px solid color-mix(in srgb, var(--ani-editor-text, #eceef2) 32%, transparent);
   border-radius: 50%;
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-method-marker {
+  border-color: rgba(18, 38, 60, 0.32);
 }
 .ani-method-list button[aria-pressed='true'] .ani-method-marker {
   border: 4px solid var(--ani-editor-accent);
+}
+/* 繪製方式（3 格選項按鈕） */
+fieldset.ani-renderer-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.ani-renderer-options legend {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ani-editor-text);
+}
+.ani-renderer-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+body .ani-view-settings-panel .ani-renderer-choices button,
+#settings-controls .ani-renderer-choices button,
+.ani-renderer-choices button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 10px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--ani-editor-text, #eceef2) 18%, transparent) !important;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ani-editor-surface, #171a20) 56%, transparent) !important;
+  color: var(--ani-editor-text, #eceef2) !important;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.ani-renderer-choices button > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--ani-editor-muted);
+  transition: color 0.14s ease;
+}
+.ani-renderer-choices button[aria-pressed='true'] > svg {
+  color: var(--ani-editor-accent);
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-renderer-choices button[aria-pressed='true'] > svg {
+  color: var(--ani-accent, #14939c);
+}
+.ani-renderer-choices button > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.ani-renderer-choices button:active {
+  transform: scale(0.985);
+}
+.ani-renderer-choices button:focus-visible {
+  outline: 2px solid var(--ani-editor-accent);
+  outline-offset: 2px;
+}
+.ani-renderer-choices button strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ani-renderer-choices button small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ani-editor-muted);
+}
+body .ani-view-settings-panel .ani-renderer-choices button[aria-pressed='true'],
+#settings-controls .ani-renderer-choices button[aria-pressed='true'],
+.ani-renderer-choices button[aria-pressed='true'] {
+  border-color: var(--ani-editor-accent) !important;
+  background: color-mix(in srgb, var(--ani-editor-accent) 20%, var(--ani-editor-surface)) !important;
+  color: var(--ani-editor-text) !important;
+  box-shadow: 0 0 0 1px var(--ani-editor-accent), 0 0 18px -6px var(--ani-editor-glow);
+}
+@media (hover: hover) {
+  body .ani-view-settings-panel .ani-renderer-choices button:not([aria-pressed='true']):hover,
+  #settings-controls .ani-renderer-choices button:not([aria-pressed='true']):hover,
+  .ani-renderer-choices button:not([aria-pressed='true']):hover {
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 55%, transparent) !important;
+    background: color-mix(in srgb, var(--ani-editor-raised, #20242c) 76%, transparent) !important;
+  }
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-renderer-choices button {
+  border-color: rgba(18, 38, 60, 0.16) !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-renderer-choices button small {
+  color: #40566a !important;
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-renderer-choices button[aria-pressed='true'] {
+  border-color: var(--ani-accent, #14939c) !important;
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 18%, #ffffff) !important;
+  color: #0c2233 !important;
+  box-shadow: 0 0 0 1px var(--ani-accent, #14939c);
+}
+@media (hover: hover) {
+  body:is(.ani-light-mode, .ani-theme-light) .ani-renderer-choices button:not([aria-pressed='true']):hover {
+    border-color: color-mix(in srgb, var(--ani-accent, #14939c) 50%, transparent) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ani-method-list button,
+  .ani-renderer-choices button {
+    transition: none;
+    transform: none !important;
+  }
 }
 /* 舊版方法格狀按鈕（保留給 data-method-choice 的格狀排列）。 */
 .ani-method-grid {
@@ -1031,6 +1333,12 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
     grid-template-columns: 1fr;
     gap: 16px;
   }
+  .ani-effect-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ani-renderer-choices {
+    grid-template-columns: 1fr;
+  }
   .ani-method-group h4 {
     margin-bottom: 6px;
     padding-bottom: 6px;
@@ -1039,7 +1347,6 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 }
 
 /* 八、審查後補強 */
-/* 面板不透明度下限 0.85：加上模糊後，淺色頁面與影片黑底上的說明文字仍可達 AA。 */
 body .ani-view-settings-panel {
   z-index: 2147483000;
 }
@@ -1053,11 +1360,6 @@ body .ani-view-settings-panel .ani-settings-select input[type='text'] {
 }
 .ani-theme-swatches i {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
-}
-/* 目前使用中的預設主題：除了外框，再加勾號，不只靠顏色辨識。 */
-.ani-theme-presets > button[aria-pressed='true'] strong::after {
-  content: ' ✓';
-  color: var(--ani-editor-accent);
 }
 @media (min-width: 1024px) {
   /* 桌面已有左側分類欄，不再重複顯示返回鈕。 */
@@ -1158,9 +1460,18 @@ body .ani-view-settings-panel .ani-settings-heading h2 {
 .ani-effect-choices button:active {
   transform: scale(0.98);
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-theme-presets > button[aria-pressed='true'],
 .ani-theme-presets > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ani-editor-accent) 22%, var(--ani-editor-surface)) !important;
+  border-color: var(--ani-editor-accent) !important;
   outline: 0;
   box-shadow: 0 0 0 1px var(--ani-editor-accent), 0 0 22px -6px var(--ani-editor-glow);
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-theme-presets > button[aria-pressed='true'],
+body:is(.ani-light-mode, .ani-theme-light) .ani-theme-presets > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 18%, #ffffff) !important;
+  border-color: var(--ani-accent, #14939c) !important;
+  color: #0c2233 !important;
 }
 .ani-theme-swatches i {
   width: 34px;
@@ -1237,11 +1548,10 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 }
 
 /* Align reset controls to the input, not to the label-plus-input block. */
-.ani-setting-row:has(> .ani-settings-select) > .ani-setting-reset,
 .ani-setting-row:has(> .ani-settings-color) > .ani-setting-reset,
 .ani-setting-row:has(> .ani-settings-range) > .ani-setting-reset { align-self: end; margin: 0 !important; }
-.ani-setting-row > .ani-settings-select { display: grid; gap: 8px; }
-.ani-setting-row > .ani-settings-select > :is(select,input) { margin: 0 !important; }
+.ani-setting-row > .ani-settings-select { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+.ani-setting-row > .ani-settings-select > :is(select,input) { width: 100%; box-sizing: border-box; margin: 0 !important; }
 .ani-setting-row:has(> .ani-background-picker) { align-items: start; }
 .ani-setting-row:has(> .ani-background-picker) > .ani-setting-reset { align-self: start; margin-top: 36px !important; }
 .ani-view-settings-panel .ani-category-reset[hidden] {display:none !important}
@@ -1328,4 +1638,571 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+/* 十、客製化毛玻璃下拉選單（跨瀏覽器一致、滿寬對齊、三態明確區隔） */
+body.ani-ambientlight-ui .ani-view-settings-panel select[hidden],
+.ani-view-settings-panel select[hidden],
+#settings-controls select[hidden] {
+  display: none !important;
+}
+.ani-custom-select {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ani-custom-select.is-open {
+  z-index: 40;
+}
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-trigger,
+.ani-view-settings-panel .ani-custom-select-trigger,
+#settings-controls .ani-custom-select-trigger {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px !important;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--ani-editor-text, #eceef2) 16%, transparent) !important;
+  background: color-mix(in srgb, var(--ani-editor-surface, #171a20) 88%, transparent) !important;
+  color: var(--ani-editor-text, #eceef2) !important;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.ani-custom-select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ani-custom-select-chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 0.78;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.ani-custom-select.is-open .ani-custom-select-chevron {
+  opacity: 1;
+  transform: rotate(180deg);
+}
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select.is-open .ani-custom-select-trigger,
+.ani-view-settings-panel .ani-custom-select.is-open .ani-custom-select-trigger,
+#settings-controls .ani-custom-select.is-open .ani-custom-select-trigger,
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-trigger:focus,
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-trigger:focus-visible,
+.ani-view-settings-panel .ani-custom-select-trigger:focus-visible,
+#settings-controls .ani-custom-select-trigger:focus-visible {
+  border-color: var(--ani-editor-accent, #8cc4f5) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 26%, transparent) !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+.ani-custom-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 2147483050;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 14px;
+  font-family: var(--ani-font, "Microsoft JhengHei", system-ui, sans-serif) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(var(--ani-surface-rgb, 16, 22, 32), 0.48) 100%);
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 22px 54px rgb(0 0 0 / 48%),
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    inset 0 -1px 0 rgb(0 0 0 / 18%);
+}
+.ani-custom-select-menu.ani-custom-select-menu-portal {
+  position: fixed;
+  z-index: 2147483050;
+}
+.ani-custom-select-menu[hidden] {
+  display: none !important;
+}
+.ani-custom-select.is-dropup .ani-custom-select-menu:not(.ani-custom-select-menu-portal) {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+/* 選項三態：1. 未選中透明無底 */
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-option,
+body.ani-ambientlight-ui .ani-custom-select-menu-portal .ani-custom-select-option,
+.ani-custom-select-menu .ani-custom-select-option {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(236, 240, 246, 0.88) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.ani-custom-select-check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--ani-accent, #8cc4f5);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+/* 選項三態：2. 只有選中項才有實底與勾號 */
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-option[aria-selected='true'],
+body.ani-ambientlight-ui .ani-custom-select-menu-portal .ani-custom-select-option[aria-selected='true'],
+.ani-custom-select-menu .ani-custom-select-option[aria-selected='true'] {
+  background: color-mix(in srgb, var(--ani-accent, #8cc4f5) 42%, #18222d) !important;
+  border-color: color-mix(in srgb, var(--ani-accent, #8cc4f5) 75%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  color: #ffffff !important;
+  font-weight: 650;
+}
+.ani-custom-select-option[aria-selected='true'] .ani-custom-select-check {
+  opacity: 1;
+  transform: scale(1);
+}
+/* 選項三態：3. Hover / 鍵盤焦點其他未選中項才有柔和淡底 */
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-option:not([aria-selected='true']):focus-visible,
+body.ani-ambientlight-ui .ani-custom-select-menu-portal .ani-custom-select-option:not([aria-selected='true']):focus-visible,
+.ani-custom-select-menu .ani-custom-select-option:not([aria-selected='true']):focus-visible {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+  outline: 2px solid color-mix(in srgb, var(--ani-accent, #8cc4f5) 65%, transparent) !important;
+  outline-offset: -2px !important;
+}
+@media (hover: hover) {
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-trigger:hover,
+  .ani-view-settings-panel .ani-custom-select-trigger:hover,
+  #settings-controls .ani-custom-select-trigger:hover {
+    background: color-mix(in srgb, var(--ani-editor-raised, #20242c) 92%, transparent) !important;
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 48%, transparent) !important;
+  }
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-option:not([aria-selected='true']):hover,
+  body.ani-ambientlight-ui .ani-custom-select-menu-portal .ani-custom-select-option:not([aria-selected='true']):hover,
+  .ani-custom-select-menu .ani-custom-select-option:not([aria-selected='true']):hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+  }
+}
+/* 淺色模式 */
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-trigger,
+body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-custom-select-trigger {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(18, 38, 60, 0.2) !important;
+  color: #142232 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-custom-select-menu {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.60) 0%, rgba(242, 247, 255, 0.46) 100%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 20px 50px rgb(18 38 60 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 92%),
+    inset 0 -1px 0 rgb(18 38 60 / 8%);
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-custom-select-menu-portal .ani-custom-select-option,
+body:is(.ani-light-mode, .ani-theme-light) .ani-custom-select-menu .ani-custom-select-option {
+  background: transparent !important;
+  color: rgba(20, 34, 50, 0.86) !important;
+  text-shadow: none;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-custom-select-menu-portal .ani-custom-select-option[aria-selected='true'],
+body:is(.ani-light-mode, .ani-theme-light) .ani-custom-select-menu .ani-custom-select-option[aria-selected='true'] {
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 24%, #ffffff) !important;
+  border-color: color-mix(in srgb, var(--ani-accent, #14939c) 55%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 6px rgba(18, 38, 60, 0.1) !important;
+  color: #0c2233 !important;
+}
+body:is(.ani-light-mode, .ani-theme-light) .ani-custom-select-menu .ani-custom-select-check {
+  color: var(--ani-accent, #14939c);
+}
+@media (hover: hover) {
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-custom-select-menu-portal .ani-custom-select-option:not([aria-selected='true']):hover,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-custom-select-menu .ani-custom-select-option:not([aria-selected='true']):hover {
+    background: rgba(18, 38, 60, 0.09) !important;
+    color: #142232 !important;
+  }
+}
+/* 實心省電與降低透明度降級 */
+body.ani-solid-surfaces .ani-custom-select-menu,
+body.ani-solid-surfaces #settings-controls .ani-custom-select-menu {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #171a20 !important;
+  background-image: none !important;
+  border-color: #2a2f39;
+}
+body.ani-solid-surfaces:is(.ani-light-mode, .ani-theme-light) .ani-custom-select-menu {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: rgba(18, 38, 60, 0.2);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ani-custom-select-menu,
+  #settings-controls .ani-custom-select-menu {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--ani-editor-surface, #171a20) !important;
+    background-image: none !important;
+  }
+  body:is(.ani-light-mode, .ani-theme-light) .ani-custom-select-menu {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ani-custom-select-trigger,
+  .ani-custom-select-chevron,
+  .ani-custom-select-option,
+  .ani-custom-select-check {
+    transition: none;
+  }
+}
+
+/* 十一、設定下拉選單（base-select 備援樣式） */
+@supports (appearance: base-select) {
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select,
+  body.ani-ambientlight-ui .ani-view-settings-panel select,
+  .ani-view-settings-panel .ani-settings-select select,
+  #settings-controls select,
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select::picker(select),
+  body.ani-ambientlight-ui .ani-view-settings-panel select::picker(select),
+  .ani-view-settings-panel .ani-settings-select select::picker(select),
+  #settings-controls select::picker(select) {
+    appearance: base-select !important;
+  }
+
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select:not([hidden]),
+  body.ani-ambientlight-ui .ani-view-settings-panel select:not([hidden]),
+  .ani-view-settings-panel .ani-settings-select select:not([hidden]),
+  #settings-controls select:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--ani-editor-text, #eceef2) 16%, transparent) !important;
+    background: color-mix(in srgb, var(--ani-editor-surface, #171a20) 88%, transparent) !important;
+    color: var(--ani-editor-text, #eceef2) !important;
+    font: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select:focus-visible,
+  body.ani-ambientlight-ui .ani-view-settings-panel select:focus-visible,
+  .ani-view-settings-panel .ani-settings-select select:focus-visible,
+  #settings-controls select:focus-visible,
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select:open,
+  body.ani-ambientlight-ui .ani-view-settings-panel select:open,
+  .ani-view-settings-panel .ani-settings-select select:open,
+  #settings-controls select:open {
+    border-color: var(--ani-editor-accent, #8cc4f5) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 28%, transparent);
+    outline: 2px solid var(--ani-editor-accent, #8cc4f5);
+    outline-offset: 2px;
+  }
+
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select::picker-icon,
+  body.ani-ambientlight-ui .ani-view-settings-panel select::picker-icon,
+  .ani-view-settings-panel .ani-settings-select select::picker-icon,
+  #settings-controls select::picker-icon {
+    display: inline-block;
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-inline-start: auto;
+    flex: none;
+    border-right: 1.75px solid currentColor;
+    border-bottom: 1.75px solid currentColor;
+    opacity: 0.78;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select:open::picker-icon,
+  body.ani-ambientlight-ui .ani-view-settings-panel select:open::picker-icon,
+  .ani-view-settings-panel .ani-settings-select select:open::picker-icon,
+  #settings-controls select:open::picker-icon {
+    opacity: 1;
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  /* 下拉面板：concentric 外圓角 14px = 內選項圓角 8px + padding 6px */
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select::picker(select),
+  body.ani-ambientlight-ui .ani-view-settings-panel select::picker(select),
+  .ani-view-settings-panel .ani-settings-select select::picker(select),
+  #settings-controls select::picker(select) {
+    width: anchor-size(width);
+    box-sizing: border-box;
+    margin-block-start: 6px;
+    padding: 6px;
+    border-radius: 14px;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--ani-editor-bg, #0e1014) 72%, transparent) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border: 1px solid color-mix(in srgb, var(--ani-editor-text, #eceef2) 18%, transparent);
+    box-shadow:
+      0 14px 36px rgb(0 0 0 / 48%),
+      inset 0 1px 0 rgb(255 255 255 / 12%),
+      inset 0 -1px 0 rgb(0 0 0 / 22%);
+    color: var(--ani-editor-text, #eceef2) !important;
+  }
+
+  /* 選項三態：1. 未選中透明無底 */
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option,
+  body.ani-ambientlight-ui .ani-view-settings-panel select option,
+  .ani-view-settings-panel .ani-settings-select select option,
+  #settings-controls select option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent !important;
+    color: color-mix(in srgb, var(--ani-editor-text, #eceef2) 82%, transparent) !important;
+    font-weight: 400;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  body.ani-ambientlight-ui .ani-view-settings-panel select option + option,
+  .ani-view-settings-panel .ani-settings-select select option + option,
+  #settings-controls select option + option {
+    margin-block-start: 3px;
+  }
+
+  /* 選項三態：2. 僅選中項有明確實底與邊框 */
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option:checked,
+  body.ani-ambientlight-ui .ani-view-settings-panel select option:checked,
+  .ani-view-settings-panel .ani-settings-select select option:checked,
+  #settings-controls select option:checked {
+    background: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 28%, var(--ani-editor-raised, #20242c)) !important;
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 55%, transparent);
+    color: #ffffff !important;
+    font-weight: 650;
+  }
+
+  body.ani-ambientlight-ui .ani-view-settings-panel select option::checkmark,
+  .ani-view-settings-panel .ani-settings-select select option::checkmark,
+  #settings-controls select option::checkmark {
+    color: var(--ani-editor-accent, #8cc4f5);
+    margin-inline-end: 2px;
+    font-weight: 700;
+  }
+
+  /* 選項三態：3. 鍵盤焦點 / Hover 未選中項才有輕盈半透明底 */
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option:not(:checked):focus-visible,
+  body.ani-ambientlight-ui .ani-view-settings-panel select option:not(:checked):focus-visible,
+  .ani-view-settings-panel .ani-settings-select select option:not(:checked):focus-visible,
+  #settings-controls select option:not(:checked):focus-visible {
+    background: color-mix(in srgb, var(--ani-editor-text, #eceef2) 10%, transparent) !important;
+    color: var(--ani-editor-text, #eceef2) !important;
+    outline: 2px solid color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 60%, transparent);
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) {
+    body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select:hover,
+    body.ani-ambientlight-ui .ani-view-settings-panel select:hover,
+    .ani-view-settings-panel .ani-settings-select select:hover,
+    #settings-controls select:hover {
+      background: color-mix(in srgb, var(--ani-editor-raised, #20242c) 92%, transparent) !important;
+      border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 48%, transparent) !important;
+    }
+
+    body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option:not(:checked):hover,
+    body.ani-ambientlight-ui .ani-view-settings-panel select option:not(:checked):hover,
+    .ani-view-settings-panel .ani-settings-select select option:not(:checked):hover,
+    #settings-controls select option:not(:checked):hover {
+      background: color-mix(in srgb, var(--ani-editor-text, #eceef2) 10%, transparent) !important;
+      color: var(--ani-editor-text, #eceef2) !important;
+    }
+  }
+
+  /* 淺色模式 */
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select,
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select {
+    background: rgba(255, 255, 255, 0.86) !important;
+    border-color: rgba(18, 38, 60, 0.2) !important;
+    color: #142232 !important;
+  }
+
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select::picker(select),
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select::picker(select),
+  body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select::picker(select) {
+    background: rgba(248, 251, 255, 0.80) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border-color: rgba(18, 38, 60, 0.16);
+    box-shadow:
+      0 14px 36px rgb(18 38 60 / 18%),
+      inset 0 1px 0 rgb(255 255 255 / 72%);
+    color: #142232 !important;
+  }
+
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option,
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select option,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select option {
+    background: transparent !important;
+    color: rgba(20, 34, 50, 0.84) !important;
+  }
+
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option:checked,
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select option:checked,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select option:checked {
+    background: color-mix(in srgb, var(--ani-accent, #14939c) 18%, #ffffff) !important;
+    border-color: color-mix(in srgb, var(--ani-accent, #14939c) 45%, transparent);
+    color: #0c2233 !important;
+    font-weight: 650;
+  }
+
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select option::checkmark,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select option::checkmark {
+    color: var(--ani-accent, #14939c);
+  }
+
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option:not(:checked):focus-visible,
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select option:not(:checked):focus-visible,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select option:not(:checked):focus-visible {
+    background: rgba(18, 38, 60, 0.08) !important;
+    color: #142232 !important;
+  }
+
+  @media (hover: hover) {
+    body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select:hover,
+    body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select:hover,
+    body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select:hover {
+      background: #ffffff !important;
+      border-color: color-mix(in srgb, var(--ani-accent, #14939c) 52%, transparent) !important;
+    }
+
+    body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select option:not(:checked):hover,
+    body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel select option:not(:checked):hover,
+    body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select option:not(:checked):hover {
+      background: rgba(18, 38, 60, 0.08) !important;
+      color: #142232 !important;
+    }
+  }
+
+  /* 實心省電降級（body.ani-solid-surfaces） */
+  body.ani-solid-surfaces .ani-view-settings-panel .ani-settings-select select,
+  body.ani-solid-surfaces .ani-view-settings-panel select,
+  body.ani-solid-surfaces #settings-controls select {
+    background: var(--ani-editor-surface, #171a20) !important;
+  }
+
+  body.ani-solid-surfaces .ani-view-settings-panel .ani-settings-select select::picker(select),
+  body.ani-solid-surfaces .ani-view-settings-panel select::picker(select),
+  body.ani-solid-surfaces #settings-controls select::picker(select) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--ani-editor-surface, #171a20) !important;
+    border-color: var(--ani-editor-line, #2a2f39);
+  }
+
+  body.ani-solid-surfaces:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select,
+  body.ani-solid-surfaces:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel select {
+    background: #ffffff !important;
+  }
+
+  body.ani-solid-surfaces:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select::picker(select),
+  body.ani-solid-surfaces:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel select::picker(select) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #ffffff !important;
+    border-color: rgba(18, 38, 60, 0.2);
+  }
+
+  /* 降低透明度偏好降級 */
+  @media (prefers-reduced-transparency: reduce) {
+    body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select,
+    body.ani-ambientlight-ui .ani-view-settings-panel select,
+    .ani-view-settings-panel .ani-settings-select select,
+    #settings-controls select {
+      background: var(--ani-editor-surface, #171a20) !important;
+    }
+
+    body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select::picker(select),
+    body.ani-ambientlight-ui .ani-view-settings-panel select::picker(select),
+    .ani-view-settings-panel .ani-settings-select select::picker(select),
+    #settings-controls select::picker(select) {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: var(--ani-editor-surface, #171a20) !important;
+      border-color: var(--ani-editor-line, #2a2f39);
+    }
+
+    body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select,
+    body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select {
+      background: #ffffff !important;
+    }
+
+    body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-select select::picker(select),
+    body:is(.ani-light-mode, .ani-theme-light) .ani-view-settings-panel .ani-settings-select select::picker(select) {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: #ffffff !important;
+      border-color: rgba(18, 38, 60, 0.2);
+    }
+  }
+
+  /* 減少動態偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    body.ani-ambientlight-ui .ani-view-settings-panel select,
+    .ani-view-settings-panel .ani-settings-select select,
+    #settings-controls select,
+    body.ani-ambientlight-ui .ani-view-settings-panel select::picker-icon,
+    .ani-view-settings-panel .ani-settings-select select::picker-icon,
+    #settings-controls select::picker-icon,
+    body.ani-ambientlight-ui .ani-view-settings-panel select option,
+    .ani-view-settings-panel .ani-settings-select select option,
+    #settings-controls select option {
+      transition: none;
+    }
+  }
 }

@@ -3,7 +3,7 @@
 [下載安裝包 (Releases)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest) · [安裝 Tampermonkey（Chrome）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) · [Greasy Fork 腳本頁面](https://greasyfork.org/zh-TW/scripts/606071) · [油猴一鍵安裝](https://update.greasyfork.org/scripts/606071/%E5%8B%95%E7%95%AB%E7%98%8B%E6%B2%89%E6%B5%B8%E9%87%8D%E8%A3%BD%E7%89%88%2030%EF%BD%9CAnigamer-Redesign%2030.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
 [![Release](https://img.shields.io/github/v/release/aunight/Anigamer-Redesign3.0?style=flat-square&label=Release&color=3b82f6)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest)
-![Version](https://img.shields.io/badge/Version-3.18-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.21-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -22,6 +22,13 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.21 更新日誌
+
+- **主題功能正式上線**：6 款預設主題（沉浸墨藍、低彩石墨、暖紙淺色、森林夜色、暮紫、清楚閱讀）、5 種色盤與 6 色自訂配色皆完整連動整頁與設定面板背景色，移除主題卡片勾號改以底色與柔光區隔，並修正深淺模式切換與淺色模式子分頁／色盤按鈕對比度。
+- **設定功能全面修復**：補齊設定變更即時同步事件（`ani-settings-updated`），讓避雷遮罩、下架提醒、六欄縮圖選集與長篇自動分組等增強功能免等儲存延遲即刻生效；「毛玻璃畫質」與「全站毛玻璃」改為雙向聯動，支援實心省電無模糊降級。
+- **設定下拉選單與介面排版升級**：全面升級為跨瀏覽器頂層 portal 毛玻璃下拉選單（選中實底、Hover 淡底、未選中透明），移除冗餘單項重置鍵並與右下開關右緣切齊；「外觀／背景模式」、「播放器布局」、「集數排列」、「效能方案」改為左右並排；「快速套用」加上圖示並強化「延伸方式」未選中框線；StarMap 嵌入式評分設定除「資料與維護」外改為左右兩欄排版。
+- **流暢度與畫質重整為兩排配置**：解析度上下限與光暈更新率改回拉條，「繪製方式」改為附圖示的白話選項（自動／硬體加速／軟體加速），分頁調整為「自動畫質」與「更新與繪製」。
 
 ## v3.18 更新日誌
 

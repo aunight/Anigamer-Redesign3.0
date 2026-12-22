@@ -101,7 +101,7 @@ panel.querySelector('[data-reset-category]').click();
 assert.equal(panel.querySelector('[data-setting="method"]').value,w.AniAmbientSettings.defaults.method);
 assert.equal(panel.querySelector('[data-setting="blur"]').value,String(w.AniAmbientSettings.defaults.blur));
 change('textSize',18);change('commentOpacity',50);
-panel.querySelector('[data-category="surfaces"]').click();panel.querySelector('[data-reset-category]').click();
+panel.querySelector('[data-category="light"]').click();panel.querySelector('[data-reset-category]').click();
 assert.equal(panel.querySelector('[data-setting="commentOpacity"]').value,String(w.AniAmbientSettings.defaults.commentOpacity));
 assert.equal(panel.querySelector('[data-setting="textSize"]').value,'18','Category reset preserves unrelated fields');
 assert.equal(panel.querySelector('[data-setting="headerOpacity"], [data-setting="panelOpacity"], [data-setting="foldInfo"]'), null, 'Removed dead controls are omitted from settings panel');
@@ -198,7 +198,7 @@ for(const [flag,selector] of [['foldRelated','.old_list'],['foldNews','.theme-ex
 for(const key of ['showInfo','showRelated','showNews','showComments'])change(key,false);
 assert.ok(w.document.body.classList.contains('ani-hide-comments'));
 await new Promise(resolve=>setTimeout(resolve,25));assert.ok(mutations<50);
-assert.equal(panel.querySelectorAll('[data-category]').length,10);
+assert.equal(panel.querySelectorAll('[data-category]').length,6);
 panel.querySelector('[data-category-shortcut="credit"]').click();
 assert.equal(panel.querySelector('[data-settings-page="credit"]').hidden,false);
 assert.ok(panel.querySelector('[data-action="check-update"]'));
@@ -212,12 +212,17 @@ change('method','band');assert.equal(panel.querySelector('[data-setting="bandWid
 assert.equal(panel.querySelector('[data-setting="projectionDepth"]').closest('.ani-setting-row').hidden,true);
 const performancePreset=panel.querySelector('[data-performance-preset]');performancePreset.value='smooth';performancePreset.dispatchEvent(new w.Event('input',{bubbles:true}));
 assert.equal(panel.querySelector('[data-setting="renderWidth"]').value,'960');assert.equal(panel.querySelector('[data-setting="fps"]').value,'0');assert.equal(panel.querySelector('[data-setting="smoothing"]').value,'0');
-assert.equal(panel.querySelectorAll('[data-setting-row-boolean], .ani-setting-row:has(input[type="checkbox"]) [data-reset-setting]').length,0);
-for(const row of panel.querySelectorAll('.ani-setting-row')){
-  if(row.querySelector('input[type="checkbox"]')) assert.equal(row.querySelector('.ani-setting-reset'),null);
-  else assert.ok(row.querySelector('.ani-setting-reset'));
-}
+assert.equal(panel.querySelectorAll('.ani-setting-row .ani-setting-reset').length,0);
 assert.equal(panel.querySelectorAll('[data-settings-overview] .ani-setting-reset').length,0);
+assert.ok(panel.querySelector('.ani-custom-select-trigger'));
+const glassTrigger = panel.querySelector('[data-setting="glassQuality"] + .ani-custom-select .ani-custom-select-trigger');
+assert.ok(glassTrigger);
+glassTrigger.click();
+assert.equal(glassTrigger.getAttribute('aria-expanded'), 'true');
+w.document.querySelector('.ani-custom-select-menu-portal .ani-custom-select-option[data-value="balanced"]').click();
+assert.equal(panel.querySelector('[data-setting="glassQuality"]').value, 'balanced');
+assert.equal(glassTrigger.getAttribute('aria-expanded'), 'false');
+assert.equal(w.document.querySelector('.ani-custom-select-menu-portal'), null);
 for(const input of panel.querySelectorAll('[data-settings-overview] [data-setting]')) {
   assert.equal(input.getAttribute('aria-label'),input.closest('label').querySelector('span').textContent);
 }
@@ -306,7 +311,7 @@ assert.equal(embedded.hasAttribute('style'), false, 'the external backdrop canno
 assert.equal(embedded.querySelector('#ani-rating-modal').hasAttribute('style'), false);
 assert.equal(about.querySelector('[data-category="rating"]'), null);
 assert.equal(ratingShortcut.getAttribute('aria-current'), 'page');
-assert.equal(ratingShortcut.previousElementSibling.dataset.categoryShortcut, 'content');
+assert.equal(ratingShortcut.previousElementSibling.dataset.categoryShortcut, 'layout');
 assert.equal(panel.querySelector('[data-settings-back]').getAttribute('aria-label'), '返回設定分類');
 const ratingTabs = [...embedded.querySelectorAll('.ani-rating-tabs [role="tab"]')];
 assert.deepEqual(ratingTabs.map(button => button.textContent), ['顯示與篩選', '徽章外觀', '效能與快取', '資料與維護']);

@@ -121,6 +121,9 @@
   const watchedHomeSections = new WeakSet();
   const pendingHomeSections = new Set();
   let homeSectionWork = 0;
+  const homeGlassCardSelector = '#blockVideoInSeason .anime-card-block, #blockContinueWatch .continue-watch-card, .animate-theme-list .ani-poster-card, .animate-theme-list .theme-list-main';
+  let watchedHomeGlassCards = new WeakSet();
+  let homeGlassObserver = null;
   // Font Awesome Free 6.7.2, CC BY 4.0. See FONT-AWESOME-NOTICE.txt.
   const playerSettingsIcons = {
     "filter": ["0 0 512 512", "M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"],
@@ -911,6 +914,12 @@
         }
       }
       if (!anyChanged) return;
+      if (Object.hasOwn(updated, 'glassQuality') && !Object.hasOwn(updated, 'glassEnabled')) {
+        updated.glassEnabled = updated.glassQuality !== 'solid';
+      } else if (Object.hasOwn(updated, 'glassEnabled') && !Object.hasOwn(updated, 'glassQuality')) {
+        if (!updated.glassEnabled) updated.glassQuality = 'solid';
+        else if (settings.glassQuality === 'solid') updated.glassQuality = 'auto';
+      }
       Object.assign(settings, options.normalize(updated, settings));
       cacheResolvedSettings();
       if (needsContentSync) {
@@ -1162,6 +1171,7 @@
       readyHomeSections.add(section);
       section.dataset.aniHomeSection = 'ready';
       enhanceSiteControls();
+      observeHomeGlassCards();
       document.dispatchEvent(new Event('ani-home-below-ready'));
     }
     scheduleHomeSection();
@@ -1226,7 +1236,50 @@
     return !section || document.documentElement.dataset.aniHomeBelow === 'visible' && section.dataset.aniHomeSection === 'ready';
   }
 
-  function applyPageTheme() {
+  function resolveGlassQuality(quality) {
+    if (!settings.glassEnabled || quality === 'solid') return 'solid';
+    if (quality === 'high' || quality === 'balanced') return quality;
+    if (window.matchMedia?.('(prefers-reduced-transparency: reduce)')?.matches) return 'solid';
+    const nav = globalThis.navigator;
+    if (nav?.connection?.saveData) return 'balanced';
+    const mem = Number(nav?.deviceMemory);
+    const cores = Number(nav?.hardwareConcurrency);
+    if ((Number.isFinite(mem) && mem > 0 && mem <= 4) || (Number.isFinite(cores) && cores > 0 && cores <= 4)) return 'balanced';
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return 'balanced';
+    return 'high';
+  }
+
+  function observeHomeGlassCards() {
+    if (!isHomePage || !homeGlassObserver || !document.body) return;
+    for (const card of document.querySelectorAll(homeGlassCardSelector)) {
+      if (watchedHomeGlassCards.has(card)) continue;
+      watchedHomeGlassCards.add(card);
+      homeGlassObserver.observe(card);
+    }
+  }
+
+  function syncHomeGlassViewport(effectiveGlass) {
+    if (!isHomePage || !document.body) return;
+    if (effectiveGlass === 'solid' || typeof IntersectionObserver !== 'function') {
+      homeGlassObserver?.disconnect();
+      homeGlassObserver = null;
+      watchedHomeGlassCards = new WeakSet();
+      document.body.classList.remove('ani-glass-viewport-managed');
+      return;
+    }
+    if (!homeGlassObserver) {
+      homeGlassObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) entry.target.dataset.aniInView = '1';
+          else delete entry.target.dataset.aniInView;
+        }
+      }, { rootMargin: '240px 0px' });
+    }
+    document.body.classList.add('ani-glass-viewport-managed');
+    observeHomeGlassCards();
+  }
+
+  function applyPageTheme({ forceAppearance = false } = {}) {
     // This theme owns both light and dark palettes. A second automatic
     // recoloring pass turns translucent white rims into dark opaque fills.
     let themeLock=document.querySelector('meta[data-ani-theme-lock]');
@@ -1234,8 +1287,11 @@
       themeLock=document.createElement('meta');themeLock.name='darkreader-lock';themeLock.dataset.aniThemeLock='true';document.head.append(themeLock);
     } else if(!settings.themeEnabled) themeLock?.remove();
     if (document.body) {
+      const effectiveGlass = resolveGlassQuality(settings.glassQuality);
       document.body.classList.toggle('ani-home-page', isHomePage);
-      document.body.classList.toggle('ani-solid-surfaces', !settings.glassEnabled);
+      document.body.dataset.aniGlassQuality = effectiveGlass;
+      document.body.classList.toggle('ani-solid-surfaces', effectiveGlass === 'solid');
+      syncHomeGlassViewport(effectiveGlass);
       document.body.classList.toggle('ani-party-page',location.pathname === '/party_entrance.php');
       document.body.classList.toggle('ani-collection-page',location.pathname === '/mygather.php');
       document.body.classList.toggle('ani-catalog-page',location.pathname === '/animeList.php');
@@ -1262,7 +1318,7 @@
       try { savedLightAttr = localStorage.getItem('aniLightMode'); } catch {}
       applyLightMode(savedLightAttr === '1' || savedLightAttr === '0' ? savedLightAttr === '1' : nextThemeLight);
       syncedAppearance = settings.appearance;
-    } else if (syncedAppearance !== settings.appearance) {
+    } else if (forceAppearance || syncedAppearance !== settings.appearance) {
       syncedAppearance = settings.appearance;
       applyLightMode(nextThemeLight, { persist: true, syncSwitch: true });
     } else {
@@ -1410,10 +1466,7 @@
       'danmu-width': `${settings.danmuWidth}px`,
     }))
       document.body?.style.setProperty(`--ani-${name}`, String(value));
-    const light =
-      document.documentElement.classList.contains('ani-light-mode') ||
-      settings.appearance === 'light' ||
-      (settings.appearance === 'system' && systemAppearance.matches);
+    const light = resolvedThemeLight;
     document.body?.classList.toggle(
       'ani-theme-tinted',
       Boolean(settings.uiEffectsEnabled && (settings.customPalette || settings.colorTheme !== 'slate')),
@@ -1454,10 +1507,22 @@
           settings.customMuted,
         ]
       : palettes[settings.colorTheme][light ? 'light' : 'dark'];
+    const themeVarKeys = [
+      'base',
+      'surface-rgb',
+      'soft',
+      'text',
+      'muted',
+      'accent',
+      'accent-rgb',
+      'line',
+      'panel',
+      'panel-soft',
+      'glass',
+      'glass-hover',
+      'card-bg',
+    ];
     if (settings.uiEffectsEnabled) {
-      ['base', 'surface-rgb', 'soft', 'text', 'muted'].forEach((key, index) =>
-        document.body?.style.setProperty(`--ani-${key}`, palette[index]),
-      );
       let accentColor;
       let accentRgb;
       if (settings.customPalette) {
@@ -1471,28 +1536,33 @@
         accentColor = converted.hex;
         accentRgb = converted.rgb;
       }
-      document.documentElement.style.setProperty('--ani-accent', accentColor);
-      document.documentElement.style.setProperty('--ani-accent-rgb', accentRgb);
-      document.body?.style.setProperty('--ani-accent', accentColor);
-      document.body?.style.setProperty('--ani-accent-rgb', accentRgb);
-      document.body?.style.setProperty(
-        '--ani-line',
-        light ? '#2a425738' : '#b7c7d330',
-      );
+      const surfaceVal = palette[1];
+      const panelAlpha = Math.max(0.2, Math.min(1, settings.panelOpacity / 100));
+      const surfacePanelAlpha = light ? Math.max(0.84, panelAlpha) : Math.max(0.68, panelAlpha);
+      const themeVars = {
+        base: palette[0],
+        'surface-rgb': surfaceVal,
+        soft: palette[2],
+        text: palette[3],
+        muted: palette[4],
+        accent: accentColor,
+        'accent-rgb': accentRgb,
+        line: light ? '#2a425738' : '#b7c7d330',
+        panel: `rgba(${surfaceVal}, ${surfacePanelAlpha.toFixed(2)})`,
+        'panel-soft': `rgba(${surfaceVal}, ${(light ? Math.max(0.62, surfacePanelAlpha * 0.78) : Math.max(0.52, surfacePanelAlpha * 0.76)).toFixed(2)})`,
+        glass: `rgba(${surfaceVal}, ${(light ? Math.max(0.80, surfacePanelAlpha * 0.92) : Math.max(0.58, surfacePanelAlpha * 0.85)).toFixed(2)})`,
+        'glass-hover': `rgba(${surfaceVal}, ${(light ? Math.max(0.90, surfacePanelAlpha) : Math.max(0.68, surfacePanelAlpha * 0.96)).toFixed(2)})`,
+        'card-bg': `rgba(${surfaceVal}, ${(light ? Math.max(0.88, surfacePanelAlpha * 0.96) : Math.max(0.62, surfacePanelAlpha * 0.90)).toFixed(2)})`,
+      };
+      for (const [key, value] of Object.entries(themeVars)) {
+        document.documentElement.style.setProperty(`--ani-${key}`, value);
+        document.body?.style.setProperty(`--ani-${key}`, value);
+      }
     } else {
-      document.documentElement.style.removeProperty('--ani-accent');
-      document.documentElement.style.removeProperty('--ani-accent-rgb');
-      for (const key of [
-        'base',
-        'surface-rgb',
-        'soft',
-        'text',
-        'muted',
-        'accent',
-        'accent-rgb',
-        'line',
-      ])
+      for (const key of themeVarKeys) {
+        document.documentElement.style.removeProperty(`--ani-${key}`);
         document.body?.style.removeProperty(`--ani-${key}`);
+      }
     }
     arrangeWatchPage();
     arrangeNavigation();
@@ -10404,7 +10474,7 @@
         onToggle: (isLight) => {
           syncedAppearance = isLight ? 'light' : 'dark';
           applyLightMode(isLight, { persist: true, animate: true });
-          updateSetting('appearance', syncedAppearance);
+          updateSettings(options.normalize({ appearance: syncedAppearance }, settings), { fromLensSwitch: true });
         },
       });
     }
@@ -13635,7 +13705,7 @@
 
   // ── 三、設定儲存與觀影選單 ──
   let layoutChangeId = 0;
-  function updateSettings(values) {
+  function updateSettings(values, { fromLensSwitch = false } = {}) {
     const enhancementOnlyKeys = new Set([
       ...playbackOptions.map(([key]) => key),
       'episodeThumbnailGrid',
@@ -13645,21 +13715,43 @@
       'spoilerBlurTags',
       'spoilerBlurKeywords',
     ]);
-    const changed = Object.entries(values).filter(([key, value]) => value !== settings[key]);
-    const needsContentSync = changed.some(([key]) => !enhancementOnlyKeys.has(key));
+    const nextValues = { ...values };
+    const glassQualityChanged = nextValues.glassQuality !== settings.glassQuality;
+    const glassEnabledChanged = nextValues.glassEnabled !== settings.glassEnabled;
+    if (glassQualityChanged && !glassEnabledChanged) {
+      nextValues.glassEnabled = nextValues.glassQuality !== 'solid';
+    } else if (glassEnabledChanged && !glassQualityChanged) {
+      if (!nextValues.glassEnabled) nextValues.glassQuality = 'solid';
+      else if (nextValues.glassQuality === 'solid') nextValues.glassQuality = 'auto';
+    }
+    const changed = Object.entries(nextValues).filter(([key, value]) => value !== settings[key]);
+    const forceAppearance = !fromLensSwitch && nextValues.appearance !== undefined;
+    const nextThemeLight =
+      nextValues.appearance === 'light' ||
+      (nextValues.appearance === 'system' && systemAppearance.matches);
+    const appearanceOutOfSync =
+      forceAppearance &&
+      (syncedAppearance !== nextValues.appearance ||
+        document.documentElement.classList.contains('ani-light-mode') !== nextThemeLight ||
+        readSavedLightMode() !== nextThemeLight);
+    const needsContentSync =
+      appearanceOutOfSync || changed.some(([key]) => !enhancementOnlyKeys.has(key));
     const changingLayout =
-      values.showDanmu !== settings.showDanmu ||
-      values.focusMode !== settings.focusMode;
+      nextValues.showDanmu !== settings.showDanmu ||
+      nextValues.focusMode !== settings.focusMode;
     const tools = changingLayout
       ? document.querySelector('.ani-watch-tools')
       : null;
     const toolsTop = tools?.getBoundingClientRect().top;
     const changeId = ++layoutChangeId;
     for (const [key, value] of changed) pendingSettingWrites.set(key, { value });
-    Object.assign(settings, values);
+    Object.assign(settings, nextValues);
     cacheResolvedSettings();
+    try {
+      window.dispatchEvent(new CustomEvent('ani-settings-updated', { detail: { ...settings } }));
+    } catch {}
     if (needsContentSync) {
-      applyPageTheme();
+      applyPageTheme({ forceAppearance });
       active?.applySettings();
       active?.refresh();
     }
@@ -13781,7 +13873,8 @@
       if (
         !panel.hidden &&
         !panel.contains(event.target) &&
-        !button.contains(event.target)
+        !button.contains(event.target) &&
+        !event.target.closest?.('.ani-custom-select-menu')
       )
         close();
     });
@@ -14660,7 +14753,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.18') return;
+    if (version !== '3.21') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14676,10 +14769,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.18 更新日誌</h2>' +
-          '<ul><li>劇場模式下滑時也能顯示圓角子母畫面，並將放大拉伸控制改至左上角。</li><li>最佳化劇場模式頂部工具列與側邊選單的邊緣觸發範圍與留駐延遲。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.21 更新日誌</h2>' +
+          '<ul><li><strong>主題功能正式上線</strong>：6 款預設主題、5 種色盤與 6 色自訂配色完整支援整頁與設定面板底色連動，修正淺色模式與深淺切換不同步問題。</li><li><strong>設定功能全面修復</strong>：補齊避雷遮罩、下架提醒、縮圖選集等增強功能的即時同步，並讓「毛玻璃畫質」與「全站毛玻璃」雙向聯動。</li><li>全面升級設定下拉選單為頂層毛玻璃元件（選中實底、Hover 淡底、未選中透明），移除冗餘單項重置鍵並最佳化各分類左右排版。</li><li>「流暢度與畫質」重整為兩排配置，更新率與解析度上下限改回拉條，繪製方式改為附圖示的白話選項（自動／硬體加速／軟體加速）。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v318-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v321-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });
@@ -14737,9 +14830,16 @@
     page.setAttribute('aria-label', label);
     page.hidden = true;
     panel.querySelector('[data-settings-detail]').append(page);
-    panel.querySelector('[data-category-shortcut="content"]').insertAdjacentHTML('afterend',
+    const anchorShortcut =
+      panel.querySelector('[data-category-shortcut="content"]') ||
+      panel.querySelector('[data-category-shortcut="layout"]') ||
+      panel.querySelector('[data-category-shortcut="general"]');
+    anchorShortcut?.insertAdjacentHTML('afterend',
       `<button type="button" data-category-shortcut="rating"><svg class="ani-settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg><span>${label}</span></button>`);
-    const contentCategory = panel.querySelector('[data-settings-home] [data-category="content"]');
+    const contentCategory =
+      panel.querySelector('[data-settings-home] [data-category="content"]') ||
+      panel.querySelector('[data-settings-home] [data-category="layout"]') ||
+      panel.querySelector('[data-settings-home] [data-category="general"]');
     const ratingCategory = contentCategory.cloneNode(true);
     ratingCategory.dataset.category = 'rating';
     ratingCategory.setAttribute('aria-label', label);

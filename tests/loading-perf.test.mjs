@@ -506,3 +506,111 @@ test('weather-only homepage can choose a city before its first forecast arrives'
   assert.equal(w.document.activeElement, card.querySelector('.ani-wx-city'));
   card._aniDispose();
 });
+
+test('home page avoids mass per-card and nested backdrop-filter layers on initial load', () => {
+  const uiRepairs = fs.readFileSync('src/ui-repairs.css', 'utf8');
+  const heroCss = fs.readFileSync('src/hero-banner.css', 'utf8');
+  const dashboardCss = fs.readFileSync('src/home-dashboard.css', 'utf8');
+  const pageEntryCss = fs.readFileSync('src/page-entry.css', 'utf8');
+  const contentCss = fs.readFileSync('src/content.css', 'utf8');
+
+  assert.match(
+    pageEntryCss,
+    /html\[data-ani-booting='true'\]\s*>\s*body\s*:is\(\*,\s*\*::before,\s*\*::after\)\s*\{[^}]*backdrop-filter:\s*none\s*!important/s,
+    'boot curtain must suppress offscreen backdrop-filter allocation before reveal',
+  );
+  assert.doesNotMatch(
+    heroCss,
+    /\.ani-hero-favorite\s*\{[^}]*backdrop-filter/s,
+    'hero favorite button inside .ani-hero-panel must not nest backdrop-filter',
+  );
+  assert.doesNotMatch(
+    contentCss,
+    /#blockAnimePublisherChannel\s+\.update-time\s*\{[^}]*backdrop-filter/s,
+    'publisher channel update badge must not nest backdrop-filter',
+  );
+  assert.match(
+    dashboardCss,
+    /body\.ani-ambientlight-ui\s+#BH_background\s+:is\(\.ani-fp-card,\s*\.ani-wx-card\)\s*\{[^}]*backdrop-filter:\s*none\s*!important/s,
+    'dashboard cards must default to no backdrop-filter on the diffuse homepage scene',
+  );
+  assert.match(
+    uiRepairs,
+    /@layer\s+ani-card-capsules\s*\{[\s\S]*?\.anime-hours-block[\s\S]*?backdrop-filter:\s*blur\(var\(--ani-capsule-blur,\s*8px\)\)\s*!important/s,
+    'card artwork capsules should retain their variable frosted blur when glass is enabled',
+  );
+  assert.match(
+    uiRepairs,
+    /ani-glass-viewport-managed[\s\S]*?:not\(\[data-ani-in-view='1'\]\)[\s\S]*?backdrop-filter:\s*none\s*!important/s,
+    'offscreen homepage cards must suspend capsule backdrop-filter until scrolled into view',
+  );
+  assert.doesNotMatch(
+    uiRepairs,
+    /@layer\s+ani-card-capsules\s*\{[\s\S]*?body\.ani-ambientlight-ui:not\(\.ani-solid-surfaces\)[^}]*\.ani-hero-favorite/s,
+    'hero favorite button inside .ani-hero-panel must stay excluded from capsule backdrop-filter',
+  );
+});
+
+test('home page glassQuality toggles viewport observer and solid-surface fallback', async (t) => {
+  const dom = new JSDOM(
+    `<div id="BH_background">
+      <section id="blockVideoInSeason">
+        <div class="newanime-wrap sort-selected">
+          <div class="newanime-block">
+            <a class="anime-card-block" href="animeRef.php?sn=101">
+              <div class="anime-pic-block"><div class="anime-hours-block">22:30</div></div>
+              <div class="anime-detail-block"><div class="anime-name">測試作品</div></div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>`,
+    { url: 'https://ani.gamer.com.tw/', runScripts: 'outside-only', pretendToBeVisual: true },
+  );
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  const d = w.document;
+  const observers = [];
+  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  w.IntersectionObserver = class {
+    constructor(callback, options) {
+      this.callback = callback;
+      this.options = options;
+      this.targets = new Set();
+      observers.push(this);
+    }
+    observe(target) { this.targets.add(target); }
+    unobserve(target) { this.targets.delete(target); }
+    disconnect() { this.targets.clear(); }
+  };
+  let changeSettings;
+  w.chrome = {
+    storage: {
+      sync: {
+        get(defaults, cb) { queueMicrotask(() => cb({ ...defaults, glassQuality: 'balanced' })); },
+      },
+      onChanged: { addListener(cb) { changeSettings = cb; } },
+    },
+  };
+  for (const file of ['settings.js', 'content.js']) {
+    w.eval(fs.readFileSync(`src/${file}`, 'utf8'));
+  }
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const card = d.querySelector('.anime-card-block');
+  assert.equal(d.body.dataset.aniGlassQuality, 'balanced');
+  assert.equal(d.body.classList.contains('ani-glass-viewport-managed'), true);
+  assert.equal(d.body.classList.contains('ani-solid-surfaces'), false);
+
+  const glassObserver = observers.find((o) => o.options?.rootMargin === '240px 0px');
+  assert(glassObserver && glassObserver.targets.has(card), 'homepage card must be observed for viewport glass');
+  glassObserver.callback([{ target: card, isIntersecting: true }]);
+  assert.equal(card.dataset.aniInView, '1');
+  glassObserver.callback([{ target: card, isIntersecting: false }]);
+  assert.equal(card.dataset.aniInView, undefined);
+
+  changeSettings({ glassQuality: { newValue: 'solid' } }, 'sync');
+  assert.equal(d.body.dataset.aniGlassQuality, 'solid');
+  assert.equal(d.body.classList.contains('ani-solid-surfaces'), true);
+  assert.equal(d.body.classList.contains('ani-glass-viewport-managed'), false);
+});

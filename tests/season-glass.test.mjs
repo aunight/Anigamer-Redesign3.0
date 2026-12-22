@@ -14,3 +14,11 @@ test('site glass uses one boolean setting and preserves explicit opt-outs', () =
   assert.equal(normalize({ glassEnabled: 'auto' }).glassEnabled, true);
   assert.equal(normalize({ seasonHoverGlass: 'off' }).glassEnabled, true);
 });
+
+test('glassQuality defaults to auto and normalizes valid quality tiers', () => {
+  assert.equal(defaults.glassQuality, 'auto');
+  assert.equal(normalize({ glassQuality: 'high' }).glassQuality, 'high');
+  assert.equal(normalize({ glassQuality: 'balanced' }).glassQuality, 'balanced');
+  assert.equal(normalize({ glassQuality: 'solid' }).glassQuality, 'solid');
+  assert.equal(normalize({ glassQuality: 'invalid' }).glassQuality, 'auto');
+});

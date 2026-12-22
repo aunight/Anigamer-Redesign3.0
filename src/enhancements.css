@@ -756,8 +756,7 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   padding: 0 !important;
   border-radius: 999px !important;
   border: 1px solid rgba(255, 255, 255, 0.26) !important;
-  background: rgba(14, 22, 34, 0.84) !important;
-  backdrop-filter: blur(12px) !important;
+  background: rgba(14, 22, 34, 0.88) !important;
   color: rgba(240, 246, 252, 0.96) !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;

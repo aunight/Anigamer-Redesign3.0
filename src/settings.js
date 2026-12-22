@@ -125,6 +125,7 @@
     showContinueWatch: true,
     showHomeBanner: true,
     glassEnabled: true,
+    glassQuality: 'auto',
     showHomeBelowSeason: true,
     ...Object.fromEntries(homeSectionFields.map(([key]) => [key, true])),
     continuePreviewSound: false,
@@ -182,8 +183,6 @@
     ['cardGlowIntensity', '卡片光暈強度', 0, 100, 5, '%'],
   ];
   const layoutFields = [
-    ['watchLayout', '重排播放頁區塊', 'boolean'],
-    ['navLayout', '重排頁首導覽', 'boolean'],
     [
       'playerLayout',
       '播放器布局',
@@ -193,6 +192,8 @@
         ['columns', '自訂影片與彈幕並列'],
       ],
     ],
+    ['watchLayout', '重排播放頁區塊', 'boolean'],
+    ['navLayout', '重排頁首導覽', 'boolean'],
     ['episodesLayout', '重排集數選單', 'boolean'],
     ['infoLayout', '重排作品資訊', 'boolean'],
     ['relatedLayout', '重排相關動畫', 'boolean'],
@@ -322,38 +323,16 @@
       fields: [
         ['adaptiveQuality', '自動調整光暈畫質', 'boolean'],
         ['renderFloor', '光暈解析度下限', 320, 1280, 160, ' px'],
-        [
-          'renderWidth',
-          '光暈解析度上限',
-          'select',
-          [
-            [640, '640 px · 省電'],
-            [960, '960 px'],
-            [1280, '1280 px · 均衡'],
-            [1600, '1600 px · 清晰'],
-            [1920, '1920 px · 高品質'],
-          ],
-        ],
-        [
-          'fps',
-          '光暈更新率',
-          'select',
-          [
-            [0, '跟隨影片影格（建議）'],
-            ...Array.from({ length: 12 }, (_, i) => [
-              (i + 1) * 5,
-              `上限 ${(i + 1) * 5} fps`,
-            ]),
-          ],
-        ],
+        ['renderWidth', '光暈解析度上限', 640, 1920, 320, ' px'],
+        ['fps', '光暈更新率', 0, 60, 5, ''],
         [
           'renderer',
           '繪製方式',
           'select',
           [
-            ['auto', '自動 · 優先 WebGL'],
-            ['gpu', 'WebGL · 不可用時退回 Canvas'],
-            ['canvas', 'Canvas · 相容模式'],
+            ['auto', '自動', '優先硬體加速（WebGL）'],
+            ['gpu', '硬體加速', 'WebGL · 失敗時改用軟體加速'],
+            ['canvas', '軟體加速', 'Canvas · 相容模式'],
           ],
         ],
       ],
@@ -371,6 +350,18 @@
     {
       name: '一般',
       fields: [
+        [
+          'glassQuality',
+          '毛玻璃畫質',
+          'select',
+          [
+            ['auto', '自動（依硬體與系統偏好）'],
+            ['high', '高畫質（完整毛玻璃）'],
+            ['balanced', '平衡（輕量模糊 · 視窗內啟用）'],
+            ['solid', '實心省電（關閉毛玻璃）'],
+          ],
+          '調整首頁與介面毛玻璃的模糊強度與載入效能。自動模式會在低階硬體或系統開啟「減少透明度」時自動降級。',
+        ],
         ['showHomeBanner', '顯示首頁 Banner', 'boolean'],
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
         ['showWeather', '顯示天氣實況', 'boolean'],
@@ -416,8 +407,8 @@
     },
     {
       id: 'themes',
-      name: '預設主題',
-      description: '六種配色，也可自訂重點色',
+      name: '主題與外觀',
+      description: '預設主題、自訂配色、背景與字體',
       keys: [
         'colorTheme',
         'accentHue',
@@ -429,12 +420,22 @@
         'customText',
         'customMuted',
         'customAccent',
+        'appearance',
+        'pageBackgroundMode',
+        'pageBackgroundStyle',
+        'pageBackgroundImage',
+        'fontFamily',
+        'customFontName',
+        'customFontGoogle',
+        'danmuFontEnabled',
+        'textSize',
+        'textLeading',
       ],
     },
     {
       id: 'light',
-      name: '光暈效果',
-      description: '延伸方式、亮度與清晰度',
+      name: '光暈與效能',
+      description: '延伸方式、亮度、透明度與畫質',
       keys: [
         'method',
         'projectionDepth',
@@ -450,8 +451,6 @@
             (f) =>
               ![
                 'method',
-                'smoothing',
-                'fadeIn',
                 'projectionDepth',
                 'radialRoundness',
                 'contourStrength',
@@ -463,68 +462,33 @@
               ].includes(f[0]),
           )
           .map((f) => f[0]),
-      ],
-    },
-    {
-      id: 'appearance',
-      name: '外觀與字體',
-      description: '深淺色、中文字體與閱讀大小',
-      keys: [
-        'appearance',
-        'pageBackgroundMode',
-        'pageBackgroundStyle',
-        'pageBackgroundImage',
-        'fontFamily',
-        'customFontName',
-        'customFontGoogle',
-        'danmuFontEnabled',
-        'textSize',
-        'textLeading',
-      ],
-    },
-    {
-      id: 'surfaces',
-      name: '透明度與光暈',
-      description: '調整面板不透明度與卡片光暈',
-      keys: [
         'glassEnabled',
         'settingsOpacity',
         'commentOpacity',
         'footerGlow',
         'cardGlowEnabled',
         'cardGlowIntensity',
+        ...groups[2].fields.map((f) => f[0]),
       ],
     },
     {
       id: 'layout',
-      name: '版面與間距',
-      description: '區塊順序、間距與播放器布局',
+      name: '版面與顯示',
+      description: '區塊重排、間距、顯示與留言排版',
       keys: [
         ...layoutFields.map((f) => f[0]),
         'watchWidth',
         'sectionSpacing',
         'cornerRadius',
-      ],
-    },
-    {
-      id: 'content',
-      name: '顯示與收合',
-      description: '隱藏資訊、收合集數與留言',
-      keys: [
         'showDanmu',
         'showDanmuHeat',
         'danmuAntiOverlap',
         'showComments',
+        'episodeStyle',
         ...contentFields
-          .filter((f) => !f[0].startsWith('show') && f[0] !== 'foldInfo')
+          .filter((f) => !f[0].startsWith('show') && f[0] !== 'foldInfo' && f[0] !== 'episodeStyle')
           .map((f) => f[0]),
       ],
-    },
-    {
-      id: 'performance',
-      name: '流暢度與畫質',
-      description: '調整光暈清晰度與更新速度',
-      keys: [...groups[2].fields.map((f) => f[0]), 'smoothing', 'fadeIn'],
     },
     {
       id: 'bars',
@@ -755,14 +719,19 @@
           .slice(0, 80)
           .replace(/[^\p{L}\p{N} ._-]/gu, '')
           .trim();
-      } else if (typeof value === 'number' && Number.isFinite(value)) {
-        const min = field[2],
-          max = field[3],
-          step = field[4];
-        result[key] = Math.min(
-          max,
-          Math.max(min, min + Math.round((value - min) / step) * step),
-        );
+      } else if (typeof field?.[2] === 'number') {
+        const num = (key === 'renderWidth' || key === 'fps') && typeof value === 'string' && value.trim() !== ''
+          ? Number(value)
+          : value;
+        if (typeof num === 'number' && Number.isFinite(num)) {
+          const min = field[2],
+            max = field[3],
+            step = field[4];
+          result[key] = Math.min(
+            max,
+            Math.max(min, min + Math.round((num - min) / step) * step),
+          );
+        }
       }
     }
     return result;
@@ -840,6 +809,23 @@
           key === 'spoilerBlurTags' || key === 'spoilerBlurKeywords' ? 300 : 80;
         return `<label class="ani-settings-select">${label}<input type="text" maxlength="${maxLen}" data-setting="${key}" placeholder="${placeholder}"></label>`;
       }
+      if (key === 'renderer') {
+        const rendererIcons = {
+          auto: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
+          gpu: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><rect x="8" y="10" width="8" height="4" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3"/></svg>',
+          canvas: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>',
+        };
+        return (
+          `<fieldset class="ani-renderer-options"><legend>${label}</legend>` +
+          `<select hidden aria-hidden="true" tabindex="-1" data-setting="renderer">` +
+          field[3].map(([value, name]) => `<option value="${value}">${name}</option>`).join('') +
+          `</select><div class="ani-renderer-choices" role="group" aria-label="${label}">` +
+          field[3].map(([value, name, desc]) =>
+            `<button type="button" data-renderer-choice="${value}" aria-pressed="false">${rendererIcons[value] || ''}<span><strong>${name}</strong><small>${desc}</small></span></button>`
+          ).join('') +
+          `</div></fieldset>`
+        );
+      }
       if (key === 'method') {
         const methods = methodGroups.flatMap((group) => group.methods);
         return (
@@ -871,15 +857,18 @@
       return `<label class="ani-settings-range">${label}<output data-value="${key}"></output><input type="range" aria-label="${label}" data-setting="${key}" min="${field[2]}" max="${field[3]}" step="${field[4]}"></label>`;
     };
     const fieldHTML = (field) => {
-      const resetHtml = field[2] === 'boolean'
-        ? ''
-        : `<button type="button" class="ani-setting-reset" data-reset-setting="${field[0]}" aria-label="還原${field[1]}的預設值" title="恢復預設">${resetIcon}</button>`;
       const compact = field[2] === 'boolean';
-      return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}${resetHtml}</div>`;
+      return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}</div>`;
     };
     const customFontHelp = '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>';
     const chevron =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const effectIcons = {
+      balanced: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 4l3 3M20 4l-3 3M4 20l3-3M20 20l-3-3"/></svg>',
+      clear: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>',
+      soft: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/></svg>',
+      eco: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    };
     const preset =
       '<label class="ani-settings-select">快速套用<select hidden aria-hidden="true" tabindex="-1" data-preset><option value="custom">自訂</option>' +
       Object.entries(presets)
@@ -891,12 +880,14 @@
       Object.entries(presets)
         .map(
           ([key, p]) =>
-            `<button type="button" data-effect-choice="${key}" aria-pressed="false">${p.label}</button>`,
+            `<button type="button" data-effect-choice="${key}" aria-pressed="false">${effectIcons[key] || ''}<span>${p.label}</span></button>`,
         )
         .join('') +
       '</div>';
-    const performancePreset =
-      '<label class="ani-settings-select">效能方案<select data-performance-preset><option value="custom">自訂</option><option value="smooth">流暢優先（建議）</option><option value="sharp">清晰優先</option><option value="eco">省電</option></select></label><p class="ani-settings-help">只調整光暈，不改影片畫質。負載高時先降低解析度；畫面混合設為 0，可減少拖影。</p>';
+    const performancePresetRow =
+      '<div class="ani-setting-row"><label class="ani-settings-select">效能方案<select data-performance-preset><option value="custom">自訂</option><option value="smooth">流暢優先（建議）</option><option value="sharp">清晰優先</option><option value="eco">省電</option></select></label></div>';
+    const performancePresetHelp =
+      '<p class="ani-settings-help">只調整光暈，不改影片畫質。負載高時先降低解析度；畫面混合設為 0，可減少拖影。</p>';
     const themes =
       '<div class="ani-theme-presets" role="group" aria-label="預設主題">' +
       Object.entries(themePresets)
@@ -907,30 +898,37 @@
         .join('') +
       '</div><p class="ani-settings-help">套用主題會改變配色、文字大小與透明度。影片排列和光暈速度不會跟著改。</p>';
     const sectionHeadings = {
-      surfaces: {
+      light: {
         settingsOpacity: '透明度',
         footerGlow: '光暈效果',
       },
     };
     const sectionTabs = {
       general: [
-        ['showHomeBanner', '首頁', 'layout'],
+        ['glassQuality', '首頁', 'layout'],
         ['showInfo', '播放頁', 'content'],
         ['spoilerBlurEnabled', '避雷與提醒', 'general'],
       ],
-      themes: [[null, '主題套用', 'themes'], ['colorTheme', '自訂配色', 'appearance']],
+      themes: [
+        [null, '主題套用', 'themes'],
+        ['colorTheme', '自訂配色', 'appearance'],
+        ['appearance', '背景與外觀', 'themes'],
+        ['fontFamily', '字體與閱讀', 'appearance'],
+      ],
       light: [
         ['method', '延伸方式', 'layout'],
-        ['intensity', '亮度與畫面細節', 'themes'],
+        ['intensity', '亮度與細節', 'themes'],
+        ['glassEnabled', '透明度', 'surfaces'],
+        ['adaptiveQuality', '自動畫質', 'performance'],
+        ['fps', '更新與繪製', 'light'],
       ],
-      appearance: [['appearance', '背景與外觀', 'themes'], ['fontFamily', '字體與閱讀', 'appearance']],
-      layout: [['watchLayout', '分區重排', 'layout'], ['customWatchWidth', '寬度與間距', 'bars']],
-      content: [
+      layout: [
+        ['playerLayout', '分區重排', 'layout'],
+        ['customWatchWidth', '寬度與間距', 'bars'],
         ['showDanmu', '顯示資訊', 'content'],
         ['focusMode', '快速收合', 'layout'],
-        ['episodeStyle', '集數與留言', 'general'],
+        ['commentDensity', '留言排版', 'general'],
       ],
-      performance: [['adaptiveQuality', '自動畫質', 'performance'], ['fps', '更新與同步', 'light']],
     };
     const backup =
       '<div class="ani-settings-actions ani-settings-backup-actions" hidden>'
@@ -982,10 +980,10 @@
       '<p data-font-status class="ani-settings-help" role="status"></p>';
     const sectionContent = {
       'themes:主題套用': { before: themes },
+      'themes:字體與閱讀': { after: fontPreview },
       'light:延伸方式': { before: preset, after: '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' },
-      'appearance:字體與閱讀': { after: fontPreview },
-      'performance:自動畫質': { before: performancePreset },
-      'performance:更新與同步': { after: '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' },
+      'light:自動畫質': { after: performancePresetHelp },
+      'light:更新與繪製': { after: '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' },
       bars: { after: '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' },
       credit: { after: creditCard },
     };
@@ -994,7 +992,9 @@
       const controls = keys.map(key => {
         const heading = sectionHeadings[category.id]?.[key];
         return (heading ? `<h4 class="ani-settings-subheading">${heading}</h4>` : '') +
-          fieldHTML(fields.get(key)) + (key === 'danmuFontEnabled' ? customFontHelp : '');
+          fieldHTML(fields.get(key)) +
+          (key === 'adaptiveQuality' ? performancePresetRow : '') +
+          (key === 'danmuFontEnabled' ? customFontHelp : '');
       }).join('');
       return `<div class="ani-settings-fields">${before}${controls}</div>${after}`;
     };
@@ -1048,12 +1048,22 @@
       if (input.type === 'checkbox') input.checked = Boolean(values[key]);
       else input.value = values[key];
       const output = root.querySelector(`[data-value="${key}"]`);
-      if (output) output.value = `${values[key]}${fields.get(key)?.[5] || ''}`;
+      if (output) {
+        if (key === 'fps')
+          output.value = values.fps === 0 ? '跟隨影片影格' : `上限 ${values.fps} fps`;
+        else
+          output.value = `${values[key]}${fields.get(key)?.[5] || ''}`;
+      }
     }
     for (const button of root.querySelectorAll('[data-method-choice]'))
       button.setAttribute(
         'aria-pressed',
         String(button.dataset.methodChoice === values.method),
+      );
+    for (const button of root.querySelectorAll('[data-renderer-choice]'))
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.rendererChoice === values.renderer),
       );
     for (const button of root.querySelectorAll('[data-background-choice]')) button.setAttribute('aria-pressed', String(button.dataset.backgroundChoice === values.pageBackgroundStyle));
     const methodKeys = {
@@ -1091,10 +1101,23 @@
     for (const group of root.querySelectorAll('.ani-settings-fields')) {
       const rows = [...group.children].filter(element => !element.hidden);
       const control = row => row?.matches('.ani-setting-row')
-        ? row.querySelector('input[type="checkbox"], input[type="range"], select:not([hidden])')
+        ? row.querySelector('input[type="checkbox"], input[type="range"]')
         : null;
+      const isExplicitPair = (leftRow, rightRow) => {
+        const a = leftRow?.querySelector('[data-setting]')?.dataset.setting;
+        const b = rightRow?.querySelector('[data-setting]')?.dataset.setting;
+        if (a === 'appearance' && b === 'pageBackgroundMode') return true;
+        if (a === 'playerLayout' && b === 'watchLayout') return true;
+        if (a === 'adaptiveQuality' && rightRow?.querySelector('[data-performance-preset]')) return true;
+        return false;
+      };
       const paired = new Set();
       for (let i = 0; i + 1 < rows.length; i++) {
+        if (isExplicitPair(rows[i], rows[i + 1])) {
+          paired.add(rows[i]);
+          paired.add(rows[++i]);
+          continue;
+        }
         const left = control(rows[i]);
         const right = control(rows[i + 1]);
         if (!left || !right) continue;
@@ -1166,6 +1189,226 @@
           .classList.toggle('is-disabled', disabled);
       }
     }
+    syncCustomSelects(root);
+  }
+
+  function syncCustomSelect(select) {
+    const wrapper = select?.nextElementSibling;
+    if (!wrapper?.classList?.contains('ani-custom-select')) return;
+    const trigger = wrapper.querySelector('.ani-custom-select-trigger');
+    const labelEl = wrapper.querySelector('.ani-custom-select-label');
+    const selectedOption = select.selectedOptions?.[0] || [...select.options].find((o) => o.value === select.value) || select.options[0];
+    if (labelEl) labelEl.textContent = selectedOption?.textContent || '';
+    if (trigger) trigger.disabled = Boolean(select.disabled);
+    const menu = wrapper._aniMenu || wrapper.querySelector('.ani-custom-select-menu');
+    if (!menu) return;
+    for (const btn of menu.querySelectorAll('.ani-custom-select-option')) {
+      const active = btn.dataset.value === select.value;
+      btn.setAttribute('aria-selected', String(active));
+    }
+  }
+
+  function syncCustomSelects(root) {
+    for (const select of root.querySelectorAll('select[data-ani-enhanced-select="true"]')) {
+      syncCustomSelect(select);
+    }
+  }
+
+  function enhanceCustomSelects(root) {
+    const doc = root.ownerDocument || (root.nodeType === 9 ? root : document);
+    const win = doc.defaultView;
+    const chevronSvg = '<svg class="ani-custom-select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const checkSvg = '<svg class="ani-custom-select-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    let activeEntry = null;
+    const positionMenu = (entry) => {
+      if (!entry) return;
+      const { wrapper, trigger, menu, select } = entry;
+      const rect = trigger.getBoundingClientRect?.();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      const scrollHost = wrapper.closest('.ani-settings-scroll') || doc.documentElement;
+      const hostRect = scrollHost?.getBoundingClientRect?.();
+      const viewH = win?.innerHeight || doc.documentElement?.clientHeight || 800;
+      const spaceBelow = (hostRect ? Math.min(hostRect.bottom, viewH) : viewH) - rect.bottom;
+      const spaceAbove = rect.top - (hostRect ? Math.max(hostRect.top, 0) : 0);
+      const estimatedHeight = Math.min(280, select.options.length * 44 + 16);
+      const dropup = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+      wrapper.classList.toggle('is-dropup', dropup);
+      if (doc.body && menu.parentElement === doc.body) {
+        menu.style.position = 'fixed';
+        menu.style.left = `${rect.left}px`;
+        menu.style.width = `${rect.width}px`;
+        menu.style.right = 'auto';
+        if (dropup) {
+          menu.style.top = 'auto';
+          menu.style.bottom = `${Math.max(8, viewH - rect.top + 6)}px`;
+        } else {
+          menu.style.bottom = 'auto';
+          menu.style.top = `${rect.bottom + 6}px`;
+        }
+      }
+    };
+    const closeAll = (except = null) => {
+      for (const box of root.querySelectorAll('.ani-custom-select.is-open')) {
+        if (box === except) continue;
+        box.classList.remove('is-open', 'is-dropup');
+        box.querySelector('.ani-custom-select-trigger')?.setAttribute('aria-expanded', 'false');
+        const menu = box._aniMenu || box.querySelector('.ani-custom-select-menu');
+        if (menu) {
+          menu.hidden = true;
+          menu.classList.remove('ani-custom-select-menu-portal');
+          menu.style.position = '';
+          menu.style.left = '';
+          menu.style.top = '';
+          menu.style.right = '';
+          menu.style.bottom = '';
+          menu.style.width = '';
+          if (menu.parentElement !== box) box.append(menu);
+        }
+      }
+      if (!except || activeEntry?.wrapper !== except) activeEntry = null;
+    };
+    const enhanceOne = (select) => {
+      if (select.hidden || select.dataset.aniEnhancedSelect === 'true') return;
+      select.dataset.aniEnhancedSelect = 'true';
+      select.hidden = true;
+      select.setAttribute('aria-hidden', 'true');
+      select.tabIndex = -1;
+      const wrapper = doc.createElement('div');
+      wrapper.className = 'ani-custom-select';
+      let maxTextPx = 0;
+      for (const opt of select.options) {
+        let px = 0;
+        for (const ch of opt.textContent || '') {
+          px += ch.charCodeAt(0) > 0xff ? 14.5 : 8.2;
+        }
+        if (px > maxTextPx) maxTextPx = px;
+      }
+      if (maxTextPx > 0) {
+        wrapper.style.setProperty('--ani-select-fit', `${Math.max(108, Math.ceil(maxTextPx + 72))}px`);
+      }
+      const trigger = doc.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'ani-custom-select-trigger';
+      trigger.setAttribute('role', 'combobox');
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      const labelText = select.closest('label')?.childNodes?.[0]?.textContent?.trim();
+      if (labelText) trigger.setAttribute('aria-label', labelText);
+      const labelSpan = doc.createElement('span');
+      labelSpan.className = 'ani-custom-select-label';
+      trigger.append(labelSpan);
+      trigger.insertAdjacentHTML('beforeend', chevronSvg);
+      const menu = doc.createElement('div');
+      menu.className = 'ani-custom-select-menu';
+      menu.setAttribute('role', 'listbox');
+      menu.hidden = true;
+      for (const opt of select.options) {
+        const btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ani-custom-select-option';
+        btn.setAttribute('role', 'option');
+        btn.dataset.value = opt.value;
+        btn.setAttribute('aria-selected', String(opt.value === select.value));
+        const textSpan = doc.createElement('span');
+        textSpan.className = 'ani-custom-select-option-text';
+        textSpan.textContent = opt.textContent;
+        btn.append(textSpan);
+        btn.insertAdjacentHTML('beforeend', checkSvg);
+        btn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (select.value !== opt.value) {
+            select.value = opt.value;
+            select.dispatchEvent(new (doc.defaultView?.Event || Event)('input', { bubbles: true }));
+            select.dispatchEvent(new (doc.defaultView?.Event || Event)('change', { bubbles: true }));
+          }
+          syncCustomSelect(select);
+          closeAll();
+          trigger.focus();
+        });
+        menu.append(btn);
+      }
+      const entry = { wrapper, trigger, menu, select };
+      wrapper._aniMenu = menu;
+      const openMenu = () => {
+        if (select.disabled) return;
+        closeAll(wrapper);
+        wrapper.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        if (doc.body && menu.parentElement !== doc.body) {
+          menu.classList.add('ani-custom-select-menu-portal');
+          doc.body.append(menu);
+        }
+        menu.hidden = false;
+        activeEntry = entry;
+        positionMenu(entry);
+      };
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (wrapper.classList.contains('is-open')) closeAll();
+        else openMenu();
+      });
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!wrapper.classList.contains('is-open')) {
+            openMenu();
+            const activeBtn = menu.querySelector('.ani-custom-select-option[aria-selected="true"]') || menu.querySelector('.ani-custom-select-option');
+            activeBtn?.focus();
+          }
+        } else if (event.key === 'Escape' && wrapper.classList.contains('is-open')) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeAll();
+        }
+      });
+      menu.addEventListener('keydown', (event) => {
+        const items = [...menu.querySelectorAll('.ani-custom-select-option')];
+        const idx = items.indexOf(doc.activeElement);
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          items[(idx + 1 + items.length) % items.length]?.focus();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          items[(idx - 1 + items.length) % items.length]?.focus();
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          items[0]?.focus();
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          items[items.length - 1]?.focus();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeAll();
+          trigger.focus();
+        }
+      });
+      wrapper.append(trigger, menu);
+      select.after(wrapper);
+      syncCustomSelect(select);
+    };
+    for (const select of root.querySelectorAll('select:not([hidden])')) {
+      enhanceOne(select);
+    }
+    root.addEventListener('click', (event) => {
+      if (!event.target.closest('.ani-custom-select') && !event.target.closest('.ani-custom-select-menu')) closeAll();
+    });
+    doc.addEventListener('pointerdown', (event) => {
+      if (!event.target.closest?.('.ani-custom-select') && !event.target.closest?.('.ani-custom-select-menu')) closeAll();
+    });
+    root.addEventListener('scroll', (event) => {
+      if (!activeEntry) return;
+      if (activeEntry.menu.contains(event.target)) return;
+      positionMenu(activeEntry);
+    }, true);
+    win?.addEventListener('resize', () => {
+      if (activeEntry) positionMenu(activeEntry);
+    });
+    root.addEventListener('ani-settings-navigate', () => closeAll());
+    root.addEventListener('ani-settings-close', () => closeAll());
   }
 
   // ── 五、即時套用、鍵盤返回與設定備份 ──
@@ -1204,6 +1447,7 @@
     const report = (text) => {
       status.textContent = text;
     };
+    enhanceCustomSelects(root);
     for (const input of root.querySelectorAll(
       '[data-settings-overview] [data-setting]',
     )) {
@@ -1297,7 +1541,16 @@
     root.addEventListener('click', (event) => {
       const colorTheme = event.target.closest('[data-color-theme-choice]');
       if (colorTheme) {
-        update(normalize({ colorTheme: colorTheme.dataset.colorThemeChoice }, getValues()));
+        update(
+          normalize(
+            {
+              colorTheme: colorTheme.dataset.colorThemeChoice,
+              customPalette: false,
+              uiEffectsEnabled: true,
+            },
+            getValues(),
+          ),
+        );
       }
       if (event.target.closest('[data-reset-category]')) {
         const category = categories.find((c) => c.id === current);
@@ -1324,6 +1577,10 @@
       const method = event.target.closest('[data-method-choice]');
       if (method) {
         update(normalize({ method: method.dataset.methodChoice }, getValues()));
+      }
+      const rendererChoice = event.target.closest('[data-renderer-choice]');
+      if (rendererChoice) {
+        update(normalize({ renderer: rendererChoice.dataset.rendererChoice }, getValues()));
       }
       const reset = event.target.closest('[data-reset-setting]');
       if (reset) {
@@ -1368,7 +1625,14 @@
         key = input.dataset.setting;
       if (input.dataset.colorPicker) {
         update(
-          normalize({ [input.dataset.colorPicker]: input.value }, getValues()),
+          normalize(
+            {
+              [input.dataset.colorPicker]: input.value,
+              customPalette: true,
+              uiEffectsEnabled: true,
+            },
+            getValues(),
+          ),
         );
         return;
       }
@@ -1410,14 +1674,38 @@
           : input.tagName === 'SELECT' || input.type === 'text'
             ? input.value
             : Number(input.value);
-      update(normalize({ [key]: value }, getValues()));
+      const currentValues = getValues();
+      const patch = { [key]: value };
+      if (key === 'accentHue' || key === 'accentStrength') {
+        if (currentValues.customPalette) patch.customPalette = false;
+        patch.uiEffectsEnabled = true;
+      }
+      if (key === 'glassQuality') {
+        patch.glassEnabled = value !== 'solid';
+      } else if (key === 'glassEnabled') {
+        if (!value) patch.glassQuality = 'solid';
+        else if (currentValues.glassQuality === 'solid') patch.glassQuality = 'auto';
+      }
+      update(normalize(patch, currentValues));
     });
+    const customColorKeys = new Set([
+      'customBase',
+      'customSurface',
+      'customSoft',
+      'customText',
+      'customMuted',
+      'customAccent',
+    ]);
     root.addEventListener('change', (event) => {
       const input = event.target;
-      if (input.type === 'text' && input.dataset.setting)
-        update(
-          normalize({ [input.dataset.setting]: input.value }, getValues()),
-        );
+      if (input.type === 'text' && input.dataset.setting) {
+        const patch = { [input.dataset.setting]: input.value };
+        if (customColorKeys.has(input.dataset.setting)) {
+          patch.customPalette = true;
+          patch.uiEffectsEnabled = true;
+        }
+        update(normalize(patch, getValues()));
+      }
     });
     root.querySelector('[data-preset]').addEventListener('change', (event) => {
       const preset = presets[event.target.value];
