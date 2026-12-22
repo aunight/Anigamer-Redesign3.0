@@ -1198,10 +1198,10 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 .ani-setting-row > .ani-settings-select { display: grid; gap: 8px; }
 .ani-setting-row > .ani-settings-select > :is(select,input) { margin: 0 !important; }
 .ani-custom-select-wrap { display: grid; gap: 8px; }
-.ani-custom-select { position: relative; width: fit-content; max-width: 100%; }
-.ani-custom-select-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); color: var(--ani-editor-text); font: inherit; cursor: pointer; }
+.ani-custom-select { position: relative; width: 100%; }
+.ani-custom-select-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); color: var(--ani-editor-text); font: inherit; cursor: pointer; }
 .ani-custom-select-btn svg { width: 16px; height: 16px; flex: none; }
-.ani-custom-select-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: grid; min-width: 100%; padding: 6px; border-radius: 14px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); box-shadow: 0 18px 44px #0008; }
+.ani-custom-select-menu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 20; display: grid; box-sizing: border-box; padding: 6px; border-radius: 14px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); box-shadow: 0 18px 44px #0008; }
 .ani-custom-select-menu[hidden] { display: none; }
 .ani-custom-select-menu button { padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ani-editor-text); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
 .ani-custom-select-menu button:hover, .ani-custom-select-menu button[aria-selected='true'] { background: #ffffff14; }
