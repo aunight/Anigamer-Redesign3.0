@@ -362,18 +362,7 @@
       fields: [
         ['adaptiveQuality', '自動調整光暈畫質', 'boolean'],
         ['renderFloor', '光暈解析度下限', 320, 1280, 160, ' px'],
-        [
-          'renderWidth',
-          '光暈解析度上限',
-          'select',
-          [
-            [640, '640 px · 省電'],
-            [960, '960 px · 預設（540p）'],
-            [1280, '1280 px · 均衡'],
-            [1600, '1600 px · 清晰'],
-            [1920, '1920 px · 高品質'],
-          ],
-        ],
+        ['renderWidth', '光暈解析度上限', 640, 1920, 320, ' px'],
         [
           'fps',
           '光暈更新率',
@@ -950,7 +939,7 @@
         .join('') +
       '</div>';
     const performancePreset =
-      '<label class="ani-settings-select">效能方案<select data-performance-preset><option value="custom">自訂</option><option value="smooth">流暢優先（建議）</option><option value="sharp">清晰優先</option><option value="eco">省電</option></select></label><p class="ani-settings-help">只調整光暈，不改影片畫質。負載高時先降低解析度；畫面混合設為 0，可減少拖影。</p>';
+      '<div class="ani-settings-select ani-custom-select-wrap"><span class="ani-custom-select-label">效能方案</span><select hidden aria-hidden="true" tabindex="-1" data-performance-preset><option value="custom">自訂</option><option value="smooth">流暢優先（建議）</option><option value="sharp">清晰優先</option><option value="eco">省電</option></select><div class="ani-custom-select"><button type="button" class="ani-custom-select-btn" aria-haspopup="listbox" aria-expanded="false" data-custom-select-btn="__perf"><span data-perf-select-text></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ani-custom-select-menu" role="listbox" hidden data-custom-select-menu="__perf"><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="custom">自訂</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="smooth">流暢優先（建議）</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="sharp">清晰優先</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="eco">省電</button></div></div></div><p class="ani-settings-help">只調整光暈，不改影片畫質。負載高時先降低解析度；畫面混合設為 0，可減少拖影。</p>';
     const themes =
       '<div class="ani-theme-presets" role="group" aria-label="預設主題">' +
       Object.entries(themePresets)
@@ -1190,6 +1179,12 @@
                 values.adaptiveQuality
               ? 'eco'
               : 'custom';
+    const perfText = root.querySelector('[data-perf-select-text]');
+    if (perf && perfText) {
+      perfText.textContent = perf.selectedOptions[0]?.textContent || '';
+      for (const b of root.querySelectorAll('[data-custom-choice="__perf"]'))
+        b.setAttribute('aria-selected', String(b.dataset.value === perf.value));
+    }
     const select = root.querySelector('[data-preset]');
     if (select)
       select.value =
@@ -1358,7 +1353,13 @@
     root.addEventListener('click', (event) => {
       const choiceBtn = event.target.closest('[data-custom-choice]');
       if (choiceBtn) {
-        update(normalize({ [choiceBtn.dataset.customChoice]: choiceBtn.dataset.value }, getValues()));
+        if (choiceBtn.dataset.customChoice === '__perf') {
+          const perfSelect = root.querySelector('[data-performance-preset]');
+          perfSelect.value = choiceBtn.dataset.value;
+          perfSelect.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          update(normalize({ [choiceBtn.dataset.customChoice]: choiceBtn.dataset.value }, getValues()));
+        }
         const menu = root.querySelector(`[data-custom-select-menu="${choiceBtn.dataset.customChoice}"]`);
         if (menu) menu.hidden = true;
         root.querySelector(`[data-custom-select-btn="${choiceBtn.dataset.customChoice}"]`)?.setAttribute('aria-expanded', 'false');
@@ -1396,7 +1397,13 @@
       const background = event.target.closest('[data-background-choice]');
       if (background) { update(normalize({pageBackgroundStyle:background.dataset.backgroundChoice,pageBackgroundMode:'fixed'},getValues())); return; }
       if (effect) {
-        const select = root.querySelector('[data-preset]');
+        const perfText = root.querySelector('[data-perf-select-text]');
+    if (perf && perfText) {
+      perfText.textContent = perf.selectedOptions[0]?.textContent || '';
+      for (const b of root.querySelectorAll('[data-custom-choice="__perf"]'))
+        b.setAttribute('aria-selected', String(b.dataset.value === perf.value));
+    }
+    const select = root.querySelector('[data-preset]');
         select.value = effect.dataset.effectChoice;
         select.dispatchEvent(new Event('change', { bubbles: true }));
       }
