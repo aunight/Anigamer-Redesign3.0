@@ -1193,6 +1193,7 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 .ani-setting-row:has(> .ani-settings-range) > .ani-setting-reset { align-self: end; margin: 0 !important; }
 .ani-setting-row > .ani-settings-select { display: grid; gap: 8px; }
 .ani-setting-row > .ani-settings-select > :is(select,input) { margin: 0 !important; }
+.ani-setting-wide > .ani-settings-select > select { width: fit-content; max-width: 100%; }
 .ani-setting-row:has(> .ani-background-picker) { align-items: start; }
 .ani-setting-row:has(> .ani-background-picker) > .ani-setting-reset { align-self: start; margin-top: 36px !important; }
 .ani-view-settings-panel .ani-category-reset[hidden] {display:none !important}
