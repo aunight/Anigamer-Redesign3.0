@@ -510,3 +510,37 @@ test('weather-only homepage can choose a city before its first forecast arrives'
   assert.equal(w.document.activeElement, card.querySelector('.ani-wx-city'));
   card._aniDispose();
 });
+
+test('home page avoids mass per-card and nested backdrop-filter layers on initial load', () => {
+  const uiRepairs = fs.readFileSync('src/ui-repairs.css', 'utf8');
+  const heroCss = fs.readFileSync('src/hero-banner.css', 'utf8');
+  const dashboardCss = fs.readFileSync('src/home-dashboard.css', 'utf8');
+  const pageEntryCss = fs.readFileSync('src/page-entry.css', 'utf8');
+  const contentCss = fs.readFileSync('src/content.css', 'utf8');
+
+  assert.match(
+    pageEntryCss,
+    /html\[data-ani-booting='true'\]\s*>\s*body\s*:is\(\*,\s*\*::before,\s*\*::after\)\s*\{[^}]*backdrop-filter:\s*none\s*!important/s,
+    'boot curtain must suppress offscreen backdrop-filter allocation before reveal',
+  );
+  assert.doesNotMatch(
+    heroCss,
+    /\.ani-hero-favorite\s*\{[^}]*backdrop-filter/s,
+    'hero favorite button inside .ani-hero-panel must not nest backdrop-filter',
+  );
+  assert.doesNotMatch(
+    contentCss,
+    /#blockAnimePublisherChannel\s+\.update-time\s*\{[^}]*backdrop-filter/s,
+    'publisher channel update badge must not nest backdrop-filter',
+  );
+  assert.match(
+    dashboardCss,
+    /body\.ani-ambientlight-ui\s+#BH_background\s+:is\(\.ani-fp-card,\s*\.ani-wx-card\)\s*\{[^}]*backdrop-filter:\s*none\s*!important/s,
+    'dashboard cards must default to no backdrop-filter on the diffuse homepage scene',
+  );
+  assert.match(
+    uiRepairs,
+    /@layer\s+ani-card-capsules\s*\{[\s\S]*?\.ani-score-badge-top-left[\s\S]*?backdrop-filter:\s*none\s*!important/s,
+    'per-card artwork overlays must not allocate mass backdrop-filter layers',
+  );
+});

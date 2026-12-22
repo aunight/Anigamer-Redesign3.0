@@ -1,6 +1,11 @@
 html[data-ani-booting='true'] { background:#111c2b !important; }
 html[data-ani-booting='true']:not([data-ani-rating-home='true']) { overflow:hidden !important; }
 html[data-ani-booting='true'] > body { opacity: 0 !important; visibility: hidden !important; }
+/* Skip offscreen backdrop-filter allocation while the opaque intro curtain covers the page. */
+html[data-ani-booting='true'] > body :is(*, *::before, *::after) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 /* Native dialogs and popovers can render above the document cover. */
 html[data-ani-booting='true'] :is(dialog, [popover]),
 html[data-ani-booting='true'] :is(dialog, [popover])::backdrop {
@@ -29,8 +34,9 @@ html[data-ani-home-below='visible'] #BH_background #blockVideoInSeason ~ [data-a
   contain-intrinsic-block-size: auto 300px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep the LCP hero immediately opaque so its glass panel is not re-blurred every frame. */
   html:not([data-ani-booting]) > body.ani-home-page.ani-ambientlight-page #BH_background
-    :is(.big_banner.ani-hero-enabled > .ani-hero, .ani-fp-card, .ani-wx-card, #continueWatch[data-ani-continue-sized], #blockVideoInSeason .newanime-wrap, .animate-theme-list) {
+    :is(.ani-fp-card, .ani-wx-card, #continueWatch[data-ani-continue-sized], #blockVideoInSeason .newanime-wrap, .animate-theme-list) {
     animation: aniHomeModuleIn 220ms ease-out;
   }
   body.ani-home-page.ani-ambientlight-page .ani-wx-card[data-ani-wx-ready] > :is(.ani-wx-sky, .ani-wx-side) {

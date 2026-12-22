@@ -949,12 +949,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeaso
 
 /* Homepage cards share the same adjustable cover glow as poster cards. */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block .anime-detail-block { isolation: isolate; }
-/* The new-anime grid and continue-watching rail are the longest card
-   lists on the homepage, so their cover glow dominates scroll raster
-   cost. 22px -> 14px keeps the halo but cuts roughly a third of the blur
-   work per card; the poster-card ::after above is dropped entirely. */
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .content-block::after,
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block .anime-detail-block::after { display: block !important; position: absolute; inset: -12px; z-index: -1; border-radius: inherit; background: var(--ani-card-cover,none) center 75%/cover no-repeat; filter: blur(14px) saturate(120%); opacity: var(--ani-card-glow-opacity,.3); pointer-events: none; }
+/* Season cards already paint their halo once into the 32x18 canvas.ani-season-glow,
+   so only continue-watching cards need a lightweight CSS cover glow. */
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .content-block::after { content: ''; display: block !important; position: absolute; inset: -10px; z-index: -1; border-radius: inherit; background: var(--ani-card-cover,none) center 75%/cover no-repeat; filter: blur(10px) saturate(118%); opacity: var(--ani-card-glow-opacity,.3); pointer-events: none; }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-card-block .anime-detail-block::after { display: none !important; content: none !important; }
 
 /* Weekday grouping uses spacing and headings rather than divider lines. */
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .day-list { border-left: 0 !important; border-right: 0 !important; }
@@ -11406,17 +11404,16 @@ body.ani-layout-comments.ani-ambientlight-ui #BH_background:has(#w-post-box .web
   overflow-y:visible !important;
 }
 
-/* Shared edge fades for the home and playback carousels. */
+/* Shared edge fades for the home and playback carousels using pure gradients (no extra backdrop-filter layers). */
 body.ani-home-page.ani-ambientlight-ui #BH_background :is(#blockContinueWatch .slick-list,#blockAnimePublisherChannel .slick-list,#blockHotAnime .ani-poster-rail,[id^="blockAnimeNewArrive"] .ani-poster-rail),
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-watch-poster-rail {
   position:relative;
   &::before, &::after {
     content:"" !important; display:block !important; position:absolute; top:0; bottom:0;
     width:clamp(14px,2vw,32px); pointer-events:none; z-index:12;
-    background:rgb(0 0 0 / 12%); backdrop-filter:blur(4px);
   }
-  &::before { left:0; opacity:var(--rail-left,0); mask-image:linear-gradient(to right,black,transparent); }
-  &::after { right:0; opacity:var(--rail-right,0); mask-image:linear-gradient(to left,black,transparent); }
+  &::before { left:0; opacity:var(--rail-left,0); background:linear-gradient(to right,rgb(11 19 30 / 48%),transparent); }
+  &::after { right:0; opacity:var(--rail-right,0); background:linear-gradient(to left,rgb(11 19 30 / 48%),transparent); }
 }
 body.ani-home-page #BH_background .slick-slider:has(.slick-prev:not(.slick-disabled,.slick-hidden)) .slick-list,
 body #BH_background .ani-poster-rail.ani-can-prev { --rail-left:1; }
@@ -14581,14 +14578,7 @@ body.ani-ambientlight-ui #BH_background #blockVideoInSeason .ani-season-moving .
   content-visibility: visible;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  body.ani-home-page #BH_background :is(.ani-score-badge-top-left:not([hidden]), .ani-continue-position, .ani-week-score),
-  body.ani-home-page #blockContinueWatch .episode-block,
-  body.ani-home-page #blockVideoInSeason :is(.text-anime-time, .text-anime-number) {
-    animation: ani-home-badge-in 360ms ease-in-out;
-  }
-  @keyframes ani-home-badge-in { from { opacity: 0; } }
-}
+/* Badge opacity fade-in removed to prevent post-load compositor bursts across dozens of cards. */
 
 /* The outer box moves the document; its card grid keeps its expanded layout. */
 .ani-season-viewport.ani-season-sliding { position: relative; }
@@ -14938,24 +14928,18 @@ body.ani-home-page a.fab-seasonal-promotion:not(:hover, :focus-visible) .shinnin
   animation: none !important;
 }
 
-/* The cover badge setting controls every visible card. The expanded
-   information panel retains its own hover treatment. */
+/* Keep resting card badges free of backdrop-filter to avoid hundreds of GPU
+   render targets on initial load; only the active hovered detail panel blurs. */
 body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block :is(.anime-detail-block,.btn-favorite,.anime-hours-block,.anime-episode,.label-edition,.ani-score-badge-top-left) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason
+body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background #blockVideoInSeason
   .newanime-block .anime-card-block:is(:hover, :focus-within) .anime-detail-block {
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
 }
-body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason .newanime-block
-  .anime-card-block
-  :is(.btn-favorite, .anime-hours-block, .anime-episode, .label-edition, .ani-score-badge-top-left) {
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-}
-body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockVideoInSeason
+body.ani-home-page.ani-ambientlight-page.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background #blockVideoInSeason
   :is(.nav-segment-control, .ani-sort-options, .anime-btn-show-more .btn-show-more, .ani-week-expand) {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
@@ -14971,17 +14955,32 @@ body.ani-layout-nav.ani-ambientlight-ui:not(.ani-solid-surfaces) .top_sky .sky .
   backdrop-filter: blur(8px);
 }
 
-/* Card capsules share the global surface switch, including the overlays on artwork. */
+/* Limit backdrop-filter on card chrome to the sparse carousel arrows;
+   per-card artwork overlays stay crisp via translucent fills without hundreds
+   of simultaneous offscreen blur surfaces. */
 @layer ani-card-capsules {
   body.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background :is(
-    .ani-rail-arrow, .slick-arrow, .btn-favorite, .ani-hero-favorite,
+    .ani-rail-arrow, .slick-arrow
+  ) {
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+  body.ani-ambientlight-ui:not(.ani-solid-surfaces) #BH_background :is(
+    .btn-favorite, .ani-hero-favorite,
     .ani-continue-position, .anime-hours-block, .anime-episode,
     .theme-img-block .theme-number, .theme-img-block .label-edition,
     .anime-card-block .label-edition, .continue-watch-card .episode-block,
     .ani-score-badge-top-left, .ani-poster-score, .ani-week-score
   ) {
-    -webkit-backdrop-filter: blur(8px) !important;
-    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    body.ani-home-page.ani-ambientlight-ui #BH_background :is(.ani-rail-arrow, .slick-arrow) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background: #26384a !important;
+    }
   }
 
   body.ani-solid-surfaces.ani-ambientlight-ui #BH_background :is(
