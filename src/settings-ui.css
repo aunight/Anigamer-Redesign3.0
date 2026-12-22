@@ -1198,7 +1198,7 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 .ani-setting-row > .ani-settings-select { display: grid; gap: 8px; }
 .ani-setting-row > .ani-settings-select > :is(select,input) { margin: 0 !important; }
 .ani-custom-select-wrap { display: grid; gap: 8px; }
-.ani-custom-select { position: relative; width: 100%; }
+.ani-custom-select { position: relative; width: 100%; max-width: 560px; }
 .ani-custom-select-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); color: var(--ani-editor-text); font: inherit; cursor: pointer; }
 .ani-custom-select-btn svg { width: 16px; height: 16px; flex: none; transition: transform .16s ease; }
 .ani-custom-select-btn:hover { border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.55); }
