@@ -363,18 +363,7 @@
         ['adaptiveQuality', '自動調整光暈畫質', 'boolean'],
         ['renderFloor', '光暈解析度下限', 320, 1280, 160, ' px'],
         ['renderWidth', '光暈解析度上限', 640, 1920, 320, ' px'],
-        [
-          'fps',
-          '光暈更新率',
-          'select',
-          [
-            [0, '跟隨影片影格（建議）'],
-            ...Array.from({ length: 12 }, (_, i) => [
-              (i + 1) * 5,
-              `上限 ${(i + 1) * 5} fps`,
-            ]),
-          ],
-        ],
+        ['fps', '光暈更新率（0 = 跟隨影片影格）', 0, 60, 5, ' fps'],
         [
           'renderer',
           '繪製方式',
@@ -939,7 +928,7 @@
         .join('') +
       '</div>';
     const performancePreset =
-      '<div class="ani-settings-select ani-custom-select-wrap"><span class="ani-custom-select-label">效能方案</span><select hidden aria-hidden="true" tabindex="-1" data-performance-preset><option value="custom">自訂</option><option value="smooth">流暢優先（建議）</option><option value="sharp">清晰優先</option><option value="eco">省電</option></select><div class="ani-custom-select"><button type="button" class="ani-custom-select-btn" aria-haspopup="listbox" aria-expanded="false" data-custom-select-btn="__perf"><span data-perf-select-text></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ani-custom-select-menu" role="listbox" hidden data-custom-select-menu="__perf"><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="custom">自訂</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="smooth">流暢優先（建議）</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="sharp">清晰優先</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="eco">省電</button></div></div></div><p class="ani-settings-help">只調整光暈，不改影片畫質。負載高時先降低解析度；畫面混合設為 0，可減少拖影。</p>';
+      '<div class="ani-settings-select ani-custom-select-wrap"><span class="ani-custom-select-label">效能方案</span><select hidden aria-hidden="true" tabindex="-1" data-performance-preset><option value="custom">自訂</option><option value="smooth">流暢優先（建議）</option><option value="sharp">清晰優先</option><option value="eco">省電</option></select><div class="ani-custom-select"><button type="button" class="ani-custom-select-btn" aria-haspopup="listbox" aria-expanded="false" data-custom-select-btn="__perf"><span data-perf-select-text></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ani-custom-select-menu" role="listbox" hidden data-custom-select-menu="__perf"><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="custom">自訂</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="smooth">流暢優先（建議）</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="sharp">清晰優先</button><button type="button" role="option" aria-selected="false" data-custom-choice="__perf" data-value="eco">省電</button></div></div></div>';
     const themes =
       '<div class="ani-theme-presets" role="group" aria-label="預設主題">' +
       Object.entries(themePresets)
@@ -1027,7 +1016,7 @@
       'themes:主題套用': { before: themes },
       'light:延伸方式': { before: preset, after: '<p class="ani-settings-help">選好效果後，可再調整亮度、範圍和模糊程度。</p>' },
       'appearance:字體與閱讀': { after: fontPreview },
-      'performance:自動畫質': { before: performancePreset },
+      'performance:自動畫質': { before: performancePreset, after: '<p class="ani-settings-help">只調整光暈，不改影片畫質。負載高時先降低解析度；畫面混合設為 0，可減少拖影。</p>' },
       'performance:更新與同步': { after: '<p class="ani-settings-help" data-render-status role="status">播放影片後顯示渲染狀態。</p>' },
       bars: { after: '<p class="ani-settings-help">「避開取樣」讓光暈不取用黑條。「覆蓋黑條」則會把光暈畫在黑條上；偵測到字幕或圖案時保留。</p>' },
       credit: { after: creditCard },

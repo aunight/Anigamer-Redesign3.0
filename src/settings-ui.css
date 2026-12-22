@@ -1198,7 +1198,7 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 .ani-setting-row > .ani-settings-select { display: grid; gap: 8px; }
 .ani-setting-row > .ani-settings-select > :is(select,input) { margin: 0 !important; }
 .ani-custom-select-wrap { display: grid; gap: 8px; }
-.ani-custom-select { position: relative; width: 100%; max-width: 560px; }
+.ani-custom-select { position: relative; width: 100%; }
 .ani-custom-select-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); color: var(--ani-editor-text); font: inherit; cursor: pointer; }
 .ani-custom-select-btn svg { width: 16px; height: 16px; flex: none; transition: transform .16s ease; }
 .ani-custom-select-btn:hover { border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.55); }
@@ -1206,12 +1206,12 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 .ani-custom-select-btn[aria-expanded='true'] { border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.75); }
 .ani-custom-select-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
 .ani-custom-select-menu button:focus-visible { outline: 2px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.8); outline-offset: -2px; }
-.ani-custom-select-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; display: grid; gap: 4px; width: max-content; min-width: 280px; max-width: min(92vw, 440px); box-sizing: border-box; padding: 8px; border-radius: 16px; border: 1px solid var(--ani-editor-line); background: var(--ani-editor-surface); box-shadow: 0 22px 52px #000a; }
+.ani-custom-select-menu { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 20; display: grid; gap: 2px; box-sizing: border-box; padding: 6px; border-radius: 16px; border: 1px solid #ffffff24; background: rgba(18, 24, 34, 0.72); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 22px 52px #000a; }
 .ani-custom-select-menu[hidden] { display: none; }
-.ani-custom-select-menu button { position: relative; padding: 12px 44px 12px 16px; border: 0; border-radius: 11px; background: transparent; color: var(--ani-editor-text); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color .14s ease, color .14s ease; }
-.ani-custom-select-menu button:hover { background: #ffffff10; }
+.ani-custom-select-menu button { position: relative; padding: 12px 16px; border: 0; border-radius: 11px; background: transparent; color: var(--ani-editor-text); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color .14s ease, color .14s ease; }
+.ani-custom-select-menu button:hover { color: #7ef0f6; }
 .ani-custom-select-menu button[aria-selected='true'] { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.2); color: #7ef0f6; font-weight: 600; }
-.ani-custom-select-menu button[aria-selected='true']::after { content: '✓'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-weight: 700; }
+
 .ani-setting-row:has(> .ani-background-picker) { align-items: start; }
 .ani-setting-row:has(> .ani-background-picker) > .ani-setting-reset { align-self: start; margin-top: 36px !important; }
 .ani-view-settings-panel .ani-category-reset[hidden] {display:none !important}
@@ -1302,4 +1302,6 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
 
 .ani-settings-fields > .ani-setting-row:has([data-custom-select-btn='playerLayout']) { grid-column: 1 / 2; }
 
-.ani-settings-select.ani-custom-select-wrap { max-width: calc(50% - 10px); }
+
+
+.ani-settings-fields > .ani-custom-select-wrap { align-self: end; }
