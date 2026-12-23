@@ -221,14 +221,10 @@ assert.equal(panel.querySelector('[data-setting="renderWidth"]').value,'960');as
 assert.equal(panel.querySelectorAll('.ani-setting-row .ani-setting-reset').length,0);
 assert.equal(panel.querySelectorAll('[data-settings-overview] .ani-setting-reset').length,0);
 assert.ok(panel.querySelector('.ani-custom-select-trigger'));
-const glassTrigger = panel.querySelector('[data-setting="glassQuality"] + .ani-custom-select .ani-custom-select-trigger');
-assert.ok(glassTrigger);
-glassTrigger.click();
-assert.equal(glassTrigger.getAttribute('aria-expanded'), 'true');
-w.document.querySelector('.ani-custom-select-menu-portal .ani-custom-select-option[data-value="balanced"]').click();
+assert.equal(panel.querySelectorAll('[data-quality-choice]').length, 4);
+panel.querySelector('[data-quality-choice="balanced"]').click();
 assert.equal(panel.querySelector('[data-setting="glassQuality"]').value, 'balanced');
-assert.equal(glassTrigger.getAttribute('aria-expanded'), 'false');
-assert.equal(w.document.querySelector('.ani-custom-select-menu-portal'), null);
+assert.equal(panel.querySelector('[data-quality-choice="balanced"]').getAttribute('aria-pressed'), 'true');
 for(const input of panel.querySelectorAll('[data-settings-overview] [data-setting]')) {
   assert.equal(input.getAttribute('aria-label'),input.closest('label').querySelector('span').textContent);
 }

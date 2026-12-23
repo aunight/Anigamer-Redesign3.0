@@ -1162,6 +1162,12 @@ fieldset.ani-renderer-options {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
+.ani-quality-choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .ani-quality-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 body .ani-view-settings-panel .ani-renderer-choices button,
 #settings-controls .ani-renderer-choices button,
 .ani-renderer-choices button {
@@ -1588,6 +1594,9 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   box-shadow: 0 0 18px -8px var(--ani-editor-glow);
 }
 .ani-settings-range output {
+  grid-column: 2;
+  justify-self: end;
+  text-align: right;
   color: var(--ani-editor-accent);
   font-variant-numeric: tabular-nums;
   font-weight: 600;

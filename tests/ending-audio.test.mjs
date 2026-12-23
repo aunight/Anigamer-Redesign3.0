@@ -11,7 +11,7 @@ const { findEnding, parseAniSkipResponse, parseAniSkipSegments, mediaPlaylist } 
 );
 
 test('3.22 update notes appear once on an existing installation and stay hidden on a fresh install', async () => {
-  const version = '3.22.1';
+  const version = '3.22.2';
   const open = async ({ existing = false, seen } = {}) => {
     const dom = new JSDOM('<main id="BH_background"></main>', {
       url: 'https://ani.gamer.com.tw/index.php', runScripts: 'outside-only', pretendToBeVisual: true,

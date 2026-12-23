@@ -359,15 +359,15 @@
       fields: [
         [
           'glassQuality',
-          '毛玻璃畫質',
+          '整體網站品質',
           'select',
           [
-            ['auto', '自動（依硬體與系統偏好）'],
-            ['high', '高畫質（完整毛玻璃）'],
-            ['balanced', '平衡（輕量模糊 · 視窗內啟用）'],
-            ['solid', '實心省電（關閉毛玻璃）'],
+            ['auto', '自動', '依硬體與系統偏好'],
+            ['high', '高畫質', '完整毛玻璃效果'],
+            ['balanced', '平衡', '輕量模糊 · 視窗內啟用'],
+            ['solid', '實心省電', '關閉毛玻璃與動態光'],
           ],
-          '調整首頁與介面毛玻璃的模糊強度與載入效能。自動模式會在低階硬體或系統開啟「減少透明度」時自動降級。',
+          '調整整體網站的模糊強度與載入效能。自動模式會在低階硬體或系統開啟「減少透明度」時自動降級。',
         ],
         ['showHomeBanner', '顯示首頁 Banner', 'boolean'],
         ['showFootprint', '顯示動畫瘋足跡', 'boolean'],
@@ -906,6 +906,24 @@
           key === 'spoilerBlurTags' || key === 'spoilerBlurKeywords' ? 300 : 80;
         return `<label class="ani-settings-select">${label}<input type="text" maxlength="${maxLen}" data-setting="${key}" placeholder="${placeholder}"></label>`;
       }
+      if (key === 'glassQuality') {
+        const qualityIcons = {
+          auto: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
+          high: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6"/></svg>',
+          balanced: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0L5 6zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0L19 6z"/></svg>',
+          solid: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+        };
+        return (
+          `<fieldset class="ani-renderer-options ani-quality-options"><legend>${label}</legend>` +
+          `<select hidden aria-hidden="true" tabindex="-1" data-setting="glassQuality">` +
+          field[3].map(([value, name]) => `<option value="${value}">${name}</option>`).join('') +
+          `</select><div class="ani-renderer-choices ani-quality-choices" role="group" aria-label="${label}">` +
+          field[3].map(([value, name, desc]) =>
+            `<button type="button" data-quality-choice="${value}" aria-pressed="false">${qualityIcons[value] || ''}<span><strong>${name}</strong><small>${desc}</small></span></button>`
+          ).join('') +
+          `</div></fieldset>`
+        );
+      }
       if (key === 'renderer') {
         const rendererIcons = {
           auto: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
@@ -1143,18 +1161,26 @@
       const key = input.dataset.setting;
       if (input.type === 'checkbox') input.checked = Boolean(values[key]);
       else input.value = values[key];
-      const output = root.querySelector(`[data-value="${key}"]`);
-      if (output) {
-        if (key === 'fps')
-          output.value = values.fps === 0 ? '跟隨影片影格' : `上限 ${values.fps} fps`;
-        else
-          output.value = `${values[key]}${fields.get(key)?.[5] || ''}`;
+      for (const output of root.querySelectorAll(`[data-value="${key}"]`)) {
+        const text =
+          key === 'fps'
+            ? values.fps === 0
+              ? '跟隨影片影格'
+              : `上限 ${values.fps} fps`
+            : `${values[key]}${fields.get(key)?.[5] || ''}`;
+        output.value = text;
+        output.textContent = text;
       }
     }
     for (const button of root.querySelectorAll('[data-method-choice]'))
       button.setAttribute(
         'aria-pressed',
         String(button.dataset.methodChoice === values.method),
+      );
+    for (const button of root.querySelectorAll('[data-quality-choice]'))
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.qualityChoice === values.glassQuality),
       );
     for (const button of root.querySelectorAll('[data-renderer-choice]'))
       button.setAttribute(
@@ -1691,6 +1717,10 @@
       const method = event.target.closest('[data-method-choice]');
       if (method) {
         update(normalize({ method: method.dataset.methodChoice }, getValues()));
+      }
+      const qualityChoice = event.target.closest('[data-quality-choice]');
+      if (qualityChoice) {
+        update(normalize({ glassQuality: qualityChoice.dataset.qualityChoice }, getValues()));
       }
       const rendererChoice = event.target.closest('[data-renderer-choice]');
       if (rendererChoice) {
