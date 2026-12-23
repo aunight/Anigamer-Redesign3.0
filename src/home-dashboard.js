@@ -515,7 +515,7 @@
     let view = 'year';
     try { if (localStorage.getItem(FP_VIEW_KEY) === 'month') view = 'month'; } catch {}
     let monthAt = new Date(); monthAt.setDate(1); monthAt.setHours(0, 0, 0, 0);
-    let picked = null, syncMsg = '（本機紀錄即時統計 · 僅保存於此裝置瀏覽器）';
+    let picked = null, syncMsg = '本機紀錄即時統計 · 僅保存於此裝置瀏覽器';
     let activity = {}, ro = null, syncing = false;
     // Year-view heatmap cells are built once and reused across repaints;
     // only levels that actually changed are written back.
@@ -586,9 +586,14 @@
         onclick: () => { if (view === v) return; view = v; try { localStorage.setItem(FP_VIEW_KEY, v); } catch {} paint(activity); },
       }, label);
       const weeks = Math.ceil(cells.length / 7);
+      const spacedMonths = months.filter(([w], idx, arr) => {
+        if (weeks - w < 3) return false;
+        if (idx === 0 && arr.length > 1 && arr[1][0] - w < 3) return false;
+        return true;
+      });
       const graph = h('div', { class: 'ani-fp-graph' },
         h('div', { class: 'ani-fp-months', style: `width:calc(${weeks} * (var(--c) + var(--gp)))` },
-          ...months.filter(([w]) => weeks - w >= 3).map(([w, m]) => h('span', { style: `left:calc(${w} * (var(--c) + var(--gp)))` }, `${m}月`))),
+          ...spacedMonths.map(([w, m]) => h('span', { style: `left:calc(${w} * (var(--c) + var(--gp)))` }, `${m}月`))),
         h('div', { class: 'ani-fp-days' }, ...['', '一', '', '三', '', '五', ''].map((x) => h('span', {}, x))),
         h('div', { class: 'ani-fp-cells' }, ...cells)
       );
@@ -658,8 +663,7 @@
         h('div', { class: 'ani-fp-main' }, mainVisual,
           h('div', { class: 'ani-fp-foot' },
             h('span', { class: 'ani-fp-status', role: 'status' }, syncMsg),
-            syncBtn,
-            legend)),
+            h('div', { class: 'ani-fp-foot-actions' }, legend, syncBtn))),
         tip
       );
 
@@ -672,7 +676,7 @@
           if (w === lastWidth) return;
           lastWidth = w;
           tip.hidden = true;
-          const per = Math.floor((w - 34) / weeks);
+          const per = Math.floor((w - 36) / weeks);
           const gp = per < 12 ? 2 : 3;
           const cs = Math.max(6, Math.min(18, per - gp));
           graph.style.setProperty('--c', `${cs}px`);
@@ -866,7 +870,7 @@
       const side = h('div', { class: 'ani-wx-side' },
         h('header', { class: 'ani-wx-head' },
           h('div', { class: 'ani-wx-place' }, cityBtn, h('small', {}, subTxt)),
-          h('div', { class: 'ani-wx-live' }, h('i', { class: 'ani-wx-led' }), h('span', {}, Date.now() - w.at >= WX_TTL ? '本機快取' : 'Open-Meteo'), clockEl)),
+          h('div', { class: 'ani-wx-live', title: Date.now() - w.at >= WX_TTL ? '本機快取' : '即時天氣' }, clockEl)),
         hours, week
       );
       replaceForecast(skyBox, side);

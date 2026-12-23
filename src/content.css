@@ -670,7 +670,7 @@ body.ani-ambientlight-page #blockVideoInSeason .segment-hover-line {
   display: none !important;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .nav-choose-segment {
-  color: #ffffff !important;
+  color: var(--ani-text, #ffffff) !important;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .nav-choose-segment .ani-segment-bar {
   display: block !important;
@@ -699,7 +699,7 @@ body.ani-ambientlight-ui #blockVideoInSeason .btn-newanime-filter {
   margin-left: auto !important;
   margin-right: 0 !important;
   background: var(--ani-accent, #3dafb6) !important;
-  color: #0f1621 !important;
+  color: var(--ani-on-accent, #0f1621) !important;
   border-radius: 6px !important;
   padding: 0 11px !important;
   font-size: 12.5px !important;
@@ -713,7 +713,7 @@ body.ani-ambientlight-ui #blockVideoInSeason .btn-newanime-filter .ani-filter-up
   justify-content: center;
   width: 16px;
   height: 16px;
-  color: #0f1621 !important;
+  color: var(--ani-on-accent, #0f1621) !important;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .btn-newanime-filter .ani-filter-update-icon svg {
   width: 16px;
@@ -721,7 +721,7 @@ body.ani-ambientlight-ui #blockVideoInSeason .btn-newanime-filter .ani-filter-up
   display: block;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .btn-newanime-filter :is(p, span, .newanime-filter-text) {
-  color: #0f1621 !important;
+  color: var(--ani-on-accent, #0f1621) !important;
   margin: 0 !important;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .btn-newanime-filter .newanime-filter-icon {
@@ -816,19 +816,20 @@ body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more .btn-show-mo
   position: relative !important;
   z-index: 1 !important;
   background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.72) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  color: #cbd5e1 !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.16)) !important;
+  color: var(--ani-muted, #cbd5e1) !important;
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
 }
 body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more:hover .btn-show-more {
   background: var(--ani-accent, #3dafb6) !important;
   border-color: var(--ani-accent, #3dafb6) !important;
-  color: #0f1621 !important;
+  color: var(--ani-on-accent, #0f1621) !important;
 }
 body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more:hover .btn-show-more .material-icons-round {
-  color: #0f1621 !important;
+  color: var(--ani-on-accent, #0f1621) !important;
 }
 body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more .material-icons-round {
+  color: currentColor !important;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease !important;
 }
 body.ani-ambientlight-page #blockVideoInSeason .newanime-wrap .newanime-block {
@@ -2856,7 +2857,7 @@ body.ani-layout-comments #w-post-box .webview_commendlist {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
-  color: #eef1f6 !important;
+  color: var(--ani-text, #eef1f6) !important;
   cursor: pointer;
 }
 .ani-view-settings svg,
@@ -5055,15 +5056,36 @@ body.ani-ambientlight-ui .premium-info * {
   background: transparent !important;
   color: var(--ani-base) !important;
 }
-/* 原站徽章底色調深，白字對比 5:1 以上。 */
-body.ani-ambientlight-ui .label-edition.color-paid {
-  background: #a85a00 !important;
+/* 全主題統一分類膠囊語意色，維持 WCAG 5:1+ 對比度。 */
+body.ani-ambientlight-ui .label-edition:is(.color-bilingual, .ani-label-bilingual) {
+  background: linear-gradient(135deg, rgba(186, 120, 44, 0.92), rgba(146, 86, 24, 0.92)) !important;
+  border-color: rgba(255, 224, 178, 0.48) !important;
+  color: #fffaf2 !important;
 }
-body.ani-ambientlight-ui .label-edition.color-now-playing {
-  background: #2f7d14 !important;
+body.ani-ambientlight-ui .label-edition:is(.color-paid, .ani-label-paid) {
+  background: linear-gradient(135deg, rgba(110, 86, 182, 0.92), rgba(76, 58, 142, 0.92)) !important;
+  border-color: rgba(216, 204, 255, 0.48) !important;
+  color: #f8f6ff !important;
 }
-body.ani-ambientlight-ui .label-edition.color-OVA {
-  background: #3d6a8c !important;
+body.ani-ambientlight-ui .label-edition:is(.color-movie, .ani-label-movie) {
+  background: linear-gradient(135deg, rgba(32, 118, 146, 0.92), rgba(22, 86, 114, 0.92)) !important;
+  border-color: rgba(176, 232, 248, 0.46) !important;
+  color: #f2fbff !important;
+}
+body.ani-ambientlight-ui .label-edition:is(.color-now-playing, .ani-serial-label) {
+  background: linear-gradient(135deg, rgba(38, 122, 78, 0.92), rgba(26, 92, 58, 0.92)) !important;
+  border-color: rgba(176, 242, 206, 0.46) !important;
+  color: #f2fff7 !important;
+}
+body.ani-ambientlight-ui .label-edition:is(.color-OVA, .ani-label-ova) {
+  background: linear-gradient(135deg, rgba(58, 102, 148, 0.92), rgba(40, 74, 114, 0.92)) !important;
+  border-color: rgba(190, 220, 250, 0.45) !important;
+  color: #f3f8ff !important;
+}
+body.ani-ambientlight-ui .label-edition:is(.color-R18, .ani-age-restricted) {
+  background: linear-gradient(135deg, rgba(173, 52, 72, 0.94), rgba(128, 34, 52, 0.94)) !important;
+  border-color: rgba(255, 188, 198, 0.46) !important;
+  color: #fff5f6 !important;
 }
 body.ani-ambientlight-ui #BH_background .update-time {
   background: #0a6c82 !important;
@@ -6571,12 +6593,14 @@ body.ani-ambientlight-ui #BH_background .animate-theme-list .label-edition:not(.
   padding: 3px 8px !important;
   box-sizing: border-box;
   border-radius: 999px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+body.ani-ambientlight-ui #BH_background .animate-theme-list .label-edition:not(.ani-rating-source):not(.color-bilingual):not(.ani-label-bilingual):not(.color-movie):not(.ani-label-movie):not(.color-paid):not(.ani-label-paid):not(.color-R18):not(.ani-age-restricted):not(.color-OVA):not(.ani-label-ova):not(.color-now-playing):not(.ani-serial-label) {
   border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.22)) !important;
   background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.72) !important;
   background-image: none !important;
   color: var(--ani-text, #f1f5f9) !important;
-  font-size: 11px !important;
-  line-height: 1.2 !important;
 }
 body.ani-ambientlight-page #BH_background .theme-title:has(.ani-section-icon) {
   display: flex !important;

@@ -188,33 +188,43 @@ body.ani-ambientlight-ui #BH_background .ani-fp-graph {
   --c: clamp(11px, 0.78vw, 15px);
   --gp: clamp(3px, 0.22vw, 4px);
   display: grid;
-  grid-template-columns: 22px 1fr;
-  gap: 5px;
+  grid-template-columns: 18px minmax(0, 1fr);
+  row-gap: 8px;
+  column-gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 4px;
+  padding: 2px 4px 4px 2px;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-graph::-webkit-scrollbar { display: none; }
 body.ani-ambientlight-ui #BH_background .ani-fp-months {
   grid-column: 2;
   position: relative;
-  height: 15px;
-  font-size: 10.5px;
+  height: 16px;
+  line-height: 16px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
   color: var(--ani-dash-secondary);
+  opacity: 0.85;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-months span {
   position: absolute;
   top: 0;
   white-space: nowrap;
+  zoom: 0.72;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-days {
   display: grid;
   grid-template-rows: repeat(7, var(--c));
   gap: var(--gp);
-  font-size: 10px;
+  font-size: 14px;
+  text-align: right;
   color: var(--ani-dash-secondary);
+  opacity: 0.78;
 }
-body.ani-ambientlight-ui #BH_background .ani-fp-days span { line-height: var(--c); }
+body.ani-ambientlight-ui #BH_background .ani-fp-days span {
+  line-height: var(--c);
+  zoom: 0.72;
+}
 body.ani-ambientlight-ui #BH_background .ani-fp-cells {
   display: grid;
   grid-auto-flow: column;
@@ -242,25 +252,43 @@ body.ani-ambientlight-ui #BH_background .ani-fp-cells .ani-fp-cell:hover { trans
 body.ani-ambientlight-ui #BH_background .ani-fp-foot {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-top: 10px;
-  font-size: 11px;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 10.5px;
   color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-status {
-  text-align: center;
-  flex: 1 1 160px;
+  text-align: left;
+  flex: 1 1 180px;
   min-width: 0;
+  font-size: 14px;
+  zoom: 0.78;
+  opacity: 0.76;
+  line-height: 1.4;
+}
+body.ani-ambientlight-ui #BH_background .ani-fp-foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+  flex: none;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-sync-btn {
-  padding: 4px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--ani-accent, #3dafb6) 10%, rgba(var(--ani-surface-rgb, 255, 255, 255), 0.14));
+  border: 1px solid color-mix(in srgb, var(--ani-accent, #3dafb6) 28%, var(--ani-line, rgba(255, 255, 255, 0.2)));
   color: var(--ani-text, #f0f6fc);
-  font: 600 11px/1.2 var(--ani-font, system-ui, sans-serif);
+  font: 600 14px/1 var(--ani-font, system-ui, sans-serif);
+  zoom: 0.82;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-sync-btn:hover:not(:disabled) {
@@ -271,7 +299,11 @@ body.ani-ambientlight-ui #BH_background .ani-fp-sync-btn:hover:not(:disabled) {
 body.ani-ambientlight-ui #BH_background .ani-fp-legend {
   display: inline-flex;
   align-items: center;
+  height: 26px;
   gap: 4px;
+  font-size: 14px;
+  zoom: 0.82;
+  line-height: 1;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-legend .ani-fp-cell {
   width: 10px;
@@ -285,13 +317,13 @@ body.ani-ambientlight-ui #BH_background .ani-fp-legend .ani-fp-cell {
     display: flex;
     flex-direction: column;
     align-self: stretch;
-    gap: 6px;
+    gap: 8px;
   }
   body.ani-ambientlight-ui #BH_background .ani-home-dash:has(> .ani-wx-card) .ani-fp-foot {
-    align-items: flex-end;
+    align-items: center;
     margin-block-start: auto;
   }
-  body.ani-ambientlight-ui #BH_background .ani-home-dash :is(.ani-fp-legend, .ani-wx-dn) {
+  body.ani-ambientlight-ui #BH_background .ani-home-dash .ani-wx-dn {
     line-height: 16px;
   }
 }
@@ -389,9 +421,9 @@ body.ani-ambientlight-ui #BH_background .ani-fp-strip:not(:has([aria-pressed='tr
 /* ── Weather Card ── */
 body.ani-ambientlight-ui #BH_background .ani-wx-card {
   display: grid !important;
-  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr) !important;
-  gap: 16px !important;
-  padding: 14px 18px !important;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr) !important;
+  gap: 18px !important;
+  padding: 16px 18px !important;
   min-height: 214px !important;
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-sky {
@@ -399,7 +431,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-sky {
   border-radius: 14px;
   overflow: hidden;
   background: rgba(var(--ani-surface-rgb, 6, 12, 20), 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid color-mix(in srgb, var(--ani-line, rgba(255, 255, 255, 0.09)) 65%, transparent);
   min-height: 170px;
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-sky > svg {
@@ -448,9 +480,11 @@ body.ani-ambientlight-ui #BH_background .ani-wx-temp {
   vertical-align: baseline;
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-cond {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--ani-text, #f0f6fc);
+  opacity: 0.9;
+  zoom: 0.82;
 }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-side {
@@ -458,19 +492,20 @@ body.ani-ambientlight-ui #BH_background .ani-wx-side {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-head {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-place { display: grid; gap: 2px; min-width: 0; }
+body.ani-ambientlight-ui #BH_background .ani-wx-place { display: grid; gap: 3px; min-width: 0; }
 body.ani-ambientlight-ui #BH_background .ani-wx-city {
   all: unset;
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--ani-text, #f0f6fc);
   cursor: pointer;
   white-space: nowrap;
@@ -479,33 +514,30 @@ body.ani-ambientlight-ui #BH_background .ani-wx-city {
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-city:hover { color: var(--ani-accent, #5ee2ea); }
 body.ani-ambientlight-ui #BH_background .ani-wx-place small {
-  font-size: 11px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
   color: var(--ani-dash-secondary);
+  opacity: 0.76;
+  zoom: 0.74;
   white-space: nowrap;
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-live {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
+  font-size: 14px;
+  zoom: 0.76;
   color: var(--ani-dash-secondary);
+  opacity: 0.82;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-led {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #30a46c;
-  box-shadow: 0 0 0 2px rgba(48, 164, 108, 0.24);
-}
-body.ani-ambientlight-ui #BH_background .ani-wx-clock { color: var(--ani-text, #f0f6fc); font-weight: 600; }
+body.ani-ambientlight-ui #BH_background .ani-wx-clock { color: var(--ani-dash-secondary); font-weight: 500; }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-hours {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 0;
-  padding: 0;
+  padding: 2px 0;
   list-style: none;
   gap: 4px;
 }
@@ -513,11 +545,11 @@ body.ani-ambientlight-ui #BH_background .ani-wx-hours li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 10.5px;
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-hl { font-size: 10px; color: var(--ani-dash-secondary); }
-body.ani-ambientlight-ui #BH_background .ani-wx-hours b { font-size: 13px; color: var(--ani-text, #f0f6fc); }
+body.ani-ambientlight-ui #BH_background .ani-wx-hl { font-size: 14px; zoom: 0.72; color: var(--ani-dash-secondary); opacity: 0.76; }
+body.ani-ambientlight-ui #BH_background .ani-wx-hours b { font-size: 12px; color: var(--ani-text, #f0f6fc); }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-glyph { width: 14px; height: 14px; display: block; flex: none; }
 body.ani-ambientlight-ui #BH_background .ani-wx-glyph .i-sun { fill: #fbbf24; }
@@ -543,21 +575,21 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-wx-glyph :is(.i-sun,
 
 body.ani-ambientlight-ui #BH_background .ani-wx-week {
   display: grid;
-  gap: 5px;
+  gap: 6px;
   margin: 0;
-  padding: 8px 0 0;
+  padding: 9px 0 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--ani-line, rgba(255, 255, 255, 0.12)) 55%, transparent);
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-week li {
   display: grid;
-  grid-template-columns: minmax(30px, max-content) 14px 26px minmax(0, 1fr) 26px;
+  grid-template-columns: minmax(28px, max-content) 14px 24px minmax(0, 1fr) 24px;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 10.5px;
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-dn { color: var(--ani-text, #f0f6fc); font-weight: 500; }
-body.ani-ambientlight-ui #BH_background .ani-wx-lo { text-align: right; color: var(--ani-dash-secondary); font-variant-numeric: tabular-nums; }
+body.ani-ambientlight-ui #BH_background .ani-wx-dn { color: var(--ani-text, #f0f6fc); font-weight: 500; font-size: 14px; zoom: 0.82; }
+body.ani-ambientlight-ui #BH_background .ani-wx-lo { text-align: right; font-size: 10px; color: var(--ani-dash-secondary); opacity: 0.78; font-variant-numeric: tabular-nums; }
 body.ani-ambientlight-ui #BH_background .ani-wx-hi { color: var(--ani-text, #f0f6fc); font-weight: 600; font-variant-numeric: tabular-nums; }
 body.ani-ambientlight-ui #BH_background .ani-wx-bar { width: 100%; height: 6px; display: block; }
 body.ani-ambientlight-ui #BH_background .ani-wx-bar .b-off { fill: var(--ani-line, rgba(255, 255, 255, 0.1)); }

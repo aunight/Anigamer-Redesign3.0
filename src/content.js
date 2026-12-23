@@ -1507,6 +1507,10 @@
       Boolean(settings.uiEffectsEnabled && !settings.customPalette && settings.colorTheme === 'sakura'),
     );
     document.body?.classList.toggle(
+      'ani-amber-pills',
+      Boolean(settings.uiEffectsEnabled && !settings.customPalette && settings.colorTheme === 'amber'),
+    );
+    document.body?.classList.toggle(
       'ani-theme-tinted',
       Boolean(settings.uiEffectsEnabled && (settings.customPalette || settings.colorTheme !== 'slate')),
     );
@@ -1520,7 +1524,7 @@
         light: { base: '#f5f5f5', surfaceRgb: '252,252,253', soft: '#e7e7e9', text: '#202022', muted: '#5a5a5e' },
       },
       paper: {
-        dark: { base: '#1c1812', surfaceRgb: '38,34,26', soft: '#342e23', text: '#dddad5', muted: '#aca69a' },
+        dark: { base: '#1c1a19', surfaceRgb: '39,36,34', soft: '#35312e', text: '#e8e4df', muted: '#aba39b' },
         light: { base: '#f6f5f3', surfaceRgb: '253,253,252', soft: '#ece9e4', text: '#24221e', muted: '#655e53' },
       },
       forest: {
@@ -1532,8 +1536,8 @@
         light: { base: '#f5f4f6', surfaceRgb: '252,252,253', soft: '#e8e5eb', text: '#211e24', muted: '#5a5365' },
       },
       amber: {
-        dark: { base: '#15120d', surfaceRgb: '34,29,21', soft: '#332a1d', text: '#f6f0e6', muted: '#d6c6b0' },
-        light: { base: '#faf6ef', surfaceRgb: '255,253,249', soft: '#efe6d8', text: '#261e14', muted: '#6d5d49' },
+        dark: { base: '#181307', surfaceRgb: '39,31,13', soft: '#3b2e13', text: '#fdf6e4', muted: '#dfd0a8' },
+        light: { base: '#fcf8ec', surfaceRgb: '255,253,247', soft: '#f5ebd0', text: '#29200c', muted: '#66552e' },
       },
       sakura: {
         dark: { base: '#21161c', surfaceRgb: '45,30,38', soft: '#3d2833', text: '#faeff4', muted: '#d8bcc8' },
@@ -1575,6 +1579,7 @@
       'muted',
       'accent',
       'accent-rgb',
+      'on-accent',
       'line',
       'panel',
       'panel-soft',
@@ -1604,6 +1609,12 @@
         accentColor = converted.hex;
         accentRgb = converted.rgb;
       }
+      const [ar, ag, ab] = accentRgb.split(',').map((v) => Number(v.trim()) / 255);
+      const accentLum = [ar, ag, ab].reduce(
+        (acc, c, idx) => acc + (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][idx],
+        0,
+      );
+      const onAccent = (accentLum + 0.05) / 0.05 >= 1.05 / (accentLum + 0.05) ? '#121316' : '#ffffff';
       const surfaceVal = palette[1];
       const panelAlpha = Math.max(0.2, Math.min(1, settings.panelOpacity / 100));
       const surfacePanelAlpha = light ? Math.max(0.84, panelAlpha) : Math.max(0.68, panelAlpha);
@@ -1615,6 +1626,7 @@
         muted: palette[4],
         accent: accentColor,
         'accent-rgb': accentRgb,
+        'on-accent': onAccent,
         line: light ? '#2a425738' : '#b7c7d330',
         panel: `rgba(${surfaceVal}, ${surfacePanelAlpha.toFixed(2)})`,
         'panel-soft': `rgba(${surfaceVal}, ${(light ? Math.max(0.62, surfacePanelAlpha * 0.78) : Math.max(0.52, surfacePanelAlpha * 0.76)).toFixed(2)})`,
@@ -5620,9 +5632,21 @@
         const episodes = card.querySelector('.theme-number');
         card.classList.toggle('ani-age-anime',!!card.querySelector('.ani-age-restricted'));
         for (const label of card.querySelectorAll('.label-edition')) {
-          if (!/年齡限制|限制級|18禁/.test(label.textContent)) continue;
-          label.classList.add('ani-age-restricted');
-          label.title = '年齡限制';
+          const txt = label.textContent.trim();
+          if (/年齡限制|限制級|18禁|18\+/.test(txt)) {
+            label.classList.add('ani-age-restricted');
+            label.title = '年齡限制';
+          } else if (/^雙語$/.test(txt)) {
+            label.classList.add('ani-label-bilingual');
+          } else if (/^(?:電影|劇場版)$/.test(txt)) {
+            label.classList.add('ani-label-movie');
+          } else if (/^(?:付費|付費會員)$/.test(txt)) {
+            label.classList.add('ani-label-paid');
+          } else if (/^(?:OVA|OAD|特別篇)$/i.test(txt)) {
+            label.classList.add('ani-label-ova');
+          } else if (/^連載中$/.test(txt)) {
+            label.classList.add('ani-serial-label');
+          }
         }
         const paidLabels=[...card.querySelectorAll('.label-edition')].filter(el=>el.textContent.trim()==='付費會員');
         card.classList.toggle('ani-member-anime',paidLabels.length>0);
@@ -5675,6 +5699,7 @@
             : /尚未觀看/.test(original) && total ? `0 / ${total} 集`
             : total ? `共 ${total} 集` : '';
           if (label && episodes.textContent.trim() !== label) episodes.textContent = label;
+          episodes.classList.toggle('ani-movie-episodes', Boolean(isMovie));
           const movieWatched = isMovie && (completedNativeWorks.has(animeId)
             || (title && completedLocalTitles.has(normalizeWatchTitle(title))));
           if (movieWatched && !episodes.classList.contains('ani-movie-watched')) {
@@ -10783,7 +10808,7 @@
             picBlock.append(epBlock);
           }
           epBlock.style.removeProperty('background');
-          epBlock.style.setProperty('color', '#ffffff', 'important');
+          epBlock.style.removeProperty('color');
           epBlock.style.setProperty('padding', '0 8px', 'important');
           epBlock.style.setProperty('border-radius', '999px', 'important');
         }
@@ -10801,9 +10826,9 @@
       for (const pill of [hoursBlock, epBlock]) {
         if (!pill) continue;
         pill.style.setProperty('background', isPaidMember
-          ? 'var(--ani-new-release-member-label-solid, linear-gradient(135deg, rgba(112, 105, 170, .76), rgba(67, 65, 112, .72)))'
+          ? 'var(--ani-new-release-member-label-solid, linear-gradient(135deg, rgba(110, 86, 182, 0.92), rgba(76, 58, 142, 0.92)))'
           : 'var(--ani-new-release-label-solid, rgba(var(--ani-surface-rgb, 23, 35, 50), 0.76))', 'important');
-        pill.style.setProperty('border-color', isPaidMember ? 'rgba(202, 198, 245, .6)' : 'var(--ani-line, rgba(255, 255, 255, .28))', 'important');
+        pill.style.setProperty('border-color', isPaidMember ? 'rgba(216, 204, 255, 0.48)' : 'var(--ani-line, rgba(255, 255, 255, .28))', 'important');
       }
       if (isPaidMember && epBlock) {
         epBlock.title = '付費會員限定';

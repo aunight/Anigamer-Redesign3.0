@@ -595,7 +595,7 @@
       light: { base: '#f5f5f5', surface: '#fcfcfd', surfaceRgb: '252,252,253', soft: '#e7e7e9', text: '#202022', muted: '#5a5a5e', accent: '#6d6253', hue: 40, strength: 20 },
     },
     paper: {
-      dark: { base: '#1c1812', surface: '#26221a', surfaceRgb: '38,34,26', soft: '#342e23', text: '#dddad5', muted: '#aca69a', accent: '#d89b6e', hue: 20, strength: 55 },
+      dark: { base: '#1c1a19', surface: '#272422', surfaceRgb: '39,36,34', soft: '#35312e', text: '#e8e4df', muted: '#aba39b', accent: '#d97757', hue: 15, strength: 62 },
       light: { base: '#f6f5f3', surface: '#fdfdfc', surfaceRgb: '253,253,252', soft: '#ece9e4', text: '#24221e', muted: '#655e53', accent: '#734026', hue: 20, strength: 55 },
     },
     forest: {
@@ -607,8 +607,8 @@
       light: { base: '#f5f4f6', surface: '#fcfcfd', surfaceRgb: '252,252,253', soft: '#e8e5eb', text: '#211e24', muted: '#5a5365', accent: '#754ca3', hue: 270, strength: 45 },
     },
     amber: {
-      dark: { base: '#15120d', surface: '#221d15', surfaceRgb: '34,29,21', soft: '#332a1d', text: '#f6f0e6', muted: '#d6c6b0', accent: '#f0b865', hue: 36, strength: 82 },
-      light: { base: '#faf6ef', surface: '#fffdf9', surfaceRgb: '255,253,249', soft: '#efe6d8', text: '#261e14', muted: '#6d5d49', accent: '#a86514', hue: 36, strength: 78 },
+      dark: { base: '#181307', surface: '#271f0d', surfaceRgb: '39,31,13', soft: '#3b2e13', text: '#fdf6e4', muted: '#dfd0a8', accent: '#f7c948', hue: 45, strength: 92 },
+      light: { base: '#fcf8ec', surface: '#fffdf7', surfaceRgb: '255,253,247', soft: '#f5ebd0', text: '#29200c', muted: '#66552e', accent: '#946000', hue: 42, strength: 90 },
     },
     sakura: {
       dark: { base: '#21161c', surface: '#2d1e26', surfaceRgb: '45,30,38', soft: '#3d2833', text: '#faeff4', muted: '#d8bcc8', accent: '#f29bc0', hue: 335, strength: 76 },
@@ -714,13 +714,13 @@
     },
     amber: {
       label: '暖琥珀',
-      description: '深褐暖調，琥珀金重點，溫暖耐看',
-      swatches: ['#18130d', '#30261b', '#f0b865'],
+      description: '深焙金棕，明亮琥珀黃重點，溫潤醒目',
+      swatches: ['#181307', '#3b2e13', '#f7c948'],
       values: {
         appearance: 'dark',
         colorTheme: 'amber',
-        accentHue: 36,
-        accentStrength: 82,
+        accentHue: 45,
+        accentStrength: 92,
         commentOpacity: 95,
         textSize: 16,
         textLeading: 175,
@@ -883,10 +883,10 @@
         const colors = {
           slate: '#273a55',
           neutral: '#55565c',
-          paper: '#d9c8af',
+          paper: '#c9886b',
           forest: '#466857',
           violet: '#826a99',
-          amber: '#d9983c',
+          amber: '#f2c037',
           sakura: '#e6a8bf',
           glacier: '#6bb8f5',
         };

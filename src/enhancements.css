@@ -539,9 +539,9 @@ body #BH_background :is(
   box-sizing: border-box !important;
   height: var(--ani-filter-pill-height, 38px) !important;
   padding: 0 var(--ani-filter-pill-padding, 14px) !important;
-  border: 1px solid var(--ani-filter-pill-border, #bdd7ec1f) !important;
+  border: 1px solid var(--ani-filter-pill-border, var(--ani-line, #bdd7ec1f)) !important;
   border-radius: var(--ani-filter-control-radius, 10px) !important;
-  background: var(--ani-filter-pill-bg, #30475d52) !important;
+  background: var(--ani-filter-pill-bg, color-mix(in srgb, var(--ani-soft, #2a3a4a) 64%, transparent)) !important;
   color: var(--ani-muted, #b8cadb) !important;
   -webkit-text-fill-color: var(--ani-muted, #b8cadb) !important;
   font-size: var(--ani-filter-pill-font-size, 13px) !important;
@@ -621,8 +621,8 @@ body #BH_background :is(
   .ani-blur-quick-toggle,
   .ani-ep-group-btn
 ) svg {
-  color: #ffffff !important;
-  opacity: 0.9;
+  color: currentColor !important;
+  opacity: 0.92;
 }
 
 body #BH_background :is(
@@ -641,8 +641,8 @@ body #BH_background :is(
 ):hover {
   color: var(--ani-text, #ffffff) !important;
   -webkit-text-fill-color: var(--ani-text, #ffffff) !important;
-  border-color: rgba(205, 232, 255, 0.62) !important;
-  box-shadow: 0 0 0 1px rgba(205, 232, 255, 0.16) !important;
+  border-color: color-mix(in srgb, var(--ani-accent, #3dafb6) 55%, var(--ani-line)) !important;
+  box-shadow: 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.18) !important;
 }
 
 body #BH_background :is(
@@ -655,10 +655,10 @@ body #BH_background :is(
   .ani-blur-quick-toggle[aria-pressed='true'],
   .ani-ep-group-btn[aria-pressed='true']
 ) {
-  background: var(--ani-filter-pill-selected-bg, #719eb940) !important;
-  color: var(--ani-filter-pill-selected-text, #edf7ff) !important;
-  -webkit-text-fill-color: var(--ani-filter-pill-selected-text, #edf7ff) !important;
-  border-color: var(--ani-filter-pill-selected-border, #b9dff57a) !important;
+  background: var(--ani-filter-pill-selected-bg, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24)) !important;
+  color: var(--ani-filter-pill-selected-text, var(--ani-text, #edf7ff)) !important;
+  -webkit-text-fill-color: var(--ani-filter-pill-selected-text, var(--ani-text, #edf7ff)) !important;
+  border-color: var(--ani-filter-pill-selected-border, color-mix(in srgb, var(--ani-accent, #3dafb6) 55%, var(--ani-line))) !important;
   box-shadow: inset 0 1px 0 #ffffff20 !important;
   font-weight: 700 !important;
 }
@@ -755,9 +755,9 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   height: 28px !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.26) !important;
-  background: rgba(14, 22, 34, 0.88) !important;
-  color: rgba(240, 246, 252, 0.96) !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.26)) !important;
+  background: rgba(var(--ani-surface-rgb, 14, 22, 34), 0.88) !important;
+  color: var(--ani-text, rgba(240, 246, 252, 0.96)) !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;
   line-height: 1.35 !important;
@@ -766,31 +766,32 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease !important;
 }
 #BH_background .ani-col-status-chip:hover {
-  background: rgba(24, 36, 52, 0.94) !important;
+  background: var(--ani-panel-hover, rgba(var(--ani-surface-rgb, 24, 36, 52), 0.94)) !important;
+  border-color: color-mix(in srgb, var(--ani-accent, #3dafb6) 55%, var(--ani-line)) !important;
 }
 #BH_background .ani-col-status-chip[data-status='plan'] {
-  background: rgba(14, 52, 78, 0.88) !important;
+  background: color-mix(in srgb, #38bdf8 22%, rgba(var(--ani-surface-rgb, 14, 22, 34), 0.92)) !important;
   border-color: rgba(56, 189, 248, 0.72) !important;
   color: #e0f2fe !important;
 }
 #BH_background .ani-col-status-chip[data-status='watching'] {
-  background: rgba(16, 62, 68, 0.9) !important;
-  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.78) !important;
-  color: #aef7fc !important;
+  background: color-mix(in srgb, var(--ani-accent, #3dafb6) 28%, rgba(var(--ani-surface-rgb, 16, 28, 38), 0.92)) !important;
+  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.82) !important;
+  color: color-mix(in srgb, var(--ani-accent, #3dafb6) 36%, #ffffff) !important;
 }
 #BH_background .ani-col-status-chip[data-status='completed'] {
-  background: rgba(14, 62, 46, 0.88) !important;
+  background: color-mix(in srgb, #34d399 22%, rgba(var(--ani-surface-rgb, 14, 28, 22), 0.92)) !important;
   border-color: rgba(52, 211, 153, 0.72) !important;
   color: #d1fae5 !important;
 }
 #BH_background .ani-col-status-chip[data-status='paused'] {
-  background: rgba(74, 52, 14, 0.88) !important;
+  background: color-mix(in srgb, #fbbf24 24%, rgba(var(--ani-surface-rgb, 36, 26, 12), 0.92)) !important;
   border-color: rgba(251, 191, 36, 0.72) !important;
   color: #fef3c7 !important;
 }
 
 .ani-col-status-menu {
-  --ani-status-menu-glass: linear-gradient(145deg, #253b51b8, #111d2acc);
+  --ani-status-menu-glass: linear-gradient(145deg, color-mix(in srgb, var(--ani-soft, #253b51) 86%, transparent), rgba(var(--ani-surface-rgb, 17, 29, 42), 0.94));
   position: absolute;
   left: 0;
   bottom: calc(100% + 6px);
@@ -802,7 +803,7 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   padding: 6px;
   border-radius: 10px;
   background: var(--ani-status-menu-glass);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid color-mix(in srgb, var(--ani-accent, #3dafb6) 24%, var(--ani-line, rgba(255, 255, 255, 0.2)));
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
   backdrop-filter: blur(22px) saturate(130%);
   z-index: 30;
@@ -888,13 +889,14 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   flex-shrink: 0;
   border: 0 !important;
   background: transparent !important;
-  color: #e6eff8 !important;
+  color: var(--ani-text, #e6eff8) !important;
   padding: 6px 10px !important;
   border-radius: 8px !important;
 }
 #BH_background .ani-col-status-bar.is-watch-chip .ani-col-status-menu button:is(:hover, .is-active, [aria-pressed='true']) {
-  background: rgba(113, 158, 185, 0.28) !important;
-  color: #ffffff !important;
+  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.36) !important;
+  color: var(--ani-text, #ffffff) !important;
   font-weight: 700 !important;
 }
 .ani-col-status-menu button {
@@ -907,14 +909,15 @@ body #BH_background .ani-perm-btn.is-danger.is-armed {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #e6eff8;
+  color: var(--ani-text, #e6eff8);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 }
 .ani-col-status-menu button:is(:hover, .is-active, [aria-pressed='true']) {
-  background: rgba(113, 158, 185, 0.28);
-  color: #ffffff;
+  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24);
+  box-shadow: inset 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.36);
+  color: var(--ani-text, #ffffff);
   font-weight: 700;
 }
 
@@ -2329,10 +2332,10 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .ani-blur-quick-toggle,
   .ani-ep-group-btn
 ) {
-  background: rgba(18, 38, 60, 0.06) !important;
-  border-color: rgba(18, 38, 60, 0.16) !important;
-  color: #2c3e50 !important;
-  -webkit-text-fill-color: #2c3e50 !important;
+  background: color-mix(in srgb, var(--ani-accent, #14939c) 7%, rgba(var(--ani-surface-rgb, 255, 255, 255), 0.72)) !important;
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.16)) !important;
+  color: var(--ani-muted, #2c3e50) !important;
+  -webkit-text-fill-color: var(--ani-muted, #2c3e50) !important;
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .ani-custom-status-filter li button,
@@ -2346,7 +2349,7 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .ani-blur-quick-toggle,
   .ani-ep-group-btn
 ) svg {
-  color: #142232 !important;
+  color: currentColor !important;
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .ani-custom-status-filter li.now button,
@@ -2358,10 +2361,10 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background :is(
   .ani-blur-quick-toggle[aria-pressed='true'],
   .ani-ep-group-btn[aria-pressed='true']
 ) {
-  background: rgba(20, 147, 156, 0.18) !important;
-  border-color: rgba(20, 147, 156, 0.55) !important;
-  color: #0b5e65 !important;
-  -webkit-text-fill-color: #0b5e65 !important;
+  background: rgba(var(--ani-accent-rgb, 20, 147, 156), 0.18) !important;
+  border-color: rgba(var(--ani-accent-rgb, 20, 147, 156), 0.55) !important;
+  color: var(--ani-accent, #0b5e65) !important;
+  -webkit-text-fill-color: var(--ani-accent, #0b5e65) !important;
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-exclude-pill:hover {
   background: rgba(220, 38, 38, 0.12) !important;
@@ -2917,21 +2920,21 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
   max-width: 100%;
   box-sizing: border-box;
   padding: 3px 12px;
-  border: 1px solid #b8d8ed38;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.18));
   border-radius: 999px;
   background:
-    linear-gradient(180deg, #e1f3ff16, #a9c5dc04),
-    linear-gradient(90deg, #5bbac64a, #72cbd750) left / var(--ani-episode-progress, 0%) 100% no-repeat,
-    #192a3a56;
-  box-shadow: inset 0 1px 0 #ffffff15, 0 2px 8px #07131f18;
+    linear-gradient(180deg, color-mix(in srgb, var(--ani-text, #ffffff) 7%, transparent), transparent),
+    linear-gradient(90deg, rgba(var(--ani-accent-rgb, 61, 175, 182), 0.30), rgba(var(--ani-accent-rgb, 61, 175, 182), 0.44)) left / var(--ani-episode-progress, 0%) 100% no-repeat,
+    rgba(var(--ani-surface-rgb, 23, 35, 50), 0.56);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ani-text, #ffffff) 10%, transparent), 0 2px 8px rgba(0, 0, 0, 0.12);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-pill .history-list-anime-title {
   min-height: 0 !important;
 }
 .ani-history-episode-row > a:is(:hover, :focus-visible) .ani-history-episode-pill {
-  border-color: #b8d8ed70;
-  box-shadow: inset 0 0 0 1px #d7f3ff17, 0 2px 8px #07131f24;
+  border-color: color-mix(in srgb, var(--ani-accent, #3dafb6) 55%, var(--ani-line));
+  box-shadow: inset 0 0 0 1px rgba(var(--ani-accent-rgb, 61, 175, 182), 0.20), 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 .ani-perm-episode-progress {
   color: var(--ani-text, #d1deeb);
@@ -2940,11 +2943,11 @@ body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .
   white-space: nowrap;
 }
 .ani-perm-episode-progress strong {
-  color: #ffb462;
+  color: var(--ani-accent, #3dafb6);
   font-weight: 750;
 }
 .ani-perm-episode-progress.is-complete strong {
-  color: #ff9bbc;
+  color: color-mix(in srgb, var(--ani-accent, #3dafb6) 45%, var(--ani-text, #ffffff));
 }
 body.ani-history-page.ani-ambientlight-page.ani-ambientlight-ui #BH_background .user-watch-textlist .ani-history-episode-row .date {
   grid-column: 2;
