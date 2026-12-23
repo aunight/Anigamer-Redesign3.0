@@ -889,8 +889,8 @@ body.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background
 }
 @keyframes ani-title-scroll { 0%,18% { transform: translateX(0); } 72%,88% { transform: translateX(var(--ani-marquee-offset,0px)); } 100% { transform: translateX(0); } }
 @media(prefers-reduced-motion:reduce) { .ani-poster-card .ani-title-marquee { animation: none !important; } }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .info-row > :is(.episode-block,.ani-continue-position) { position: relative; z-index: 6; background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.72) !important; border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.22)) !important; -webkit-backdrop-filter: blur(10px) saturate(135%) !important; backdrop-filter: blur(10px) saturate(135%) !important; color: var(--ani-text, #fff) !important; opacity: 1; filter: none !important; }
-body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .info-row :is(.episode-watched,.ani-continue-position) { color: #fff !important; opacity: 1; filter: none !important; }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .info-row > :is(.episode-block,.ani-continue-position) { position: relative; z-index: 6; background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.84) !important; border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.22)) !important; -webkit-backdrop-filter: blur(10px) saturate(135%) !important; backdrop-filter: blur(10px) saturate(135%) !important; color: var(--ani-text, #fff) !important; opacity: 1; filter: none !important; }
+body.ani-ambientlight-page.ani-ambientlight-ui #BH_background #blockContinueWatch .info-row :is(.episode-watched,.ani-continue-position) { color: var(--ani-text, #fff) !important; opacity: 1; filter: none !important; }
 
 @layer ani-card-capsules {
   body.ani-sakura-pills #BH_background #blockContinueWatch .btn-next,
@@ -4354,11 +4354,11 @@ body.ani-ambientlight-ui .dialogify:not(.ani-share-dialog) .dialogify__content {
   background-color: rgba(var(--ani-surface-rgb, 16, 26, 38), 0.72) !important;
   backdrop-filter: blur(28px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.22)) !important;
   border-radius: 20px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 56px rgba(0, 0, 0, 0.46) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 56px rgba(0, 0, 0, 0.36) !important;
   padding: 22px 26px !important;
-  color: #f0f6fb !important;
+  color: var(--ani-text, #f0f6fb) !important;
 }
 body.ani-ambientlight-ui .dialogify:not(.ani-share-dialog) :is(.dialogify__body, .dialogify__footer, .btn-box) {
   background: transparent !important;
@@ -9802,10 +9802,10 @@ body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-app-qr-po
   background: rgba(var(--ani-surface-rgb, 16, 26, 38), 0.88) !important;
   backdrop-filter: blur(26px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.54) !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.2)) !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36) !important;
   padding: 18px 20px !important;
-  color: #f0f6fb !important;
+  color: var(--ani-text, #f0f6fb) !important;
 }
 body.ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-app-qr-popup, .app-download-toolbox) img[src*='qr' i] {
   border-radius: 12px !important;
@@ -10199,6 +10199,35 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui {
   background: var(--ani-base, #eaf1f8) !important;
   background-color: var(--ani-base, #eaf1f8) !important;
   color: var(--ani-text, #142232) !important;
+}
+/* Video player overlays sit on top of video frames with white icons/text:
+   always keep dark translucent glass surfaces inside #ani_video / .videoframe even in Light Mode. */
+html.ani-light-mode body.ani-ambientlight-ui #BH_background :is(.videoframe, #ani_video),
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background :is(.videoframe, #ani_video) {
+  color-scheme: dark;
+  --ani-surface-rgb: 14, 21, 32;
+  --ani-base: #0f1621;
+  --ani-surface: #141e2b;
+  --ani-panel: rgba(14, 21, 32, 0.84);
+  --ani-panel-soft: rgba(24, 35, 50, 0.86);
+  --ani-card-bg: rgba(14, 21, 32, 0.88);
+  --ani-glass: rgba(14, 21, 32, 0.76);
+  --ani-soft: rgba(255, 255, 255, 0.12);
+  --ani-line: rgba(255, 255, 255, 0.2);
+  --ani-text: #f4f8fc;
+  --ani-muted: #b6c4d4;
+  --ani-solid-fill: #151f2d;
+  --ani-solid-control: #222f40;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #ani_video .ani-playback-seek-group button {
+  background: rgba(14, 21, 32, 0.74) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #ani_video :is(.control-bar-rightbtn, .danmutext_area)::before,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background #ani_video .control-bar-leftbtn > :is(.vjs-pre-button, .vjs-play-control, .vjs-next-button, .vjs-volume-panel, .ani-time-capsule)::before {
+  background: rgba(14, 21, 32, 0.66) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui.ani-layout-nav .top_sky,
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui.ani-layout-nav .top_sky .sky,
@@ -15523,6 +15552,7 @@ html body.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-pic-bloc
   background-image: none !important;
   border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.22)) !important;
   color: var(--ani-text, #ffffff) !important;
+  -webkit-text-fill-color: var(--ani-text, #ffffff) !important;
 }
 html body.ani-ambientlight-ui #BH_background #blockVideoInSeason .anime-pic-block :is(.anime-hours-block, .anime-episode) * {
   color: var(--ani-text, #ffffff) !important;

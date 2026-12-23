@@ -2820,55 +2820,55 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background 
   box-shadow: 0 4px 16px rgba(18, 38, 60, 0.08);
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li.playing > a {
-  --ani-episode-glass: rgba(232, 248, 249, 0.96);
-  --ani-episode-border: #14939c;
+  --ani-episode-glass: color-mix(in srgb, var(--ani-accent, #14939c) 14%, rgba(var(--ani-surface-rgb, 255, 255, 255), 0.96));
+  --ani-episode-border: var(--ani-accent, #14939c);
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li > a:is(:hover, :focus-visible),
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .ani-upcoming-episode:is(:hover, :focus-visible) > .ani-upcoming-episode-card {
-  --ani-episode-border: #14939c;
+  --ani-episode-border: var(--ani-accent, #14939c);
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards .ani-episode-frame {
-  background: rgba(18, 38, 60, 0.07);
+  background: color-mix(in srgb, var(--ani-text, #142232) 7%, transparent);
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards .ani-episode-card-heading {
-  color: #142232 !important;
+  color: var(--ani-text, #142232) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards .ani-episode-card-description,
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards .ani-episode-card-synopsis {
-  color: #4b5e73 !important;
+  color: var(--ani-muted, #4b5e73) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page #BH_background .season ul.ani-episode-cards .ani-episode-card-date[data-label] {
-  background: rgba(18, 38, 60, 0.08);
-  color: #3c4e63;
+  background: color-mix(in srgb, var(--ani-text, #142232) 8%, transparent);
+  color: var(--ani-muted, #3c4e63);
 }
 body:is(.ani-light-mode, .ani-theme-light) #BH_background :is(.ani-ep-order, .ani-ep-layout-switch) {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border-color: rgba(18, 38, 60, 0.18) !important;
-  color: #142232 !important;
+  background: rgba(var(--ani-surface-rgb, 255, 255, 255), 0.92) !important;
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.18)) !important;
+  color: var(--ani-text, #142232) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light) #BH_background :is(.ani-ep-order, .ani-ep-layout-switch):is(:hover, :focus-visible) {
-  color: #0b757d !important;
-  border-color: rgba(20, 147, 156, 0.55) !important;
+  color: var(--ani-accent, #0b757d) !important;
+  border-color: rgba(var(--ani-accent-rgb, 20, 147, 156), 0.55) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light) #BH_background .ani-ep-layout-switch::after {
   background: radial-gradient(circle at 8px center, #ffffff 4px, transparent 4.5px), #8fa3b8;
 }
 body:is(.ani-light-mode, .ani-theme-light) #BH_background .ani-ep-layout-switch[aria-checked="true"]::after {
-  background: radial-gradient(circle at 20px center, #ffffff 4px, transparent 4.5px), #14939c;
+  background: radial-gradient(circle at 20px center, #ffffff 4px, transparent 4.5px), var(--ani-accent, #14939c);
 }
 /* Keep text and action surfaces legible on the pale episode and danmu panels. */
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-heading, .ani-episode-card-heading *, .ani-episode-card-details)::before,
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-heading, .ani-episode-card-heading *, .ani-episode-card-details) {
-  color: #142232 !important;
-  -webkit-text-fill-color: #142232 !important;
+  color: var(--ani-text, #142232) !important;
+  -webkit-text-fill-color: var(--ani-text, #142232) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background .ani-episode-cards :is(.ani-episode-card-description, .ani-episode-card-synopsis, .ani-episode-card-date, .ani-episode-card-description::before, .ani-episode-card-synopsis::before) {
-  color: #344c62 !important;
-  -webkit-text-fill-color: #344c62 !important;
+  color: var(--ani-muted, #344c62) !important;
+  -webkit-text-fill-color: var(--ani-muted, #344c62) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background :is(.ani-ep-order, .ani-ep-layout-switch, .ani-ep-order span, .ani-ep-order svg, .ani-ep-layout-switch span) {
-  color: #142232 !important;
-  -webkit-text-fill-color: #142232 !important;
+  color: var(--ani-text, #142232) !important;
+  -webkit-text-fill-color: var(--ani-text, #142232) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-page.ani-ambientlight-ui #BH_background section.player .subtitle #sub_list .sub-list-li:nth-child(even of .sub-list-li:not([hidden])) {
   background: rgb(40 83 112 / 8%) !important;
