@@ -14,7 +14,8 @@
   --ani-editor-line: color-mix(in srgb, var(--ani-text, #eceef2) 14%, transparent);
   --ani-editor-glow: color-mix(in srgb, var(--ani-editor-accent) 35%, transparent);
   --ani-editor-radius: 14px;
-  scrollbar-color: #4a586b transparent;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ani-editor-accent, var(--ani-accent, #8cc4f5)) 55%, transparent) transparent;
   caret-color: var(--ani-editor-accent);
 }
 [data-settings-home][hidden],
@@ -90,7 +91,6 @@ body .ani-view-settings-panel .ani-settings-heading {
   min-width: 0;
   padding: 36px 12px 44px 0;
   overflow: hidden auto;
-  scrollbar-width: none;
   overscroll-behavior: contain;
   scroll-padding-top: 80px;
   mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 20px), transparent);
@@ -99,8 +99,35 @@ body .ani-view-settings-panel .ani-settings-heading {
 [data-settings-page='general'] > .ani-settings-actions {
   margin-block: 6px 4px;
 }
-.ani-settings-scroll::-webkit-scrollbar {
-  display: none;
+.ani-custom-select-menu,
+.ani-settings-scroll,
+.ani-view-settings-panel {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ani-editor-accent, var(--ani-accent, #8cc4f5)) 55%, transparent) transparent;
+}
+.ani-custom-select-menu::-webkit-scrollbar,
+.ani-settings-scroll::-webkit-scrollbar,
+.ani-view-settings-panel::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.ani-custom-select-menu::-webkit-scrollbar-track,
+.ani-settings-scroll::-webkit-scrollbar-track,
+.ani-view-settings-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ani-custom-select-menu::-webkit-scrollbar-thumb,
+.ani-settings-scroll::-webkit-scrollbar-thumb,
+.ani-view-settings-panel::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ani-editor-accent, var(--ani-accent, #8cc4f5)) 48%, transparent);
+  border-radius: 999px;
+}
+@media (hover: hover) {
+  .ani-custom-select-menu::-webkit-scrollbar-thumb:hover,
+  .ani-settings-scroll::-webkit-scrollbar-thumb:hover,
+  .ani-view-settings-panel::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--ani-editor-accent, var(--ani-accent, #8cc4f5)) 72%, transparent);
+  }
 }
 .ani-settings-header-actions {
   display: flex;
@@ -264,25 +291,26 @@ body .ani-view-settings-panel section[data-settings-page] {
 .ani-settings-breadcrumb .ani-settings-backup-actions:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 10px;
   margin-left: auto;
 }
 .ani-settings-breadcrumb .ani-settings-backup-actions[hidden] {
   display: none !important;
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-breadcrumb .ani-settings-backup-actions button,
 .ani-settings-breadcrumb .ani-settings-backup-actions button {
-  min-height: 34px !important;
-  padding: 5px 10px !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  color: var(--ani-editor-text) !important;
-}
-.ani-settings-breadcrumb .ani-settings-backup-actions button:hover {
-  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;
+  min-height: 36px !important;
+  padding: 7px 14px !important;
+  gap: 7px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
 }
 .ani-settings-breadcrumb .ani-settings-backup-actions button svg {
   transform: none;
-  width: 15px;
-  height: 15px;
+  width: 14px !important;
+  height: 14px !important;
 }
 @media (max-width: 650px) {
   .ani-settings-breadcrumb {
@@ -365,9 +393,14 @@ body .ani-view-settings-panel section[data-settings-page] {
   .ani-settings-fields > .ani-setting-row:has([data-setting='renderWidth']),
   .ani-settings-fields > .ani-setting-row:has([data-setting='episodeStyle']),
   .ani-settings-fields > .ani-setting-row:has([data-setting='collapsedPlayerSpacing']),
-  .ani-settings-fields > .ani-setting-row:has([data-setting='commentImageWidth']) {
+  .ani-settings-fields > .ani-setting-row:has([data-setting='commentImageWidth']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='settingsOpacity']),
+  .ani-settings-fields > .ani-setting-row:has([data-setting='commentOpacity']) {
     grid-column: auto;
     align-self: center;
+  }
+  .ani-settings-fields > .ani-setting-row:has([data-setting='glassEnabled']) {
+    grid-column: 1 / -1;
   }
   .ani-settings-fields > .ani-setting-row:has([data-setting='fontFamily']),
   .ani-settings-fields > .ani-setting-row:has([data-setting='customFontName']) {
@@ -595,8 +628,8 @@ body:is(.ani-light-mode, .ani-theme-light) .ani-theme-color-choices > button[ari
   opacity: 0.55;
 }
 .ani-settings-subheading {
-  margin: 24px 0 0;
-  padding-top: 20px;
+  margin: 10px 0 0;
+  padding-top: 12px;
   border-top: 1px solid var(--ani-editor-line);
   font-size: 15px;
   font-weight: 600;
@@ -608,8 +641,12 @@ body:is(.ani-light-mode, .ani-theme-light) .ani-theme-color-choices > button[ari
   padding-top: 0;
   border-top: 0;
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn,
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-actions button,
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-backup-actions button,
 .ani-pill-btn,
-.ani-settings-actions button {
+.ani-settings-actions button,
+.ani-settings-backup-actions button {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -617,27 +654,81 @@ body:is(.ani-light-mode, .ani-theme-light) .ani-theme-color-choices > button[ari
   min-height: 40px !important;
   padding: 8px 16px !important;
   border-radius: 999px !important;
-  border: 1px solid var(--ani-editor-line) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  color: var(--ani-editor-text) !important;
+  border: 1px solid color-mix(in srgb, var(--ani-editor-text, #eceef2) 18%, transparent) !important;
+  background: color-mix(in srgb, var(--ani-editor-surface, #171a20) 76%, var(--ani-editor-accent, #8cc4f5) 8%) !important;
+  color: var(--ani-editor-text, #eceef2) !important;
   font-family: inherit !important;
   font-size: 13.5px !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
   text-decoration: none !important;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
-.ani-pill-btn:hover,
-.ani-settings-actions button:hover {
-  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;
-  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.65) !important;
-  color: #ffffff !important;
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-actions button,
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-backup-actions button,
+.ani-settings-actions button,
+.ani-settings-backup-actions button {
+  border-radius: 10px !important;
 }
+body.ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn.is-accent,
 .ani-pill-btn.is-accent {
-  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22) !important;
-  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.56) !important;
-  color: #7ef0f6 !important;
+  background: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 24%, var(--ani-editor-surface, #171a20)) !important;
+  border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 68%, transparent) !important;
+  color: var(--ani-editor-accent, #8cc4f5) !important;
+}
+@media (hover: hover) {
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn:hover,
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-actions button:hover,
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-settings-backup-actions button:hover,
+  .ani-pill-btn:hover,
+  .ani-settings-actions button:hover,
+  .ani-settings-backup-actions button:hover {
+    background: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 24%, var(--ani-editor-surface, #171a20)) !important;
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 70%, transparent) !important;
+    color: var(--ani-editor-text, #ffffff) !important;
+  }
+  body.ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn.is-accent:hover,
+  .ani-pill-btn.is-accent:hover {
+    background: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 34%, var(--ani-editor-surface, #171a20)) !important;
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #8cc4f5) 82%, transparent) !important;
+    color: var(--ani-editor-text, #ffffff) !important;
+  }
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-actions button,
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-backup-actions button,
+body:is(.ani-light-mode, .ani-theme-light) .ani-pill-btn,
+body:is(.ani-light-mode, .ani-theme-light) .ani-settings-actions button,
+body:is(.ani-light-mode, .ani-theme-light) .ani-settings-backup-actions button {
+  background: color-mix(in srgb, var(--ani-editor-surface, #ffffff) 88%, var(--ani-editor-accent, #14939c) 8%) !important;
+  border-color: color-mix(in srgb, var(--ani-editor-text, #162436) 22%, transparent) !important;
+  color: var(--ani-editor-text, #162436) !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn.is-accent,
+body:is(.ani-light-mode, .ani-theme-light) .ani-pill-btn.is-accent {
+  background: color-mix(in srgb, var(--ani-editor-accent, #14939c) 18%, #ffffff) !important;
+  border-color: color-mix(in srgb, var(--ani-editor-accent, #14939c) 62%, transparent) !important;
+  color: color-mix(in srgb, var(--ani-editor-accent, #14939c) 72%, #0c2233) !important;
+}
+@media (hover: hover) {
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn:hover,
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-actions button:hover,
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-settings-backup-actions button:hover,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-pill-btn:hover,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-settings-actions button:hover,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-settings-backup-actions button:hover {
+    background: color-mix(in srgb, var(--ani-editor-accent, #14939c) 22%, #ffffff) !important;
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #14939c) 70%, transparent) !important;
+    color: var(--ani-editor-text, #0c2233) !important;
+  }
+  body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-view-settings-panel .ani-pill-btn.is-accent:hover,
+  body:is(.ani-light-mode, .ani-theme-light) .ani-pill-btn.is-accent:hover {
+    background: color-mix(in srgb, var(--ani-editor-accent, #14939c) 28%, #ffffff) !important;
+    border-color: color-mix(in srgb, var(--ani-editor-accent, #14939c) 80%, transparent) !important;
+    color: color-mix(in srgb, var(--ani-editor-accent, #14939c) 62%, #0c2233) !important;
+  }
 }
 .ani-pill-btn svg,
 .ani-settings-actions button svg {
@@ -955,8 +1046,8 @@ body:is(.ani-light-mode, .ani-theme-light) .ani-effect-choices button[aria-press
 }
 .ani-method-groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 .ani-method-group {
   min-width: 0;
@@ -969,7 +1060,13 @@ body:is(.ani-light-mode, .ani-theme-light) .ani-effect-choices button[aria-press
 }
 .ani-method-list {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+@container ani-settings-page (max-width: 439px) {
+  .ani-method-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 body .ani-view-settings-panel .ani-method-list button,
 #settings-controls .ani-method-list button {
@@ -1276,6 +1373,8 @@ body:is(.ani-light-mode, .ani-theme-light) .ani-renderer-choices button[aria-pre
     background: var(--ani-editor-surface) !important;
     color: var(--ani-editor-accent) !important;
     font-weight: 650;
+    border: 0 !important;
+    box-shadow: none !important;
   }
   body .ani-view-settings-panel .ani-settings-rail button:focus-visible {
     outline: 2px solid var(--ani-editor-accent);
@@ -1559,6 +1658,9 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   font-size:clamp(25px,3vw,32px) !important;
 }
 .ani-update-notice {
+  --notice-surface: rgb(var(--ani-surface-rgb, 25, 36, 48));
+  --notice-ink: var(--ani-text, #edf4fb);
+  --notice-action: color-mix(in srgb, var(--ani-accent, #5dc9cf) 55%, var(--notice-ink));
   position: fixed;
   inset: 0;
   margin: auto;
@@ -1569,13 +1671,26 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   padding: clamp(20px, 4vw, 28px);
   border: 1px solid var(--ani-line, #506477);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--ani-panel, #192430) 83%, transparent);
+  background: rgba(var(--ani-surface-rgb, 25, 36, 48), .96);
   backdrop-filter: blur(16px) saturate(125%);
-  color: var(--ani-text, #edf4fb);
   box-shadow: 0 12px 36px #0005;
 }
 .ani-update-notice::backdrop {
   background: rgb(8 14 22 / 20%);
+}
+@layer ani-notice {
+  dialog.ani-update-notice {
+    color: var(--notice-ink) !important;
+  }
+  dialog.ani-update-notice :is(h2, ul, li, a, svg) {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  dialog.ani-update-notice button {
+    background: var(--notice-action) !important;
+    color: var(--notice-surface) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
 }
 .ani-update-notice h2 {
   display: flex;
@@ -1589,7 +1704,6 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   inline-size: 20px;
   block-size: 20px;
   flex: none;
-  color: #fff;
 }
 .ani-update-notice ul {
   display: grid;
@@ -1606,7 +1720,7 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   overflow-wrap: anywhere;
 }
 .ani-update-notice li::marker {
-  color: var(--ani-accent, #5dc9cf);
+  color: var(--notice-action);
 }
 .ani-update-notice-actions {
   display: flex;
@@ -1627,17 +1741,21 @@ body .ani-view-settings-panel .ani-method-list button[aria-pressed='true'],
   inline-size: 14px;
   block-size: 14px;
   flex: none;
-  color: #fff;
 }
-.ani-update-notice-actions button {
+dialog.ani-update-notice .ani-update-notice-actions button {
   min-block-size: 34px;
   padding-inline: 14px;
-  border: 1px solid var(--ani-line, #506477);
+  border: 1px solid transparent;
   border-radius: 8px;
-  background: var(--ani-panel-soft, #273c4d);
-  color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.ani-update-notice-actions :is(button, a):hover {
+  text-decoration: underline;
+}
+.ani-update-notice-actions :is(button, a):focus-visible {
+  outline: 2px solid var(--notice-ink);
+  outline-offset: 3px;
 }
 
 /* 十、客製化毛玻璃下拉選單（跨瀏覽器一致、滿寬對齊、三態明確區隔） */
@@ -1716,7 +1834,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel .ani-custom-select-trigger:foc
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-height: 280px;
+  max-height: min(520px, calc(100vh - 32px));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;

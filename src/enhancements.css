@@ -1403,7 +1403,7 @@ html body #BH_background :is(.ani-catalog-sort, .ani-rating-options, .ani-collec
   margin: 0 !important;
   border-radius: 999px !important;
   border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.16)) !important;
-  background: rgba(15, 24, 36, 0.48) !important;
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 15, 24, 36), 0.64)) !important;
 }
 html body #BH_background :is(
   .ani-catalog-sort button,
@@ -1437,10 +1437,10 @@ html body #BH_background :is(
   .ani-collection-sort-segment .ani-collection-sort-item[aria-current='true'],
   .ani-perm-tab[aria-selected='true']
 ) {
-  background: var(--ani-filter-pill-selected-bg, #719eb940) !important;
-  border-color: var(--ani-filter-pill-selected-border, #b9dff57a) !important;
-  color: var(--ani-filter-pill-selected-text, #edf7ff) !important;
-  -webkit-text-fill-color: var(--ani-filter-pill-selected-text, #edf7ff) !important;
+  background: var(--ani-panel-hover, rgba(var(--ani-accent-rgb, 113, 158, 185), 0.28)) !important;
+  border-color: rgba(var(--ani-accent-rgb, 185, 223, 245), 0.62) !important;
+  color: var(--ani-text, #edf7ff) !important;
+  -webkit-text-fill-color: var(--ani-text, #edf7ff) !important;
   box-shadow: inset 0 1px 0 #ffffff20 !important;
   font-weight: 700 !important;
 }
@@ -1470,7 +1470,7 @@ html body #BH_background button.ani-blur-quick-toggle {
   gap: 9px !important;
   border-radius: 999px !important;
   border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.16)) !important;
-  background: rgba(15, 24, 36, 0.48) !important;
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 15, 24, 36), 0.64)) !important;
   color: var(--ani-muted, #b8cadb) !important;
   -webkit-text-fill-color: var(--ani-muted, #b8cadb) !important;
   font-size: 14.5px !important;
@@ -1706,7 +1706,7 @@ html body #BH_background section.player .subtitle:has(.ani-danmu-tools-bar) :is(
 .ani-danmu-tools-bar,
 body #BH_background .ani-danmu-tools-bar {
   --ani-danmu-control-ink: #dbe8f6;
-  --ani-danmu-glass: linear-gradient(145deg, #8fb8dc32, #42668b12), #101d2b80;
+  --ani-danmu-glass: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 16, 29, 43), 0.72));
   position: relative !important;
   flex: none;
   z-index: 50 !important;
@@ -1725,9 +1725,9 @@ body #BH_background .ani-danmu-tools-bar {
 :is(.ani-dm-refresh-btn, .ani-danmu-muted-pill) {
   height: 38px;
   border-radius: 999px;
-  border: 1px solid var(--ani-filter-pill-border, rgba(255, 255, 255, 0.18));
-  background: var(--ani-filter-pill-bg, rgba(48, 71, 93, 0.4));
-  color: var(--ani-danmu-control-ink, #dbe8f6);
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.18));
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 48, 71, 93), 0.52));
+  color: var(--ani-danmu-control-ink, var(--ani-text, #dbe8f6));
   cursor: pointer;
 }
 body #BH_background .ani-danmu-tools-bar .ani-dm-refresh-btn {
@@ -1770,8 +1770,8 @@ body #BH_background .ani-danmu-search-capsule {
   align-items: center !important;
   height: 32px !important;
   border-radius: 999px !important;
-  border: 1px solid var(--ani-filter-pill-border, rgba(255, 255, 255, 0.2)) !important;
-  background: var(--ani-filter-pill-bg, rgba(48, 71, 93, 0.42)) !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.2)) !important;
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 48, 71, 93), 0.56)) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
@@ -1853,9 +1853,9 @@ body #BH_background .ani-danmu-search-icon > svg {
   height: 32px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid var(--ani-filter-pill-border, rgba(255, 255, 255, 0.18));
-  background: var(--ani-filter-pill-bg, rgba(48, 71, 93, 0.4));
-  color: var(--ani-danmu-control-ink, #dbe8f6);
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.18));
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 48, 71, 93), 0.52));
+  color: var(--ani-danmu-control-ink, var(--ani-text, #dbe8f6));
   font-weight: 600;
   cursor: pointer;
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
@@ -1870,9 +1870,9 @@ body #BH_background .ani-danmu-tools-bar :is(.ani-dm-sort-btn, .ani-danmu-muted-
   flex: none;
 }
 .ani-dm-sort-btn[aria-pressed='true'] {
-  background: var(--ani-filter-pill-selected-bg, #719eb940);
-  border-color: var(--ani-filter-pill-selected-border, #b9dff57a);
-  color: var(--ani-filter-pill-selected-text, #edf7ff);
+  background: var(--ani-panel-hover, rgba(var(--ani-accent-rgb, 113, 158, 185), 0.28));
+  border-color: rgba(var(--ani-accent-rgb, 185, 223, 245), 0.62);
+  color: var(--ani-text, #edf7ff);
 }
 
 /* ── Comment Input Send Icon (matching danmu send button, sized to capsule height) ── */
@@ -2128,10 +2128,10 @@ body #BH_background .ani-ep-layout-switch::after {
   height: 16px;
   flex: none;
   border-radius: 999px;
-  background: radial-gradient(circle at 8px center, #d9e6f4 4px, transparent 4.5px), #536478;
+  background: radial-gradient(circle at 8px center, var(--ani-text, #d9e6f4) 4px, transparent 4.5px), color-mix(in srgb, var(--ani-text, #d9e6f4) 20%, var(--ani-soft, #536478));
 }
 body #BH_background .ani-ep-layout-switch[aria-checked="true"]::after {
-  background: radial-gradient(circle at 20px center, #102235 4px, transparent 4.5px), var(--ani-accent, #8cc5ed);
+  background: radial-gradient(circle at 20px center, var(--ani-base, #102235) 4px, transparent 4.5px), var(--ani-accent, #8cc5ed);
 }
 body #BH_background :is(.ani-ep-order, .ani-ep-layout-switch):is(:hover, :focus-visible) {
   color: var(--ani-accent, #8cc5ed);
@@ -2377,48 +2377,48 @@ body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-exclude-pill.is-excl
 }
 body.ani-light-mode.ani-ambientlight-ui .ani-perm-filter-card,
 body.ani-light-mode.ani-ambientlight-ui .ani-page-elevator {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(18, 38, 60, 0.14) !important;
+  background: rgba(var(--ani-surface-rgb, 255, 255, 255), 0.90) !important;
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.14)) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-tools-bar {
-  --ani-danmu-control-ink: #1c2e42;
-  --ani-filter-pill-bg: rgba(18, 38, 60, 0.06);
-  --ani-filter-pill-border: rgba(18, 38, 60, 0.16);
-  --ani-filter-pill-selected-bg: rgba(20, 147, 156, 0.16);
-  --ani-filter-pill-selected-text: #0b5e65;
-  --ani-danmu-glass: linear-gradient(145deg, #ffffffc4, #dcebf566), #edf5fa99;
-  border-color: rgba(18, 38, 60, 0.14) !important;
+  --ani-danmu-control-ink: var(--ani-text, #1c2e42);
+  --ani-filter-pill-bg: color-mix(in srgb, var(--ani-soft, #e5e7eb) 72%, transparent);
+  --ani-filter-pill-border: var(--ani-line, rgba(18, 38, 60, 0.16));
+  --ani-filter-pill-selected-bg: rgba(var(--ani-accent-rgb, 20, 147, 156), 0.16);
+  --ani-filter-pill-selected-text: var(--ani-accent, #0b5e65);
+  --ani-danmu-glass: linear-gradient(145deg, rgba(var(--ani-surface-rgb, 255, 255, 255), 0.85), color-mix(in srgb, var(--ani-soft, #dcebf5) 55%, transparent)), color-mix(in srgb, var(--ani-base, #edf5fa) 65%, transparent);
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.14)) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 8px 20px rgba(20, 40, 68, 0.08) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-search-capsule {
-  background: rgba(18, 38, 60, 0.06) !important;
-  border-color: rgba(18, 38, 60, 0.18) !important;
+  background: color-mix(in srgb, var(--ani-soft, #e5e7eb) 72%, transparent) !important;
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.18)) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background :is(.ani-perm-search-capsule, .ani-exclude-search-capsule),
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .ani-page-input {
-  background: rgba(18, 38, 60, 0.06) !important;
-  border-color: rgba(18, 38, 60, 0.18) !important;
-  color: #142232 !important;
+  background: color-mix(in srgb, var(--ani-soft, #e5e7eb) 72%, transparent) !important;
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.18)) !important;
+  color: var(--ani-text, #142232) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-search-capsule > .ani-danmu-search {
   background: transparent !important;
-  color: #142232 !important;
+  color: var(--ani-text, #142232) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-search-capsule > .ani-danmu-search::placeholder {
-  color: #526478 !important;
+  color: var(--ani-muted, #526478) !important;
   opacity: 1;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-search-capsule > button.ani-danmu-search-icon {
-  color: #24384e !important;
-  border-left-color: rgba(18, 38, 60, 0.15) !important;
+  color: var(--ani-text, #24384e) !important;
+  border-left-color: var(--ani-line, rgba(18, 38, 60, 0.15)) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-tools-bar .ani-danmu-count {
-  color: #3c4e63 !important;
+  color: var(--ani-muted, #3c4e63) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-tools-bar .ani-dm-sort-btn[aria-pressed='true'] {
-  background: rgba(20, 147, 156, 0.16) !important;
-  border-color: rgba(20, 147, 156, 0.48) !important;
-  color: #0b5e65 !important;
+  background: rgba(var(--ani-accent-rgb, 20, 147, 156), 0.16) !important;
+  border-color: rgba(var(--ani-accent-rgb, 20, 147, 156), 0.48) !important;
+  color: var(--ani-accent, #0b5e65) !important;
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .ani-danmu-tools-bar .ani-danmu-muted-pill[aria-expanded='true'] {
   background: rgba(220, 38, 38, 0.1) !important;
@@ -2426,29 +2426,29 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background .a
   color: #991b1b !important;
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background :is(.ani-perm-search-capsule, .ani-exclude-search-capsule) > input {
-  color: #142232 !important;
+  color: var(--ani-text, #142232) !important;
 }
 body.ani-light-mode.ani-ambientlight-ui #BH_background :is(.ani-perm-search-capsule, .ani-exclude-search-capsule) > button.anime_search-icon {
-  color: #142232 !important;
-  border-left-color: rgba(18, 38, 60, 0.15) !important;
+  color: var(--ani-text, #142232) !important;
+  border-left-color: var(--ani-line, rgba(18, 38, 60, 0.15)) !important;
 }
 body.ani-light-mode.ani-ambientlight-ui .ani-danmu-muted-popover {
-  background: rgba(248, 251, 255, 0.98);
-  border-color: rgba(18, 38, 60, 0.2);
+  background: rgba(var(--ani-surface-rgb, 248, 251, 255), 0.98);
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.2));
 }
 body.ani-light-mode.ani-ambientlight-ui .ani-col-status-menu {
-  --ani-status-menu-glass: linear-gradient(145deg, #ffffffde, #dcebf5c4);
-  border-color: rgba(18, 38, 60, 0.2);
+  --ani-status-menu-glass: linear-gradient(145deg, rgba(var(--ani-surface-rgb, 255, 255, 255), 0.92), color-mix(in srgb, var(--ani-soft, #dcebf5) 75%, transparent));
+  border-color: var(--ani-line, rgba(18, 38, 60, 0.2));
 }
 body.ani-light-mode.ani-ambientlight-ui .ani-dm-muted-item,
 body.ani-light-mode.ani-ambientlight-ui .ani-col-status-menu button {
-  color: #142232;
+  color: var(--ani-text, #142232);
 }
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background
   .ani-col-status-bar.is-watch-chip .ani-col-status-menu button,
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui #BH_background
   .ani-col-status-bar.is-watch-chip .ani-col-status-menu button :is(span, svg) {
-  color: #142232 !important;
+  color: var(--ani-text, #142232) !important;
   -webkit-text-fill-color: currentColor !important;
 }
 body.ani-light-mode.ani-ambientlight-ui .ani-offshelf-banner {
@@ -2520,7 +2520,7 @@ html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li
 }
 html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li > a,
 html body.ani-ambientlight-page #BH_background .season ul.ani-episode-cards > li > .ani-upcoming-episode > .ani-upcoming-episode-card {
-  --ani-episode-glass: rgb(12 26 46 / 78%);
+  --ani-episode-glass: rgba(var(--ani-surface-rgb, 12, 26, 46), 0.82);
   --ani-episode-border: var(--ani-line);
   display: flex !important; flex-direction: column; align-items: stretch !important;
   justify-content: flex-start !important; gap: 0; box-sizing: border-box;

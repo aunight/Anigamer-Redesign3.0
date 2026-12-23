@@ -121,7 +121,13 @@ await new Promise(resolve=>setTimeout(resolve,25));assert.equal(w.document.body.
 frame.classList.remove('vjs-fullwindow');box.classList.remove('fullwindow');await new Promise(resolve=>setTimeout(resolve,25));assert.equal(w.document.body.classList.contains('ani-theater-layout'),true);
 change('episodesLayout',false);assert.equal(w.document.querySelector('.ani-episode-shelf'),null);assert.ok(w.document.querySelector('.anime-title .season'));
 change('navLayout',false);assert.equal(w.document.body.classList.contains('ani-layout-nav'),false);assert.equal(w.document.body.classList.contains('ani-layout-info'),true);
-for(const key of ['cinema','charcoal','paper','forest','violet','reading']){panel.querySelector(`[data-theme-preset="${key}"]`).click();assert.equal(panel.querySelector(`[data-theme-preset="${key}"]`).getAttribute('aria-pressed'),'true');assert.equal(panel.querySelector('[data-setting="playerLayout"]').value,'columns');assert.equal(panel.querySelector('[data-setting="customWatchWidth"]').checked,false);}
+for(const key of ['cinema','charcoal','paper','forest','violet','amber','sakura','glacier']){panel.querySelector(`[data-theme-preset="${key}"]`).click();assert.equal(panel.querySelector(`[data-theme-preset="${key}"]`).getAttribute('aria-pressed'),'true');assert.equal(panel.querySelector('[data-setting="playerLayout"]').value,'columns');assert.equal(panel.querySelector('[data-setting="customWatchWidth"]').checked,false);const preset=w.AniAmbientSettings.themePresets[key];assert.equal(w.document.body.classList.contains('ani-sakura-pills'),key==='sakura');const pal=w.AniAmbientSettings.themePalettes[preset.values.colorTheme][preset.values.appearance==='light'?'light':'dark'];assert.equal(panel.querySelector('[data-setting="customPalette"]').checked,false);assert.equal(panel.querySelector('[data-setting="customBase"]').value,pal.base);assert.equal(panel.querySelector('[data-setting="customAccent"]').value,pal.accent);assert.equal(w.document.querySelector('meta[name="theme-color"]')?.content,pal.base);}
+panel.querySelector('[data-color-theme-choice="amber"]').click();
+assert.equal(panel.querySelector('[data-color-theme-choice="amber"]').getAttribute('aria-pressed'),'true');
+assert.equal(panel.querySelector('[data-setting="customPalette"]').checked,false);
+assert.equal(panel.querySelector('[data-setting="accentHue"]').value,String(w.AniAmbientSettings.normalize({accentHue:w.AniAmbientSettings.themePalettes.amber.light.hue}).accentHue));
+assert.ok(panel.querySelector('[data-background-choice="gate"]') && panel.querySelector('[data-background-choice="ember"]'));
+assert.ok(panel.querySelector('[data-setting="appearance"] option[value="schedule"]'));
 
 {
   const slot = w.document.querySelector('.videoframe');

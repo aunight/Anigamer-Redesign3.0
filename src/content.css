@@ -1,7 +1,7 @@
 :root {
   --ani-base: #0f1621;
   --ani-panel: #172332;
-  --ani-settings-active-bg: #426271;
+  --ani-settings-active-bg: var(--ani-accent, #3dafb6);
   --ani-card-bg: #172332;
   --ani-panel-soft: #1e2d40;
   --ani-text: #f1f7f8;
@@ -257,7 +257,7 @@ body.ani-layout-watch :is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .v
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--ani-nav-highlight, rgb(11 162 154 / 0.3));
+    background: var(--ani-nav-highlight, color-mix(in srgb, var(--ani-accent, #3dafb6) 18%, var(--ani-base, #0f1621)));
     box-shadow: var(--ani-nav-highlight-shadow, none);
     opacity: 0;
     pointer-events: none;
@@ -292,7 +292,7 @@ body.ani-layout-watch :is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .v
     pointer-events: none;
   }
   body.ani-layout-nav .top_sky .mainmenu :is(li.is-active .ani-nav-icon-link, li .ani-nav-icon-link:is(:hover, :focus-visible), .ani-nav-more:is(:hover, :focus-within) > button) {
-    color: #0fe0d4 !important;
+    color: var(--ani-accent, #0fe0d4) !important;
   }
   body.ani-layout-nav .top_sky .mainmenu :is(li.is-active .ani-nav-icon-link, li .ani-nav-icon-link:is(:hover, :focus-visible), .ani-nav-more:is(:hover, :focus-within) > button)::before {
     opacity: 1;
@@ -302,7 +302,7 @@ body.ani-layout-watch :is(:fullscreen, :-webkit-full-screen, .vjs-fullscreen, .v
   }
   body.ani-layout-nav .top_sky .mainmenu :is(li.is-active .ani-nav-icon-link, li .ani-nav-icon-link:hover, .ani-nav-more:hover > button) .ani-nav-short {
     visibility: visible;
-    color: #0fe0d4 !important;
+    color: var(--ani-accent, #0fe0d4) !important;
   }
   body.ani-layout-nav .top_sky .mainmenu li.is-active a.ani-nav-icon-link.ani-nav-payment-link,
   body.ani-layout-nav .top_sky .mainmenu li a.ani-nav-icon-link.ani-nav-payment-link:is(:hover, :focus-visible) {
@@ -355,7 +355,7 @@ body.ani-layout-nav .anime_search-input {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 body.ani-ambientlight-ui .anime_search-input {
-  background: rgba(23, 35, 50, 0.92) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.92) !important;
   box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
 }
 body.ani-ambientlight-ui .anime_search-input:focus-within {
@@ -535,6 +535,7 @@ body.ani-ambientlight-ui .footer :is(p, span, a) {
 body.ani-ambientlight-page .footer {
   padding-block: 28px !important;
   border-top: 1px solid var(--ani-line) !important;
+  background: var(--ani-base, #0f1621) !important;
 }
 body.ani-ambientlight-page .bottom-announcement {
   border-top: 1px solid var(--ani-line) !important;
@@ -732,12 +733,47 @@ body.ani-ambientlight-ui #BH_background section.index_new .title .gossip {
   gap: 8px !important;
   padding: 6px 16px !important;
   border-radius: 999px !important;
-  background: rgba(23, 35, 50, 0.62) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.62) !important;
   backdrop-filter: blur(10px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
   border: 1px solid rgba(255, 255, 255, 0.24) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
-  color: #f1f5f9 !important;
+  color: var(--ani-text, #f1f5f9) !important;
+}
+body.ani-ambientlight-ui #BH_background section.index_new .title .gossip span {
+  color: inherit !important;
+}
+
+/* Account menu icons retain their line artwork and follow the active theme. */
+@layer ani-account-menu-repair {
+  html body.ani-ambientlight-ui .user-setting-toolbox :is(.ani-tb-row-icon, .ani-info-i-icon, .ani-sec-shield-svg) {
+    color: var(--ani-text, #e2eaf2) !important;
+  }
+  html body.ani-ambientlight-ui .user-setting-toolbox :is(.ani-tb-row-icon svg, .ani-sec-shield-svg, .ani-info-i-icon) {
+    fill: none !important;
+    stroke: currentColor !important;
+  }
+  html body.ani-ambientlight-ui .user-setting-toolbox :is(.ani-tb-row-icon svg *, .ani-sec-shield-svg *, .ani-info-i-icon *) {
+    fill: none !important;
+    stroke: currentColor !important;
+  }
+  html body.ani-ambientlight-ui .user-setting-toolbox .ani-info-i-icon circle:last-child {
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+  html body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .user-setting-toolbox ul.switch-toggle.ani-toolbox-pill-switch:not(.is-on) {
+    background: color-mix(in srgb, var(--ani-text) 28%, var(--ani-soft)) !important;
+    border-color: color-mix(in srgb, var(--ani-text) 38%, transparent) !important;
+  }
+  html body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui .user-setting-toolbox ul.switch-toggle:not(.ani-toolbox-pill-switch) li label {
+    color: var(--ani-text, #3a222c) !important;
+  }
+  html body.ani-sakura-pills .user-setting-toolbox ul.switch-toggle:not(.ani-toolbox-pill-switch) li input:checked + label {
+    background: var(--ani-card-pill-bg, #ac295c) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+    box-shadow: none !important;
+  }
 }
 body.ani-ambientlight-page #blockVideoInSeason .newanime-wrap {
   height: auto !important;
@@ -779,7 +815,7 @@ body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more > .before {
 body.ani-ambientlight-page #blockVideoInSeason .anime-btn-show-more .btn-show-more {
   position: relative !important;
   z-index: 1 !important;
-  background: rgba(23, 35, 50, 0.72) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.72) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   color: #cbd5e1 !important;
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
@@ -1068,8 +1104,8 @@ body.ani-ambientlight-page #blockVideoInSeason .anime-pic-block .btn-card-block 
   margin: 0 !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  background: linear-gradient(135deg, rgba(64, 78, 98, 0.5) 0%, rgba(36, 46, 62, 0.42) 100%) !important;
-  background-image: linear-gradient(135deg, rgba(64, 78, 98, 0.5) 0%, rgba(36, 46, 62, 0.42) 100%) !important;
+  background: linear-gradient(135deg, rgba(var(--ani-surface-rgb, 64, 78, 98), 0.56) 0%, rgba(var(--ani-surface-rgb, 36, 46, 62), 0.48) 100%) !important;
+  background-image: linear-gradient(135deg, rgba(var(--ani-surface-rgb, 64, 78, 98), 0.56) 0%, rgba(var(--ani-surface-rgb, 36, 46, 62), 0.48) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.22) !important;
   display: grid !important;
@@ -1105,9 +1141,10 @@ body.ani-ambientlight-page #blockVideoInSeason .anime-pic-block .anime-hours-blo
   margin: 0 !important;
   padding: 0 8px !important;
   border-radius: 999px !important;
-  background: linear-gradient(135deg, rgba(56, 108, 138, 0.52) 0%, rgba(38, 76, 100, 0.42) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.78) !important;
+  background-image: none !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.24)) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
   color: #ffffff !important;
   font-size: 11.5px !important;
   font-weight: 500 !important;
@@ -1144,9 +1181,10 @@ body.ani-ambientlight-page #blockVideoInSeason .anime-pic-block .anime-episode {
   margin: 0 !important;
   padding: 0 8px !important;
   border-radius: 999px !important;
-  background: linear-gradient(135deg, rgba(56, 108, 138, 0.52) 0%, rgba(38, 76, 100, 0.42) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.78) !important;
+  background-image: none !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.24)) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   font-size: 10.5px !important;
@@ -1217,7 +1255,7 @@ body.ani-ambientlight-page #blockVideoInSeason .anime-detail-block {
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-top: 0 !important;
   border-radius: 0 0 10px 10px !important;
-  background: rgba(23, 35, 50, 0.94) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.94) !important;
   transition:
     max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.22s ease,
@@ -1225,7 +1263,7 @@ body.ani-ambientlight-page #blockVideoInSeason .anime-detail-block {
     box-shadow 0.22s ease !important;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .anime-detail-block {
-  background: rgba(23, 35, 50, 0.94) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.94) !important;
   color: #f1f5f9 !important;
 }
 body.ani-ambientlight-page #blockVideoInSeason .anime-name-block {
@@ -1387,7 +1425,7 @@ body.ani-ambientlight-ui #blockVideoInSeason .newanime-wrap .newanime-date-area 
   height: auto !important;
   min-height: 38px !important;
   max-height: 150px !important;
-  background: rgba(23, 35, 50, 0.82) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.82) !important;
   backdrop-filter: blur(14px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   border-color: var(--ani-accent, #3dafb6) !important;
@@ -2514,7 +2552,7 @@ body.ani-layout-nav .filter-items {
 }
 body.ani-ambientlight-ui .user-setting-toolbox,
 body.ani-ambientlight-ui .filter-items {
-  background: rgba(20, 32, 48, 0.78) !important;
+  background: rgba(var(--ani-surface-rgb, 20, 32, 48), 0.78) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -2525,12 +2563,12 @@ body.ani-ambientlight-ui .filter-items li {
   color: var(--ani-text) !important;
 }
 body.ani-ambientlight-ui .filter-items li:hover {
-  background: #304651 !important;
+  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.28) !important;
 }
 
 body.ani-ambientlight-ui .anime_search .anime_search-content {
   --ani-search-menu-text: #f4f8fc;
-  --ani-search-menu-bg: rgb(17 27 42 / 72%);
+  --ani-search-menu-bg: rgba(var(--ani-surface-rgb, 17, 27, 42), 0.78);
   --ani-search-menu-line: rgb(219 239 255 / 19%);
   --ani-search-chip-bg: rgb(240 248 255 / 8%);
   --ani-search-filter-bg: rgb(240 248 255 / 13%);
@@ -2813,7 +2851,7 @@ body.ani-layout-comments #w-post-box .webview_commendlist {
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 999px;
-  background: rgba(23, 35, 50, 0.78) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.78) !important;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
@@ -2830,7 +2868,7 @@ body.ani-layout-comments #w-post-box .webview_commendlist {
 }
 .ani-view-settings:hover,
 .ani-view-settings[aria-expanded='true'] {
-  background: rgba(23, 35, 50, 0.78) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.78) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   color: var(--ani-accent, #3dafb6) !important;
 }
@@ -2845,7 +2883,7 @@ body.ani-layout-comments #w-post-box .webview_commendlist {
   padding: 22px;
   border-radius: 14px;
   box-shadow: 0 18px 64px #0009;
-  background: #12161d;
+  background: var(--ani-base, #12161d);
   color: #eef1f6;
   font:
     14px/1.5 'Noto Sans TC',
@@ -2981,7 +3019,7 @@ body.ani-layout-comments #w-post-box .webview_commendlist {
   padding: 6px 10px;
   border: 1px solid #496273;
   border-radius: 8px;
-  background: #222a36;
+  background: rgba(var(--ani-surface-rgb, 34, 42, 54), 0.92);
   color: #eef1f6;
   font: inherit;
 }
@@ -3014,7 +3052,7 @@ body.ani-layout-comments #w-post-box .webview_commendlist {
   color: #a3afbf;
 }
 body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
-  background: #222a36 !important;
+  background: rgba(var(--ani-surface-rgb, 34, 42, 54), 0.92) !important;
   color: #eef1f6 !important;
 }
 .ani-view-settings-panel :focus-visible,
@@ -3049,7 +3087,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     margin: 0 !important;
     padding: 0 14px !important;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.92) !important;
+    background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.92) !important;
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
   }
@@ -3089,7 +3127,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     inset: 0;
     z-index: -1;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.92);
+    background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
     pointer-events: none;
@@ -3154,7 +3192,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     margin: 0 !important;
     padding: 0 14px !important;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.92) !important;
+    background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.92) !important;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
   body.ani-layout-nav .sky .anime_search {
@@ -3189,7 +3227,7 @@ body.ani-ambientlight-ui .ani-view-settings-panel :is(select, button) {
     inset: 0;
     z-index: -1;
     border-radius: 999px;
-    background: rgba(23, 35, 50, 0.92);
+    background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
     pointer-events: none;
   }
@@ -3486,7 +3524,7 @@ body.ani-layout-nav .top_sky :is([id^='topBarMsg_'], .TOP-msg)::before {
   height: 20px;
 }
 body.ani-ambientlight-ui .top_sky :is([id^='topBarMsg_'], .TOP-msg) {
-  background: rgba(20, 32, 48, 0.78) !important;
+  background: rgba(var(--ani-surface-rgb, 20, 32, 48), 0.78) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -3527,6 +3565,28 @@ body.ani-ambientlight-ui .top_sky :is([id^='topBarMsg_'], .TOP-msg) .TOP-msgbtn 
 body.ani-ambientlight-ui .top_sky :is([id^='topBarMsg_'], .TOP-msg) .TOP-msgbtn a:hover {
   background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.16) !important;
   color: var(--ani-accent, #3dafb6) !important;
+}
+/* Sakura notification and subscription panels share the same readable palette. */
+body.ani-sakura-pills.ani-light-mode .top_sky :is([id^='topBarMsg_'], .TOP-msg) {
+  background: rgba(255, 249, 251, .96) !important;
+  color: #3a222c !important;
+}
+body.ani-sakura-pills.ani-light-mode .top_sky :is([id^='topBarMsg_'], .TOP-msg) > span,
+body.ani-sakura-pills.ani-light-mode .top_sky :is([id^='topBarMsg_'], .TOP-msg) :is(.TOP-msglist, .TOP-msglist > div, .TOP-msglist span, .TOP-msglist p, .TOP-msglist strong, .TOP-msglist time, .TOP-msgbtn, .TOP-msgbtn a) {
+  color: #3a222c !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body.ani-sakura-pills.ani-light-mode .top_sky :is([id^='topBarMsg_'], .TOP-msg) .TOP-msglist a {
+  color: #3a222c !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body.ani-sakura-pills.ani-light-mode .top_sky :is([id^='topBarMsg_'], .TOP-msg) .TOP-msglist .link {
+  color: #9b2352 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body.ani-sakura-pills.ani-light-mode .top_sky :is([id^='topBarMsg_'], .TOP-msg) .TOP-msglist .time {
+  color: #72505d !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 body.ani-layout-watch #BH_background > .container-player:has(> section.player) {
 }
@@ -3744,7 +3804,7 @@ body.ani-ambientlight-ui .sky .member > li .tooltip {
   transform: translateX(-50%) !important;
   padding: 4px 9px !important;
   border-radius: 7px !important;
-  background: rgba(20, 32, 48, 0.88) !important;
+  background: rgba(var(--ani-surface-rgb, 20, 32, 48), 0.88) !important;
   backdrop-filter: blur(14px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -4716,11 +4776,11 @@ body.ani-ambientlight-ui .anime_dialogify .dialogify__close::after {
   --ani-filter-control-radius: 10px;
   --ani-filter-pill-font-size: 13px;
   --ani-filter-pill-gap: 16px 12px;
-  --ani-filter-pill-bg: #30475d52;
-  --ani-filter-pill-border: #bdd7ec1f;
-  --ani-filter-pill-selected-bg: #719eb940;
-  --ani-filter-pill-selected-border: #b9dff57a;
-  --ani-filter-pill-selected-text: #edf7ff;
+  --ani-filter-pill-bg: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 48, 71, 93), 0.52));
+  --ani-filter-pill-border: var(--ani-line, #bdd7ec1f);
+  --ani-filter-pill-selected-bg: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24);
+  --ani-filter-pill-selected-border: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.58);
+  --ani-filter-pill-selected-text: var(--ani-text, #edf7ff);
 }
 body.ani-ambientlight-ui #BH_background .animate-theme-list:has(> .filter-section) {
   grid-template-columns: minmax(0, 1fr) !important;
@@ -4924,9 +4984,9 @@ body.ani-ambientlight-ui #BH_background .continue-watch-area .continue-watch-car
   height: 22px !important;
   padding: 0 8px !important;
   border-radius: 999px !important;
-  background: linear-gradient(135deg, rgba(56, 108, 138, 0.52) 0%, rgba(38, 76, 100, 0.42) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.78) !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.24)) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
   color: #ffffff !important;
   font-size: 11px !important;
   font-weight: 500 !important;
@@ -4956,7 +5016,7 @@ body.ani-ambientlight-ui #toast-container > .toast {
   font-weight: 500 !important;
 }
 body.ani-ambientlight-ui #toast-container > .toast.toast-info {
-  background-color: rgba(20, 48, 72, 0.82) !important;
+  background-color: rgba(var(--ani-surface-rgb, 20, 48, 72), 0.86) !important;
   border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.42) !important;
 }
 body.ani-ambientlight-ui #toast-container > .toast.toast-success {
@@ -5074,7 +5134,7 @@ body.ani-ambientlight-ui .top_sky .user-setting-toolbox::after {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: rgba(20, 32, 48, 0.88);
+  background: rgba(var(--ani-surface-rgb, 20, 32, 48), 0.88);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   pointer-events: none;
@@ -5153,7 +5213,7 @@ body.ani-ambientlight-ui #blockContinueWatch .info-row > * {
   height: 24px !important;
   padding: 0 8px !important;
   border-radius: 999px !important;
-  background: rgba(20, 35, 51, .7) !important;
+  background: rgba(var(--ani-surface-rgb, 20, 35, 51), .7) !important;
   border: 1px solid rgba(255,255,255,.26) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 8px #0003 !important;
   color: #f1f5f9 !important;
@@ -5185,9 +5245,9 @@ body.ani-ambientlight-ui #blockContinueWatch .continue-watch-card:has(.btn-next)
   padding-right: 88px !important;
 }
 body.ani-ambientlight-ui #blockContinueWatch :is(.slick-prev, .slick-next, .btn-next) {
-  background: linear-gradient(135deg, rgba(67,99,126,.68), rgba(21,37,55,.72)) !important;
-  color: #e4f3fc !important;
-  border: 1px solid rgba(192,223,244,.35) !important;
+  background: linear-gradient(135deg, rgba(var(--ani-accent-rgb, 67, 99, 126), .42), rgba(var(--ani-surface-rgb, 21, 37, 55), .78)) !important;
+  color: var(--ani-text, #e4f3fc) !important;
+  border: 1px solid var(--ani-line, rgba(192,223,244,.35)) !important;
   border-radius: 999px !important;
   box-shadow: inset 0 1px 0 #ffffff38, 0 4px 14px #0004 !important;
 }
@@ -5211,8 +5271,8 @@ body.ani-ambientlight-ui #blockContinueWatch .btn-next :is(p, span) {
   margin: 0 !important;
 }
 body.ani-ambientlight-ui #blockContinueWatch :is(.slick-prev, .slick-next, .btn-next):hover {
-  background: rgba(79,118,148,.85) !important;
-  border-color: #c4e1f5 !important;
+  background: rgba(var(--ani-accent-rgb, 79, 118, 148), .62) !important;
+  border-color: var(--ani-accent, #c4e1f5) !important;
 }
 body.ani-ambientlight-ui #blockContinueWatch .slick-disabled {
   opacity: .3 !important;
@@ -5304,8 +5364,8 @@ body.ani-ambientlight-ui #blockVideoInSeason .ani-sort-options {
   padding: 4px;
   gap: 3px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #48658038, #182a3c99);
-  border: 1px solid #c6dff52e;
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 24, 42, 60), 0.72));
+  border: 1px solid var(--ani-line, rgba(198, 223, 245, 0.18));
   box-shadow: inset 0 1px 0 #ffffff21, 0 4px 16px #0002;
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -5323,17 +5383,17 @@ body.ani-ambientlight-ui #blockVideoInSeason .ani-sort-options button {
   transition: background-color .18s, color .18s;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .ani-sort-options button[aria-pressed='true'] {
-  color: #f1f5f9;
-  background: #a9d2ec26;
-  border-color: #c4e1f536;
+  color: var(--ani-text, #f1f5f9);
+  background: var(--ani-panel-hover, color-mix(in srgb, var(--ani-accent, #3dafb6) 18%, var(--ani-panel-soft, #1d2a3d)));
+  border-color: var(--ani-line, rgba(196, 225, 245, 0.22));
   box-shadow: inset 0 1px 0 #ffffff26, 0 2px 6px #0002;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .ani-sort-options button:hover {
-  color: #f1f5f9;
-  background-color: #accce51a;
+  color: var(--ani-text, #f1f5f9);
+  background-color: var(--ani-panel-hover, color-mix(in srgb, var(--ani-text, #f1f5f9) 10%, transparent));
 }
 body.ani-ambientlight-ui #blockVideoInSeason .ani-sort-options button:focus-visible {
-  outline: 2px solid #b9dff5;
+  outline: 2px solid var(--ani-accent, #b9dff5);
   outline-offset: 2px;
 }
 body.ani-ambientlight-ui #blockVideoInSeason .anime-watch-number > .material-icons {
@@ -5714,7 +5774,7 @@ body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card
 }
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card:is(:hover, :focus-within) .content-block {
   height: auto !important;
-  background: rgba(23, 35, 50, .94) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), .94) !important;
 }
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .btn-next {
   z-index: 5;
@@ -6065,11 +6125,11 @@ body.ani-ambientlight-ui #BH_background .animate-theme-list .theme-number {
   justify-content: center;
   gap: 4px;
   padding: 4px 8px !important;
-  border: 1px solid #d4e9fc45 !important;
+  border: 1px solid var(--ani-line, #d4e9fc45) !important;
   border-radius: 999px !important;
-  background: linear-gradient(135deg, #466a83b3, #20384bb3) !important;
+  background: rgba(var(--ani-surface-rgb, 32, 56, 75), 0.78) !important;
   box-shadow: inset 0 1px 0 #ffffff38, 0 2px 8px #0003;
-  color: #f1f5f9 !important;
+  color: var(--ani-text, #f1f5f9) !important;
   font-size: 11.5px !important;
   line-height: 1.2 !important;
   white-space: nowrap;
@@ -6152,9 +6212,9 @@ body.ani-ambientlight-page #BH_background .ani-rail-arrow {
   height: 60px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid #c4e1f54d;
-  background: linear-gradient(135deg, #54738f99, #1b2f44cc);
-  color: #eef7ff;
+  border: 1px solid var(--ani-line, #c4e1f54d);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ani-soft, #54738f) 76%, transparent), rgba(var(--ani-surface-rgb, 27, 47, 68), 0.84));
+  color: var(--ani-text, #eef7ff);
   z-index: 8;
   cursor: pointer;
 }
@@ -6170,8 +6230,8 @@ body.ani-ambientlight-page #BH_background .ani-rating-sort {
   gap: 7px;
   padding: 8px 12px;
   border-radius: 999px;
-  border: 1px solid #c4e1f538;
-  background: #23384c80;
+  border: 1px solid var(--ani-line, #c4e1f538);
+  background: rgba(var(--ani-surface-rgb, 35, 56, 76), 0.56);
   color: var(--ani-muted, #9aa0ac);
   font: 500 12px/1.4 var(--ani-font, system-ui, sans-serif);
   cursor: pointer;
@@ -6287,7 +6347,7 @@ body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card
   min-height: 38px !important;
 }
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card:is(:hover, :focus-within) .content-block {
-  background: rgba(15,22,33,.96) !important;
+  background: rgba(var(--ani-surface-rgb, 15, 22, 33), .96) !important;
 }
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .continue-watch-card .btn-next {
   bottom: 5px !important;
@@ -6318,7 +6378,7 @@ body.ani-ambientlight-ui #BH_background #blockContinueWatch .img-progress-block 
 body.ani-ambientlight-ui #BH_background #blockContinueWatch .info-row > :is(.episode-block, .ani-continue-position) {
   height: 22px !important;
   padding: 0 8px !important;
-  background: linear-gradient(135deg, rgba(56,108,138,.52), rgba(38,76,100,.42)) !important;
+  background: linear-gradient(135deg, rgba(var(--ani-accent-rgb, 56, 108, 138), .5), rgba(var(--ani-surface-rgb, 38, 76, 100), .52)) !important;
   border: 1px solid rgba(255,255,255,.28) !important;
   box-shadow: inset 0 1px 1px #ffffff5c, 0 2px 6px #0003 !important;
 }
@@ -6420,7 +6480,7 @@ body.ani-layout-related.ani-home-page #BH_background > .container > .animate-the
 }
 body.ani-layout-related.ani-home-page #BH_background > .container > .animate-theme-list:not(:has(.filter-section)) .theme-list-main:is(:hover, :focus-within) .anime-detail-block {
   height: auto !important;
-  background: rgba(23,35,50,.96) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), .96) !important;
 }
 body.ani-layout-related.ani-home-page #BH_background > .container > .animate-theme-list:not(:has(.filter-section)) .theme-list-main .theme-name {
   display: block !important;
@@ -6445,9 +6505,9 @@ body.ani-layout-nav.ani-ambientlight-ui .top_sky .ani-view-settings,
 body.ani-layout-nav.ani-ambientlight-ui .top_sky .sky .member::before {
   /* Sticky header capsules no longer blur: they repaint on every scroll
      frame, and their backgrounds are now near-opaque instead. */
-  background: linear-gradient(155deg, rgba(153,185,210,.45), rgba(30,48,68,.88) 48%, rgba(16,30,47,.92)) !important;
-  border: 1px solid rgba(219,239,255,.26) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(157,198,228,.1), 0 6px 22px rgba(0,8,20,.28) !important;
+  background: linear-gradient(155deg, rgba(var(--ani-surface-rgb, 30, 48, 68), .72), rgba(var(--ani-surface-rgb, 30, 48, 68), .9) 48%, rgba(var(--ani-surface-rgb, 16, 30, 47), .95)) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), 0 6px 22px rgba(0,0,0,.28) !important;
 }
 body.ani-layout-nav.ani-ambientlight-ui .top_sky .anime_search-input input {
   background: transparent !important;
@@ -6516,9 +6576,10 @@ body.ani-ambientlight-ui #BH_background .animate-theme-list .label-edition:not(.
   padding: 3px 8px !important;
   box-sizing: border-box;
   border-radius: 999px !important;
-  border: 1px solid #d4e9fc45 !important;
-  background: linear-gradient(135deg, #466a83b3, #20384bb3) !important;
-  color: #f1f5f9 !important;
+  border: 1px solid var(--ani-line, rgba(255, 255, 255, 0.22)) !important;
+  background: rgba(var(--ani-surface-rgb, 23, 35, 50), 0.72) !important;
+  background-image: none !important;
+  color: var(--ani-text, #f1f5f9) !important;
   font-size: 11px !important;
   line-height: 1.2 !important;
 }
@@ -6688,12 +6749,12 @@ body.ani-ambientlight-ui #BH_background #blockAnimePublisherChannel :is(.slick-p
   width: 32px !important;
   height: 60px !important;
   border-radius: 999px !important;
-  border: 1px solid #c4e1f54d !important;
-  background: linear-gradient(135deg, #54738f99, #1b2f44cc) !important;
+  border: 1px solid var(--ani-line, #c4e1f54d) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ani-soft, #54738f) 76%, transparent), rgba(var(--ani-surface-rgb, 27, 47, 68), 0.84)) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: inset 0 1px 0 #ffffff38, 0 4px 14px #0004;
-  color: #eef7ff !important;
+  color: var(--ani-text, #eef7ff) !important;
   z-index: 8 !important;
 }
 body.ani-ambientlight-ui #BH_background #blockAnimePublisherChannel .slick-disabled {
@@ -6752,7 +6813,7 @@ body.ani-layout-related.ani-ambientlight-page #BH_background .animate-theme-list
   padding: 24px !important;
   gap: 24px !important;
   border-radius: 16px !important;
-  background: linear-gradient(135deg, #263d5026, #14213270) !important;
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 20, 33, 50), 0.56)) !important;
   backdrop-filter: blur(16px);
 }
 body.ani-layout-related.ani-ambientlight-page #BH_background .animate-theme-list:has(> .filter-section) section.class_list {
@@ -6828,8 +6889,8 @@ body.ani-ambientlight-page #BH_background .ani-catalog-sort {
   padding: 4px;
   margin-left: auto;
   border-radius: 999px;
-  border: 1px solid #c4e1f538;
-  background: #23384c80;
+  border: 1px solid var(--ani-line, #c4e1f538);
+  background: var(--ani-panel-soft, rgba(var(--ani-surface-rgb, 35, 56, 76), 0.56));
   backdrop-filter: blur(14px);
 }
 body.ani-ambientlight-page #BH_background .ani-catalog-sort button {
@@ -6842,9 +6903,9 @@ body.ani-ambientlight-page #BH_background .ani-catalog-sort button {
   cursor: pointer;
 }
 body.ani-ambientlight-page #BH_background .ani-catalog-sort button[aria-pressed='true'] {
-  color: #edf7ff;
-  background: #719eb940;
-  border-color: #b9dff54d;
+  color: var(--ani-text, #edf7ff);
+  background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24);
+  border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.58);
 }
 
 /* Publisher dates have a full capsule surface and a leading update light. */
@@ -7489,7 +7550,7 @@ body.ani-catalog-page .ani-catalog-date-status {
   padding: .55em;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(18, 28, 40, 0.52);
+  background: rgba(var(--ani-surface-rgb, 18, 28, 40), 0.52);
   backdrop-filter: blur(14px) saturate(150%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.32);
@@ -7497,7 +7558,7 @@ body.ani-catalog-page .ani-catalog-date-status {
 }
 #ani_video .ani-postplay-preview > button:is(:hover, :focus-visible) svg {
   border-color: var(--ani-accent, #5ee2ea);
-  background: rgba(24, 42, 58, 0.72);
+  background: rgba(var(--ani-surface-rgb, 24, 42, 58), 0.72);
 }
 #ani_video .ani-postplay-preview:is(:hover, :focus-within, .is-ended) { background-color: #10161e8c; }
 #ani_video .ani-postplay-preview > button:is(:hover, :focus-visible) { color: var(--ani-accent, #5ee2ea); }

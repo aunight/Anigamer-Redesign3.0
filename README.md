@@ -3,7 +3,7 @@
 [下載安裝包 (Releases)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest) · [安裝 Tampermonkey（Chrome）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) · [Greasy Fork 腳本頁面](https://greasyfork.org/zh-TW/scripts/606071) · [油猴一鍵安裝](https://update.greasyfork.org/scripts/606071/%E5%8B%95%E7%95%AB%E7%98%8B%E6%B2%89%E6%B5%B8%E9%87%8D%E8%A3%BD%E7%89%88%2030%EF%BD%9CAnigamer-Redesign%2030.user.js) · [附加腳本批次安裝](https://htmlpreview.github.io/?https://raw.githubusercontent.com/aunight/Anigamer-Redesign3.0/main/docs/plugins.html) · [問題回報 (Issues)](https://github.com/aunight/Anigamer-Redesign3.0/issues)
 
 [![Release](https://img.shields.io/github/v/release/aunight/Anigamer-Redesign3.0?style=flat-square&label=Release&color=3b82f6)](https://github.com/aunight/Anigamer-Redesign3.0/releases/latest)
-![Version](https://img.shields.io/badge/Version-3.21-1e293b?style=flat-square)
+![Version](https://img.shields.io/badge/Version-3.22-1e293b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Firefox%20%7C%20Userscript-1e293b?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/aunight/Anigamer-Redesign3.0/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/aunight/Anigamer-Redesign3.0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
@@ -22,6 +22,13 @@
 > - **開場液態波紋著色器背景**：改寫自 **[Saurabh-2607/GreatUI](https://github.com/Saurabh-2607/GreatUI)** 的 `great-ui-liquid-ripple-shader`（MIT 授權），為巴哈動畫瘋主色系訂製的純原生 WebGL 迴圈動態波紋背景，隨頁面載入完成後平滑淡出。
 
 ---
+
+## v3.22 更新日誌
+
+- **8 組統一主題（含專屬深淺色）**：新增「暖琥珀」、「櫻雪淺色」與「晴霧冰藍」，主題套用與配色 1 對 1 同步回填 6 格自訂色票與瀏覽器主題色。
+- **全站元件主題色全面連動**：補齊 `--ani-panel-hover` 變數，修正首頁 Hero Banner、足跡／天氣卡片、頂部導覽與搜尋、左側導覽、彈幕側欄與總數圖示、集數卡片與「原版」開關、Plus 工具列、播放控制列、留言排序、`更新日 / 平均人氣` 排序、Footer 與捲動條。
+- **依照時間切換與新背景樣式**：外觀新增「依照時間切換」（06–18 淺色自動切換）；參考 MARGIN 新增「匯流（`gate`）」與「餘燼（`ember`）」兩款背景樣式。
+- **排版與對比優化**：提升「暖琥珀」深色文字／邊框對比；延伸方式改為 2×2＋1×2＋1×2 橫排鋪滿；下拉選單依視窗高度動態展開不裁切；一般設定「還原／匯出／匯入」改為 `13px` 寬裕圓角矩形按鈕；「全站毛玻璃」獨立單列，下方兩條不透明度滑桿左右並排。
 
 ## v3.21 更新日誌
 

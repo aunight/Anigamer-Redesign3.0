@@ -52,12 +52,13 @@ body.ani-ambientlight-ui #BH_background :is(.ani-fp-card, .ani-wx-card) {
   width: 100% !important;
   margin: 0 !important;
   border-radius: 22px !important;
-  background: rgba(14, 22, 34, 0.76) !important;
+  background: rgba(var(--ani-surface-rgb, 14, 22, 34), 0.9) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 42px rgba(0, 0, 0, 0.34) !important;
-  color: #f0f6fc !important;
+  --ani-dash-secondary: color-mix(in srgb, var(--ani-text, #f0f6fc) 40%, var(--ani-muted, #b5c9dc));
+  color: var(--ani-text, #f0f6fc) !important;
   box-sizing: border-box !important;
   font-family: var(--ani-font, system-ui, 'Microsoft JhengHei', sans-serif) !important;
 }
@@ -65,14 +66,14 @@ body.ani-ambientlight-ui #BH_background :is(.ani-fp-card, .ani-wx-card) {
 /* Only a custom photo background has detail for the dashboard blur to soften. */
 body.ani-home-page.ani-ambientlight-ui[data-ani-background='image']:not(.ani-solid-surfaces)
   #BH_background :is(.ani-fp-card, .ani-wx-card) {
-  background: rgba(14, 22, 34, 0.68) !important;
+  background: rgba(var(--ani-surface-rgb, 14, 22, 34), 0.9) !important;
   backdrop-filter: blur(var(--ani-dashboard-blur, 16px)) saturate(140%) !important;
   -webkit-backdrop-filter: blur(var(--ani-dashboard-blur, 16px)) saturate(140%) !important;
 }
 @media (prefers-reduced-transparency: reduce) {
   body.ani-home-page.ani-ambientlight-ui[data-ani-background='image']
     #BH_background :is(.ani-fp-card, .ani-wx-card) {
-    background: rgba(14, 22, 34, 0.92) !important;
+    background: rgba(var(--ani-surface-rgb, 14, 22, 34), 0.92) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -104,7 +105,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-eyebrow {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: rgba(210, 224, 238, 0.72);
+  color: var(--ani-dash-secondary);
   white-space: nowrap;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-eyebrow strong {
@@ -126,14 +127,15 @@ body.ani-ambientlight-ui #BH_background .ani-fp-seg-b {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgba(226, 236, 246, 0.72);
+  color: var(--ani-dash-secondary);
   font: 600 11.5px/1 var(--ani-font, system-ui, sans-serif);
   cursor: pointer;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-seg-b[aria-pressed='true'] {
-  background: var(--ani-accent, #3dafb6);
-  color: #081820;
+  background: var(--ani-card-pill-bg, var(--ani-accent, #3dafb6));
+  color: var(--ani-card-pill-fg, #081820);
+  -webkit-text-fill-color: currentColor;
   font-weight: 700;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-head {
@@ -141,12 +143,12 @@ body.ani-ambientlight-ui #BH_background .ani-fp-head {
   font-size: 23px;
   font-weight: 600;
   line-height: 1.3;
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-head-unit {
   font-size: 16px;
   font-weight: 500;
-  color: rgba(214, 228, 242, 0.78);
+  color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-stats {
   display: grid !important;
@@ -159,14 +161,14 @@ body.ani-ambientlight-ui #BH_background .ani-fp-stat b {
   font-size: 19px;
   font-weight: 600;
   line-height: 1.25;
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 body.ani-ambientlight-ui #BH_background :is(.ani-fp-unit, .ani-ampm-unit) {
   font-size: 12px !important;
   font-weight: 500 !important;
-  color: rgba(206, 222, 238, 0.72) !important;
+  color: var(--ani-dash-secondary) !important;
   margin-left: 2px;
 }
 body.ani-ambientlight-ui #BH_background .ani-ampm-unit {
@@ -177,7 +179,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-stat small {
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  color: rgba(206, 222, 238, 0.66);
+  color: var(--ani-dash-secondary);
   white-space: nowrap;
 }
 
@@ -198,7 +200,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-months {
   position: relative;
   height: 15px;
   font-size: 10.5px;
-  color: rgba(206, 222, 238, 0.68);
+  color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-months span {
   position: absolute;
@@ -210,7 +212,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-days {
   grid-template-rows: repeat(7, var(--c));
   gap: var(--gp);
   font-size: 10px;
-  color: rgba(206, 222, 238, 0.54);
+  color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-days span { line-height: var(--c); }
 body.ani-ambientlight-ui #BH_background .ani-fp-cells {
@@ -232,7 +234,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-cell[data-l='3'] { background: r
 body.ani-ambientlight-ui #BH_background .ani-fp-cell[data-l='4'] { background: var(--ani-accent, #5ee2ea); }
 body.ani-ambientlight-ui #BH_background .ani-fp-cell.future { visibility: hidden; }
 body.ani-ambientlight-ui #BH_background .ani-fp-cell.today {
-  outline: 1.5px solid #ffffff;
+  outline: 1.5px solid var(--ani-text, #fff);
   outline-offset: 1px;
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-cells .ani-fp-cell:hover { transform: scale(1.3); }
@@ -244,7 +246,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-foot {
   gap: 8px 12px;
   margin-top: 10px;
   font-size: 11px;
-  color: rgba(206, 222, 238, 0.68);
+  color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-status {
   text-align: center;
@@ -256,7 +258,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-sync-btn {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #edf5fc;
+  color: var(--ani-text, #f0f6fc);
   font: 600 11px/1.2 var(--ani-font, system-ui, sans-serif);
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease;
@@ -264,7 +266,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-sync-btn {
 body.ani-ambientlight-ui #BH_background .ani-fp-sync-btn:hover:not(:disabled) {
   background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.26);
   border-color: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.72);
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-legend {
   display: inline-flex;
@@ -299,15 +301,15 @@ body.ani-ambientlight-ui #BH_background .ani-fp-tip {
   pointer-events: none;
   padding: 8px 11px;
   border-radius: 10px;
-  background: rgba(10, 16, 26, 0.94);
+  background: rgba(var(--ani-surface-rgb, 10, 16, 26), 0.94);
   border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.45);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   font-size: 12px;
   line-height: 1.5;
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
   white-space: nowrap;
 }
-body.ani-ambientlight-ui #BH_background .ani-fp-tip small { color: rgba(206, 222, 238, 0.72); }
+body.ani-ambientlight-ui #BH_background .ani-fp-tip small { color: var(--ani-dash-secondary); }
 body.ani-ambientlight-ui #BH_background .ani-fp-tip[hidden] { display: none; }
 
 /* Footprint Month Strip View */
@@ -326,11 +328,11 @@ body.ani-ambientlight-ui #BH_background .ani-fp-mname {
 body.ani-ambientlight-ui #BH_background .ani-fp-mname .en {
   font-size: 28px;
   font-weight: 400;
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-mname small {
   font-size: 12px;
-  color: rgba(206, 222, 238, 0.72);
+  color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-mnav { display: flex; gap: 4px; }
 body.ani-ambientlight-ui #BH_background .ani-fp-mnav button {
@@ -339,7 +341,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-mnav button {
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
   font-size: 16px;
   cursor: pointer;
 }
@@ -359,7 +361,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-day {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: rgba(206, 222, 238, 0.62);
+  color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-fp-day-b {
   width: 30px;
@@ -367,7 +369,7 @@ body.ani-ambientlight-ui #BH_background .ani-fp-day-b {
   border-radius: 50%;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.05);
-  color: #edf4fa;
+  color: var(--ani-text, #f0f6fc);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -378,8 +380,9 @@ body.ani-ambientlight-ui #BH_background .ani-fp-day-b[data-l='3'],
 body.ani-ambientlight-ui #BH_background .ani-fp-day-b[data-l='4'] { border-color: var(--ani-accent, #5ee2ea); }
 body.ani-ambientlight-ui #BH_background .ani-fp-day-b[aria-pressed='true'],
 body.ani-ambientlight-ui #BH_background .ani-fp-strip:not(:has([aria-pressed='true'])) .ani-fp-day-b[data-today] {
-  background: var(--ani-accent, #3dafb6);
-  color: #061820;
+  background: var(--ani-card-pill-bg, var(--ani-accent, #3dafb6));
+  color: var(--ani-card-pill-fg, #061820);
+  -webkit-text-fill-color: currentColor;
   font-weight: 700;
 }
 
@@ -395,7 +398,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-sky {
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  background: rgba(6, 12, 20, 0.68);
+  background: rgba(var(--ani-surface-rgb, 6, 12, 20), 0.68);
   border: 1px solid rgba(255, 255, 255, 0.09);
   min-height: 170px;
 }
@@ -437,7 +440,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-temp {
   font-size: 26px;
   font-weight: 700;
   line-height: 1;
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
   font-variant-numeric: tabular-nums;
 }
 .ani-wx-pixel-temp {
@@ -447,7 +450,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-temp {
 body.ani-ambientlight-ui #BH_background .ani-wx-cond {
   font-size: 12.5px;
   font-weight: 600;
-  color: rgba(236, 244, 252, 0.92);
+  color: var(--ani-text, #f0f6fc);
 }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-side {
@@ -468,7 +471,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-city {
   all: unset;
   font-size: 14px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -477,7 +480,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-city {
 body.ani-ambientlight-ui #BH_background .ani-wx-city:hover { color: var(--ani-accent, #5ee2ea); }
 body.ani-ambientlight-ui #BH_background .ani-wx-place small {
   font-size: 11px;
-  color: rgba(206, 222, 238, 0.68);
+  color: var(--ani-dash-secondary);
   white-space: nowrap;
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-live {
@@ -485,7 +488,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-live {
   align-items: center;
   gap: 5px;
   font-size: 10.5px;
-  color: rgba(206, 222, 238, 0.72);
+  color: var(--ani-dash-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -496,7 +499,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-led {
   background: #30a46c;
   box-shadow: 0 0 0 2px rgba(48, 164, 108, 0.24);
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-clock { color: #ffffff; font-weight: 600; }
+body.ani-ambientlight-ui #BH_background .ani-wx-clock { color: var(--ani-text, #f0f6fc); font-weight: 600; }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-hours {
   display: grid;
@@ -513,8 +516,8 @@ body.ani-ambientlight-ui #BH_background .ani-wx-hours li {
   gap: 4px;
   font-size: 11px;
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-hl { font-size: 10px; color: rgba(206, 222, 238, 0.64); }
-body.ani-ambientlight-ui #BH_background .ani-wx-hours b { font-size: 13px; color: #ffffff; }
+body.ani-ambientlight-ui #BH_background .ani-wx-hl { font-size: 10px; color: var(--ani-dash-secondary); }
+body.ani-ambientlight-ui #BH_background .ani-wx-hours b { font-size: 13px; color: var(--ani-text, #f0f6fc); }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-glyph { width: 14px; height: 14px; display: block; flex: none; }
 body.ani-ambientlight-ui #BH_background .ani-wx-glyph .i-sun { fill: #fbbf24; }
@@ -526,6 +529,17 @@ body.ani-ambientlight-ui #BH_background .ani-wx-glyph .i-bolt { fill: #fde047; }
 body.ani-ambientlight-ui #BH_background .ani-wx-glyph .i-snow { fill: #ffffff; }
 body.ani-ambientlight-ui #BH_background .ani-wx-glyph .i-fog,
 body.ani-ambientlight-ui #BH_background .ani-wx-glyph .i-wind { fill: rgba(206, 224, 240, 0.72); }
+/* Keep pale forecast symbols visible on the daytime card. */
+body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-wx-glyph :is(.i-moon, .i-cloud, .i-snow, .i-wind),
+body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-wx-sky :is(.s-moon, .s-star, .s-snow, .s-wind) {
+  fill: var(--ani-muted, #475b70);
+}
+body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-wx-glyph :is(.i-cloudDark, .i-rain) {
+  fill: var(--ani-text, #142232);
+}
+body.ani-light-mode.ani-ambientlight-ui #BH_background .ani-wx-glyph :is(.i-sun, .i-bolt) {
+  fill: #a75b09;
+}
 
 body.ani-ambientlight-ui #BH_background .ani-wx-week {
   display: grid;
@@ -537,18 +551,18 @@ body.ani-ambientlight-ui #BH_background .ani-wx-week {
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-week li {
   display: grid;
-  grid-template-columns: 30px 14px 26px minmax(0, 1fr) 26px;
+  grid-template-columns: minmax(30px, max-content) 14px 26px minmax(0, 1fr) 26px;
   align-items: center;
   gap: 6px;
   font-size: 11px;
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-dn { color: #edf4fa; font-weight: 500; }
-body.ani-ambientlight-ui #BH_background .ani-wx-lo { text-align: right; color: rgba(206, 222, 238, 0.66); font-variant-numeric: tabular-nums; }
-body.ani-ambientlight-ui #BH_background .ani-wx-hi { color: #ffffff; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.ani-ambientlight-ui #BH_background .ani-wx-dn { color: var(--ani-text, #f0f6fc); font-weight: 500; }
+body.ani-ambientlight-ui #BH_background .ani-wx-lo { text-align: right; color: var(--ani-dash-secondary); font-variant-numeric: tabular-nums; }
+body.ani-ambientlight-ui #BH_background .ani-wx-hi { color: var(--ani-text, #f0f6fc); font-weight: 600; font-variant-numeric: tabular-nums; }
 body.ani-ambientlight-ui #BH_background .ani-wx-bar { width: 100%; height: 6px; display: block; }
-body.ani-ambientlight-ui #BH_background .ani-wx-bar .b-off { fill: rgba(255, 255, 255, 0.1); }
+body.ani-ambientlight-ui #BH_background .ani-wx-bar .b-off { fill: var(--ani-line, rgba(255, 255, 255, 0.1)); }
 body.ani-ambientlight-ui #BH_background .ani-wx-bar .b-lit { fill: var(--ani-accent, #3dafb6); }
-body.ani-ambientlight-ui #BH_background .ani-wx-bar .b-now { fill: #ffffff; }
+body.ani-ambientlight-ui #BH_background .ani-wx-bar .b-now { fill: var(--ani-text, #fff); }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-city-picker {
   position: absolute;
@@ -558,7 +572,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-city-picker {
   z-index: 25;
   padding: 10px;
   border-radius: 14px;
-  background: rgba(12, 20, 32, 0.94);
+  background: rgba(var(--ani-surface-rgb, 12, 20, 32), 0.94);
   border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.45);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
@@ -569,7 +583,7 @@ body.ani-ambientlight-ui #BH_background .ani-wx-city-input {
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
   font-size: 12.5px;
   margin-bottom: 8px;
 }
@@ -588,19 +602,19 @@ body.ani-ambientlight-ui #BH_background .ani-wx-city-opt {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #edf4fa;
+  color: var(--ani-text, #f0f6fc);
   font-size: 12.5px;
   cursor: pointer;
 }
-body.ani-ambientlight-ui #BH_background .ani-wx-city-opt:hover { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24); color: #ffffff; }
-body.ani-ambientlight-ui #BH_background .ani-wx-city-opt small { color: rgba(206, 222, 238, 0.64); font-size: 11px; }
+body.ani-ambientlight-ui #BH_background .ani-wx-city-opt:hover { background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.24); color: var(--ani-text, #f0f6fc); }
+body.ani-ambientlight-ui #BH_background .ani-wx-city-opt small { color: var(--ani-dash-secondary); font-size: 11px; }
 
 body.ani-ambientlight-ui #BH_background .ani-wx-empty {
   grid-column: 1 / -1;
   margin: auto;
   text-align: center;
   font-size: 13px;
-  color: rgba(206, 222, 238, 0.78);
+  color: var(--ani-dash-secondary);
 }
 body.ani-ambientlight-ui #BH_background .ani-wx-recovery { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 body.ani-ambientlight-ui #BH_background .ani-wx-retry {
@@ -608,9 +622,9 @@ body.ani-ambientlight-ui #BH_background .ani-wx-retry {
   border-radius: 999px;
   border: 1px solid rgba(var(--ani-accent-rgb, 61, 175, 182), 0.56);
   background: rgba(var(--ani-accent-rgb, 61, 175, 182), 0.22);
-  color: #ffffff;
+  color: var(--ani-text, #f0f6fc);
   font-size: 12px;
   cursor: pointer;
 }
-body.ani-ambientlight-ui #BH_background .ani-fp-eyebrow strong { color:#fff; }
+body.ani-ambientlight-ui #BH_background .ani-fp-eyebrow strong { color: var(--ani-text, #f0f6fc); }
 body.ani-ambientlight-ui #BH_background .ani-fp-eyebrow > span { align-self:flex-end; }

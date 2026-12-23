@@ -2191,11 +2191,11 @@ test('light mode preserves comment rounded corners and syncs high-contrast overr
   );
   assert.match(
     enhancementsCss,
-    /body:is\(\.ani-light-mode,\s*\.ani-theme-light\)\.ani-ambientlight-ui\s+#BH_background\s+\.ani-danmu-search-capsule\s*>\s*\.ani-danmu-search\s*\{[^}]*color:\s*#142232\s*!important;/,
+    /body:is\(\.ani-light-mode,\s*\.ani-theme-light\)\.ani-ambientlight-ui\s+#BH_background\s+\.ani-danmu-search-capsule\s*>\s*\.ani-danmu-search\s*\{[^}]*color:\s*(?:var\(--ani-text,\s*)?#142232\)?\s*!important;/,
   );
   assert.match(
     enhancementsCss,
-    /body:is\(\.ani-light-mode,\s*\.ani-theme-light\)\.ani-ambientlight-ui\s+#BH_background\s+\.ani-danmu-tools-bar\s+\.ani-danmu-count\s*\{[^}]*color:\s*#3c4e63\s*!important;/,
+    /body:is\(\.ani-light-mode,\s*\.ani-theme-light\)\.ani-ambientlight-ui\s+#BH_background\s+\.ani-danmu-tools-bar\s+\.ani-danmu-count\s*\{[^}]*color:\s*(?:var\(--ani-muted,\s*)?#3c4e63\)?\s*!important;/,
   );
   assert.match(
     enhancementsCss,

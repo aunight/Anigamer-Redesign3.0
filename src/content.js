@@ -759,8 +759,39 @@
     }, true);
   }
   const systemAppearance = matchMedia('(prefers-color-scheme:light)');
+  function resolveAppearanceLight(appearance) {
+    if (appearance === 'light') return true;
+    if (appearance === 'system') return Boolean(systemAppearance.matches);
+    if (appearance === 'schedule') {
+      const h = new Date().getHours();
+      return h >= 6 && h < 18;
+    }
+    return false;
+  }
+  let appearanceScheduleTimer = null;
+  function syncAppearanceScheduleTimer() {
+    if (settings.appearance === 'schedule') {
+      if (!appearanceScheduleTimer) {
+        appearanceScheduleTimer = setInterval(() => {
+          if (settings.appearance !== 'schedule') {
+            clearInterval(appearanceScheduleTimer);
+            appearanceScheduleTimer = null;
+            return;
+          }
+          const nextLight = resolveAppearanceLight('schedule');
+          if (resolvedThemeLight !== nextLight) {
+            applyPageTheme({ forceAppearance: true });
+          }
+        }, 60_000);
+        appearanceScheduleTimer.unref?.();
+      }
+    } else if (appearanceScheduleTimer) {
+      clearInterval(appearanceScheduleTimer);
+      appearanceScheduleTimer = null;
+    }
+  }
   systemAppearance.addEventListener('change', () => {
-    if (settings.appearance === 'system') applyPageTheme();
+    if (settings.appearance === 'system') applyPageTheme({ forceAppearance: true });
   });
   let active = null;
   let syncScrollMiniPlayer;
@@ -1297,7 +1328,7 @@
       document.body.classList.toggle('ani-catalog-page',location.pathname === '/animeList.php');
       document.body.classList.toggle('ani-history-page',location.pathname === '/viewList.php');
       document.body.classList.toggle('ani-redeem-page',location.pathname === '/redeem.php');
-      const choices = ['silk','mist','firefly','sand','rays','diffuse','aurora','cloud','mesh','grain','ice','flow','dots'];
+      const choices = ['silk','mist','firefly','sand','rays','diffuse','aurora','cloud','mesh','grain','ice','flow','dots','gate','ember'];
       if (!randomBackground) {
         let previous = '';
         try { previous = sessionStorage.getItem('aniPreviousBackground') || ''; } catch {}
@@ -1309,21 +1340,25 @@
       document.body.dataset.aniBackground = !settings.themeEnabled || mode === 'off' ? 'off' : mode === 'random' ? randomBackground : mode === 'image' ? 'image' : settings.pageBackgroundStyle;
       const image = settings.pageBackgroundImage;
       document.body.style.setProperty('--ani-background-image', typeof image === 'string' && image.startsWith('https://') ? `url(${JSON.stringify(image)})` : 'none');
+      const bgOp = Number.isFinite(settings.pageBackgroundOpacity) ? settings.pageBackgroundOpacity : 35;
+      const bgBlur = Number.isFinite(settings.pageBackgroundBlur) ? settings.pageBackgroundBlur : 0;
+      document.body.style.setProperty('--ani-background-veil', String(Math.max(0, Math.min(1, bgOp / 100))));
+      document.body.style.setProperty('--ani-background-blur', `${Math.max(0, Math.min(80, bgBlur))}px`);
     }
-    const nextThemeLight =
-      settings.appearance === 'light' ||
-      (settings.appearance === 'system' && systemAppearance.matches);
+    const nextThemeLight = resolveAppearanceLight(settings.appearance);
+    let savedLightAttr = null;
+    try { savedLightAttr = localStorage.getItem('aniLightMode'); } catch {}
+    const hasSavedLight = savedLightAttr === '1' || savedLightAttr === '0';
     if (syncedAppearance === null) {
-      let savedLightAttr = null;
-      try { savedLightAttr = localStorage.getItem('aniLightMode'); } catch {}
-      applyLightMode(savedLightAttr === '1' || savedLightAttr === '0' ? savedLightAttr === '1' : nextThemeLight);
+      applyLightMode(hasSavedLight ? savedLightAttr === '1' : nextThemeLight, { persist: !hasSavedLight });
       syncedAppearance = settings.appearance;
     } else if (forceAppearance || syncedAppearance !== settings.appearance) {
       syncedAppearance = settings.appearance;
       applyLightMode(nextThemeLight, { persist: true, syncSwitch: true });
     } else {
-      applyLightMode(readSavedLightMode());
+      applyLightMode(hasSavedLight ? savedLightAttr === '1' : nextThemeLight);
     }
+    syncAppearanceScheduleTimer();
     document.body?.classList.toggle(
       'ani-controls-transparent',
       settings.controlStyle === 'transparent',
@@ -1468,31 +1503,50 @@
       document.body?.style.setProperty(`--ani-${name}`, String(value));
     const light = resolvedThemeLight;
     document.body?.classList.toggle(
+      'ani-sakura-pills',
+      Boolean(settings.uiEffectsEnabled && !settings.customPalette && settings.colorTheme === 'sakura'),
+    );
+    document.body?.classList.toggle(
       'ani-theme-tinted',
       Boolean(settings.uiEffectsEnabled && (settings.customPalette || settings.colorTheme !== 'slate')),
     );
-    const palettes = {
+    const fallbackPalettes = {
       slate: {
-        dark: ['#0f1621', '23,35,50', '#1e2d40', '#e2eaf2', '#94a6ba'],
-        light: ['#f4f4f6', '252,252,253', '#e5e7eb', '#1e2024', '#535965'],
+        dark: { base: '#0f1621', surfaceRgb: '23,35,50', soft: '#1e2d40', text: '#e2eaf2', muted: '#94a6ba' },
+        light: { base: '#f4f4f6', surfaceRgb: '252,252,253', soft: '#e5e7eb', text: '#1e2024', muted: '#535965' },
       },
       neutral: {
-        dark: ['#161618', '31,31,33', '#2a2a2d', '#d8d8da', '#a0a0a6'],
-        light: ['#f5f5f5', '252,252,253', '#e7e7e9', '#202022', '#5a5a5e'],
+        dark: { base: '#161618', surfaceRgb: '31,31,33', soft: '#2a2a2d', text: '#d8d8da', muted: '#a0a0a6' },
+        light: { base: '#f5f5f5', surfaceRgb: '252,252,253', soft: '#e7e7e9', text: '#202022', muted: '#5a5a5e' },
       },
       paper: {
-        dark: ['#1c1812', '38,34,26', '#342e23', '#dddad5', '#aca69a'],
-        light: ['#f6f5f3', '253,253,252', '#ece9e4', '#24221e', '#655e53'],
+        dark: { base: '#1c1812', surfaceRgb: '38,34,26', soft: '#342e23', text: '#dddad5', muted: '#aca69a' },
+        light: { base: '#f6f5f3', surfaceRgb: '253,253,252', soft: '#ece9e4', text: '#24221e', muted: '#655e53' },
       },
       forest: {
-        dark: ['#141a17', '27,36,32', '#25312b', '#d5ddd9', '#9aaca3'],
-        light: ['#f4f6f5', '252,253,252', '#e5ebe8', '#1e2421', '#53655c'],
+        dark: { base: '#141a17', surfaceRgb: '27,36,32', soft: '#25312b', text: '#d5ddd9', muted: '#9aaca3' },
+        light: { base: '#f4f6f5', surfaceRgb: '252,253,252', soft: '#e5ebe8', text: '#1e2421', muted: '#53655c' },
       },
       violet: {
-        dark: ['#16141a', '31,27,36', '#2a2531', '#d8d5dd', '#a29aac'],
-        light: ['#f5f4f6', '252,252,253', '#e8e5eb', '#211e24', '#5a5365'],
+        dark: { base: '#16141a', surfaceRgb: '31,27,36', soft: '#2a2531', text: '#d8d5dd', muted: '#a29aac' },
+        light: { base: '#f5f4f6', surfaceRgb: '252,252,253', soft: '#e8e5eb', text: '#211e24', muted: '#5a5365' },
+      },
+      amber: {
+        dark: { base: '#15120d', surfaceRgb: '34,29,21', soft: '#332a1d', text: '#f6f0e6', muted: '#d6c6b0' },
+        light: { base: '#faf6ef', surfaceRgb: '255,253,249', soft: '#efe6d8', text: '#261e14', muted: '#6d5d49' },
+      },
+      sakura: {
+        dark: { base: '#21161c', surfaceRgb: '45,30,38', soft: '#3d2833', text: '#faeff4', muted: '#d8bcc8' },
+        light: { base: '#fdf5f8', surfaceRgb: '255,249,251', soft: '#f8e6ee', text: '#3a222c', muted: '#805c6b' },
+      },
+      glacier: {
+        dark: { base: '#101820', surfaceRgb: '23,34,45', soft: '#213140', text: '#dfeaf5', muted: '#93a9bf' },
+        light: { base: '#f2f6fa', surfaceRgb: '251,253,255', soft: '#e2ecf5', text: '#162433', muted: '#4f647a' },
       },
     };
+    const paletteSource = options?.themePalettes || fallbackPalettes;
+    const themeEntry = paletteSource[settings.colorTheme] || fallbackPalettes[settings.colorTheme] || fallbackPalettes.slate;
+    const activeThemePalette = themeEntry[light ? 'light' : 'dark'];
     const surfaceRgb = settings.customSurface
       .slice(1)
       .match(/.{2}/g)
@@ -1506,7 +1560,13 @@
           settings.customText,
           settings.customMuted,
         ]
-      : palettes[settings.colorTheme][light ? 'light' : 'dark'];
+      : [
+          activeThemePalette.base,
+          activeThemePalette.surfaceRgb,
+          activeThemePalette.soft,
+          activeThemePalette.text,
+          activeThemePalette.muted,
+        ];
     const themeVarKeys = [
       'base',
       'surface-rgb',
@@ -1518,6 +1578,7 @@
       'line',
       'panel',
       'panel-soft',
+      'panel-hover',
       'glass',
       'glass-hover',
       'card-bg',
@@ -1527,6 +1588,13 @@
       let accentRgb;
       if (settings.customPalette) {
         accentColor = settings.customAccent;
+        accentRgb = hexToRgbTriplet(accentColor);
+      } else if (
+        activeThemePalette.accent &&
+        Math.abs(settings.accentHue - activeThemePalette.hue) <= 5 &&
+        Math.abs(settings.accentStrength - activeThemePalette.strength) <= 5
+      ) {
+        accentColor = activeThemePalette.accent;
         accentRgb = hexToRgbTriplet(accentColor);
       } else if (settings.accentHue === 185 && settings.accentStrength === 50) {
         accentColor = light ? '#14939c' : '#3dafb6';
@@ -1550,6 +1618,7 @@
         line: light ? '#2a425738' : '#b7c7d330',
         panel: `rgba(${surfaceVal}, ${surfacePanelAlpha.toFixed(2)})`,
         'panel-soft': `rgba(${surfaceVal}, ${(light ? Math.max(0.62, surfacePanelAlpha * 0.78) : Math.max(0.52, surfacePanelAlpha * 0.76)).toFixed(2)})`,
+        'panel-hover': `color-mix(in srgb, ${accentColor} ${light ? 16 : 22}%, ${palette[2]})`,
         glass: `rgba(${surfaceVal}, ${(light ? Math.max(0.80, surfacePanelAlpha * 0.92) : Math.max(0.58, surfacePanelAlpha * 0.85)).toFixed(2)})`,
         'glass-hover': `rgba(${surfaceVal}, ${(light ? Math.max(0.90, surfacePanelAlpha) : Math.max(0.68, surfacePanelAlpha * 0.96)).toFixed(2)})`,
         'card-bg': `rgba(${surfaceVal}, ${(light ? Math.max(0.88, surfacePanelAlpha * 0.96) : Math.max(0.62, surfacePanelAlpha * 0.90)).toFixed(2)})`,
@@ -1558,11 +1627,20 @@
         document.documentElement.style.setProperty(`--ani-${key}`, value);
         document.body?.style.setProperty(`--ani-${key}`, value);
       }
+      let themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (!themeColorMeta && document.head) {
+        themeColorMeta = document.createElement('meta');
+        themeColorMeta.name = 'theme-color';
+        themeColorMeta.dataset.aniThemeColor = 'true';
+        document.head.append(themeColorMeta);
+      }
+      if (themeColorMeta && themeColorMeta.content !== palette[0]) themeColorMeta.content = palette[0];
     } else {
       for (const key of themeVarKeys) {
         document.documentElement.style.removeProperty(`--ani-${key}`);
         document.body?.style.removeProperty(`--ani-${key}`);
       }
+      document.querySelector('meta[name="theme-color"][data-ani-theme-color]')?.remove();
     }
     arrangeWatchPage();
     arrangeNavigation();
@@ -10644,7 +10722,7 @@
           el.style.setProperty('mask-image', 'none', 'important');
           el.style.setProperty('-webkit-mask-image', 'none', 'important');
         } else {
-          el.style.setProperty('color', '#ffffff', 'important');
+          el.style.setProperty('color', 'var(--ani-text, #ffffff)', 'important');
           el.style.setProperty('opacity', '1', 'important');
         }
       }
@@ -10724,8 +10802,8 @@
         if (!pill) continue;
         pill.style.setProperty('background', isPaidMember
           ? 'var(--ani-new-release-member-label-solid, linear-gradient(135deg, rgba(112, 105, 170, .76), rgba(67, 65, 112, .72)))'
-          : 'var(--ani-new-release-label-solid, linear-gradient(135deg, rgba(68, 126, 158, .68), rgba(46, 92, 118, .58)))', 'important');
-        pill.style.setProperty('border-color', isPaidMember ? 'rgba(202, 198, 245, .6)' : 'rgba(255, 255, 255, .28)', 'important');
+          : 'var(--ani-new-release-label-solid, rgba(var(--ani-surface-rgb, 23, 35, 50), 0.76))', 'important');
+        pill.style.setProperty('border-color', isPaidMember ? 'rgba(202, 198, 245, .6)' : 'var(--ani-line, rgba(255, 255, 255, .28))', 'important');
       }
       if (isPaidMember && epBlock) {
         epBlock.title = '付費會員限定';
@@ -12705,7 +12783,7 @@
                   html += `<article class="ani-theme-song-row">${renderThemeSongPlayableInner(title, text, id, cover)}</article>`;
                 } else {
                   const searchUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${title} ${artist}`.trim());
-                  html += `<article class="ani-theme-song-row" data-ani-song-key="${escHtml(songKey)}" data-ani-song-kind="${escHtml(kind)}" data-ani-song-title="${escHtml(title)}" data-ani-song-artist="${escHtml(artist || '')}" data-ani-song-cover="${escHtml(cover)}"><details><summary class="ani-theme-song">${text}</summary><p class="ani-theme-song-unavailable">未找到可內嵌播放的影片</p></details><a class="ani-theme-song-youtube" href="${searchUrl}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 搜尋 ${escHtml(title)}">${themeYoutubeIcon}${themeExternalIcon}</a></article>`;
+                  html += `<article class="ani-theme-song-row" data-ani-song-key="${escHtml(songKey)}" data-ani-song-kind="${escHtml(kind)}" data-ani-song-title="${escHtml(title)}" data-ani-song-artist="${escHtml(artist || '')}" data-ani-song-cover="${escHtml(cover)}"><a class="ani-theme-song" href="${searchUrl}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 搜尋 ${escHtml(title)}">${text}</a><a class="ani-theme-song-youtube" href="${searchUrl}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 搜尋 ${escHtml(title)}">${themeYoutubeIcon}${themeExternalIcon}</a></article>`;
                   missingThemeVideos.push({ songKey, title, artist: artist || '' });
                 }
               }
@@ -13726,9 +13804,7 @@
     }
     const changed = Object.entries(nextValues).filter(([key, value]) => value !== settings[key]);
     const forceAppearance = !fromLensSwitch && nextValues.appearance !== undefined;
-    const nextThemeLight =
-      nextValues.appearance === 'light' ||
-      (nextValues.appearance === 'system' && systemAppearance.matches);
+    const nextThemeLight = resolveAppearanceLight(nextValues.appearance);
     const appearanceOutOfSync =
       forceAppearance &&
       (syncedAppearance !== nextValues.appearance ||
@@ -14753,7 +14829,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.21') return;
+    if (version !== '3.22') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14769,10 +14845,10 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.21 更新日誌</h2>' +
-          '<ul><li><strong>主題功能正式上線</strong>：6 款預設主題、5 種色盤與 6 色自訂配色完整支援整頁與設定面板底色連動，修正淺色模式與深淺切換不同步問題。</li><li><strong>設定功能全面修復</strong>：補齊避雷遮罩、下架提醒、縮圖選集等增強功能的即時同步，並讓「毛玻璃畫質」與「全站毛玻璃」雙向聯動。</li><li>全面升級設定下拉選單為頂層毛玻璃元件（選中實底、Hover 淡底、未選中透明），移除冗餘單項重置鍵並最佳化各分類左右排版。</li><li>「流暢度與畫質」重整為兩排配置，更新率與解析度上下限改回拉條，繪製方式改為附圖示的白話選項（自動／硬體加速／軟體加速）。</li></ul>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.22 更新日誌</h2>' +
+          '<ul><li><strong>8 組統一主題（含專屬深淺色）</strong>：新增「暖琥珀」、「櫻雪淺色」與「晴霧冰藍」，主題套用與配色 1 對 1 同步回填自訂色票與瀏覽器主題色。</li><li><strong>全站主題色徹底連動</strong>：首頁 Hero Banner、足跡／天氣卡片、頂部導覽與搜尋、左側導覽、彈幕側欄、集數卡片與「原版」開關、Plus 工具列、播放控制列、留言排序、Footer 與捲動條全面跟隨主題色。</li><li><strong>依照時間切換與新背景樣式</strong>：外觀新增「依照時間切換」（06–18 淺色自動切換）；參考 MARGIN 新增「匯流」與「餘燼」兩款背景樣式。</li><li><strong>排版與對比優化</strong>：提升「暖琥珀」深色文字與邊框對比、延伸方式改為 2×2＋1×2＋1×2 橫排鋪滿、下拉選單動態展開不裁切。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
-          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v321-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
+          '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v322-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
           '<button type="button">好</button></div>';
         notice.querySelector('button').addEventListener('click', () => notice.remove(), { once: true });
         notice.addEventListener('close', () => notice.remove(), { once: true });

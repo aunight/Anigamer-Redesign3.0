@@ -17,6 +17,8 @@
     appearance: 'dark',
     pageBackgroundMode: 'random',
     pageBackgroundStyle: 'mesh',
+    pageBackgroundOpacity: 35,
+    pageBackgroundBlur: 0,
     pageBackgroundImage: '',
     fontFamily: 'sans',
     method: 'diffuse',
@@ -148,7 +150,9 @@
     ],
     ['customFontName', '自訂字體名稱', 'text'],
     ['pageBackgroundMode', '背景模式', 'select', [['random','隨機'],['fixed','固定'],['image','圖片'],['off','關閉']]],
-    ['pageBackgroundStyle', '背景樣式', 'select', [['silk','絲緞'],['mist','煙霞'],['firefly','流螢'],['sand','流沙'],['rays','天光'],['diffuse','彌散'],['aurora','極光'],['cloud','絲絹'],['mesh','網格漸層'],['grain','顆粒'],['ice','冰藍'],['flow','流光'],['dots','星幕']]],
+    ['pageBackgroundOpacity', '主題色遮罩濃度', 0, 100, 5, '%'],
+    ['pageBackgroundBlur', '背景樣式模糊度', 0, 80, 4, ' px'],
+    ['pageBackgroundStyle', '背景樣式', 'select', [['silk','絲緞'],['mist','煙霞'],['firefly','流螢'],['sand','流沙'],['rays','天光'],['diffuse','彌散'],['aurora','極光'],['cloud','絲絹'],['mesh','網格漸層'],['grain','顆粒'],['ice','冰藍'],['flow','流光'],['dots','星幕'],['gate','匯流'],['ember','餘燼']]],
     ['pageBackgroundImage', '背景圖片網址（HTTPS）', 'text'],
     ['customFontGoogle', '從 Google Fonts 載入自訂字體', 'boolean'],
     ['danmuFontEnabled', '也套用到播放器文字彈幕', 'boolean'],
@@ -163,6 +167,9 @@
         ['paper', '暖紙'],
         ['forest', '森林'],
         ['violet', '暮紫'],
+        ['amber', '暖琥珀'],
+        ['sakura', '櫻雪'],
+        ['glacier', '晴霧冰藍'],
       ],
     ],
     ['textSize', '資訊與留言文字大小', 13, 20, 1, ' px'],
@@ -300,6 +307,7 @@
             ['dark', '深色'],
             ['light', '淺色'],
             ['system', '跟隨系統'],
+            ['schedule', '依照時間切換'],
           ],
         ],
         ['buttonOpacity', '集數與訂閱按鈕底色', 0, 100, 5, '%'],
@@ -422,6 +430,8 @@
         'customAccent',
         'appearance',
         'pageBackgroundMode',
+        'pageBackgroundOpacity',
+        'pageBackgroundBlur',
         'pageBackgroundStyle',
         'pageBackgroundImage',
         'fontFamily',
@@ -577,6 +587,56 @@
   for (const preset of Object.values(presets))
     for (const key of ['renderWidth', 'fps', 'renderer'])
       delete preset.values[key];
+  const themePalettes = {
+    slate: {
+      dark: { base: '#0f1621', surface: '#172332', surfaceRgb: '23,35,50', soft: '#1e2d40', text: '#e2eaf2', muted: '#94a6ba', accent: '#3dafb6', hue: 185, strength: 50 },
+      light: { base: '#f4f4f6', surface: '#fcfcfd', surfaceRgb: '252,252,253', soft: '#e5e7eb', text: '#1e2024', muted: '#535965', accent: '#14939c', hue: 185, strength: 50 },
+    },
+    neutral: {
+      dark: { base: '#161618', surface: '#1f1f21', surfaceRgb: '31,31,33', soft: '#2a2a2d', text: '#d8d8da', muted: '#a0a0a6', accent: '#c6bca9', hue: 40, strength: 20 },
+      light: { base: '#f5f5f5', surface: '#fcfcfd', surfaceRgb: '252,252,253', soft: '#e7e7e9', text: '#202022', muted: '#5a5a5e', accent: '#6d6253', hue: 40, strength: 20 },
+    },
+    paper: {
+      dark: { base: '#1c1812', surface: '#26221a', surfaceRgb: '38,34,26', soft: '#342e23', text: '#dddad5', muted: '#aca69a', accent: '#d89b6e', hue: 20, strength: 55 },
+      light: { base: '#f6f5f3', surface: '#fdfdfc', surfaceRgb: '253,253,252', soft: '#ece9e4', text: '#24221e', muted: '#655e53', accent: '#734026', hue: 20, strength: 55 },
+    },
+    forest: {
+      dark: { base: '#141a17', surface: '#1b2420', surfaceRgb: '27,36,32', soft: '#25312b', text: '#d5ddd9', muted: '#9aaca3', accent: '#7cc49b', hue: 145, strength: 38 },
+      light: { base: '#f4f6f5', surface: '#fcfdfc', surfaceRgb: '252,253,252', soft: '#e5ebe8', text: '#1e2421', muted: '#53655c', accent: '#2f7a53', hue: 145, strength: 38 },
+    },
+    violet: {
+      dark: { base: '#16141a', surface: '#1f1b24', surfaceRgb: '31,27,36', soft: '#2a2531', text: '#d8d5dd', muted: '#a29aac', accent: '#b897d8', hue: 270, strength: 45 },
+      light: { base: '#f5f4f6', surface: '#fcfcfd', surfaceRgb: '252,252,253', soft: '#e8e5eb', text: '#211e24', muted: '#5a5365', accent: '#754ca3', hue: 270, strength: 45 },
+    },
+    amber: {
+      dark: { base: '#15120d', surface: '#221d15', surfaceRgb: '34,29,21', soft: '#332a1d', text: '#f6f0e6', muted: '#d6c6b0', accent: '#f0b865', hue: 36, strength: 82 },
+      light: { base: '#faf6ef', surface: '#fffdf9', surfaceRgb: '255,253,249', soft: '#efe6d8', text: '#261e14', muted: '#6d5d49', accent: '#a86514', hue: 36, strength: 78 },
+    },
+    sakura: {
+      dark: { base: '#21161c', surface: '#2d1e26', surfaceRgb: '45,30,38', soft: '#3d2833', text: '#faeff4', muted: '#d8bcc8', accent: '#f29bc0', hue: 335, strength: 76 },
+      light: { base: '#fdf5f8', surface: '#fff9fb', surfaceRgb: '255,249,251', soft: '#f8e6ee', text: '#3a222c', muted: '#805c6b', accent: '#d95c8a', hue: 338, strength: 62 },
+    },
+    glacier: {
+      dark: { base: '#101820', surface: '#17222d', surfaceRgb: '23,34,45', soft: '#213140', text: '#dfeaf5', muted: '#93a9bf', accent: '#6bb8f5', hue: 207, strength: 86 },
+      light: { base: '#f2f6fa', surface: '#fbfdff', surfaceRgb: '251,253,255', soft: '#e2ecf5', text: '#162433', muted: '#4f647a', accent: '#256bb8', hue: 212, strength: 66 },
+    },
+  };
+  function resolveAppearanceLight(appearance) {
+    if (appearance === 'light') return true;
+    if (appearance === 'dark') return false;
+    if (appearance === 'schedule') {
+      const h = new Date().getHours();
+      return h >= 6 && h < 18;
+    }
+    if (appearance === 'system') {
+      return Boolean(globalThis.matchMedia?.('(prefers-color-scheme:light)')?.matches);
+    }
+    return false;
+  }
+  function getPaletteFor(colorTheme, appearance) {
+    const entry = themePalettes[colorTheme] || themePalettes.slate;
+    return entry[resolveAppearanceLight(appearance) ? 'light' : 'dark'];
+  }
   // Theme presets deliberately leave playback, layout and performance alone.
   const themePresets = {
     cinema: {
@@ -627,12 +687,12 @@
     forest: {
       label: '森林夜色',
       description: '墨綠底色，灰綠重點色',
-      swatches: ['#141a17', '#25312b', '#9fd1b3'],
+      swatches: ['#141a17', '#25312b', '#7cc49b'],
       values: {
         appearance: 'dark',
         colorTheme: 'forest',
         accentHue: 145,
-        accentStrength: 35,
+        accentStrength: 38,
         commentOpacity: 95,
         textSize: 16,
         textLeading: 175,
@@ -654,19 +714,49 @@
         cornerRadius: 12,
       },
     },
-    reading: {
-      label: '清楚閱讀',
-      description: '較大文字，資訊區不透明',
-      swatches: ['#f4f4f6', '#e5e7eb', '#1b4d7e'],
+    amber: {
+      label: '暖琥珀',
+      description: '深褐暖調，琥珀金重點，溫暖耐看',
+      swatches: ['#18130d', '#30261b', '#f0b865'],
+      values: {
+        appearance: 'dark',
+        colorTheme: 'amber',
+        accentHue: 36,
+        accentStrength: 82,
+        commentOpacity: 95,
+        textSize: 16,
+        textLeading: 175,
+        cornerRadius: 12,
+      },
+    },
+    sakura: {
+      label: '櫻雪淺色',
+      description: '柔粉白底，緋櫻重點，清爽柔和',
+      swatches: ['#fdf5f8', '#f8e6ee', '#d95c8a'],
       values: {
         appearance: 'light',
-        colorTheme: 'slate',
-        accentHue: 210,
-        accentStrength: 70,
+        colorTheme: 'sakura',
+        accentHue: 338,
+        accentStrength: 62,
         commentOpacity: 100,
-        textSize: 18,
-        textLeading: 190,
-        cornerRadius: 8,
+        textSize: 16,
+        textLeading: 175,
+        cornerRadius: 12,
+      },
+    },
+    glacier: {
+      label: '晴霧冰藍',
+      description: '冷白微藍，冰青重點，清爽通透',
+      swatches: ['#f2f6fa', '#e2ecf5', '#256bb8'],
+      values: {
+        appearance: 'light',
+        colorTheme: 'glacier',
+        accentHue: 212,
+        accentStrength: 66,
+        commentOpacity: 100,
+        textSize: 16,
+        textLeading: 175,
+        cornerRadius: 12,
       },
     },
   };
@@ -745,7 +835,7 @@
     import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
   };
   const categoryIcons = {
-    themes: '<path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7" cy="10" r="1"/><circle cx="10" cy="6" r="1"/><circle cx="15" cy="7" r="1"/>',
+    themes: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42M6.35 17.65l-1.42 1.42"/>',
     light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
     appearance: '<path d="M3 19 9 5l6 14M5 15h8m3-5h6m-3 0v9"/>',
     surfaces: '<path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
@@ -792,7 +882,16 @@
       const [key, label, type] = field;
       if (key === 'pageBackgroundStyle') return `<fieldset class="ani-background-picker"><legend>${label}</legend>${field[3].map(([value,name]) => `<button type="button" data-background-choice="${value}" aria-pressed="false"><span class="ani-background-swatch" data-bg-style="${value}"></span><span>${name}</span></button>`).join('')}</fieldset>`;
       if (key === 'colorTheme') {
-        const colors = { slate: '#273a55', neutral: '#55565c', paper: '#d9c8af', forest: '#466857', violet: '#826a99' };
+        const colors = {
+          slate: '#273a55',
+          neutral: '#55565c',
+          paper: '#d9c8af',
+          forest: '#466857',
+          violet: '#826a99',
+          amber: '#d9983c',
+          sakura: '#e6a8bf',
+          glacier: '#6bb8f5',
+        };
         return `<fieldset class="ani-theme-colors"><legend>${label}</legend><select hidden aria-hidden="true" tabindex="-1" data-setting="${key}">${field[3].map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}</select><div class="ani-theme-color-choices">${field[3].map(([value, name]) => `<button type="button" data-color-theme-choice="${value}" aria-pressed="false"><span class="ani-theme-color-dot" style="--ani-theme-swatch:${colors[value]}" aria-hidden="true"></span><span>${name}</span></button>`).join('')}</div></fieldset>`;
       }
       if (key === 'pageBackgroundImage') return `<label class="ani-settings-select">${label}<input type="text" maxlength="2048" data-setting="${key}" placeholder="https://…"></label>`;
@@ -860,7 +959,7 @@
       const compact = field[2] === 'boolean';
       return `<div class="ani-setting-row${compact ? ' ani-setting-compact' : ''}">${fieldControlHTML(field)}</div>`;
     };
-    const customFontHelp = '<div class="ani-settings-help ani-field-help"><p>只在選「自訂字體」時使用。</p><p>填 Google Fonts 的英文名稱，例如 Noto Sans TC。不用貼網址。</p><p>開啟會向 Google 下載字型。</p><p>關閉則使用裝置已安裝的同名字體。找不到時使用系統字體。</p></div>';
+    const customFontHelp = '<div class="ani-settings-help ani-field-help"><p>僅在選「自訂字體」時生效，輸入 Google Fonts 英文名稱即可（例如 Noto Sans TC，不需貼網址）。</p><p>開啟會由 Google 下載字型；關閉則改用本機同名字體，找不到時退回系統字體。</p></div>';
     const chevron =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const effectIcons = {
@@ -899,7 +998,6 @@
       '</div><p class="ani-settings-help">套用主題會改變配色、文字大小與透明度。影片排列和光暈速度不會跟著改。</p>';
     const sectionHeadings = {
       light: {
-        settingsOpacity: '透明度',
         footerGlow: '光暈效果',
       },
     };
@@ -1165,15 +1263,19 @@
         'aria-pressed',
         String(button.dataset.effectChoice === select?.value),
       );
-    for (const button of root.querySelectorAll('[data-theme-preset]'))
+    for (const button of root.querySelectorAll('[data-theme-preset]')) {
+      const presetValues = normalize(
+        themePresets[button.dataset.themePreset].values,
+      );
       button.setAttribute(
         'aria-pressed',
         String(
-          Object.entries(themePresets[button.dataset.themePreset].values).every(
-            ([key, value]) => values[key] === value,
+          Object.keys(themePresets[button.dataset.themePreset].values).every(
+            (key) => values[key] === presetValues[key],
           ),
         ),
       );
+    }
     for (const button of root.querySelectorAll('[data-color-theme-choice]'))
       button.setAttribute('aria-pressed', String(button.dataset.colorThemeChoice === values.colorTheme));
     for (const [key, disabled] of [
@@ -1232,12 +1334,14 @@
       const spaceAbove = rect.top - (hostRect ? Math.max(hostRect.top, 0) : 0);
       const estimatedHeight = Math.min(280, select.options.length * 44 + 16);
       const dropup = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+      const availableSpace = dropup ? spaceAbove : spaceBelow;
       wrapper.classList.toggle('is-dropup', dropup);
       if (doc.body && menu.parentElement === doc.body) {
         menu.style.position = 'fixed';
         menu.style.left = `${rect.left}px`;
         menu.style.width = `${rect.width}px`;
         menu.style.right = 'auto';
+        menu.style.maxHeight = `${Math.max(200, Math.floor(availableSpace - 16))}px`;
         if (dropup) {
           menu.style.top = 'auto';
           menu.style.bottom = `${Math.max(8, viewH - rect.top + 6)}px`;
@@ -1262,6 +1366,7 @@
           menu.style.right = '';
           menu.style.bottom = '';
           menu.style.width = '';
+          menu.style.maxHeight = '';
           if (menu.parentElement !== box) box.append(menu);
         }
       }
@@ -1541,14 +1646,25 @@
     root.addEventListener('click', (event) => {
       const colorTheme = event.target.closest('[data-color-theme-choice]');
       if (colorTheme) {
+        const currentValues = getValues();
+        const themeKey = colorTheme.dataset.colorThemeChoice;
+        const p = getPaletteFor(themeKey, currentValues.appearance);
         update(
           normalize(
             {
-              colorTheme: colorTheme.dataset.colorThemeChoice,
+              colorTheme: themeKey,
+              accentHue: p.hue,
+              accentStrength: p.strength,
+              customBase: p.base,
+              customSurface: p.surface,
+              customSoft: p.soft,
+              customText: p.text,
+              customMuted: p.muted,
+              customAccent: p.accent,
               customPalette: false,
               uiEffectsEnabled: true,
             },
-            getValues(),
+            currentValues,
           ),
         );
       }
@@ -1592,10 +1708,38 @@
       const theme = event.target.closest('[data-theme-preset]');
       if (theme) {
         const preset = themePresets[theme.dataset.themePreset];
-        update(
-          normalize({ ...preset.values, uiEffectsEnabled: true }, getValues()),
-        );
-        report(`已套用「${preset.label}」。`);
+        if (preset) {
+          const defaultBgByTheme = {
+            slate: 'mesh',
+            neutral: 'grain',
+            paper: 'sand',
+            forest: 'aurora',
+            violet: 'silk',
+            amber: 'ember',
+            sakura: 'mist',
+            glacier: 'ice',
+          };
+          const p = getPaletteFor(preset.values.colorTheme, preset.values.appearance);
+          update(
+            normalize(
+              {
+                ...preset.values,
+                pageBackgroundStyle: defaultBgByTheme[preset.values.colorTheme] || 'mesh',
+                pageBackgroundMode: 'fixed',
+                customBase: p.base,
+                customSurface: p.surface,
+                customSoft: p.soft,
+                customText: p.text,
+                customMuted: p.muted,
+                customAccent: p.accent,
+                customPalette: false,
+                uiEffectsEnabled: true,
+              },
+              getValues(),
+            ),
+          );
+          report(`已套用「${preset.label}」。`);
+        }
       }
       const category = event.target.closest(
         '[data-category], [data-category-shortcut]',
@@ -1679,6 +1823,17 @@
       if (key === 'accentHue' || key === 'accentStrength') {
         if (currentValues.customPalette) patch.customPalette = false;
         patch.uiEffectsEnabled = true;
+      }
+      if (key === 'appearance' && !currentValues.customPalette) {
+        const p = getPaletteFor(currentValues.colorTheme, value);
+        patch.customBase = p.base;
+        patch.customSurface = p.surface;
+        patch.customSoft = p.soft;
+        patch.customText = p.text;
+        patch.customMuted = p.muted;
+        patch.customAccent = p.accent;
+        patch.accentHue = p.hue;
+        patch.accentStrength = p.strength;
       }
       if (key === 'glassQuality') {
         patch.glassEnabled = value !== 'solid';
@@ -1822,6 +1977,7 @@
     sync,
     wire,
     themePresets,
+    themePalettes,
     getAppVersion,
     backupIcons,
     danmuKeywordLimit,
