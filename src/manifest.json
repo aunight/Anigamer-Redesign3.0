@@ -174,7 +174,6 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "membership-background.png",
         "icon-32.png"
       ],
       "matches": [
