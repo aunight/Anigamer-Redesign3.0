@@ -15620,3 +15620,18 @@ body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui :is(footer, .foot
 body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui :is(footer, .footer, #footer) img[src*="ott" i] {
   filter: brightness(0.45) saturate(0.7) !important;
 }
+
+/* Stronger than light-mode whitening rules above. */
+html body.ani-light-mode.ani-home-page.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list .theme-list-main.ani-poster-card .theme-img-block :is(.ani-poster-score, .ani-score-badge-top-left) {
+  background: linear-gradient(135deg, #f2c14e, #d99a26) !important;
+  color: #3a2a08 !important;
+  -webkit-text-fill-color: #3a2a08 !important;
+}
+html body.ani-light-mode.ani-home-page.ani-layout-related.ani-ambientlight-page.ani-ambientlight-ui #BH_background .animate-theme-list .theme-list-main.ani-poster-card .theme-img-block .theme-number {
+  background: rgba(var(--ani-accent-rgb, 172, 41, 92), 0.92) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+body:is(.ani-light-mode, .ani-theme-light).ani-ambientlight-ui :is(footer, .footer, #footer) img:not([src*="qr" i]):not([src*="app-store" i]):not([src*="google-play" i]):not([src*="badge" i]) {
+  filter: brightness(0.42) saturate(0.75) !important;
+}

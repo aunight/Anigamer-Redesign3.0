@@ -14829,7 +14829,7 @@
   function scheduleUpdateNotice() {
     if (window.top !== window || new URLSearchParams(location.search).has('aniContinuePreview')) return;
     const version = options.getAppVersion();
-    if (version !== '3.22') return;
+    if (version !== '3.22.1') return;
     const seenKey = 'aniUpdateNoticeSeenVersion';
     function show() {
       if (document.hidden) return;
@@ -14845,7 +14845,7 @@
         notice.className = 'ani-update-notice';
         notice.setAttribute('aria-labelledby', 'ani-update-notice-title');
         notice.innerHTML =
-          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.22 更新日誌</h2>' +
+          '<h2 id="ani-update-notice-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6m-6 4h6m-6 4h4"/></svg>3.22.1 更新日誌</h2>' +
           '<ul><li><strong>8 組統一主題（含專屬深淺色）</strong>：新增「暖琥珀」、「櫻雪淺色」與「晴霧冰藍」，主題套用與配色 1 對 1 同步回填自訂色票與瀏覽器主題色。</li><li><strong>全站主題色徹底連動</strong>：首頁 Hero Banner、足跡／天氣卡片、頂部導覽與搜尋、左側導覽、彈幕側欄、集數卡片與「原版」開關、Plus 工具列、播放控制列、留言排序、Footer 與捲動條全面跟隨主題色。</li><li><strong>依照時間切換與新背景樣式</strong>：外觀新增「依照時間切換」（06–18 淺色自動切換）；參考 MARGIN 新增「匯流」與「餘燼」兩款背景樣式。</li><li><strong>排版與對比優化</strong>：提升「暖琥珀」深色文字與邊框對比、延伸方式改為 2×2＋1×2＋1×2 橫排鋪滿、下拉選單動態展開不裁切。</li></ul>' +
           '<div class="ani-update-notice-actions">' +
           '<a href="https://github.com/aunight/Anigamer-Redesign3.0/blob/main/README.md#v322-更新日誌" target="_blank" rel="noopener noreferrer">完整更新日誌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>' +
