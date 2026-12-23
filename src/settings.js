@@ -311,7 +311,6 @@
           ],
         ],
         ['buttonOpacity', '集數與訂閱按鈕底色', 0, 100, 5, '%'],
-        ['glassEnabled', '全站毛玻璃', 'boolean', '關閉後，搜尋列、卡片標籤、設定面板與播放器等介面會使用不透明底色。'],
         ['headerOpacity', '頁首背景不透明度', 0, 100, 5, '%'],
         ['headerTint', '頁首跟隨影片配色', 0, 100, 5, '%'],
         ['panelOpacity', '彈幕列表背景不透明度', 0, 100, 5, '%'],
@@ -472,7 +471,6 @@
               ].includes(f[0]),
           )
           .map((f) => f[0]),
-        'glassEnabled',
         'settingsOpacity',
         'commentOpacity',
         'footerGlow',
@@ -1016,7 +1014,7 @@
       light: [
         ['method', '延伸方式', 'layout'],
         ['intensity', '亮度與細節', 'themes'],
-        ['glassEnabled', '透明度', 'surfaces'],
+        ['headerOpacity', '透明度', 'surfaces'],
         ['adaptiveQuality', '自動畫質', 'performance'],
         ['fps', '更新與繪製', 'light'],
       ],

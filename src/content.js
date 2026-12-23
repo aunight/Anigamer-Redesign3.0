@@ -1212,7 +1212,7 @@
     if (!pendingHomeSections.size || homeSectionWork) return;
     // Native cards can already render. Apply the theme enhancements when input is idle.
     homeSectionWork = typeof requestIdleCallback === 'function'
-      ? requestIdleCallback(prepareNextHomeSection)
+      ? requestIdleCallback(prepareNextHomeSection, { timeout: 300 })
       : requestAnimationFrame(prepareNextHomeSection);
   }
 
@@ -1223,7 +1223,7 @@
           else pendingHomeSections.delete(target);
         }
         scheduleHomeSection();
-      }, { rootMargin: '220px 0px' })
+      }, { rootMargin: '1200px 0px' })
     : null;
 
   function syncHomeBelowSeason() {
@@ -5415,7 +5415,7 @@
       fallbackScoreObserver.unobserve(target);
       fetchFallbackPosterScore(target);
     }
-  }, { rootMargin: '120px' });
+  }, { rootMargin: '800px' });
 
   function fetchFallbackPosterScore(card) {
     if (!card.isConnected || card.dataset.aniScoreRequested || card.querySelector('.ani-poster-score')) return;
@@ -5569,7 +5569,7 @@
                 starMapScoreObserver.unobserve(target);
                 fetchStarMapScore(target);
               }
-            }, { rootMargin: '120px' });
+            }, { rootMargin: '800px' });
           }
           if (starMapScoreObserver) starMapScoreObserver.observe(card);
           else fetchStarMapScore(card);
